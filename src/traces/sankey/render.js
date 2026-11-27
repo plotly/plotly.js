@@ -361,7 +361,7 @@ function linkModel(d, l, i) {
 function linkModels(d) {
     if(!d._linkModels) {
         d._linkModels = d.graph.links
-            .filter(function(l) {return l.value;})
+            .filter((l) => l.value)
             .map(linkModel.bind(null, d));
     }
     return d._linkModels;
@@ -583,8 +583,8 @@ function linkTextGetter(gd, trace) {
     if(!flags.length && !hasTemplate) return null;
 
     // the formatter depends on the trace only, so build it once per draw
-    var formatValue = Lib.numberFormat(linkAttr.valueformat);
-    var vSuf = linkAttr.valuesuffix;
+    var formatValue = Lib.numberFormat(trace.valueformat);
+    var vSuf = trace.valuesuffix;
     var locale = gd._fullLayout._d3locale;
 
     return function(l, i) {
@@ -599,8 +599,8 @@ function linkTextGetter(gd, trace) {
                     label: l.label,
                     value: l.value,
                     valueLabel: valueLabel,
-                    source: l.source.label,
-                    target: l.target.label,
+                    source: l.source,
+                    target: l.target,
                     customdata: l.customdata
                 }, trace._meta],
                 locale: locale,
@@ -644,7 +644,15 @@ function linkLabelTransform(d) {
         midX = (l.circularPathData.leftInnerExtent + l.circularPathData.rightInnerExtent) / 2;
         midY = l.circularPathData.verticalFullExtent;
     } else {
-        midX = (l.source.x1 + l.target.x0) / 2;
+        // Anchor at the middle of the arrow body: when arrows are shown, the
+        // head occupies the end of the link at the target side, so it is
+        // excluded from the span. The clamping matches linkPath() exactly
+        // (arrow head capped at half the straight span), so the anchor always
+        // agrees with the drawn path, including on drag frames where the
+        // layout moves after the link models were built.
+        var maxArrowLength = Math.abs((l.target.x0 - l.source.x1) / 2);
+        var arrowLen = Math.min(d.linkArrowLength, maxArrowLength);
+        midX = (l.source.x1 + l.target.x0 - arrowLen) / 2;
         midY = (l.y0 + l.y1) / 2;
     }
     var blockShift = l.trace.link.textfont.size *
@@ -1137,7 +1145,11 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
         })
         .attr('transform', linkLabelTransform);
 
-    sankeyLinkLabel.exit().remove();
+    sankeyLinkLabel.exit()
+        .transition()
+        .ease(c.ease).duration(c.duration)
+        .style('opacity', 0)
+        .remove();
 
     var sankeyNodeSet = sankey.selectAll('.' + c.cn.sankeyNodeSet)
         .data(repeat, keyFun);

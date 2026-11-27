@@ -245,23 +245,6 @@ var attrs = (module.exports = overrideAll(
                 autoShadowDflt: true,
                 description: 'Sets the font for the permanent link labels.'
             }),
-            valueformat: {
-                valType: 'string',
-                dflt: '',
-                description: [
-                    'Sets the value formatting rule for the permanent link labels,',
-                    'using d3 formatting mini-languages. Falls back to the trace-level',
-                    '`valueformat` when empty.'
-                ].join(' ')
-            },
-            valuesuffix: {
-                valType: 'string',
-                dflt: '',
-                description: [
-                    'Adds a unit to follow the value in the permanent link labels.',
-                    'Falls back to the trace-level `valuesuffix` when empty.'
-                ].join(' ')
-            },
             color: {
                 valType: 'color',
                 arrayOk: true,

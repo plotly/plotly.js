@@ -169,8 +169,6 @@ describe('sankey tests', function () {
             // The feature is opt-in: while it is off nothing downstream of it is
             // coerced, so an untouched trace keeps exactly the fullData it had before.
             expect(off.link.textfont).toBe(undefined, 'textfont not coerced while off');
-            expect(off.link.valueformat).toBe(undefined, 'valueformat not coerced while off');
-            expect(off.link.valuesuffix).toBe(undefined, 'valuesuffix not coerced while off');
             expect(off.link.texttemplatefallback)
                 .toBe(undefined, 'texttemplatefallback not coerced while off');
 
@@ -181,7 +179,7 @@ describe('sankey tests', function () {
             expect(_supply({link: {textinfo: 'source+target'}}).link.textinfo)
                 .toBe(attributes.link.textinfo.dflt, 'invalid textinfo falls back to default');
 
-            expect(_supply({link: {texttemplate: '%{valueLabel}'}}).link.valueformat)
+            expect(_supply({link: {texttemplate: '%{valueLabel}'}}).link.textfont)
                 .not.toBe(undefined, 'texttemplate alone also opts in');
 
             // texttemplatefallback only matters once a template can actually
@@ -196,31 +194,23 @@ describe('sankey tests', function () {
                 .toBe('n/a', 'an explicit texttemplatefallback wins');
         });
 
-        it('falls back to the trace level formatting for permanent link labels', function() {
+        it('coerces the permanent link label font from the trace level font', function() {
             var layout = {font: {family: 'Arial', size: 11}};
             var traceIn = {
-                valueformat: '.0f',
-                valuesuffix: 'TWh',
                 link: {textinfo: 'value'}
             };
 
             var inherited = _supplyWithLayout(traceIn, layout);
-            expect(inherited.link.valueformat).toBe('.0f', 'inherits trace valueformat');
-            expect(inherited.link.valuesuffix).toBe('TWh', 'inherits trace valuesuffix');
             expect(inherited.link.textfont.family).toBe('Arial', 'inherits trace textfont');
 
             var explicit = _supplyWithLayout(
                 Lib.extendDeep({}, traceIn, {
                     link: {
-                        valueformat: '.2f',
-                        valuesuffix: ' GW',
                         textfont: {family: 'Georgia'}
                     }
                 }),
                 layout
             );
-            expect(explicit.link.valueformat).toBe('.2f', 'link valueformat wins');
-            expect(explicit.link.valuesuffix).toBe(' GW', 'link valuesuffix wins');
             expect(explicit.link.textfont.family).toBe('Georgia', 'link textfont wins');
         });
 
@@ -1954,9 +1944,11 @@ describe('sankey tests', function () {
 
                     return Plotly.restyle(gd, 'link.textinfo', 'none');
                 })
+                .then(delay(600))
                 .then(function() {
                     // No leftover empty <text> nodes - they would still show up
-                    // in the SVG/PNG export.
+                    // in the SVG/PNG export. The wait lets the exit transition
+                    // (same duration as the link fade-out) finish.
                     expect(d3SelectAll('.sankey-link-label').size())
                         .toBe(0, 'labels removed again');
                 })
@@ -1979,7 +1971,11 @@ describe('sankey tests', function () {
                     expect(textFor(SOURCE, TARGET))
                         .toBe('787TWh', 'value formatted with the trace level format');
 
-                    return Plotly.restyle(gd, 'link.texttemplate', '%{source}/%{target}: %{valueLabel}');
+                    // source/target are the full node objects, so the template
+                    // addresses their label property (same pattern as the hover
+                    // template).
+                    return Plotly.restyle(
+                        gd, 'link.texttemplate', '%{source.label}/%{target.label}: %{valueLabel}');
                 })
                 .then(function() {
                     expect(textFor(SOURCE, TARGET))
@@ -2090,6 +2086,36 @@ describe('sankey tests', function () {
                 .then(function() { return plotOriented('h', 'reversed'); })
                 .then(function() { return plotOriented('v', 'forward'); })
                 .then(function() { return plotOriented('v', 'reversed'); })
+                .then(done, done.fail);
+        });
+
+        it('centres link labels on the arrow body when arrows are shown', function(done) {
+            var arrowLen = 40;
+
+            // The drawn path ends where the head starts, but the head itself
+            // still reaches the target, so the link's bounding box covers the
+            // full span - the label has to sit half a (clamped) head length
+            // left of its centre.
+            plotWith({link: {textinfo: 'value', arrowlen: arrowLen}})
+                .then(function() {
+                    var model;
+                    d3SelectAll('.sankey-link').each(function(d) {
+                        if(d.link.source.label === SOURCE && d.link.target.label === TARGET) {
+                            model = d;
+                        }
+                    });
+                    if(!model) throw new Error('link not found: ' + SOURCE + ' -> ' + TARGET);
+
+                    var clampedLen = Math.min(
+                        arrowLen,
+                        Math.abs((model.link.target.x0 - model.link.source.x1) / 2)
+                    );
+                    var link = rectForLink(SOURCE, TARGET);
+                    var label = rectForLinkLabel(SOURCE, TARGET);
+                    expect(label.left + label.width / 2)
+                        .toBeCloseTo(link.left + link.width / 2 - clampedLen / 2, -1,
+                            'label centred on the arrow body, not the full span');
+                })
                 .then(done, done.fail);
         });
 

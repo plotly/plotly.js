@@ -25,7 +25,7 @@
           "%{label}",
           "%{value}",
           "%{valueLabel}",
-          "%{source}/%{target}",
+          "%{source.label}/%{target.label}",
           "%{customdata}"
         ],
         "textfont": { "family": "Times New Roman", "size": 14, "color": "black" }
