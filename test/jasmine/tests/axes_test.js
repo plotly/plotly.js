@@ -1187,6 +1187,33 @@ describe('Test axes', function() {
             _assertMatchingAxes(['xaxis4', 'yaxis4'], false, [-1, 3]);
         });
 
+        it('should not disable autorange on a matching group because an earlier group has a range', function() {
+            // shared x and y axes on a 2x2 grid, with a range on the x axes only
+            layoutIn = {
+                xaxis: {range: [0, 100], matches: 'x3'},
+                xaxis2: {range: [0, 100], matches: 'x4'},
+                xaxis3: {range: [0, 100]},
+                xaxis4: {range: [0, 100]},
+                yaxis: {},
+                yaxis2: {matches: 'y'},
+                yaxis3: {},
+                yaxis4: {matches: 'y3'}
+            };
+            layoutOut._subplots.cartesian.push('x2y2', 'x3y3', 'x4y4');
+            layoutOut._subplots.xaxis.push('x2', 'x3', 'x4');
+            layoutOut._subplots.yaxis.push('y2', 'y3', 'y4');
+
+            supplyLayoutDefaults(layoutIn, layoutOut, fullData);
+
+            expect(layoutOut._axisMatchGroups.length).toBe(4);
+            ['xaxis', 'xaxis2', 'xaxis3', 'xaxis4'].forEach(function(n) {
+                expect(layoutOut[n].autorange).toBe(false, n);
+            });
+            ['yaxis', 'yaxis2', 'yaxis3', 'yaxis4'].forEach(function(n) {
+                expect(layoutOut[n].autorange).toBe(true, n);
+            });
+        });
+
         it('should match set axis range value for matching axes even when matching a *missing* axis', function() {
             layoutIn = {
                 // N.B. xaxis is set, but does not correspond to a subplot
@@ -7182,6 +7209,55 @@ describe('Test axes', function() {
                 })
                 .then(done, done.fail);
             });
+        });
+
+        [
+            [-1, 1],
+            [-4, 4]
+        ].forEach((ticklabelindex) => {
+            it(`with *ticklabelindex* ${ticklabelindex}, should label the partial periods at both range ends`, async () => {
+                await Plotly.newPlot(gd, [{ x: ['2017-01-01', '2017-12-31'] }], {
+                    width: 1000,
+                    xaxis: {
+                        range: ['2017-02-05', '2017-09-25'],
+                        dtick: 'M3',
+                        tickformat: '%b',
+                        ticklabelmode: 'period',
+                        ticklabelindex,
+                        minor: { dtick: 'M1' }
+                    }
+                });
+
+                const labels = gd._fullLayout.xaxis._vals.filter((d) => d.text).map((d) => d.text);
+                expect(labels).toEqual(['Feb', 'Mar', 'May', 'Jun', 'Aug', 'Sep']);
+            });
+        });
+
+        it('with *ticklabelindex*, should keep weekly minor ticks on their tick0 when major ticks are monthly', async () => {
+            await Plotly.newPlot(gd, [{ x: ['2017-01-01', '2017-06-30'] }], {
+                width: 1000,
+                xaxis: {
+                    range: ['2017-01-10', '2017-05-31'],
+                    dtick: 'M1',
+                    tickformat: '%b %d',
+                    ticklabelmode: 'period',
+                    ticklabelindex: -1,
+                    minor: { ticks: 'outside', dtick: ONEWEEK, tick0: '2016-07-03' }
+                }
+            });
+
+            const ax = gd._fullLayout.xaxis;
+            const minorTicks = ax._vals.filter((d) => d.minor && !d.noTick);
+            expect(minorTicks.length).toBe(20);
+            minorTicks.forEach((d) => {
+                // 2016-07-03 is a Sunday
+                expect(new Date(d.x).getUTCDay()).withContext(ax.c2d(d.x)).toBe(0);
+            });
+
+            // The last period ends on the hidden major tick of June 1
+            const labels = ax._vals.filter((d) => d.text);
+            expect(labels.map((d) => d.text)).toEqual(['Jan 29', 'Feb 26', 'Mar 26', 'Apr 30', 'May 28']);
+            expect(ax.c2d(labels[4].periodX)).toBe('2017-05-30');
         });
     });
 
