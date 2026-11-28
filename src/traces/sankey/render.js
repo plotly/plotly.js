@@ -362,7 +362,7 @@ function linkModels(d) {
     if(!d._linkModels) {
         d._linkModels = d.graph.links
             .filter((l) => l.value)
-            .map(linkModel.bind(null, d));
+            .map((l, i) => linkModel(d, l, i));
     }
     return d._linkModels;
 }
@@ -575,22 +575,22 @@ function linkPath() {
 // Returns null when the feature is opted out, so that traces which do not use it
 // do no per-link work at all.
 function linkTextGetter(gd, trace) {
-    var linkAttr = trace.link;
-    var textinfo = linkAttr.textinfo;
-    var texttemplate = linkAttr.texttemplate;
-    var flags = (textinfo && textinfo !== 'none') ? textinfo.split('+') : [];
-    var hasTemplate = Array.isArray(texttemplate) ? texttemplate.length > 0 : !!texttemplate;
+    const linkAttr = trace.link;
+    const textinfo = linkAttr.textinfo;
+    const texttemplate = linkAttr.texttemplate;
+    const flags = (textinfo && textinfo !== 'none') ? textinfo.split('+') : [];
+    const hasTemplate = Array.isArray(texttemplate) ? texttemplate.length > 0 : !!texttemplate;
     if(!flags.length && !hasTemplate) return null;
 
     // the formatter depends on the trace only, so build it once per draw
-    var formatValue = Lib.numberFormat(trace.valueformat);
-    var vSuf = trace.valuesuffix;
-    var locale = gd._fullLayout._d3locale;
+    const formatValue = Lib.numberFormat(trace.valueformat);
+    const vSuf = trace.valuesuffix;
+    const locale = gd._fullLayout._d3locale;
 
-    return function(l, i) {
-        var valueLabel = formatValue(l.value) + vSuf;
+    return (l, i) => {
+        const valueLabel = `${formatValue(l.value)}${vSuf}`;
 
-        var tt = Array.isArray(texttemplate) ? texttemplate[i] : texttemplate;
+        const tt = Array.isArray(texttemplate) ? texttemplate[i] : texttemplate;
         if(tt) {
             return Lib.texttemplateString({
                 template: tt,
@@ -609,7 +609,7 @@ function linkTextGetter(gd, trace) {
         }
 
         if(!flags.length) return '';
-        var parts = [];
+        const parts = [];
         if(flags.indexOf('label') !== -1 && l.label) parts.push(l.label);
         if(flags.indexOf('value') !== -1) parts.push(valueLabel);
         return parts.join('<br>');
@@ -626,7 +626,7 @@ function linkTextGetter(gd, trace) {
 // Shared by the node labels and the permanent link labels.
 function uprightTransform(d) {
     if(d.horizontal) return d.reversed ? 'scale(-1,1)' : '';
-    return d.reversed ? strRotate(90) : ('scale(-1,1)' + strRotate(90));
+    return d.reversed ? strRotate(90) : `scale(-1,1)${strRotate(90)}`;
 }
 
 // Positions a permanent link label at the link midpoint (layout frame) and keeps
@@ -637,8 +637,8 @@ function uprightTransform(d) {
 // centres the whole text block on the anchor instead of its first baseline,
 // using the same block metric as the node labels.
 function linkLabelTransform(d) {
-    var l = d.link;
-    var midX, midY;
+    const l = d.link;
+    let midX, midY;
     if(l.circular) {
         // same anchor as the hover label (see hoverCenterPosition in plot.js)
         midX = (l.circularPathData.leftInnerExtent + l.circularPathData.rightInnerExtent) / 2;
@@ -650,17 +650,15 @@ function linkLabelTransform(d) {
         // (arrow head capped at half the straight span), so the anchor always
         // agrees with the drawn path, including on drag frames where the
         // layout moves after the link models were built.
-        var maxArrowLength = Math.abs((l.target.x0 - l.source.x1) / 2);
-        var arrowLen = Math.min(d.linkArrowLength, maxArrowLength);
+        const maxArrowLength = Math.abs((l.target.x0 - l.source.x1) / 2);
+        const arrowLen = Math.min(d.linkArrowLength, maxArrowLength);
         midX = (l.source.x1 + l.target.x0 - arrowLen) / 2;
         midY = (l.y0 + l.y1) / 2;
     }
-    var blockShift = l.trace.link.textfont.size *
+    const blockShift = l.trace.link.textfont.size *
         (CAP_SHIFT - ((d.linkLabelLines || 1) - 1) * LINE_SPACING) / 2;
 
-    return strTranslate(midX, midY) +
-        uprightTransform(d.parent) +
-        strTranslate(0, blockShift);
+    return `${strTranslate(midX, midY)}${uprightTransform(d.parent)}${strTranslate(0, blockShift)}`;
 }
 
 function nodeModel(d, n) {
@@ -1103,7 +1101,7 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
 
     // Own group, appended between the links and the nodes: entering link paths
     // of a later draw must not end up on top of already rendered labels.
-    var sankeyLinkLabelSet = sankey.selectAll('.' + c.cn.sankeyLinkLabelSet)
+    const sankeyLinkLabelSet = sankey.selectAll(`.${c.cn.sankeyLinkLabelSet}`)
         .data(repeat, keyFun);
 
     sankeyLinkLabelSet.enter()
@@ -1111,15 +1109,15 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
         .classed(c.cn.sankeyLinkLabelSet, true)
         .style('pointer-events', 'none');
 
-    var sankeyLinkLabel = sankeyLinkLabelSet.selectAll('.' + c.cn.sankeyLinkLabel)
-        .data(function(d) {
-            var getText = linkTextGetter(gd, d.trace);
+    const sankeyLinkLabel = sankeyLinkLabelSet.selectAll(`.${c.cn.sankeyLinkLabel}`)
+        .data((d) => {
+            const getText = linkTextGetter(gd, d.trace);
             if(!getText) return [];
-            var out = [];
-            linkModels(d).forEach(function(m) {
+            const out = [];
+            linkModels(d).forEach((m) => {
                 // pointNumber indexes the input arrays, so it is the one an
                 // arrayOk texttemplate has to be looked up with
-                var txt = getText(m.link, m.pointNumber);
+                const txt = getText(m.link, m.pointNumber);
                 if(!txt) return;
                 m.linkLabelText = txt;
                 out.push(m);
@@ -1134,9 +1132,10 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
 
     sankeyLinkLabel
         .attr('data-notex', 1)
-        .text(function(d) { return d.linkLabelText; })
+        .text((d) => d.linkLabelText)
+        // plain function, not an arrow: d3 sets `this` to the DOM node
         .each(function(d) {
-            var e = d3.select(this);
+            const e = d3.select(this);
             Drawing.font(e, d.link.trace.link.textfont);
             svgTextUtils.convertToTspans(e, gd);
             // cached for linkLabelTransform, which is re-applied on every drag
