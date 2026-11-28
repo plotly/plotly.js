@@ -8736,6 +8736,34 @@ describe('test tickmode calculator', function() {
                 _assert(xMajorConfig.tickvals.length + xMinorConfig.tickvals.length);
             }).then(done, done.fail);
         });
+
+        it('should auto-angle overlapping labels when tickvals are not sorted', function(done) {
+            function plot(tickvals) {
+                return Plotly.newPlot(gd, [{x: [0, 5], y: [0, 1]}], {
+                    width: 400,
+                    height: 400,
+                    xaxis: {
+                        range: [-0.5, 5.5],
+                        tickmode: 'array',
+                        tickvals: tickvals,
+                        ticktext: tickvals.map(function(v) { return 'long tick label ' + v; })
+                    }
+                });
+            }
+
+            plot([0, 1, 2, 3, 4, 5]).then(function() {
+                expect(gd._fullLayout.xaxis._tickAngles.xtick).toBeCloseTo(30, 3);
+
+                return plot([3, 0, 5, 1, 4, 2]);
+            }).then(function() {
+                var ax = gd._fullLayout.xaxis;
+                expect(ax._vals.map(function(d) { return d.x; })).toEqual([0, 1, 2, 3, 4, 5]);
+                expect(ax._vals.map(function(d) { return d.text; })).toEqual([0, 1, 2, 3, 4, 5].map(function(v) {
+                    return 'long tick label ' + v;
+                }));
+                expect(ax._tickAngles.xtick).toBeCloseTo(30, 3);
+            }).then(done, done.fail);
+        });
     });
 
     describe('sync', function() {

@@ -1527,6 +1527,10 @@ function arrayTicks(ax, majorOnly) {
         }
     }
 
+    // tickvals may come in any order, but label overlap checks
+    // compare neighboring ticks, so put them in axis order
+    ticksOut.sort(function(a, b) { return a.x - b.x; });
+
     ticksOut = filterRangeBreaks(ax, ticksOut);
 
     return ticksOut;
