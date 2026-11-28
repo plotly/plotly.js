@@ -1133,7 +1133,6 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
     sankeyLinkLabel
         .attr('data-notex', 1)
         .text((d) => d.linkLabelText)
-        // plain function, not an arrow: d3 sets `this` to the DOM node
         .each(function(d) {
             const e = d3.select(this);
             Drawing.font(e, d.link.trace.link.textfont);
