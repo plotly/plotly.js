@@ -52,7 +52,7 @@ function latestAuthorResponse(data, author) {
  *
  * A pull request waits on the author when a user with triage access or more submitted a review that requests changes or leaves comments, and neither an approval from a user with triage access or more nor a response from the author came after that review.
  * A response is a comment or a review from the author anywhere on the pull request. A reaction or a push does not count.
- * After `daysBeforeStale` days of waiting, adds the `stale` label and posts the warning message.
+ * After `daysBeforeStale` days of waiting, posts the warning message and adds the `stale` label.
  * After `daysBeforeClose` more days, posts the closing message and closes the pull request.
  * Removes the `stale` label when the author responds, a maintainer approves, or a maintainer submits a new review.
  * Skips bots and authors with triage access or more. Makes one GraphQL request for each open pull request.
@@ -127,9 +127,10 @@ export default async function closeStalePrs({
         if (!hasStaleLabel) {
             if (now - reviewTime < daysBeforeStale * DAY_MS) continue;
             const body = await loadMessage('pr-stale-warning', { days: daysBeforeClose });
-            await act(`#${pr.number}: add the ${STALE_LABEL} label and post the warning`, async () => {
-                await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: [STALE_LABEL] });
+            // Post the warning first. If the run stops between the two calls, the next run warns again instead of closing without a warning.
+            await act(`#${pr.number}: post the warning and add the ${STALE_LABEL} label`, async () => {
                 await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
+                await github.rest.issues.addLabels({ owner, repo, issue_number: pr.number, labels: [STALE_LABEL] });
             });
             continue;
         }
