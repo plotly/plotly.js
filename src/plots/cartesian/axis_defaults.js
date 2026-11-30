@@ -196,6 +196,9 @@ module.exports = function handleAxisDefaults(containerIn, containerOut, coerce, 
             handleItemDefaults: rangebreaksDefaults
         });
 
+        // reset the flag here, so that relinkPrivateKeys does not keep the value of the previous figure
+        containerOut._hasDayOfWeekBreaks = false;
+
         if(!containerOut.rangebreaks.length) {
             delete containerOut.rangebreaks;
         } else {

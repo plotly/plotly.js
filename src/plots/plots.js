@@ -306,6 +306,9 @@ plots.supplyDefaults = function(gd, opts) {
     // eg set `_requestRangeslider.x2 = true` for xaxis2
     newFullLayout._requestRangeslider = {};
 
+    // range updates for inside tick labels, set by Axes.draw for the axes of this figure only
+    newFullLayout._insideTickLabelsUpdaterange = undefined;
+
     // pull uids from old data to use as new defaults
     newFullLayout._traceUids = getTraceUids(oldFullData, newData);
 
@@ -335,7 +338,10 @@ plots.supplyDefaults = function(gd, opts) {
 
     if(oldFullData.length === newFullData.length) {
         for(i = 0; i < newFullData.length; i++) {
-            relinkPrivateKeys(newFullData[i], oldFullData[i]);
+            // private keys of another trace type do not apply to the new trace
+            if(newFullData[i].type === oldFullData[i].type) {
+                relinkPrivateKeys(newFullData[i], oldFullData[i]);
+            }
         }
     }
 

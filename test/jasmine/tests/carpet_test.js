@@ -844,4 +844,33 @@ describe('contourcarpet plotting & editing', function() {
         })
         .then(done, done.fail);
     });
+
+    [
+        {type: 'contour', withUids: false},
+        {type: 'contour', withUids: true},
+        {type: 'histogram2dcontour', withUids: false}
+    ].forEach(({type, withUids}) => {
+        it(`can replace a contourcarpet trace with a ${type} trace using react${withUids ? ', with distinct uids' : ''}`, async () => {
+            const carpet = {type: 'carpet', a: [0.1, 0.2], b: [1.56, 1.01], y: [4.8, 5.1], carpet: 'c1'};
+            const contourcarpet = {type: 'contourcarpet', z: [0.22, 0.42], carpet: 'c1'};
+            const contour = type === 'contour' ?
+                {type, z: [[1, 2, 3], [2, 3, 4], [3, 4, 5]]} :
+                {type, x: [1, 2, 2, 3, 3, 3], y: [1, 1, 2, 2, 3, 3]};
+            const layout = {width: 500, height: 400};
+            if(withUids) {
+                carpet.uid = 'carpet';
+                contourcarpet.uid = 'contourcarpet';
+                contour.uid = 'contour';
+            }
+
+            await Plotly.newPlot(gd, [carpet, contourcarpet], layout);
+            await Plotly.react(gd, [carpet, contour], layout);
+
+            const trace = gd._fullData[1];
+            expect(trace.type).toBe(type);
+            expect(trace._carpetTrace).toBeUndefined();
+            expect(trace._carpet).toBeUndefined();
+            expect(d3SelectAll('.contour').size()).toBe(1);
+        });
+    });
 });

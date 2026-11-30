@@ -22,6 +22,9 @@ module.exports = function crossTraceDefaults(fullData, fullLayout) {
                 // stash ref to color axis
                 cont._colorAx = fullLayout[cont.coloraxis];
             } else {
+                // remove the color axis that relinkPrivateKeys copied from the previous figure
+                delete cont._colorAx;
+
                 var cOpts = extractOpts(cont);
                 var isAuto = cOpts.auto;
 
