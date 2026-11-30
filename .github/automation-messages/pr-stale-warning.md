@@ -1,1 +1,1 @@
-This pull request has review comments with no reply. If there is no reply in {days} days, this pull request will be closed.
+This pull request has review comments with no reply. If there is no reply in {days} days, this pull request will be closed. A comment or a review from the author counts as a reply. A push or a reaction does not.

@@ -3,29 +3,19 @@ import { hasTriageAccess, loadMessage } from './automation-utils.mjs';
 const STALE_LABEL = 'stale';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// An approval leaves the next step with the maintainers, so only these review states wait on the author
+// Only these review states wait on the author. A later approval leaves the next step with the maintainers.
 const FEEDBACK_STATES = ['CHANGES_REQUESTED', 'COMMENTED'];
-
-const REACTIONS = 'reactions(last: 20) { nodes { createdAt user { login } } }';
+const APPROVED_STATE = 'APPROVED';
 
 const PR_ACTIVITY_QUERY = `
     query($owner: String!, $repo: String!, $number: Int!) {
         repository(owner: $owner, name: $repo) {
             pullRequest(number: $number) {
-                ${REACTIONS}
                 comments(last: 100) {
-                    nodes { createdAt author { login } ${REACTIONS} }
+                    nodes { createdAt author { login } }
                 }
                 reviews(last: 50) {
-                    nodes {
-                        state
-                        submittedAt
-                        author { login }
-                        ${REACTIONS}
-                        comments(last: 30) {
-                            nodes { ${REACTIONS} }
-                        }
-                    }
+                    nodes { state submittedAt author { login } }
                 }
                 timelineItems(itemTypes: [LABELED_EVENT], last: 50) {
                     nodes { ... on LabeledEvent { createdAt label { name } } }
@@ -37,41 +27,34 @@ const PR_ACTIVITY_QUERY = `
 
 const latest = (times) => Math.max(0, ...times);
 
-function reactionTimes(reactions, login) {
-    return reactions.nodes
-        .filter((reaction) => reaction.user?.login === login)
-        .map((reaction) => Date.parse(reaction.createdAt));
-}
-
 /**
- * Find the latest comment, review, or reaction from the author of a pull request.
+ * Find the latest comment or review from the author of a pull request.
+ *
+ * A reply in a review thread counts, because GitHub records the reply as a review.
  *
  * @param data - Pull request data from `PR_ACTIVITY_QUERY`
  * @param author - Login of the pull request author
  * @returns The time in milliseconds since the epoch, or 0 when the author did not respond
  */
 function latestAuthorResponse(data, author) {
-    const times = [...reactionTimes(data.reactions, author)];
-    for (const comment of data.comments.nodes) {
-        if (comment.author?.login === author) times.push(Date.parse(comment.createdAt));
-        times.push(...reactionTimes(comment.reactions, author));
-    }
-    for (const review of data.reviews.nodes) {
-        if (review.author?.login === author && review.submittedAt) times.push(Date.parse(review.submittedAt));
-        times.push(...reactionTimes(review.reactions, author));
-        for (const comment of review.comments.nodes) times.push(...reactionTimes(comment.reactions, author));
-    }
-    return latest(times);
+    return latest([
+        ...data.comments.nodes
+            .filter((comment) => comment.author?.login === author)
+            .map((comment) => Date.parse(comment.createdAt)),
+        ...data.reviews.nodes
+            .filter((review) => review.author?.login === author && review.submittedAt)
+            .map((review) => Date.parse(review.submittedAt))
+    ]);
 }
 
 /**
  * Mark and close pull requests that wait on the author after a maintainer review.
  *
- * A pull request waits on the author when a user with triage access or more submitted a review that requests changes or leaves comments, and the author did not respond after that review.
- * A response is a comment, a review, or a reaction from the author anywhere on the pull request.
+ * A pull request waits on the author when a user with triage access or more submitted a review that requests changes or leaves comments, and neither an approval from a user with triage access or more nor a response from the author came after that review.
+ * A response is a comment or a review from the author anywhere on the pull request. A reaction or a push does not count.
  * After `daysBeforeStale` days of waiting, adds the `stale` label and posts the warning message.
  * After `daysBeforeClose` more days, posts the closing message and closes the pull request.
- * Removes the `stale` label when the author responds or a maintainer submits a new review.
+ * Removes the `stale` label when the author responds, a maintainer approves, or a maintainer submits a new review.
  * Skips bots and authors with triage access or more. Makes one GraphQL request for each open pull request.
  *
  * @param github - Octokit client from `actions/github-script`
@@ -114,13 +97,17 @@ export default async function closeStalePrs({
         const data = repository.pullRequest;
 
         const reviewTimes = [];
+        const approvalTimes = [];
         for (const review of data.reviews.nodes) {
             const reviewer = review.author?.login;
-            if (!review.submittedAt || !FEEDBACK_STATES.includes(review.state) || reviewer === author) continue;
-            if (await isMaintainer(reviewer)) reviewTimes.push(Date.parse(review.submittedAt));
+            if (!review.submittedAt || reviewer === author) continue;
+            const isFeedback = FEEDBACK_STATES.includes(review.state);
+            if (!isFeedback && review.state !== APPROVED_STATE) continue;
+            if (!(await isMaintainer(reviewer))) continue;
+            (isFeedback ? reviewTimes : approvalTimes).push(Date.parse(review.submittedAt));
         }
         const reviewTime = latest(reviewTimes);
-        const waiting = reviewTime > latestAuthorResponse(data, author);
+        const waiting = reviewTime > latest(approvalTimes) && reviewTime > latestAuthorResponse(data, author);
 
         const hasStaleLabel = pr.labels.some((label) => label.name === STALE_LABEL);
         const staleTime = latest(

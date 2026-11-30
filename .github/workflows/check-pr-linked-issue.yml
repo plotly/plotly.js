@@ -1,6 +1,8 @@
 name: Check PR linked issue
 
 # WARNING: pull_request_target runs with a write token. Never check out or run code from the pull request in this workflow.
+# CAUTION: Set the ISSUE_CHECK_START_DATE repository variable (YYYY-MM-DD) under Settings > Secrets and variables > Actions > Variables.
+# The check skips pull requests opened before that date. If the variable is missing or not a date, the check logs a warning and checks every pull request.
 on:
   pull_request_target:
     types: [opened, reopened, edited]
@@ -29,7 +31,9 @@ jobs:
             .github/automation-messages
 
       - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        env:
+          ISSUE_CHECK_START_DATE: ${{ vars.ISSUE_CHECK_START_DATE }}
         with:
           script: |
             const { default: checkPrLinkedIssue } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/check-pr-linked-issue.mjs`);
-            await checkPrLinkedIssue({ github, context, core });
+            await checkPrLinkedIssue({ github, context, core, issueCheckStartDate: process.env.ISSUE_CHECK_START_DATE });

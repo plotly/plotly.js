@@ -39,7 +39,7 @@ export async function readTemplateLabels(dir) {
  *
  * Each issue template applies a label when a user opens an issue from it. An issue without one of those labels did not come from a template.
  * Reads the template labels from `.github/ISSUE_TEMPLATE/` in the checkout. If the templates apply no labels, logs a warning and leaves the issue open.
- * Skips bots and users with triage access or more.
+ * Skips an issue from a bot or from a user with triage access or more. Also skips an issue whose event a user with triage access or more triggered, for example by a transfer from another repository.
  *
  * @param github - Octokit client from `actions/github-script`
  * @param context - Workflow context from `actions/github-script`
@@ -56,6 +56,12 @@ export default async function checkIssueTemplate({ github, context, core }) {
     }
     if (await hasTriageAccess(github, owner, repo, author)) {
         core.info(`Skip: ${author} has triage access`);
+        return;
+    }
+    // A maintainer who transfers an issue from another repository triggers the event for an issue that the maintainer did not write
+    const sender = context.payload.sender?.login;
+    if (sender && sender !== author && (await hasTriageAccess(github, owner, repo, sender))) {
+        core.info(`Skip: ${sender} has triage access and triggered the event`);
         return;
     }
 
