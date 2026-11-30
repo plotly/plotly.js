@@ -81,7 +81,7 @@ export default async function checkIssueTemplate({ github, context, core }) {
     }
 
     core.info(`Close: issue has none of the template labels (${templateLabels.join(', ')})`);
-    const body = await loadMessage('issue-no-template');
+    const body = await loadMessage('issue-no-template', { user: author });
     await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
     await github.rest.issues.update({
         owner,

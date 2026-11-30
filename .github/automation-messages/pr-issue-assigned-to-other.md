@@ -1,3 +1,3 @@
-Thanks for the pull request. The linked issue #{issue} is assigned to other users, so this pull request was closed. Only an assignee can open a pull request for an assigned issue.
+@{user}, thanks for contributing to our project! To help us manage a large volume of automated PRs, we do require that you follow our guidelines in `CONTRIBUTING.md`.
 
-Pick another issue from the [unassigned `ready-for-pr` issues](https://github.com/plotly/plotly.js/issues?q=is%3Aopen+label%3Aready-for-pr+no%3Aassignee). Anyone can open a pull request for an unassigned issue.
+The linked issue is assigned to another user. We are only going to review pull requests from that user. If you have any feedback or suggestions, please comment in the issue directly.

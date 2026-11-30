@@ -1,1 +1,3 @@
-Thanks for the report. This issue does not use one of the issue templates, so it was closed. The templates ask for the details necessary to triage an issue. Open a new issue from a template: https://github.com/plotly/plotly.js/issues/new/choose
+@{user}, thank you for filing this! To help us stay on top of our backlog, we do require that you follow our issue template.
+
+Feel free to edit with the relevant information and reopen. We'll be able to reconsider your report at that point.

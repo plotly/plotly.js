@@ -91,13 +91,13 @@ export default async function checkPrLinkedIssue({ github, context, core, issueC
 
     let message;
     if (issues.length === 0) {
-        message = await loadMessage('pr-no-linked-issue');
+        message = await loadMessage('pr-no-linked-issue', { user: author });
     } else if (openIssues.length === 0) {
-        message = await loadMessage('pr-issue-closed', { issue: issues[0].number });
+        message = await loadMessage('pr-issue-closed', { user: author, issue: issues[0].number });
     } else if (readyIssues.length === 0) {
-        message = await loadMessage('pr-issue-not-ready', { issue: openIssues[0].number });
+        message = await loadMessage('pr-issue-not-ready', { user: author, issue: openIssues[0].number });
     } else if (!authorIssue) {
-        message = await loadMessage('pr-issue-assigned-to-other', { issue: readyIssues[0].number });
+        message = await loadMessage('pr-issue-assigned-to-other', { user: author, issue: readyIssues[0].number });
     } else {
         core.info(`Pass: issue #${authorIssue.number} is ready and open to ${author}`);
         return;

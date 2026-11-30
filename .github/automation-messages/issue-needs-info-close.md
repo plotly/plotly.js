@@ -1,1 +1,3 @@
-This issue was closed because the information that a maintainer asked for did not arrive in {days} days. To continue, add the information in a comment and ask a maintainer to reopen the issue.
+@{user}, this issue appears to be stale for {days} days, so we're going to close it for now.
+
+If you add the information in a comment, we'll be happy to reopen it and take another look.

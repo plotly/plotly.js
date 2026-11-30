@@ -1,1 +1,3 @@
-@{user}, you were removed from this issue because you opened no pull request for it in {days} days. Anyone can now open a pull request for this issue. If you still want to work on it, ask in the issue to be assigned again.
+@{user}, it's been {days} days without a pull request for this issue, so we've removed you as the assignee to let someone else pick it up. Anyone can now open a pull request for it.
+
+If you still intend to work on it, let us know and we'll happily assign it back to you.

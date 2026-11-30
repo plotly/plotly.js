@@ -90,7 +90,7 @@ export default async function closeStaleIssues({
 
         if (now - labelTime < daysBeforeClose * DAY_MS) continue;
 
-        const body = await loadMessage('issue-needs-info-close', { days: daysBeforeClose });
+        const body = await loadMessage('issue-needs-info-close', { user: author, days: daysBeforeClose });
         await act(`#${issue.number}: post the closing message and close`, async () => {
             await github.rest.issues.createComment({ owner, repo, issue_number: issue.number, body });
             await github.rest.issues.update({

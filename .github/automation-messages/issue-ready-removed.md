@@ -1,1 +1,3 @@
-Nobody opened a pull request for this issue in {days} days, so the `ready-for-pr` label was removed. The issue stays open. Pull requests for it will not be accepted until a maintainer adds the label again.
+It's been {days} days since anyone opened a pull request for this issue, so we've removed the `ready-for-pr` label to keep our backlog accurate.
+
+If you would like to work on it, leave a comment and a maintainer can add the label back.

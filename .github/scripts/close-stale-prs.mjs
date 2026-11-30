@@ -126,7 +126,7 @@ export default async function closeStalePrs({
 
         if (!hasStaleLabel) {
             if (now - reviewTime < daysBeforeStale * DAY_MS) continue;
-            const body = await loadMessage('pr-stale-warning', { days: daysBeforeClose });
+            const body = await loadMessage('pr-stale-warning', { user: author, days: daysBeforeClose });
             // Post the warning first. If the run stops between the two calls, the next run warns again instead of closing without a warning.
             await act(`#${pr.number}: post the warning and add the ${STALE_LABEL} label`, async () => {
                 await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
@@ -136,7 +136,7 @@ export default async function closeStalePrs({
         }
 
         if (now - staleTime < daysBeforeClose * DAY_MS) continue;
-        const body = await loadMessage('pr-stale-close');
+        const body = await loadMessage('pr-stale-close', { user: author });
         await act(`#${pr.number}: post the closing message and close`, async () => {
             await github.rest.issues.createComment({ owner, repo, issue_number: pr.number, body });
             await github.rest.pulls.update({ owner, repo, pull_number: pr.number, state: 'closed' });

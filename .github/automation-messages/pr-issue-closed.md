@@ -1,3 +1,3 @@
-Thanks for the pull request. The linked issue #{issue} is closed, so this pull request was closed. Pull requests are accepted only for open issues that a maintainer approved for work.
+The linked issue #{issue} has been closed. To help us manage a large volume of PRs, we are also closing this PR accordingly.
 
-If the problem still exists, open a new issue from a template.
+If the problem still exists, please open a new issue from a template.

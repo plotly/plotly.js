@@ -1,1 +1,1 @@
-This pull request has review comments with no reply. If there is no reply in {days} days, this pull request will be closed. A comment or a review from the author counts as a reply. A push or a reaction does not.
+@{user}, it's been a while since we've had any followup on this PR, so we want to check in if you are able to follow up? If not, we will be automatically closing this PR in the near future.
