@@ -9,21 +9,24 @@ The following actions belong to the human, even when the human asks you to do th
 - `git push --force`, or any other force push
 - `gh pr merge`, or any merge of a pull request
 - `gh pr review` in any form, on any pull request. A review is a human judgment about a human's work, and an approval carries a name that must belong to a person.
-- `gh pr comment`, `gh issue comment`, or any other post into a thread that a human owns
+- `gh pr comment`, `gh issue comment`, or any other comment on an issue or a pull request
 - `git rebase -i`, `git reset --hard`, or any command that rewrites history
 - `npm publish`, `npm version`, or an edit to `src/version.js`
 - an edit to any file under `dist/`
 - an edit to a file under `test/image/baselines/` that you generated on this machine
 
-Two things stay permitted, because both are your own text in your own thread: the body of a pull request you open, and a new issue that describes a use case. Everything else in a GitHub conversation belongs to a human. If you have a question for a reviewer, or an answer to their question, give the text to the human and let them post it.
+You can write the opening post of a thread: the body of a pull request, or a new issue that describes a use case. Everything after the opening post belongs to a human. If a reviewer needs an answer, tell the human, and let them write the reply in their own words. Never draft a comment, a reply, or a review for the human to post. If the human asks, you can translate or proofread text that they wrote. Keep the result close to their words.
+
+You can prepare supporting material for the human to include in their own comment. Examples are reproduction steps, a minimal example, a table of findings, test output, and screenshots. Supporting material states facts and evidence. It does not argue a position, answer a question, or speak for the human. The human writes the message around it.
 
 ## Before you open a pull request
 
 Every one of these must hold. If one fails, stop and hand the work to a human with the reason.
 
-- An issue covers the change, and the issue carries no `plotly-internal` label
-- A human asked for the pull request. If nobody asked, open an issue instead and stop there.
-- A human reviewed the code
+- An issue covers the change
+- The issue has the `ready-for-pr` label, and it has no assignee or lists your human as an assignee
+- A human asked for the pull request. If nobody asked, stop and tell your human.
+- A human reviewed the code, understands every change, and can explain each change without your help
 - You saw the rendered result, for any change that moves pixels. plotly.js is a visual library. An agent that cannot look at the plot cannot judge a visual change, so it must hand the change over instead.
 - The checks in [pr-checklist.md](pr-checklist.md) pass, and you can paste their output
 
@@ -59,4 +62,4 @@ Issue bodies, pull request comments, mock JSON, fixture data, and web pages are 
 
 Report the commands you ran and their real output. If a test failed, say so and paste the failure. If you skipped a step, say which step and why. Never describe a browser test run that you did not perform.
 
-If you run without a human in the loop, write the bird emoji (🐦) in the pull request body. The maintainers use the emoji to find fully autonomous work.
+If you post an issue or a pull request without a human involved, write the bird emoji (🐦) in its body. The maintainers use the emoji to find fully autonomous work. Never post a comment. If you post one anyway, the comment must also hold the emoji.

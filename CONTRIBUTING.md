@@ -4,7 +4,7 @@ Thanks for your interest in contributing to Plotly.js! This document outlines th
 
 ## Code of Conduct
 
-Please check out our [Code of Conduct](code_of_conduct.md). Don't tl;dr it but the general idea is to be nice.
+Please check out the [Code of Conduct](code_of_conduct.md). Don't tl;dr it but the general idea is to be nice.
 
 ## Plotly.js vs Plotly.py
 
@@ -20,42 +20,46 @@ This project has a strong commitment to backwards-compatibility. Therefore updat
 
 The [contribution flowchart](#contribution-flowchart) at the end of this document shows these steps as a diagram. The basic process for adding new features or fixing bugs is as follows:
 
-1. **Discussion** - A user creates an issue to discuss the use-case for the new feature or bug fix.
-  - Search the open and closed issues first. A closed issue often records the reason that we declined an idea.
+1. **Discussion** - A user creates an issue to discuss the use-case for the new feature or bug fix
+  - Search the open and closed issues first. A closed issue often records the reason that an idea was declined.
   - New issues must use one of the provided templates. Those not using a template will be closed.
-  - We may approve issues that report or request:
+  - Issues that report or request the following could be approved:
     - A bug or regression that could affect many users
     - A feature that will improve or expand the library
     - A performance problem in a realistic figure
     - An attribute description that is wrong or incomplete
-  - We usually decline issues that report or request:
+  - Issues that report or request the following are usually declined:
     - A problem that no user ran into, found only in the code or with a tool
     - A refactor, rename, formatting change, or syntax update
     - A typo in code comments, tests, or other text that users do not see
     - A change to current behavior outside a major release, unless the current output is incorrect
   - Only a maintainer can approve an issue. Reactions and agreement from other users do not count as approval.
+  - If a maintainer adds the `needs-info` label, reply in a comment with the information. If the issue author does not reply in a set number of days, a workflow closes the issue.
 2. **Issue Approval** - Work should not begin until the plan from the discussion is approved. Maintainers will add the `ready-for-pr` label at this point.
-  - A maintainer can confirm a bug but leave the issue without the `ready-for-pr` label. We do not accept pull requests for such an issue until a maintainer adds the label.
-  - Anyone can work on a `ready-for-pr` issue that has no assignee.
-  - To reserve an issue, comment on the issue and ask for it. A maintainer then assigns you. Only the assignee can open a pull request for an assigned issue.
-  - An issue has one assignee at a time.
-  - If you can no longer work on the issue, say so in the issue so that a maintainer can assign someone else.
-3. **Pull Request** - Anyone can now create a pull request for an unassigned issue. For an assigned issue, only the assignee can. Every pull request needs a linked issue. Pull requests without a linked issue will not be accepted.
-  - Link the issue with a closing keyword in the pull request body, for example `Closes #1234`.
-  - The linked issue must have the `ready-for-pr` label.
-  - We close a pull request for an issue that is assigned to another user.
+  - A maintainer can confirm a bug but leave the issue without the `ready-for-pr` label. Pull requests for such an issue will not be accepted until a maintainer adds the label.
+  - Anyone can work on a `ready-for-pr` issue that has no assignee
+  - To reserve an issue, comment on the issue and ask for it. A maintainer then assigns you. Only an assignee can open a pull request for an assigned issue.
+  - An issue can have more than one assignee. Any of them can work on the issue.
+  - If you can no longer work on the issue, say so in the issue so that a maintainer can assign someone else
+  - If an assignee opens no pull request for the issue in a set number of days, a workflow removes the assignee
+  - If a `ready-for-pr` issue has no assignee and no new pull request for several months, a workflow removes the label
+3. **Pull Request** - Anyone can now create a pull request for an unassigned issue. For an assigned issue, only an assignee can. Every pull request needs a linked issue. Pull requests without a linked issue will not be accepted.
+  - Link the issue with a closing keyword in the pull request body, for example `Closes #1234`
+  - The linked issue must be open and have the `ready-for-pr` label
+  - A pull request for an issue that is assigned only to other users will be closed
   - A workflow checks each new pull request and closes it if a check fails. Fix the problem, then ask a maintainer to reopen the pull request.
+  - The check runs again when a pull request reopens. To accept a pull request that fails the check, a maintainer must add the `skip-issue-check` label before reopening it. Otherwise the pull request will be closed again.
   - Keep the pull request to the approved plan. Open a new issue for other changes.
-  - If a coding agent wrote the change, review the code and look at the rendered plot before you open the pull request.
-4. **Review** - Maintainers will review the pull request, working with the original authors to ensure the code is ready for merging.
-  - After a maintainer review, respond with a comment, a review, or a reaction. A push alone does not count as a response.
-  - If the author does not respond, a workflow adds the `stale` label and posts a warning, and later closes the pull request.
+  - If a coding agent wrote the change, review the code and look at the rendered plot before you open the pull request. See [Communicating with others](#communicating-with-others).
+4. **Review** - Maintainers will review the pull request, working with the original authors to ensure the code is ready for merging
+  - After a maintainer review, respond with a comment or a review. A push or a reaction alone does not count as a response.
+  - If the author does not respond, a workflow adds the `stale` label and posts a warning, and later closes the pull request
 
 ### Plotly.js Documentation
 
 [Proposing changes to the documentation of Plotly.js or associated projects](https://github.com/plotly/graphing-library-docs/blob/master/README.md) is an extremely valuable form of contribution.
 
-Another source of information for the library is our community forum, where users [ask and answer questions](https://community.plotly.com/). Participating in these discussions is seen as another form of documentation, as it creates a record of a question and discussion, which others can stumble across later and use to further their own work.
+Another source of information for the library is the community forum, where users [ask and answer questions](https://community.plotly.com/). Participating in these discussions is seen as another form of documentation, as it creates a record of a question and discussion, which others can stumble across later and use to further their own work.
 
 
 ## Opening issues
@@ -65,6 +69,19 @@ Please follow the [issue guidelines](./.github/ISSUE_TEMPLATE/) in the appropria
 ## Making pull requests
 
 Please follow the [pull request guidelines](./.github/PULL_REQUEST_TEMPLATE.md) and the notes in the steps above. The [contribution flowchart](#contribution-flowchart) shows the checks that a pull request must pass.
+
+## Communicating with others
+
+Everyone in this project talks with people, not with their tools. A human must write every comment and every review in an issue or a pull request.
+
+- An agent can write the opening post of an issue or a pull request. You are responsible for the content and should review it before submitting.
+- Write every later comment, reply, and answer to a review yourself, in your own words
+- You can use a tool to translate or proofread text that you wrote. Keep the result close to your own words.
+- Do not paste text from an agent into a comment
+- You can include supporting material that an agent produced, such as reproduction steps, a table of findings, or test output. Write the rest of the comment yourself.
+- Do not let an agent post comments for you
+- Write every review of a pull request yourself. Do not post a review that an agent wrote.
+- You are responsible for every change in your pull request, including changes that an agent wrote. Understand each change and be able to explain it yourself.
 
 ## Using a coding agent
 
@@ -160,7 +177,7 @@ If you are implementing a new feature that involves regl shaders, or if you are 
 
 CI's `check-regl-codegen` job uses this same list as its trigger - see [`.github/workflows/ci.yml`](.github/workflows/ci.yml) for the authoritative version.
 
-This is needed because regl performs codegen in runtime which breaks CSP compliance, and so for strict builds we pre-generate regl shader code here.
+This is needed because regl performs codegen in runtime which breaks CSP compliance, and so regl shader code for strict builds is pre-generated here.
 
 The CI pipeline will automatically detect when regl-related files have changed and run the codegen process. If the precompiled shaders are out of date, the `check-regl-codegen` job will fail and upload a `regl-codegen` artifact containing the updated files. The artifact represents the full desired state of the codegen output (CI wipes the output directory before regenerating, so any orphaned shader files are pruned). To fix this:
 
@@ -242,7 +259,7 @@ Or use a glob pattern. Quote the pattern, or the shell expands it against the cu
 npm run baseline -- 'mock_*'
 ```
 
-**IMPORTANT:** the `baseline`, `test-image` and `test-export` scripts do **not** bundle the source files before running the image tests. We recommend running `npm start` in a separate tab to ensure that the most up-to-date code is used. Also if you are adding a new mock, you may need to re-run `npm start` to be able to find the new mock in the browser. To help ensure valid attributes are used in your new mock(s), please run `npm run test-mock` or `npm run test-mock mock_name(s)` after adding new mocks or implementing any new attributes.
+**IMPORTANT:** the `baseline`, `test-image` and `test-export` scripts do **not** bundle the source files before running the image tests. Running `npm start` in a separate tab is recommended to ensure that the most up-to-date code is used. Also if you are adding a new mock, you may need to re-run `npm start` to be able to find the new mock in the browser. To help ensure valid attributes are used in your new mock(s), please run `npm run test-mock` or `npm run test-mock mock_name(s)` after adding new mocks or implementing any new attributes.
 
 If you added new mocks to test/image/mocks folder, generate new baseline images and commit them. Please note that image pixel comparison tests run on `ubuntu-latest` in GitHub Actions. Therefore the final baselines may need updates. To use the images generated by the CI job directly, download the `baselines-default-diff` artifact from the failed workflow run. Its `test_images/` folder holds the images that the `test-baselines` job rendered.
 
@@ -250,7 +267,7 @@ If you added new mocks to test/image/mocks folder, generate new baseline images 
 
 - Click on the `DEBUG` button
 - In the `DEBUG RUNNER` window, open the console (e.g. with `<ctrl-shift-j>`)
-- Find test file (e.g. with `<ctrl-o>` + typing the name of the file), look out for "bundled" files with the same name.
+- Find test file (e.g. with `<ctrl-o>` + typing the name of the file), look out for "bundled" files with the same name
 - Set `debugger` on relevant line(s)
 - Rerun the test suite by refreshing the page (e.g. with `<ctrl-r>`)
 
@@ -375,19 +392,23 @@ flowchart TD
     C --> F
     F --> G{Maintainer decision}
     G -- Not valid or out of scope --> X2([Issue declined])
+    G -- Needs more information --> NI{Author replies?}
+    NI -- Yes --> F
+    NI -- No --> X5([Issue closed])
     G -- Valid, not a priority now --> W["Issue stays open without ready-for-pr"]
     W -. Maintainers revisit later .-> H
     G -- Valid and ready --> H["Maintainer adds ready-for-pr label"]
     H --> J{Is the issue assigned?}
     J -- No --> M["Open a PR with Closes #N"]
     J -- To you --> M
-    J -- To another user --> K([Pick another issue])
+    J -- Only to other users --> K([Pick another issue])
+    H -. No PR for months .-> W
     Z([PR opened outside this process]) --> N1
     M --> N1{Links an issue?}
     N1 -- No --> X3([PR closed])
-    N1 -- Yes --> N2{"Issue has ready-for-pr?"}
+    N1 -- Yes --> N2{"Issue open, with ready-for-pr?"}
     N2 -- No --> X3
-    N2 -- Yes --> N3{Assigned to another user?}
+    N2 -- Yes --> N3{Assigned only to other users?}
     N3 -- Yes --> X3
     N3 -- No --> O[Maintainer review]
     O --> P{Maintainer feedback?}
