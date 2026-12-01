@@ -38,7 +38,10 @@ describe('zoom box element', function() {
         .then(done);
     });
 
-    afterEach(destroyGraphDiv);
+    afterEach(function () {
+        gd._activeDragElement?._cancelDrag();
+        destroyGraphDiv();
+    });
 
     it('should be appended to the zoom layer', function() {
         var x0 = 100;
@@ -66,21 +69,79 @@ describe('zoom box element', function() {
             .toEqual(0);
     });
 
-    it('should be removed on touchcancel', function () {
-        const relayoutCallback = jasmine.createSpy('relayoutCallback');
-        gd.on('plotly_relayout', relayoutCallback);
+    it('should restore all preview ranges after it removes the zoom box', async function () {
+        await Plotly.react(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], interactionLayout('zoom'));
+        const events = watchDragEvents(gd);
+        const point = getNodeCoords(gd.querySelector('.nsewdrag'));
+        const x = point.x;
+        const y = point.y;
+        const overlayAtPreview = [];
+        gd.on('plotly_relayouting', () => overlayAtPreview.push(!!gd.querySelector('.zoombox')));
 
-        touchEvent('touchstart', 100, 200);
-        touchEvent('touchmove', 150, 250);
-        expect(d3SelectAll('.zoomlayer > .zoombox').size()).toEqual(1);
+        touchEvent('touchstart', x, y);
+        touchEvent('touchmove', x + 70, y + 65);
+        touchEvent('touchmove', x, y + 90);
+        touchEvent('touchcancel', x, y + 90);
 
-        touchEvent('touchcancel', 150, 250);
-        expect(d3SelectAll('.zoomlayer > .zoombox').size()).toEqual(0);
-        expect(d3SelectAll('.zoomlayer > .zoombox-corners').size()).toEqual(0);
+        expect(gd.querySelector('.zoombox-corners')).toBeNull();
         expect(gd._dragdata).toBeUndefined();
-        expect(relayoutCallback).not.toHaveBeenCalled();
+        expect(overlayAtPreview).toEqual([true, true, false]);
+        expect(events).toEqual([
+            ['plotly_relayouting', {
+                'xaxis.range[0]': 5, 'xaxis.range[1]': 6.75,
+                'yaxis.range[0]': 3.375, 'yaxis.range[1]': 5
+            }],
+            ['plotly_relayouting', {'yaxis.range[0]': 2.75, 'yaxis.range[1]': 5}],
+            ['plotly_relayouting', originalPreview]
+        ]);
+    });
+
+    it('should keep empty in-motion zoom previews', async function () {
+        const layout = interactionLayout('zoom');
+        layout.yaxis.scaleanchor = 'x';
+        await Plotly.react(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], layout);
+        const events = watchDragEvents(gd);
+
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 252, 252);
+        touchEvent('touchmove', 300, 300);
+        touchEvent('touchcancel', 300, 300);
+
+        expect(events).toEqual([
+            ['plotly_relayouting', {}],
+            ['plotly_relayouting', {
+                'xaxis.range[0]': 5, 'xaxis.range[1]': 6.25,
+                'yaxis.range[0]': 3.75, 'yaxis.range[1]': 5
+            }],
+            ['plotly_relayouting', originalPreview]
+        ]);
     });
 });
+
+const originalPreview = {
+    'xaxis.range[0]': 0, 'xaxis.range[1]': 10,
+    'yaxis.range[0]': 0, 'yaxis.range[1]': 10
+};
+
+function interactionLayout(dragmode) {
+    return {
+        dragmode,
+        xaxis: {range: [0, 10]},
+        yaxis: {range: [0, 10]},
+        width: 500,
+        height: 500,
+        margin: {l: 50, r: 50, t: 50, b: 50}
+    };
+}
+
+function watchDragEvents(gd) {
+    const events = [];
+    for (const name of ['plotly_relayouting', 'plotly_relayout', 'plotly_click', 'plotly_doubleclick',
+        'plotly_beforeplot', 'plotly_afterplot', 'plotly_redraw']) {
+        gd.on(name, update => events.push([name, update]));
+    }
+    return events;
+}
 
 describe('main plot pan', function() {
     var gd, modeBar, relayoutCallback;
@@ -89,7 +150,10 @@ describe('main plot pan', function() {
         gd = createGraphDiv();
     });
 
-    afterEach(destroyGraphDiv);
+    afterEach(function () {
+        gd._activeDragElement?._cancelDrag();
+        destroyGraphDiv();
+    });
 
     it('should respond to pan interactions', function(done) {
         var mock = require('../../image/mocks/10.json');
@@ -232,46 +296,249 @@ describe('main plot pan', function() {
         .then(done, done.fail);
     });
 
-    it('should discard the pan preview on touchcancel', function (done) {
-        const relayoutCallback = jasmine.createSpy('relayoutCallback');
+    it('should restore the point positions before it emits the final pan preview', async function () {
+        await Plotly.newPlot(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], interactionLayout('pan'));
+        const events = watchDragEvents(gd);
+        const point = gd.querySelectorAll('.scatterlayer .point')[1];
+        const initial = getNodeCoords(point);
+        const pointAtPreview = [];
+        gd.on('plotly_relayouting', () => pointAtPreview.push(getNodeCoords(point)));
 
-        // pixel offset of the point at (1, 1) from where the axes place it
-        function pointOffset() {
-            const svg = gd.querySelector('.main-svg').getBoundingClientRect();
-            const pt = gd.querySelectorAll('.scatterlayer .point')[1].getBoundingClientRect();
-            const xa = gd._fullLayout.xaxis;
-            const ya = gd._fullLayout.yaxis;
-            return [
-                pt.left + pt.width / 2 - svg.left - (xa._offset + xa.c2p(1)),
-                pt.top + pt.height / 2 - svg.top - (ya._offset + ya.c2p(1))
-            ];
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 300, 250);
+        touchEvent('touchmove', 350, 250);
+        expect(getNodeCoords(point).x).toBeCloseTo(initial.x + 100);
+        const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+        touchEvent('touchcancel', 350, 250);
+        await restored;
+
+        expect(gd._dragdata).toBeUndefined();
+        expect(gd.layout.xaxis.range).toEqual([0, 10]);
+        expect(gd._fullLayout.xaxis.range).toEqual([0, 10]);
+        expect(pointAtPreview).toEqual([
+            {x: initial.x + 50, y: initial.y},
+            {x: initial.x + 100, y: initial.y},
+            initial
+        ]);
+        expect(events).toEqual([
+            ['plotly_relayouting', {...originalPreview, 'xaxis.range[0]': -1.25, 'xaxis.range[1]': 8.75}],
+            ['plotly_relayouting', {...originalPreview, 'xaxis.range[0]': -2.5, 'xaxis.range[1]': 7.5}],
+            ['plotly_relayouting', originalPreview]
+        ]);
+    });
+
+    for (const constrain of ['domain', 'range']) {
+        it('should restore an axis-end drag with constrain ' + constrain, async function () {
+            const layout = interactionLayout('pan');
+            layout.yaxis.scaleanchor = 'x';
+            layout.yaxis.constrain = constrain;
+            if (constrain === 'domain') layout.xaxis.range = [0, 20];
+            await Plotly.newPlot(gd, [{x: [0, 5], y: [0, 5]}], layout);
+            const start = () => [gd.layout.xaxis, gd.layout.yaxis, gd._fullLayout.xaxis, gd._fullLayout.yaxis]
+                .map(ax => ax.range.slice());
+            const initial = start();
+            const beforeplot = jasmine.createSpy('beforeplot').and.returnValue(false);
+            gd.on('plotly_beforeplot', beforeplot);
+            const {x, y} = getNodeCoords(gd.querySelector('.edrag'));
+            touchEvent('touchstart', x, y);
+            touchEvent('touchmove', x + 40, y);
+            expect(start().slice(0, 2)).toEqual(initial.slice(0, 2));
+            expect(start().slice(2)).not.toEqual(initial.slice(2));
+            touchEvent('touchcancel', x + 40, y);
+            expect(start()).toEqual(initial);
+            expect(beforeplot).not.toHaveBeenCalled();
+        });
+    }
+
+    for (const [name, update] of Object.entries({
+        relayout: gd => Plotly.relayout(gd, {'xaxis.range': [1, 9]}),
+        react: gd => Plotly.react(gd, [{x: [2, 4, 8], y: [3, 5, 9], mode: 'markers'}], {
+            ...gd.layout, xaxis: {range: [1, 9]}
+        }),
+        resize: gd => {
+            gd.style.width = '560px';
+            return Plotly.Plots.resize(gd);
         }
+    })) {
+        it(`should match an application ${name} without a pan`, async function () {
+            const data = [{x: [2, 5, 8], y: [2, 5, 8], mode: 'markers'}];
+            const layout = interactionLayout('pan');
+            if (name === 'resize') {
+                delete layout.width;
+                delete layout.height;
+                gd.style.width = '500px';
+                gd.style.height = '500px';
+            }
+            const draw = () => Plotly.newPlot(gd, Lib.extendDeep([], data), Lib.extendDeep({}, layout));
+            const state = () => ({
+                ranges: [gd._fullLayout.xaxis.range, gd._fullLayout.yaxis.range],
+                points: Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point)),
+                width: gd._fullLayout.width
+            });
 
-        Plotly.newPlot(gd, [{ x: [0, 1, 2], y: [0, 1, 2] }], {
-            xaxis: { range: [0, 2] },
-            yaxis: { range: [0, 2] },
-            width: 500,
-            height: 500,
-            margin: { l: 50, r: 50, t: 50, b: 50 },
-            dragmode: 'pan'
-        })
-            .then(() => {
-                gd.on('plotly_relayout', relayoutCallback);
-                return drag.makeFns({ pos0: [250, 250], posN: [350, 250], touch: true }).start();
-            })
-            .then(() => {
-                expect(gd._fullLayout.xaxis.range[0]).toBeLessThan(0);
-                touchEvent('touchcancel', 350, 250);
-            })
-            .then(delay(100))
-            .then(() => {
-                expect(relayoutCallback).not.toHaveBeenCalled();
+            await draw();
+            await update(gd);
+            const control = state();
+            if (name === 'resize') gd.style.width = '500px';
+            await draw();
+            touchEvent('touchstart', 210, 210);
+            touchEvent('touchmove', 280, 250);
+            await update(gd);
+            const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+            touchEvent('touchcancel', 280, 250);
+            expect(await restored).toEqual(originalPreview);
+            expect(state()).toEqual(control);
+        });
+    }
+
+    it('should restore marker positions after a trace animation ends', async function () {
+        const plot = () => Plotly.newPlot(gd, [{x: [2, 5, 8], y: [3, 5, 7], mode: 'markers'}], interactionLayout('pan'));
+        const animate = () => Plotly.animate(gd, {data: [{y: [2, 4, 6]}]}, {
+            transition: {duration: 100}, frame: {duration: 100, redraw: false}
+        });
+        const points = () => Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point));
+
+        await plot();
+        await animate();
+        const control = points();
+
+        await plot();
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 315, 275);
+        const transitioning = new Promise(resolve => gd.once('plotly_transitioning', resolve));
+        const animation = animate();
+        await transitioning;
+        expect(gd._transitioningWithDuration).toBe(true);
+        const events = watchDragEvents(gd);
+        const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+        touchEvent('touchcancel', 315, 275);
+        expect(gd._dragging).toBe(false);
+        expect(events).toEqual([]);
+
+        await animation;
+        expect(await restored).toEqual(originalPreview);
+        expect(points()).toEqual(control);
+        expect(events).toEqual([['plotly_relayouting', originalPreview]]);
+    });
+
+    it('should commit the next pan after a legend drag and a pan were cancelled', async function () {
+        const layout = interactionLayout('pan');
+        layout.showlegend = true;
+        layout.legend = {x: 0.8, y: 0.8};
+        await Plotly.newPlot(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], layout, {edits: {legendPosition: true}});
+        const legend = gd.querySelector('g.legend');
+        const {x, y} = getNodeCoords(legend);
+        const transform = legend.getAttribute('transform');
+        const relayout = jasmine.createSpy('relayout');
+        gd.on('plotly_relayout', relayout);
+
+        touchEvent('touchstart', x, y, {element: legend});
+        touchEvent('touchmove', x + 30, y + 30, {element: legend});
+        expect(legend.getAttribute('transform')).not.toBe(transform);
+        touchEvent('touchcancel', x + 30, y + 30, {element: legend});
+        expect(gd._dragging).toBe(false);
+
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 300, 250);
+        touchEvent('touchcancel', 300, 250);
+        expect(relayout).not.toHaveBeenCalled();
+
+        const committed = new Promise(resolve => gd.once('plotly_relayout', resolve));
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 330, 210);
+        touchEvent('touchend', 330, 210);
+
+        expect(await committed).toEqual({
+            'xaxis.range[0]': -2, 'xaxis.range[1]': 8,
+            'yaxis.range[0]': -1, 'yaxis.range[1]': 9
+        });
+        expect(gd.layout.legend).toEqual({x: 0.8, y: 0.8});
+        expect(gd.layout.xaxis.range).toEqual([-2, 8]);
+        expect(gd.layout.yaxis.range).toEqual([-1, 9]);
+    });
+
+    for (const mode of ['pan', 'zoom']) {
+        it(`should release a ${mode} when react removes its subplot`, async function () {
+            const data = [
+                {x: [0, 5, 10], y: [0, 5, 10]},
+                {x: [0, 5, 10], y: [0, 5, 10], xaxis: 'x2', yaxis: 'y2'}
+            ];
+            const layout = interactionLayout(mode);
+            await Plotly.newPlot(gd, data, {
+                ...layout, grid: {rows: 1, columns: 2, pattern: 'independent'},
+                xaxis2: {range: [0, 10]}, yaxis2: {range: [0, 10]}
+            });
+            const events = watchDragEvents(gd);
+            const {x, y} = getNodeCoords(gd.querySelector('.x2y2 .nsewdrag'));
+            mouseEvent('mousedown', x, y);
+            mouseEvent('mousemove', x + 35, y + 35);
+            expect(gd._dragdata).toBeDefined();
+            let reactError;
+            await Plotly.react(gd, [data[0]], layout).catch(error => { reactError = error; });
+
+            expect(gd.querySelector('.x2y2 .nsewdrag')).toBeNull();
+            expect(gd.querySelector('.zoombox')).toBeNull();
+            expect(gd._dragging).toBe(false);
+            expect(gd._dragdata).toBeUndefined();
+            events.length = 0;
+            mouseEvent('mousemove', x + 40, y + 40);
+            mouseEvent('mouseup', x + 40, y + 40);
+            expect(events).toEqual([]);
+            expect(reactError).toBeUndefined();
+        });
+
+        for (const fixedrange of [false, true]) {
+            it(`should silently cancel an unmoved ${mode} with ${fixedrange ? 'fixed' : 'interactive'} axes`, async function () {
+                const layout = interactionLayout(mode);
+                layout.xaxis.fixedrange = fixedrange;
+                layout.yaxis.fixedrange = fixedrange;
+                await Plotly.newPlot(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], layout);
+                const events = watchDragEvents(gd);
+                touchEvent('touchstart', 250, 250);
+                expect(gd._dragging).toBe(true);
+                touchEvent('touchcancel', 250, 250);
+                expect(gd._dragging).toBe(false);
                 expect(gd._dragdata).toBeUndefined();
-                expect(gd.layout.xaxis.range).toBeCloseToArray([0, 2]);
-                expect(gd._fullLayout.xaxis.range).toBeCloseToArray([0, 2]);
-                expect(pointOffset()).toBeCloseToArray([0, 0], 1);
-            })
-            .then(done, done.fail);
+                expect(gd.querySelector('.zoombox')).toBeNull();
+                expect(events).toEqual([]);
+            });
+        }
+    }
+
+    for (const endEvent of ['touchcancel', 'touchend']) {
+        it(`should reset the pan transform on ${endEvent} after axes become fixed`, async function () {
+            const data = [{x: [1, 5, 9], y: [1, 5, 9], mode: 'markers'}];
+            await Plotly.newPlot(gd, data, interactionLayout('pan'));
+            const initial = getNodeCoords(gd.querySelector('.scatterlayer .point'));
+            touchEvent('touchstart', 250, 250);
+            touchEvent('touchmove', 350, 250);
+            expect(getNodeCoords(gd.querySelector('.scatterlayer .point')).x).toBeCloseTo(initial.x + 100);
+            await Plotly.relayout(gd, {'xaxis.fixedrange': true, 'yaxis.fixedrange': true});
+            touchEvent(endEvent, 350, 250);
+            expect(getNodeCoords(gd.querySelector('.scatterlayer .point'))).toEqual(initial);
+            expect(gd.layout.xaxis.range).toEqual([0, 10]);
+            expect(gd.layout.yaxis.range).toEqual([0, 10]);
+            expect(gd._dragging).toBe(false);
+        });
+    }
+
+    it('should report the restored preview for inside ticks with autorange', async function () {
+        await Plotly.newPlot(gd, [{x: [0, 5], y: [0, 5]}], {
+            dragmode: 'pan',
+            xaxis: {autorange: true, ticklabelposition: 'inside'},
+            yaxis: {autorange: true, ticklabelposition: 'inside'}
+        });
+        const preview = jasmine.createSpy('preview');
+        const committed = jasmine.createSpy('committed');
+        gd.on('plotly_relayouting', preview);
+        gd.on('plotly_relayout', committed);
+        const initial = gd._fullLayout.xaxis.range.slice();
+        touchEvent('touchstart', 200, 200);
+        touchEvent('touchmove', 250, 200);
+        touchEvent('touchcancel', 250, 200);
+        expect(preview.calls.count()).toBe(2);
+        expect(preview.calls.mostRecent().args[0]['xaxis.range[0]']).toBe(initial[0]);
+        expect(committed).not.toHaveBeenCalled();
     });
 
     it('should show/hide `cliponaxis: false` pts according to range', function(done) {
