@@ -84,7 +84,8 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
     // collected changes to be made to the plot by relayout at the end
     var updates;
     let panStart;
-    let touchPreview;
+    // keys of the ranges that a touch preview reported
+    let previewKeys;
     const previewSubplots = new Set();
     // scaling factors from css transform
     var scaleX;
@@ -188,7 +189,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
         dragOptions.cancelFn = undefined;
         panStart = undefined;
-        touchPreview = undefined;
+        previewKeys = undefined;
         if(selectingOrDrawing(dragModeNow)) {
             dragOptions.xaxes = xaxes;
             dragOptions.yaxes = yaxes;
@@ -214,22 +215,15 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 dragOptions.moveFn = undefined;
                 dragOptions.doneFn = undefined;
             } else {
-                if (e.changedTouches) {
-                    const ranges = {};
-                    for (const ax of Axes.list(gd, null, true)) {
-                        ranges[ax._name + '.range[0]'] = ax.range[0];
-                        ranges[ax._name + '.range[1]'] = ax.range[1];
-                    }
-                    touchPreview = {ranges, restored: undefined};
-                }
+                if (e.changedTouches) previewKeys = new Set();
                 if(dragModeNow === 'zoom') {
                     dragOptions.moveFn = zoomMove;
                     dragOptions.doneFn = zoomDone;
                     dragOptions.cancelFn = (_, removed) => {
                         removeZoombox(gd);
-                        const restored = touchPreview && touchPreview.restored;
-                        touchPreview = undefined;
-                        if (!removed && restored) gd.emit('plotly_relayouting', restored);
+                        const keys = previewKeys;
+                        previewKeys = undefined;
+                        if (!removed && keys?.size) afterTransition(() => emitFinalPreview(keys));
                     };
 
                     // zoomMove takes care of the threshold, but we need to
@@ -277,13 +271,27 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
     }
 
     function emitPreview() {
-        if (touchPreview) {
-            const restored = touchPreview.restored ||= {};
-            for (const key of Object.keys(updates)) {
-                if (key in touchPreview.ranges) restored[key] = touchPreview.ranges[key];
-            }
-        }
+        if (previewKeys) for (const key of Object.keys(updates)) previewKeys.add(key);
         gd.emit('plotly_relayouting', updates);
+    }
+
+    // report the displayed ranges of every axis that a preview reported
+    function emitFinalPreview(keys) {
+        const fullLayout = gd._fullLayout;
+        const payload = {};
+        for (const key of keys) {
+            const [name, end] = key.split('.range[');
+            if (fullLayout[name]) payload[key] = fullLayout[name].range[end[0]];
+        }
+        gd.emit('plotly_relayouting', payload);
+    }
+
+    function afterTransition(fn) {
+        const run = () => {
+            if (gd._fullLayout?._plots?.[plotinfo.id]) fn();
+        };
+        if (gd._transitioningWithDuration) gd.once('plotly_transitioned', run);
+        else run();
     }
 
     function clearAndResetSelect() {
@@ -295,7 +303,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
     function clickFn(numClicks, evt) {
         panStart = undefined;
-        touchPreview = undefined;
+        previewKeys = undefined;
         var gd = dragOptions.gd;
         if(gd._fullLayout._activeShapeIndex >= 0) {
             gd._fullLayout._deactivateShape(gd);
@@ -910,7 +918,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
     // dragTail - finish a drag event with a redraw
     function dragTail() {
         panStart = undefined;
-        touchPreview = undefined;
+        previewKeys = undefined;
         // put the subplot viewboxes back to default (Because we're going to)
         // be repositioning the data in the relayout. But DON'T call
         // ticksAndAnnotations again - it's unnecessary and would overwrite `updates`
@@ -929,46 +937,33 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
     function cancelPan(_, removed) {
         const snapshot = panStart;
-        const restored = touchPreview && touchPreview.restored;
+        const keys = previewKeys;
         panStart = undefined;
-        touchPreview = undefined;
-        if (removed || !snapshot || !restored) return;
+        previewKeys = undefined;
+        if (!removed && snapshot && keys?.size) afterTransition(() => restorePan(snapshot, keys));
+    }
 
-        if (gd._transitioningWithDuration) {
-            gd.once('plotly_transitioned', () => finishPanCancel(restored));
+    function restorePan(snapshot, keys) {
+        const fullLayout = gd._fullLayout;
+        // a transition rebuilds the axes from the layout, which the preview does not change
+        const rebuilt = snapshot.axes.some(({ax}) => fullLayout[ax._name] !== ax);
+        if (rebuilt) {
+            recomputeAxisLists();
         } else {
             for (const {ax, range, inputRange} of snapshot.axes) {
                 const useInput = inputRange && inputRange[0] === range[0] && inputRange[1] === range[1];
                 ax.range = useInput ? inputRange : range;
             }
-            ticksAndAnnotations();
-            finishPanCancel(restored, snapshot);
         }
-    }
-
-    function finishPanCancel(restored, snapshot) {
-        const fullLayout = gd._fullLayout;
-        if (!fullLayout?._plots?.[plotinfo.id]) return;
-        if (!snapshot) {
-            // The transition rebuilt the axes from the layout, which the preview did not change.
-            recomputeAxisLists();
-            ticksAndAnnotations();
-            for (const key of Object.keys(restored)) {
-                if (key in updates) restored[key] = updates[key];
-            }
-        }
-
+        ticksAndAnnotations();
         updateSubplots();
-        if (hasSVG && (!snapshot || snapshot.replayed)) {
-            // An application update can draw SVG points with preview ranges.
+        if (hasSVG && (rebuilt || snapshot.replayed)) {
+            // an update during the drag can draw SVG points with preview ranges
             Registry.subplotsRegistry.cartesian.plot(gd);
             Plots.style(gd);
         }
         fullLayout._replotting = false;
-        Lib.syncOrAsync([
-            Plots.previousPromises,
-            () => gd.emit('plotly_relayouting', restored)
-        ], gd);
+        Lib.syncOrAsync([Plots.previousPromises, () => emitFinalPreview(keys)], gd);
     }
 
     // updateSubplots - find all plot viewboxes that should be
