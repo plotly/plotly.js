@@ -116,12 +116,14 @@ dragElement.init = function init(options) {
     let moveEvent;
     let endEvent;
     let touchId;
+    let button;
 
     function onStart(e) {
         const active = gd._activeDragElement;
         if (active) {
-            if (gd.contains(active)) return;
-            active._cancelDrag();
+            const removed = !gd.contains(active);
+            if (!removed && !active._lostEnd(e)) return;
+            active._cancelDrag(removed);
         }
         // make dragging and dragged into properties of gd
         // so that others can look at and modify them
@@ -163,10 +165,12 @@ dragElement.init = function init(options) {
         }
 
         gd._activeDragElement = element;
-        element._cancelDrag = () => cancelDrag(true);
+        element._cancelDrag = (removed = true) => cancelDrag(removed);
+        element._lostEnd = lostEnd;
 
         const touch = e.changedTouches && e.changedTouches[0];
         touchId = touch && touch.identifier;
+        button = e.button;
         moveEvent = touch ? 'touchmove' : 'mousemove';
         endEvent = touch ? 'touchend' : 'mouseup';
         if (touch) document.addEventListener('touchcancel', onCancel);
@@ -178,6 +182,13 @@ dragElement.init = function init(options) {
         }
 
         return;
+    }
+
+    // A new press of the same mouse button, or a touch list without the owning contact,
+    // shows that the browser did not deliver the end of this drag.
+    function lostEnd(e) {
+        if (touchId == null) return !e.changedTouches && e.button === button;
+        return !!e.touches && !Array.from(e.touches).some(contact => contact.identifier === touchId);
     }
 
     function getContact(e) {
@@ -231,6 +242,7 @@ dragElement.init = function init(options) {
 
     function endDrag() {
         delete element._cancelDrag;
+        delete element._lostEnd;
         delete gd._activeDragElement;
         delete gd._dragdata;
 

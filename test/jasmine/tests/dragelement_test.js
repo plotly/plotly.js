@@ -309,10 +309,13 @@ describe('dragElement', function() {
         const done = jasmine.createSpy('done');
         dragElement.init({element: this.element, gd: this.gd, moveFn: move, cancelFn: cancel, doneFn: done});
         const event = (type, identifier, x) => touchEvent(type, this.x + x, this.y, {element: this.element, identifier});
+        const contact = (identifier, x) => new Touch({identifier, target: this.element, clientX: this.x + x, clientY: this.y});
 
         event('touchstart', 1, 0);
         event('touchmove', 1, 20);
-        event('touchstart', 2, 60);
+        touchEvent('touchstart', this.x + 60, this.y, {
+            element: this.element, identifier: 2, touches: [contact(1, 20), contact(2, 60)]
+        });
         event('touchmove', 2, 80);
         event('touchcancel', 2, 80);
         event('touchend', 2, 80);
@@ -338,6 +341,54 @@ describe('dragElement', function() {
         mouseEvent('mouseup', this.x, this.y);
         expect(done).toHaveBeenCalledTimes(1);
         expect(cancel).not.toHaveBeenCalled();
+    });
+
+    function recordDrag(test) {
+        const calls = [];
+        dragElement.init({
+            element: test.element,
+            gd: test.gd,
+            moveFn: (dx, dy) => calls.push(['move', dx, dy]),
+            doneFn: () => calls.push(['done']),
+            cancelFn: (dragged, removed) => calls.push(['cancel', dragged, removed])
+        });
+        return calls;
+    }
+
+    it('should replace a mouse drag whose mouseup was lost', function () {
+        const calls = recordDrag(this);
+        const opts = {element: this.element};
+        mouseEvent('mousedown', this.x, this.y, opts);
+        mouseEvent('mousemove', this.x + 20, this.y, opts);
+        mouseEvent('mousedown', this.x + 40, this.y, opts);
+        mouseEvent('mousemove', this.x + 70, this.y + 20, opts);
+        mouseEvent('mouseup', this.x + 70, this.y + 20, opts);
+        expect(calls).toEqual([['move', 20, 0], ['cancel', true, false], ['move', 30, 20], ['done']]);
+        expect(this.gd._dragging).toBe(false);
+    });
+
+    it('should keep a mouse drag when another mouse button is pressed', function () {
+        const calls = recordDrag(this);
+        const opts = {element: this.element};
+        mouseEvent('mousedown', this.x, this.y, opts);
+        mouseEvent('mousemove', this.x + 20, this.y, opts);
+        mouseEvent('mousedown', this.x + 40, this.y, {element: this.element, button: 2});
+        mouseEvent('mousemove', this.x + 70, this.y, opts);
+        mouseEvent('mouseup', this.x + 70, this.y, opts);
+        expect(calls).toEqual([['move', 20, 0], ['move', 70, 0], ['done']]);
+    });
+
+    it('should replace a touch drag whose touchend was lost', function () {
+        const calls = recordDrag(this);
+        const event = (type, identifier, x, y) => touchEvent(type, this.x + x, this.y + y, {element: this.element, identifier});
+        event('touchstart', 1, 0, 0);
+        event('touchmove', 1, 20, 0);
+        event('touchstart', 3, 40, 0);
+        event('touchmove', 1, 60, 0);
+        event('touchmove', 3, 70, 20);
+        event('touchend', 3, 70, 20);
+        expect(calls).toEqual([['move', 20, 0], ['cancel', true, false], ['move', 30, 20], ['done']]);
+        expect(this.gd._dragging).toBe(false);
     });
 
     it('should not count a cancelled touch as the first click of a double click', function () {
