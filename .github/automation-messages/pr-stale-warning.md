@@ -1,1 +1,3 @@
-@{user}, it's been a while since we've had any followup on this PR, so we want to check in if you are able to follow up? If not, we will be automatically closing this PR in the near future.
+@{user}, it's been a while since we've heard from you on this pull request, so we wanted to check in. Are you able to follow up on the review comments? If we don't hear from you in {days} days, we'll close this pull request automatically.
+
+To let us know you're still on it, reply with a comment or a review. A push or a reaction on its own doesn't count.

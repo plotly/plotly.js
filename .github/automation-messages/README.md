@@ -18,5 +18,5 @@ The workflows in `.github/workflows/` post these messages as comments. Each mess
 ## Placeholders
 
 - `{issue}`: the workflow replaces this with the number of the linked issue
-- `{user}`: the workflow replaces this with the login of the removed assignee
+- `{user}`: the workflow replaces this with the login of the user that the message addresses
 - `{days}`: the workflow replaces this with the number of days in the rule that the message describes

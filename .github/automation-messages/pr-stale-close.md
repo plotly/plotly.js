@@ -1,3 +1,3 @@
-@{user}, it's been a while since we've had any followup on this PR, so we're going to close it for now. If you find time to follow up on the comments, we'll be happy to reopen it.
+@{user}, it's been {days} days since the last review on this pull request and we haven't heard back, so we're going to close it for now. When you find time, reply to the review comments and ask a maintainer to reopen this pull request. We'll be happy to take another look.
 
 Thanks again for contributing!

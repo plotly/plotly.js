@@ -1,3 +1,3 @@
-@{user}, this issue appears to be stale for {days} days, so we're going to close it for now.
+@{user}, we asked for more information on this issue but haven't heard back in {days} days, so we're going to close it for now.
 
-If you add the information in a comment, we'll be happy to reopen it and take another look.
+When you have the information, add it in a comment and ask a maintainer to reopen this issue. We'll be happy to take another look.
