@@ -32,10 +32,7 @@ describe('dragElement', function() {
         this.y = clientRect.top + clientRect.height / 2;
     });
 
-    afterEach(function () {
-        this.gd._activeDragElement?._cancelDrag();
-        destroyGraphDiv();
-    });
+    afterEach(destroyGraphDiv);
 
     function countCoverSlip() {
         return d3SelectAll('.dragcover').size();
