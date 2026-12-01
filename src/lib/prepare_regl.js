@@ -8,6 +8,22 @@ var showNoWebGlMsg = require('./show_no_webgl_msg');
 // regl and all its bytes.
 var createRegl = require('@plotly/regl');
 
+// Trace modules register extensions that they can require after another trace creates the shared instance.
+const registeredExtensions = new Set();
+
+function registerExtensions(extensions) {
+    for(const extension of extensions) {
+        registeredExtensions.add(extension.toLowerCase());
+    }
+}
+
+function hasExtensions(regl, extensions) {
+    for(const extension of extensions) {
+        if(!regl.hasExtension(extension)) return false;
+    }
+    return true;
+}
+
 /**
  * Idempotent version of createRegl. Create regl instances
  * in the correct canvases with the correct attributes and
@@ -18,13 +34,18 @@ var createRegl = require('@plotly/regl');
  *
  * @return {boolean} true if all createRegl calls succeeded, false otherwise
  */
-module.exports = function prepareRegl(gd, extensions, reglPrecompiled) {
+function prepareRegl(gd, extensions, reglPrecompiled) {
     var fullLayout = gd._fullLayout;
+    const requiredExtensions = extensions || [];
+    const optionalExtensions = Array.from(registeredExtensions).filter(extension =>
+        requiredExtensions.every(requiredExtension => requiredExtension.toLowerCase() !== extension)
+    );
     var success = true;
 
     fullLayout._glcanvas.each(function(d) {
         if(d.regl) {
             d.regl.preloadCachedCode(reglPrecompiled);
+            if(!hasExtensions(d.regl, requiredExtensions)) success = false;
             return;
         }
         // only parcoords needs pick layer
@@ -38,7 +59,8 @@ module.exports = function prepareRegl(gd, extensions, reglPrecompiled) {
                     preserveDrawingBuffer: true
                 },
                 pixelRatio: gd._context.plotGlPixelRatio || global.devicePixelRatio,
-                extensions: extensions || [],
+                extensions: requiredExtensions,
+                optionalExtensions: optionalExtensions,
                 cachedCode: reglPrecompiled || {}
             });
         } catch(e) {
@@ -63,4 +85,7 @@ module.exports = function prepareRegl(gd, extensions, reglPrecompiled) {
         showNoWebGlMsg({container: fullLayout._glcontainer.node()});
     }
     return success;
-};
+}
+
+module.exports = prepareRegl;
+module.exports.registerExtensions = registerExtensions;

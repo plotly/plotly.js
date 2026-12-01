@@ -14,6 +14,8 @@ var SPLOM = 'splom';
 
 var reglPrecompiled = {};
 
+prepareRegl.registerExtensions(['ANGLE_instanced_arrays', 'OES_element_index_uint']);
+
 function plot(gd) {
     var fullLayout = gd._fullLayout;
     var _module = Registry.getModule(SPLOM);
