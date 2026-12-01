@@ -350,6 +350,32 @@ describe('main plot pan', function() {
         });
     }
 
+    it('should restore the pan when a plotly_beforeplot handler vetoes plots', async function () {
+        const layout = interactionLayout('pan');
+        layout.shapes = [{type: 'rect', x0: 2, x1: 4, y0: 2, y1: 4}];
+        await Plotly.newPlot(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], layout);
+        const state = () => ({
+            point: getNodeCoords(gd.querySelectorAll('.scatterlayer .point')[1]),
+            shape: gd.querySelector('.shapelayer path').getAttribute('d'),
+            ranges: [gd._fullLayout.xaxis.range.slice(), gd._fullLayout.yaxis.range.slice()]
+        });
+        const initial = state();
+        const beforeplot = jasmine.createSpy('beforeplot').and.returnValue(false);
+        gd.on('plotly_beforeplot', beforeplot);
+        const events = watchDragEvents(gd);
+
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 320, 280);
+        expect(state()).not.toEqual(initial);
+        const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+        touchEvent('touchcancel', 320, 280);
+
+        expect(await restored).toEqual(originalPreview);
+        expect(state()).toEqual(initial);
+        expect(beforeplot).not.toHaveBeenCalled();
+        expect(events.map(([name]) => name)).toEqual(['plotly_relayouting', 'plotly_relayouting']);
+    });
+
     for (const [name, update] of Object.entries({
         relayout: gd => Plotly.relayout(gd, {'xaxis.range': [1, 9]}),
         react: gd => Plotly.react(gd, [{x: [2, 4, 8], y: [3, 5, 9], mode: 'markers'}], {
