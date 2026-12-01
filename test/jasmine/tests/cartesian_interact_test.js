@@ -429,7 +429,11 @@ describe('main plot pan', function() {
             await update(gd);
             const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
             touchEvent('touchcancel', 280, 250);
-            expect(await restored).toEqual(originalPreview);
+            const [xRange, yRange] = control.ranges;
+            expect(await restored).toEqual({
+                'xaxis.range[0]': xRange[0], 'xaxis.range[1]': xRange[1],
+                'yaxis.range[0]': yRange[0], 'yaxis.range[1]': yRange[1]
+            });
             expect(state()).toEqual(control);
         });
     }
@@ -464,33 +468,68 @@ describe('main plot pan', function() {
         expect(events).toEqual([['plotly_relayouting', originalPreview]]);
     });
 
-    it('should keep the ranges of an axis animation that ends after the cancel', async function () {
+    for (const mode of ['pan', 'zoom']) {
+        for (const ended of [false, true]) {
+            it(`should report the animated ranges when a ${mode} is cancelled ${ended ? 'after' : 'during'} an axis animation`, async function () {
+                const plot = () => Plotly.newPlot(gd, [{x: [2, 5, 8], y: [3, 5, 7], mode: 'markers'}], interactionLayout(mode));
+                const animate = () => Plotly.animate(gd, {layout: {xaxis: {range: [2, 12]}}}, {
+                    transition: {duration: 100}, frame: {duration: 100, redraw: false}
+                });
+                const state = () => ({
+                    range: gd._fullLayout.xaxis.range.slice(),
+                    points: Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point))
+                });
+
+                await plot();
+                await animate();
+                const control = state();
+
+                await plot();
+                touchEvent('touchstart', 250, 250);
+                touchEvent('touchmove', 315, 275);
+                const transitioning = new Promise(resolve => gd.once('plotly_transitioning', resolve));
+                const animation = animate();
+                await (ended ? animation : transitioning);
+                const order = [];
+                gd.on('plotly_transitioned', () => order.push('transitioned'));
+                gd.on('plotly_relayouting', () => order.push('relayouting'));
+                const final = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+                touchEvent('touchcancel', 315, 275);
+                expect(gd.querySelector('.zoombox')).toBeNull();
+
+                await animation;
+                expect(await final).toEqual({...originalPreview, 'xaxis.range[0]': 2, 'xaxis.range[1]': 12});
+                expect(order).toEqual(ended ? ['relayouting'] : ['transitioned', 'relayouting']);
+                expect(state()).toEqual(control);
+                expect(gd.layout.xaxis.range).toEqual([2, 12]);
+            });
+        }
+    }
+
+    it('should emit no final preview when the pan moved only during a transition', async function () {
         const plot = () => Plotly.newPlot(gd, [{x: [2, 5, 8], y: [3, 5, 7], mode: 'markers'}], interactionLayout('pan'));
-        const animate = () => Plotly.animate(gd, {layout: {xaxis: {range: [2, 12]}}}, {
+        const animate = () => Plotly.animate(gd, {data: [{y: [2, 4, 6]}]}, {
             transition: {duration: 100}, frame: {duration: 100, redraw: false}
         });
-        const state = () => ({
-            range: gd._fullLayout.xaxis.range.slice(),
-            points: Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point))
-        });
+        const points = () => Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point));
 
         await plot();
         await animate();
-        const control = state();
+        const control = points();
 
         await plot();
+        const events = watchDragEvents(gd);
         touchEvent('touchstart', 250, 250);
-        touchEvent('touchmove', 315, 275);
         const transitioning = new Promise(resolve => gd.once('plotly_transitioning', resolve));
         const animation = animate();
         await transitioning;
-        const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+        touchEvent('touchmove', 315, 275);
         touchEvent('touchcancel', 315, 275);
+        expect(gd._dragging).toBe(false);
 
         await animation;
-        expect(await restored).toEqual({...originalPreview, 'xaxis.range[0]': 2, 'xaxis.range[1]': 12});
-        expect(state()).toEqual(control);
-        expect(gd.layout.xaxis.range).toEqual([2, 12]);
+        expect(events.filter(([name]) => name === 'plotly_relayouting')).toEqual([]);
+        expect(points()).toEqual(control);
     });
 
     it('should commit the next pan after a legend drag and a pan were cancelled', async function () {
