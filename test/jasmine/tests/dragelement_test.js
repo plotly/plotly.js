@@ -32,7 +32,10 @@ describe('dragElement', function() {
         this.y = clientRect.top + clientRect.height / 2;
     });
 
-    afterEach(destroyGraphDiv);
+    afterEach(function () {
+        this.gd._activeDragElement?._cancelDrag();
+        destroyGraphDiv();
+    });
 
     function countCoverSlip() {
         return d3SelectAll('.dragcover').size();
@@ -301,6 +304,43 @@ describe('dragElement', function() {
 
         touchEvent('touchend', this.x + 10, this.y + 10);
         expect(calls).toEqual(['cancelFn true']);
+    });
+
+    it('should track the initiating contact until that contact ends', function () {
+        const move = jasmine.createSpy('move');
+        const cancel = jasmine.createSpy('cancel');
+        const done = jasmine.createSpy('done');
+        dragElement.init({element: this.element, gd: this.gd, moveFn: move, cancelFn: cancel, doneFn: done});
+        const event = (type, identifier, x) => touchEvent(type, this.x + x, this.y, {element: this.element, identifier});
+
+        event('touchstart', 1, 0);
+        event('touchmove', 1, 20);
+        event('touchstart', 2, 60);
+        event('touchmove', 2, 80);
+        event('touchcancel', 2, 80);
+        event('touchend', 2, 80);
+        mouseEvent('mouseup', this.x, this.y);
+        expect(this.gd._dragging).toBe(true);
+        expect(move.calls.allArgs()).toEqual([[20, 0]]);
+        expect(cancel).not.toHaveBeenCalled();
+        expect(done).not.toHaveBeenCalled();
+
+        event('touchcancel', 1, 20);
+        expect(cancel.calls.allArgs()).toEqual([[true, false]]);
+        expect(this.gd._dragging).toBe(false);
+    });
+
+    it('should keep a mouse drag until mouseup when a touch is cancelled', function () {
+        const cancel = jasmine.createSpy('cancel');
+        const done = jasmine.createSpy('done');
+        dragElement.init({element: this.element, gd: this.gd, cancelFn: cancel, doneFn: done});
+        mouseEvent('mousedown', this.x, this.y);
+        mouseEvent('mousemove', this.x + 20, this.y);
+        touchEvent('touchcancel', this.x, this.y);
+        expect(this.gd._dragging).toBe(true);
+        mouseEvent('mouseup', this.x, this.y);
+        expect(done).toHaveBeenCalledTimes(1);
+        expect(cancel).not.toHaveBeenCalled();
     });
 
     it('should not count a cancelled touch as the first click of a double click', function () {
