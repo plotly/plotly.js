@@ -25,7 +25,7 @@ Every one of these must hold. If one fails, stop and hand the work to a human wi
 
 - An issue covers the change
 - The issue has the `ready-for-pr` label, and it has no assignee or lists your human as an assignee
-- A human asked for the pull request. If nobody asked, stop and tell your human.
+- You were explicitly asked to make a PR by a human. If opening the PR is your own decision or that of another agent, stop and ask your human whether this is appropriate.
 - A human reviewed the code, understands every change, and can explain each change without your help
 - You saw the rendered result, for any change that moves pixels. plotly.js is a visual library. An agent that cannot look at the plot cannot judge a visual change, so it must hand the change over instead.
 - The checks in [pr-checklist.md](pr-checklist.md) pass, and you can paste their output

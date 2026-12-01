@@ -44,7 +44,7 @@ The [contribution flowchart](#contribution-flowchart) at the end of this documen
   - If an assignee opens no pull request for the issue in a set number of days, a workflow removes the assignee
   - If a `ready-for-pr` issue has no assignee and no new pull request for several months, a workflow removes the label
 3. **Pull Request** - Anyone can now create a pull request for an unassigned issue. For an assigned issue, only an assignee can. Every pull request needs a linked issue. Pull requests without a linked issue will not be accepted.
-  - Link the issue with a closing keyword in the pull request body, for example `Closes #1234`
+  - Link the issue with a [closing keyword](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/using-keywords-in-issues-and-pull-requests) in the pull request body, for example `Closes #1234`
   - The linked issue must be open and have the `ready-for-pr` label
   - A pull request for an issue that is assigned only to other users will be closed
   - A workflow checks each new pull request and closes it if a check fails. Fix the problem, then ask a maintainer to reopen the pull request.
