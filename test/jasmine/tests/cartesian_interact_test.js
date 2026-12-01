@@ -421,6 +421,35 @@ describe('main plot pan', function() {
         expect(events).toEqual([['plotly_relayouting', originalPreview]]);
     });
 
+    it('should keep the ranges of an axis animation that ends after the cancel', async function () {
+        const plot = () => Plotly.newPlot(gd, [{x: [2, 5, 8], y: [3, 5, 7], mode: 'markers'}], interactionLayout('pan'));
+        const animate = () => Plotly.animate(gd, {layout: {xaxis: {range: [2, 12]}}}, {
+            transition: {duration: 100}, frame: {duration: 100, redraw: false}
+        });
+        const state = () => ({
+            range: gd._fullLayout.xaxis.range.slice(),
+            points: Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point))
+        });
+
+        await plot();
+        await animate();
+        const control = state();
+
+        await plot();
+        touchEvent('touchstart', 250, 250);
+        touchEvent('touchmove', 315, 275);
+        const transitioning = new Promise(resolve => gd.once('plotly_transitioning', resolve));
+        const animation = animate();
+        await transitioning;
+        const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+        touchEvent('touchcancel', 315, 275);
+
+        await animation;
+        expect(await restored).toEqual({...originalPreview, 'xaxis.range[0]': 2, 'xaxis.range[1]': 12});
+        expect(state()).toEqual(control);
+        expect(gd.layout.xaxis.range).toEqual([2, 12]);
+    });
+
     it('should commit the next pan after a legend drag and a pan were cancelled', async function () {
         const layout = interactionLayout('pan');
         layout.showlegend = true;
