@@ -17,8 +17,6 @@ var styleTextSelection = require('./edit_style').styleTextSelection;
 
 var reglPrecompiled = {};
 
-prepareRegl.registerExtensions(['ANGLE_instanced_arrays', 'OES_element_index_uint']);
-
 function getViewport(fullLayout, xaxis, yaxis, plotGlPixelRatio) {
     var gs = fullLayout._size;
     var width = fullLayout.width * plotGlPixelRatio;

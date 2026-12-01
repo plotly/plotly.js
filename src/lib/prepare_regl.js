@@ -8,14 +8,11 @@ var showNoWebGlMsg = require('./show_no_webgl_msg');
 // regl and all its bytes.
 var createRegl = require('@plotly/regl');
 
-// Trace modules register extensions that they can require after another trace creates the shared instance.
-const registeredExtensions = new Set();
-
-function registerExtensions(extensions) {
-    for(const extension of extensions) {
-        registeredExtensions.add(extension.toLowerCase());
-    }
-}
+// Request the extension union used by regl trace modules because any module can create the shared instance first.
+const knownReglExtensions = [
+    'ANGLE_instanced_arrays',
+    'OES_element_index_uint'
+];
 
 function hasExtensions(regl, extensions) {
     for(const extension of extensions) {
@@ -37,8 +34,8 @@ function hasExtensions(regl, extensions) {
 function prepareRegl(gd, extensions, reglPrecompiled) {
     var fullLayout = gd._fullLayout;
     const requiredExtensions = extensions || [];
-    const optionalExtensions = Array.from(registeredExtensions).filter(extension =>
-        requiredExtensions.every(requiredExtension => requiredExtension.toLowerCase() !== extension)
+    const optionalExtensions = knownReglExtensions.filter(extension =>
+        requiredExtensions.every(requiredExtension => requiredExtension.toLowerCase() !== extension.toLowerCase())
     );
     var success = true;
 
@@ -88,4 +85,3 @@ function prepareRegl(gd, extensions, reglPrecompiled) {
 }
 
 module.exports = prepareRegl;
-module.exports.registerExtensions = registerExtensions;
