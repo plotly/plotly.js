@@ -38,10 +38,7 @@ describe('zoom box element', function() {
         .then(done);
     });
 
-    afterEach(function () {
-        gd._activeDragElement?._cancelDrag();
-        destroyGraphDiv();
-    });
+    afterEach(destroyGraphDiv);
 
     it('should be appended to the zoom layer', function() {
         var x0 = 100;
@@ -150,10 +147,7 @@ describe('main plot pan', function() {
         gd = createGraphDiv();
     });
 
-    afterEach(function () {
-        gd._activeDragElement?._cancelDrag();
-        destroyGraphDiv();
-    });
+    afterEach(destroyGraphDiv);
 
     it('should respond to pan interactions', function(done) {
         var mock = require('../../image/mocks/10.json');
