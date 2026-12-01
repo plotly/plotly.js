@@ -69,6 +69,10 @@ dragElement.unhoverRaw = unhover.raw;
  *          Provide custom clamping function for small displacements.
  *          By default, clamping is done using `minDrag` to x and y displacements
  *          independently.
+ *      cancelFn (optional) function(dragged)
+ *          executed on touchcancel instead of doneFn and clickFn.
+ *          dragged is true if the touch moved more than minDrag.
+ *          Without cancelFn, touchcancel does not end the interaction.
  */
 dragElement.init = function init(options) {
     var gd = options.gd;
@@ -151,6 +155,7 @@ dragElement.init = function init(options) {
 
         document.addEventListener('mouseup', onDone);
         document.addEventListener('touchend', onDone);
+        if (options.cancelFn) document.addEventListener('touchcancel', onCancel);
 
         if(options.dragmode !== false) {
             e.preventDefault();
@@ -187,17 +192,22 @@ dragElement.init = function init(options) {
         return;
     }
 
-    function onDone(e) {
+    function onCancel(e) {
+        onDone(e, true);
+    }
+
+    function onDone(e, cancelled) {
         delete gd._dragdata;
 
         if(options.dragmode !== false) {
-            e.preventDefault();
+            if (!cancelled) e.preventDefault();
             document.removeEventListener('mousemove', onMove);
             document.removeEventListener('touchmove', onMove);
         }
 
         document.removeEventListener('mouseup', onDone);
         document.removeEventListener('touchend', onDone);
+        document.removeEventListener('touchcancel', onCancel);
 
         if(hasHover) {
             removeElement(dragCover);
@@ -211,6 +221,15 @@ dragElement.init = function init(options) {
             return;
         }
         gd._dragging = false;
+
+        if (cancelled) {
+            const dragged = gd._dragged;
+            gd._dragged = false;
+            // a cancelled touch must not start a double-click train
+            gd._mouseDownTime = 0;
+            options.cancelFn(dragged);
+            return;
+        }
 
         // don't count as a dblClick unless the mouseUp is also within
         // the dblclick delay

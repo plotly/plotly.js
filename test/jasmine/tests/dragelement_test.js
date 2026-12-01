@@ -276,6 +276,49 @@ describe('dragElement', function() {
 
         expect(moveCalls).toBe(0);
     });
+
+    it('should call cancelFn instead of doneFn on touchcancel after touchmove', function () {
+        const calls = [];
+        dragElement.init({
+            element: this.element,
+            gd: this.gd,
+            moveFn: () => {},
+            doneFn: () => calls.push('doneFn'),
+            clickFn: () => calls.push('clickFn'),
+            cancelFn: (dragged) => calls.push(`cancelFn ${dragged}`)
+        });
+
+        touchEvent('touchstart', this.x, this.y);
+        touchEvent('touchmove', this.x + 10, this.y + 10);
+        expect(this.gd._dragdata).toBeDefined();
+
+        touchEvent('touchcancel', this.x + 10, this.y + 10);
+        expect(calls).toEqual(['cancelFn true']);
+        expect(this.gd._dragdata).toBeUndefined();
+        expect(this.gd._dragging).toBe(false);
+        expect(this.gd._dragged).toBe(false);
+        expect(countCoverSlip()).toEqual(0);
+
+        touchEvent('touchend', this.x + 10, this.y + 10);
+        expect(calls).toEqual(['cancelFn true']);
+    });
+
+    it('should not count a cancelled touch as the first click of a double click', function () {
+        const calls = [];
+        dragElement.init({
+            element: this.element,
+            gd: this.gd,
+            clickFn: (numClicks) => calls.push(`clickFn ${numClicks}`),
+            cancelFn: (dragged) => calls.push(`cancelFn ${dragged}`)
+        });
+
+        touchEvent('touchstart', this.x, this.y);
+        touchEvent('touchcancel', this.x, this.y);
+        touchEvent('touchstart', this.x, this.y);
+        touchEvent('touchend', this.x, this.y);
+
+        expect(calls).toEqual(['cancelFn false', 'clickFn 1']);
+    });
 });
 
 describe('dragElement.getCursor', function() {
