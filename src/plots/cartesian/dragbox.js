@@ -950,8 +950,12 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         const fullLayout = gd._fullLayout;
         if (!fullLayout?._plots?.[plotinfo.id]) return;
         if (!snapshot) {
+            // The transition rebuilt the axes from the layout, which the preview did not change.
             recomputeAxisLists();
             ticksAndAnnotations();
+            for (const key of Object.keys(restored)) {
+                if (key in updates) restored[key] = updates[key];
+            }
         }
 
         updateSubplots();
