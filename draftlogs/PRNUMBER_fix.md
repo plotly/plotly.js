@@ -1,0 +1,1 @@
+- Fix cartesian pan and zoombox drags that the browser cancels with `touchcancel`, which left the plot translated away from its axes [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)], with thanks to @dominikvrbic for the contribution!

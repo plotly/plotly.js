@@ -183,6 +183,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         if(freeMode(dragModeNow)) dragOptions.minDrag = 1;
         else dragOptions.minDrag = undefined;
 
+        dragOptions.cancelFn = undefined;
         if(selectingOrDrawing(dragModeNow)) {
             dragOptions.xaxes = xaxes;
             dragOptions.yaxes = yaxes;
@@ -208,6 +209,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 if(dragModeNow === 'zoom') {
                     dragOptions.moveFn = zoomMove;
                     dragOptions.doneFn = zoomDone;
+                    dragOptions.cancelFn = () => removeZoombox(gd);
 
                     // zoomMove takes care of the threshold, but we need to
                     // minimize this so that constrained zoom boxes will flip
@@ -218,6 +220,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 } else if(dragModeNow === 'pan') {
                     dragOptions.moveFn = plotDrag;
                     dragOptions.doneFn = dragTail;
+                    dragOptions.cancelFn = cancelPan;
                 }
             }
         }
@@ -869,6 +872,25 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 Registry.call('_guiRelayout', gd, updates);
             }
         ], gd);
+    }
+
+    // cancelPan - drop the pan preview and redraw from gd.layout,
+    // which still holds the ranges from before the drag
+    function cancelPan(dragged) {
+        if (!dragged) return;
+
+        updateSubplots([0, 0, pw, ph]);
+
+        Lib.syncOrAsync(
+            [
+                Plots.previousPromises,
+                () => {
+                    gd._fullLayout._replotting = false;
+                    Registry.call('redraw', gd);
+                }
+            ],
+            gd
+        );
     }
 
     // updateSubplots - find all plot viewboxes that should be

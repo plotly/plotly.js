@@ -11,6 +11,7 @@ var constants = require('../../../src/plots/cartesian/constants');
 var createGraphDiv = require('../assets/create_graph_div');
 var destroyGraphDiv = require('../assets/destroy_graph_div');
 var mouseEvent = require('../assets/mouse_event');
+var touchEvent = require('../assets/touch_event');
 
 var selectButton = require('../assets/modebar_button');
 var drag = require('../assets/drag');
@@ -63,6 +64,21 @@ describe('zoom box element', function() {
             .toEqual(0);
         expect(d3SelectAll('.zoomlayer > .zoombox-corners').size())
             .toEqual(0);
+    });
+
+    it('should be removed on touchcancel', function () {
+        const relayoutCallback = jasmine.createSpy('relayoutCallback');
+        gd.on('plotly_relayout', relayoutCallback);
+
+        touchEvent('touchstart', 100, 200);
+        touchEvent('touchmove', 150, 250);
+        expect(d3SelectAll('.zoomlayer > .zoombox').size()).toEqual(1);
+
+        touchEvent('touchcancel', 150, 250);
+        expect(d3SelectAll('.zoomlayer > .zoombox').size()).toEqual(0);
+        expect(d3SelectAll('.zoomlayer > .zoombox-corners').size()).toEqual(0);
+        expect(gd._dragdata).toBeUndefined();
+        expect(relayoutCallback).not.toHaveBeenCalled();
     });
 });
 
@@ -214,6 +230,48 @@ describe('main plot pan', function() {
             expect(first['xaxis.range[1]'] - last['xaxis.range[1]']).toBeCloseTo(1, 0);
         })
         .then(done, done.fail);
+    });
+
+    it('should discard the pan preview on touchcancel', function (done) {
+        const relayoutCallback = jasmine.createSpy('relayoutCallback');
+
+        // pixel offset of the point at (1, 1) from where the axes place it
+        function pointOffset() {
+            const svg = gd.querySelector('.main-svg').getBoundingClientRect();
+            const pt = gd.querySelectorAll('.scatterlayer .point')[1].getBoundingClientRect();
+            const xa = gd._fullLayout.xaxis;
+            const ya = gd._fullLayout.yaxis;
+            return [
+                pt.left + pt.width / 2 - svg.left - (xa._offset + xa.c2p(1)),
+                pt.top + pt.height / 2 - svg.top - (ya._offset + ya.c2p(1))
+            ];
+        }
+
+        Plotly.newPlot(gd, [{ x: [0, 1, 2], y: [0, 1, 2] }], {
+            xaxis: { range: [0, 2] },
+            yaxis: { range: [0, 2] },
+            width: 500,
+            height: 500,
+            margin: { l: 50, r: 50, t: 50, b: 50 },
+            dragmode: 'pan'
+        })
+            .then(() => {
+                gd.on('plotly_relayout', relayoutCallback);
+                return drag.makeFns({ pos0: [250, 250], posN: [350, 250], touch: true }).start();
+            })
+            .then(() => {
+                expect(gd._fullLayout.xaxis.range[0]).toBeLessThan(0);
+                touchEvent('touchcancel', 350, 250);
+            })
+            .then(delay(100))
+            .then(() => {
+                expect(relayoutCallback).not.toHaveBeenCalled();
+                expect(gd._dragdata).toBeUndefined();
+                expect(gd.layout.xaxis.range).toBeCloseToArray([0, 2]);
+                expect(gd._fullLayout.xaxis.range).toBeCloseToArray([0, 2]);
+                expect(pointOffset()).toBeCloseToArray([0, 0], 1);
+            })
+            .then(done, done.fail);
     });
 
     it('should show/hide `cliponaxis: false` pts according to range', function(done) {
