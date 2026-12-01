@@ -532,6 +532,36 @@ describe('main plot pan', function() {
         expect(points()).toEqual(control);
     });
 
+    it('should start a new pan after the mouseup of a pan was lost', async function () {
+        const pan = async lost => {
+            await Plotly.newPlot(gd, [{x: [2, 5, 8], y: [3, 5, 7], mode: 'markers'}], interactionLayout('pan'));
+            const element = gd.querySelector('.nsewdrag');
+            const events = watchDragEvents(gd);
+            if (lost) {
+                mouseEvent('mousedown', 180, 250, {element});
+                mouseEvent('mousemove', 200, 250, {element});
+            }
+            const committed = new Promise(resolve => gd.once('plotly_relayout', resolve));
+            mouseEvent('mousedown', 260, 230, {element});
+            mouseEvent('mousemove', 290, 250, {element});
+            mouseEvent('mouseup', 290, 250, {element});
+            await committed;
+            return {
+                events,
+                ranges: [gd.layout.xaxis.range, gd.layout.yaxis.range],
+                points: Array.from(gd.querySelectorAll('.scatterlayer .point'), point => getNodeCoords(point))
+            };
+        };
+
+        const control = await pan(false);
+        const result = await pan(true);
+        expect(result.ranges).toEqual(control.ranges);
+        expect(result.points).toEqual(control.points);
+        expect(result.events.slice(0, 2).map(([name]) => name)).toEqual(['plotly_relayouting', 'plotly_relayouting']);
+        expect(result.events[1][1]).toEqual(originalPreview);
+        expect(result.events.slice(2)).toEqual(control.events);
+    });
+
     it('should commit the next pan after a legend drag and a pan were cancelled', async function () {
         const layout = interactionLayout('pan');
         layout.showlegend = true;

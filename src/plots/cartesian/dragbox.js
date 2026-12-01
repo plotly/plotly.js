@@ -84,7 +84,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
     // collected changes to be made to the plot by relayout at the end
     var updates;
     let panStart;
-    // keys of the ranges that a touch preview reported
+    // keys of the ranges that a preview reported
     let previewKeys;
     const previewSubplots = new Set();
     // scaling factors from css transform
@@ -215,7 +215,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 dragOptions.moveFn = undefined;
                 dragOptions.doneFn = undefined;
             } else {
-                if (e.changedTouches) previewKeys = new Set();
+                previewKeys = new Set();
                 if(dragModeNow === 'zoom') {
                     dragOptions.moveFn = zoomMove;
                     dragOptions.doneFn = zoomDone;
@@ -236,7 +236,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                     dragOptions.moveFn = plotDrag;
                     dragOptions.doneFn = dragTail;
                     dragOptions.cancelFn = cancelPan;
-                    if (e.changedTouches) snapshotPan();
+                    snapshotPan();
                 }
             }
         }
