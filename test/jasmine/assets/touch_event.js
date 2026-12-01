@@ -5,7 +5,7 @@ module.exports = function(type, x, y, opts) {
     var ev;
 
     var touchObj = new Touch({
-        identifier: Date.now(),
+        identifier: opts && opts.identifier !== undefined ? opts.identifier : 1,
         target: el,
         clientX: x,
         clientY: y,
