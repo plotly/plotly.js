@@ -391,6 +391,18 @@ describe('dragElement', function() {
         expect(this.gd._dragging).toBe(false);
     });
 
+    it('should replace a touch drag when a new contact reuses its identifier', function () {
+        const calls = recordDrag(this);
+        const event = (type, x, y) => touchEvent(type, this.x + x, this.y + y, {element: this.element, identifier: 0});
+        event('touchstart', 0, 0);
+        event('touchmove', 20, 0);
+        event('touchstart', 40, 0);
+        event('touchmove', 70, 20);
+        event('touchend', 70, 20);
+        expect(calls).toEqual([['move', 20, 0], ['cancel', true, false], ['move', 30, 20], ['done']]);
+        expect(this.gd._dragging).toBe(false);
+    });
+
     it('should not count a cancelled touch as the first click of a double click', function () {
         const calls = [];
         dragElement.init({

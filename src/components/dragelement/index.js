@@ -184,11 +184,14 @@ dragElement.init = function init(options) {
         return;
     }
 
-    // A new press of the same mouse button, or a touch list without the owning contact,
-    // shows that the browser did not deliver the end of this drag.
+    // A new press of the same mouse button, a touch list without the owning contact,
+    // or a new contact with the identifier of the owner shows that the browser did not
+    // deliver the end of this drag. A browser can reuse the identifier of an ended contact.
     function lostEnd(e) {
         if (touchId == null) return !e.changedTouches && e.button === button;
-        return !!e.touches && !Array.from(e.touches).some(contact => contact.identifier === touchId);
+        if (!e.touches) return false;
+        const hasOwner = contacts => Array.from(contacts).some(contact => contact.identifier === touchId);
+        return hasOwner(e.changedTouches) || !hasOwner(e.touches);
     }
 
     function getContact(e) {
