@@ -562,6 +562,33 @@ describe('main plot pan', function() {
         expect(result.events.slice(2)).toEqual(control.events);
     });
 
+    for (const target of ['legend', 'pan']) {
+        for (const input of ['touch', 'mouse']) {
+            it(`should release a ${input} ${target} drag when Plotly.purge runs`, async function () {
+                const layout = interactionLayout('pan');
+                layout.showlegend = true;
+                layout.legend = {x: 0.8, y: 0.8};
+                await Plotly.newPlot(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], layout, {edits: {legendPosition: true}});
+                const element = gd.querySelector(target === 'legend' ? 'g.legend' : '.nsewdrag');
+                const {x, y} = getNodeCoords(element);
+                const send = input === 'touch' ? touchEvent : mouseEvent;
+                const [start, move, end] = input === 'touch' ?
+                    ['touchstart', 'touchmove', 'touchend'] : ['mousedown', 'mousemove', 'mouseup'];
+
+                send(start, x, y, {element});
+                send(move, x + 30, y + 30, {element});
+                expect(gd._activeDragElement).toBe(element);
+                Plotly.purge(gd);
+
+                expect(gd._activeDragElement).toBeUndefined();
+                expect(document.querySelector('.dragcover')).toBeNull();
+                send(move, x + 60, y + 60, {element: document.body});
+                send(end, x + 60, y + 60, {element: document.body});
+                expect(gd._dragdata).toBeUndefined();
+            });
+        }
+    }
+
     it('should commit the next pan after a legend drag and a pan were cancelled', async function () {
         const layout = interactionLayout('pan');
         layout.showlegend = true;
