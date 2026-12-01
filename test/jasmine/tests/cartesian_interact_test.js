@@ -344,6 +344,29 @@ describe('main plot pan', function() {
         });
     }
 
+    for (const [dragger, dx, dy, axis] of [['ewdrag', 60, 0, 'xaxis'], ['nsdrag', 0, 60, 'yaxis']]) {
+        it(`should restore an axis pan on the ${dragger} dragger`, async function () {
+            await Plotly.newPlot(gd, [{x: [0, 5, 10], y: [0, 5, 10]}], interactionLayout('pan'));
+            const events = watchDragEvents(gd);
+            const point = gd.querySelectorAll('.scatterlayer .point')[1];
+            const initial = getNodeCoords(point);
+            const {x, y} = getNodeCoords(gd.querySelector('.' + dragger));
+
+            touchEvent('touchstart', x, y);
+            touchEvent('touchmove', x + dx, y + dy);
+            expect(getNodeCoords(point)).not.toEqual(initial);
+            const restored = new Promise(resolve => gd.once('plotly_relayouting', resolve));
+            touchEvent('touchcancel', x + dx, y + dy);
+
+            const original = {[axis + '.range[0]']: 0, [axis + '.range[1]']: 10};
+            expect(await restored).toEqual(original);
+            expect(getNodeCoords(point)).toEqual(initial);
+            expect(gd._fullLayout[axis].range).toEqual([0, 10]);
+            expect(events.length).toBe(2);
+            expect(events[1]).toEqual(['plotly_relayouting', original]);
+        });
+    }
+
     it('should restore the pan when a plotly_beforeplot handler vetoes plots', async function () {
         const layout = interactionLayout('pan');
         layout.shapes = [{type: 'rect', x0: 2, x1: 4, y0: 2, y1: 4}];
