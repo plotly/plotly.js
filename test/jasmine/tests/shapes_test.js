@@ -2170,3 +2170,46 @@ describe('Shape labels with pixel sizemode', () => {
             .then(done, done.fail);
     });
 });
+
+describe('Shape labels with texttemplate on a multicategory axis', () => {
+    let gd;
+    beforeEach(() => {
+        gd = createGraphDiv();
+    });
+    afterEach(destroyGraphDiv);
+
+    it('renders the template without adding categories', (done) => {
+        const data = [{
+            type: 'bar',
+            x: [
+                ['2023', '2023', '2024', '2024'],
+                ['H1', 'H2', 'H1', 'H2']
+            ],
+            y: [3, 5, 4, 6]
+        }];
+        const layout = {
+            shapes: [{
+                type: 'rect',
+                xref: 'x',
+                x0: 1.5,
+                x1: 3.5,
+                yref: 'paper',
+                y0: 0,
+                y1: 1,
+                label: { texttemplate: '2024' }
+            }]
+        };
+
+        Plotly.newPlot(gd, data, layout)
+            .then(() => {
+                expect(gd._fullLayout.xaxis._categories.length).toBe(4);
+                expect(d3SelectAll('.shape-label-text').text()).toBe('2024');
+
+                return Plotly.relayout(gd, 'shapes[0].label.texttemplate', '%{width}');
+            })
+            .then(() => {
+                expect(d3SelectAll('.shape-label-text').text()).toBe('2');
+            })
+            .then(done, done.fail);
+    });
+});
