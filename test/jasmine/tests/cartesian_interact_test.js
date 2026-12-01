@@ -581,13 +581,23 @@ describe('main plot pan', function() {
         it(`should reset the pan transform on ${endEvent} after axes become fixed`, async function () {
             const data = [{x: [1, 5, 9], y: [1, 5, 9], mode: 'markers'}];
             await Plotly.newPlot(gd, data, interactionLayout('pan'));
-            const initial = getNodeCoords(gd.querySelector('.scatterlayer .point'));
+            const matrix = selector => {
+                const transform = gd.querySelector(selector).transform.baseVal.consolidate();
+                const {a, b, c, d, e, f} = transform ? transform.matrix : {a: 1, b: 0, c: 0, d: 1, e: 0, f: 0};
+                return [a, b, c, d, e, f];
+            };
+            const view = () => ({
+                point: getNodeCoords(gd.querySelector('.scatterlayer .point')),
+                clip: matrix('.plotclip rect'),
+                plot: matrix('.overplot .xy')
+            });
+            const initial = view();
             touchEvent('touchstart', 250, 250);
             touchEvent('touchmove', 350, 250);
-            expect(getNodeCoords(gd.querySelector('.scatterlayer .point')).x).toBeCloseTo(initial.x + 100);
+            expect(view().point.x).toBeCloseTo(initial.point.x + 100);
             await Plotly.relayout(gd, {'xaxis.fixedrange': true, 'yaxis.fixedrange': true});
             touchEvent(endEvent, 350, 250);
-            expect(getNodeCoords(gd.querySelector('.scatterlayer .point'))).toEqual(initial);
+            expect(view()).toEqual(initial);
             expect(gd.layout.xaxis.range).toEqual([0, 10]);
             expect(gd.layout.yaxis.range).toEqual([0, 10]);
             expect(gd._dragging).toBe(false);
