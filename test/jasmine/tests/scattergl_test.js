@@ -202,6 +202,78 @@ describe('end-to-end scattergl tests', function() {
         .then(done, done.fail);
     });
 
+    function expectScatterRegionDrawn() {
+        const canvas = gd.querySelector('.gl-canvas-context');
+        const x = Math.floor(canvas.width * 0.6);
+        const width = canvas.width - x;
+        const pixels = readPixel(canvas, x, 0, width, canvas.height);
+        let sum = 0;
+
+        for(let i = 0; i < pixels.length; i++) {
+            sum += pixels[i];
+        }
+
+        expect(sum).toBeGreaterThan(0);
+    }
+
+    function parcoordsTrace() {
+        return {
+            type: 'parcoords',
+            domain: {x: [0, 0.4]},
+            dimensions: [
+                {values: [0, 1]},
+                {values: [1, 0]}
+            ]
+        };
+    }
+
+    function scatterglLineTrace(extra) {
+        return Object.assign({
+            type: 'scattergl',
+            mode: 'lines',
+            x: [0, 1],
+            y: [0, 1],
+            line: {color: 'red', width: 4}
+        }, extra);
+    }
+
+    const parcoordsScatterLayout = {
+        width: 400,
+        height: 300,
+        margin: {l: 0, r: 0, t: 0, b: 0},
+        xaxis: {domain: [0.6, 1], range: [0, 1]},
+        yaxis: {range: [0, 1]}
+    };
+
+    it('@gl should switch from parcoords to scattergl lines', function(done) {
+        Plotly.react(gd, [parcoordsTrace()], parcoordsScatterLayout)
+        .then(() => Plotly.react(gd, [scatterglLineTrace()], parcoordsScatterLayout))
+        .then(() => {
+            expect(gd._fullLayout._plots.xy._scene.line2d).toBeDefined();
+            expectScatterRegionDrawn();
+        })
+        .then(done, done.fail);
+    });
+
+    it('@gl should draw scattergl lines, fill and error bars after parcoords', function(done) {
+        Plotly.newPlot(gd, [
+            parcoordsTrace(),
+            scatterglLineTrace({
+                fill: 'tozeroy',
+                error_y: {value: 0.1}
+            })
+        ], parcoordsScatterLayout)
+        .then(() => {
+            const scene = gd._fullLayout._plots.xy._scene;
+
+            expect(scene.line2d).toBeDefined();
+            expect(scene.fill2d).toBeDefined();
+            expect(scene.error2d).toBeDefined();
+            expectScatterRegionDrawn();
+        })
+        .then(done, done.fail);
+    });
+
     it('@gl should be able to toggle trace with different modes', function(done) {
         Plotly.newPlot(gd, [{
             // a trace with all regl2d objects
