@@ -662,12 +662,12 @@ describe('Test colorscale:', function() {
                 zmin: -5,
                 zmax: 1000,
                 zauto: false,
-                colorbar: {type: 'log'}
+                colorscaletype: 'log'
             };
             gd = _supply(trace);
             calcColorscale(gd, trace, {vals: trace.z, containerStr: '', cLetter: 'z'});
 
-            expect(trace.colorbar.type).toBe('linear');
+            expect(trace.colorscaletype).toBe('linear');
             expect(trace._zmin).toBe(-5);
             expect(trace._zmax).toBe(1000);
         });
@@ -676,12 +676,12 @@ describe('Test colorscale:', function() {
             trace = {
                 type: 'heatmap',
                 z: [[-5, -10], [-100, -1]],
-                colorbar: {type: 'log'}
+                colorscaletype: 'log'
             };
             gd = _supply(trace);
             calcColorscale(gd, trace, {vals: trace.z, containerStr: '', cLetter: 'z'});
 
-            expect(trace.colorbar.type).toBe('linear');
+            expect(trace.colorscaletype).toBe('linear');
             expect(trace._zmin).toBe(-100);
             expect(trace._zmax).toBe(-1);
         });
@@ -690,13 +690,13 @@ describe('Test colorscale:', function() {
             trace = {
                 type: 'heatmap',
                 z: [[-5, 2, 100], [10, 100, 1000]],
-                colorbar: {type: 'log'}
+                colorscaletype: 'log'
             };
             gd = _supply(trace);
             calcColorscale(gd, trace, {vals: trace.z, containerStr: '', cLetter: 'z'});
 
             // stays log - there is positive data to scale from
-            expect(trace.colorbar.type).toBe('log');
+            expect(trace.colorscaletype).toBe('log');
             // -5 is masked out; the smallest positive value (2) becomes zmin
             expect(trace._zmin).toBe(2);
             expect(trace._zmax).toBe(1000);
@@ -1285,9 +1285,7 @@ describe('Test colorscale restyle calls:', function() {
                     [0, 'rgb(0, 0, 0)'],       // 0%
                     [1, 'rgb(100, 100, 100)']  // 100%
                 ],
-                colorbar: {
-                    type: 'log'
-                }
+                colorscaletype: 'log'
             };
             
             var colorFn = makeColorScaleFuncFromTrace(trace);
@@ -1310,9 +1308,7 @@ describe('Test colorscale restyle calls:', function() {
                     [0, 'rgb(0, 0, 0)'],
                     [1, 'rgb(255, 255, 255)']
                 ],
-                colorbar: {
-                    type: 'log'
-                }
+                colorscaletype: 'log'
             };
             
             var colorFn = makeColorScaleFuncFromTrace(trace);
@@ -1331,9 +1327,7 @@ describe('Test colorscale restyle calls:', function() {
                     [0, 'rgb(0, 0, 0)'],
                     [1, 'rgb(200, 100, 50)']
                 ],
-                colorbar: {
-                    type: 'log'
-                }
+                colorscaletype: 'log'
             };
 
             var colorFn = makeColorScaleFuncFromTrace(trace, {noNumericCheck: true, returnArray: true});

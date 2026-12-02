@@ -636,8 +636,8 @@ describe('Test colorbar:', function() {
                 z: [[1, 10, 100], [10,100,1000]],
                 cmin: 1,
                 cmax: 1000,
+                colorscaletype: 'log',
                 colorbar: {
-                    type: 'log',
                     tickmode: 'auto'
                 }
             }]);
@@ -666,8 +666,8 @@ describe('Test colorbar:', function() {
                 z: [[-5, 10, 100], [10, 100, 1000]],
                 zmin: -5,
                 zmax: 1000,
+                colorscaletype: 'log',
                 colorbar: {
-                    type: 'log',
                     tickmode: 'auto'
                 }
             }])
@@ -691,8 +691,8 @@ describe('Test colorbar:', function() {
             Plotly.newPlot(gd, [{
                 type: 'heatmap',
                 z: [[-5, 2, 100], [10, 100, 1000]],
+                colorscaletype: 'log',
                 colorbar: {
-                    type: 'log',
                     tickmode: 'auto'
                 }
             }])

@@ -821,14 +821,12 @@ describe('Plotly.validate', function () {
         expect(out).toBeUndefined();
     });
 
-    describe('colorbar type validation', function() {
-        it('should accept valid colorbar types', function() {
+    describe('colorscaletype validation', function() {
+        it('should accept valid colorscaletype', function() {
             var trace = {
                 type: 'heatmap',
                 z: [[1, 10], [100, 1000]],
-                colorbar: {
-                    type: 'log'
-                }
+                colorscaletype: 'log'
             };
 
             // validate returns an array of errors. An empty array means success.
@@ -836,18 +834,16 @@ describe('Plotly.validate', function () {
             expect(out).toBeUndefined();
         });
 
-        it('should reject invalid colorbar types', function() {
+        it('should reject invalid colorscaletype', function() {
             var trace = {
                 type: 'heatmap',
                 z: [[1, 2], [3, 4]],
-                colorbar: {
-                    type: 'exponential' // not in our enumerated list
-                }
+                colorscaletype: 'exponential' // not in our enumerated list
             };
 
             var out = Plotly.validate([trace]);
             expect(out.length).toEqual(1);
-            expect(out[0].msg).toEqual('In data trace 0, key colorbar.type is set to an invalid value (exponential)');
+            expect(out[0].msg).toEqual('In data trace 0, key colorscaletype is set to an invalid value (exponential)');
         });
     });
 });
