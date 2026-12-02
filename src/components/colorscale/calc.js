@@ -35,8 +35,8 @@ module.exports = function calc(gd, trace, opts) {
     var max = cOpts.max;
     var mid = cOpts.mid;
 
-    var colorbar = cOpts.colorbar;
-    var isLog = !!(colorbar && colorbar.type === 'log');
+    var scaleType = cOpts.colorscaletype || 'linear';
+    var isLog = scaleType === 'log';
 
     if(isLog) {
         // a log colorbar needs a strictly positive domain: an explicit
@@ -50,7 +50,7 @@ module.exports = function calc(gd, trace, opts) {
 
         if(hasExplicitNonPositive || !hasPositiveData) {
             isLog = false;
-            colorbar.type = 'linear';
+            if(cOpts.colorscaletype) cOpts._sync('colorscaletype', 'linear');
         }
     }
 
