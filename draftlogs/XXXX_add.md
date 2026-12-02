@@ -1,1 +1,0 @@
-- Add `cliponaxis` to `scattergl` traces, so markers on the edge of the plot area show in full [[#XXXX](https://github.com/plotly/plotly.js/pull/XXXX)], with thanks to @benjibunbun for the contribution!
