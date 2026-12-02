@@ -134,6 +134,7 @@ function makeColorBarData(gd) {
                     opts._traceIndex = trace.index;
                     opts._propPrefix = (contName ? contName + '.' : '') + 'colorbar.';
                     opts._meta = trace._meta;
+                    opts.type = cont.colorscaletype || 'linear';
                     calcOpts();
                     out.push(opts);
                 }
@@ -151,6 +152,7 @@ function makeColorBarData(gd) {
             opts._id = 'cb' + k;
             opts._propPrefix = k + '.colorbar.';
             opts._meta = fullLayout._meta;
+            opts.type = cont.colorscaletype || 'linear';
 
             cbOpt = {min: 'cmin', max: 'cmax'};
             if(colorAxOpts[0] !== 'heatmap') {
