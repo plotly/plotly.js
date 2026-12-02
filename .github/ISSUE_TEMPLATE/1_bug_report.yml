@@ -24,7 +24,7 @@ body:
   - type: textarea
     attributes:
       label: Impact
-      description: Describe how the bug affects you as a user. State what you tried to do and what the bug stops you from doing.
+      description: Describe how the bug affects you as a user. If you encountered this in your own project, state what you tried to do and what the bug stops you from doing. Or, state if you haven't encountered this during normal use of the library.
     validations:
       required: true
 

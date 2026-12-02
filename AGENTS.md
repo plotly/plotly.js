@@ -6,7 +6,7 @@ This guide is for coding agents. Human contributors must read [CONTRIBUTING.md](
 
 ## The short version
 
-1. Work from an issue. If no issue covers the change, open one and stop there. Open a PR only for an issue with the `ready-for-pr` label. The issue must have no assignee, or list your human as an assignee.
+1. Work from an issue. If no issue covers the change, open one and stop there. Open a PR only for an issue with the `ready-for-pr` label. The issue must have no assignee, or list your human's GitHub username as an assignee.
 2. A human reviews the code before it reaches a pull request. If you cannot see the rendered plot, do not open a pull request for a visual change.
 3. You can write the opening post of an issue or a pull request. A human writes every comment and reply after that post, so never post a comment. If you post any text without a human involved, put the bird emoji (🐦) in it.
 4. Backwards compatibility and API consistency come first. Reuse an existing attribute name or enum value before you invent one.
