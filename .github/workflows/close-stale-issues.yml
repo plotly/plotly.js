@@ -1,0 +1,74 @@
+name: Close stale issues
+
+# A `ready-for-pr` issue loses an assignee who opens no pull request, and later loses the label if nobody works on it.
+# A `needs-info` issue closes if its author does not reply in a comment.
+on:
+  schedule:
+    - cron: '45 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Log the actions and change no issue
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+env:
+  DAYS_BEFORE_UNASSIGN: 30
+  DAYS_BEFORE_UNREADY: 180
+  DAYS_BEFORE_NEEDS_INFO_CLOSE: 21
+
+jobs:
+  release-stale-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/automation-messages
+
+      - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        env:
+          # A scheduled run has no inputs, so it acts for real
+          DRY_RUN: ${{ inputs.dry-run || false }}
+        with:
+          script: |
+            const { default: releaseStaleIssues } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/release-stale-issues.mjs`);
+            await releaseStaleIssues({
+              github,
+              context,
+              core,
+              daysBeforeUnassign: Number(process.env.DAYS_BEFORE_UNASSIGN),
+              daysBeforeUnready: Number(process.env.DAYS_BEFORE_UNREADY),
+              dryRun: process.env.DRY_RUN === 'true'
+            });
+
+  close-needs-info-issues:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/automation-messages
+
+      - uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7
+        env:
+          # A scheduled run has no inputs, so it acts for real
+          DRY_RUN: ${{ inputs.dry-run || false }}
+        with:
+          script: |
+            const { default: closeStaleIssues } = await import(`${process.env.GITHUB_WORKSPACE}/.github/scripts/close-stale-issues.mjs`);
+            await closeStaleIssues({
+              github,
+              context,
+              core,
+              daysBeforeClose: Number(process.env.DAYS_BEFORE_NEEDS_INFO_CLOSE),
+              dryRun: process.env.DRY_RUN === 'true'
+            });
