@@ -1,1 +1,0 @@
-- Keep the editor over the next annotation after the plot redraws [[#PR_NUMBER](https://github.com/plotly/plotly.js/pull/PR_NUMBER)], with thanks to @pinelliazz for the contribution!
