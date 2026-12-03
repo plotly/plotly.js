@@ -41,6 +41,7 @@
     "map_predefined-styles1"
   ],
   "mathjax3": [
+    "legend_mathjax_fontsize",
     "legend_mathjax_title_and_items",
     "mathjax",
     "parcats_grid_subplots",
