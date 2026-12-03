@@ -2,7 +2,7 @@
 
 var FROM_BL = require('../../constants/alignment').FROM_BL;
 
-module.exports = function scaleZoom(ax, factor, centerFraction) {
+module.exports = function scaleZoom(ax, factor, centerFraction, updateInput = true) {
     if(centerFraction === undefined) {
         centerFraction = FROM_BL[ax.constraintoward || 'center'];
     }
@@ -10,9 +10,10 @@ module.exports = function scaleZoom(ax, factor, centerFraction) {
     var rangeLinear = [ax.r2l(ax.range[0]), ax.r2l(ax.range[1])];
     var center = rangeLinear[0] + (rangeLinear[1] - rangeLinear[0]) * centerFraction;
 
-    ax.range = ax._input.range = [
+    ax.range = [
         ax.l2r(center + (rangeLinear[0] - center) * factor),
         ax.l2r(center + (rangeLinear[1] - center) * factor)
     ];
+    if (updateInput) ax._input.range = ax.range;
     ax.setScale();
 };

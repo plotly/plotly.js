@@ -83,6 +83,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
     var hasScatterGl, hasSplom, hasSVG;
     // collected changes to be made to the plot by relayout at the end
     var updates;
+    let panStart;
+    // keys of the ranges that a preview reported
+    let previewKeys;
+    const previewSubplots = new Set();
     // scaling factors from css transform
     var scaleX;
     var scaleY;
@@ -183,6 +187,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         if(freeMode(dragModeNow)) dragOptions.minDrag = 1;
         else dragOptions.minDrag = undefined;
 
+        dragOptions.cancelFn = undefined;
+        panStart = undefined;
+        previewKeys = undefined;
         if(selectingOrDrawing(dragModeNow)) {
             dragOptions.xaxes = xaxes;
             dragOptions.yaxes = yaxes;
@@ -204,10 +211,20 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 clearAndResetSelect();
             }
 
-            if(!allFixedRanges) {
+            if (allFixedRanges || dragModeNow === false) {
+                dragOptions.moveFn = undefined;
+                dragOptions.doneFn = undefined;
+            } else {
+                previewKeys = new Set();
                 if(dragModeNow === 'zoom') {
                     dragOptions.moveFn = zoomMove;
                     dragOptions.doneFn = zoomDone;
+                    dragOptions.cancelFn = (_, removed) => {
+                        removeZoombox(gd);
+                        const keys = previewKeys;
+                        previewKeys = undefined;
+                        if (!removed && keys?.size) afterTransition(() => emitFinalPreview(keys));
+                    };
 
                     // zoomMove takes care of the threshold, but we need to
                     // minimize this so that constrained zoom boxes will flip
@@ -218,6 +235,8 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 } else if(dragModeNow === 'pan') {
                     dragOptions.moveFn = plotDrag;
                     dragOptions.doneFn = dragTail;
+                    dragOptions.cancelFn = cancelPan;
+                    snapshotPan();
                 }
             }
         }
@@ -225,17 +244,55 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         gd._fullLayout._redrag = function() {
             var dragDataNow = gd._dragdata;
 
-            if(dragDataNow && dragDataNow.element === dragger) {
-                var dragModeNow = gd._fullLayout.dragmode;
-
-                if(!selectingOrDrawing(dragModeNow)) {
-                    recomputeAxisLists();
-                    updateSubplots([0, 0, pw, ph]);
-                    dragOptions.moveFn(dragDataNow.dx, dragDataNow.dy);
-                }
+            const move = dragOptions.moveFn;
+            if (dragDataNow && dragDataNow.element === dragger && (move === plotDrag || move === zoomMove)) {
+                recomputeAxisLists();
+                scaleX = gd._fullLayout._invScaleX;
+                scaleY = gd._fullLayout._invScaleY;
+                if (panStart) snapshotPan(true);
+                updateSubplots();
+                updates = {};
+                if (!allFixedRanges) move(dragDataNow.dx, dragDataNow.dy);
             }
         };
     };
+
+    function snapshotPan(replaying) {
+        const axes = new Set([...xaxes, ...yaxes, ...links.xaxes, ...links.yaxes,
+            ...matches.xaxes, ...matches.yaxes]);
+        panStart = {
+            replayed: replaying,
+            axes: Array.from(axes, ax => ({
+                ax,
+                range: (replaying && ax._r ? ax._r : ax.range).slice(),
+                inputRange: ax.range === ax._input.range ? ax._input.range : undefined
+            }))
+        };
+    }
+
+    function emitPreview() {
+        if (previewKeys) for (const key of Object.keys(updates)) previewKeys.add(key);
+        gd.emit('plotly_relayouting', updates);
+    }
+
+    // report the displayed ranges of every axis that a preview reported
+    function emitFinalPreview(keys) {
+        const fullLayout = gd._fullLayout;
+        const payload = {};
+        for (const key of keys) {
+            const [name, end] = key.split('.range[');
+            if (fullLayout[name]) payload[key] = fullLayout[name].range[end[0]];
+        }
+        gd.emit('plotly_relayouting', payload);
+    }
+
+    function afterTransition(fn) {
+        const run = () => {
+            if (gd._fullLayout?._plots?.[plotinfo.id]) fn();
+        };
+        if (gd._transitioningWithDuration) gd.once('plotly_transitioned', run);
+        else run();
+    }
 
     function clearAndResetSelect() {
         // clear selection polygon cache (if any)
@@ -245,6 +302,8 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
     }
 
     function clickFn(numClicks, evt) {
+        panStart = undefined;
+        previewKeys = undefined;
         var gd = dragOptions.gd;
         if(gd._fullLayout._activeShapeIndex >= 0) {
             gd._fullLayout._deactivateShape(gd);
@@ -426,7 +485,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
         updateZoombox(zb, corners, box, path0, dimmed, lum);
         computeZoomUpdates();
-        gd.emit('plotly_relayouting', updates);
+        emitPreview();
         dimmed = true;
     }
 
@@ -558,7 +617,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         dx = dx * scaleX;
         dy = dy * scaleY;
         // If a transition is in progress, then disable any behavior:
-        if(gd._transitioningWithDuration) {
+        if (gd._transitioningWithDuration || allFixedRanges) {
             return;
         }
 
@@ -591,9 +650,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 dragAxList(yaxes, dy);
                 updateMatchedAxRange('y');
             }
-            updateSubplots([spDx, spDy, pw, ph]);
+            updateSubplots([spDx, spDy, pw, ph], true);
             ticksAndAnnotations();
-            gd.emit('plotly_relayouting', updates);
+            emitPreview();
             return;
         }
 
@@ -616,7 +675,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
                 // if l2r comes back false or undefined, it means we've dragged off
                 // the end of valid ranges - so stop.
-                if(newEnd !== false && newEnd !== undefined) axi.range[end] = newEnd;
+                if (newEnd !== false && newEnd !== undefined) {
+                    if (axi.range === axi._input.range) axi.range = axi.range.slice();
+                    axi.range[end] = newEnd;
+                }
             }
             return movedAx._length * (movedAx._rl[end] - newLinearizedEnd) /
                 (movedAx._rl[end] - movedAx._rl[otherEnd]);
@@ -655,7 +717,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 // scale the other axis the same about its middle
                 for(i = 0; i < xaxes.length; i++) {
                     xaxes[i].range = xaxes[i]._r.slice();
-                    scaleZoom(xaxes[i], 1 - dy / ph);
+                    scaleZoom(xaxes[i], 1 - dy / ph, undefined, false);
                 }
                 dx = dy * pw / ph;
                 xStart = dx / 2;
@@ -663,7 +725,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
             if(matches.isSubplotConstrained || (!yActive && xActive.length === 1)) {
                 for(i = 0; i < yaxes.length; i++) {
                     yaxes[i].range = yaxes[i]._r.slice();
-                    scaleZoom(yaxes[i], 1 - dx / pw);
+                    scaleZoom(yaxes[i], 1 - dx / pw, undefined, false);
                 }
                 dy = dx * ph / pw;
                 yStart = dy / 2;
@@ -687,9 +749,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 xSize = ySize * pw / ph;
             }
         }
-        updateSubplots([xStart, yStart, xSize, ySize]);
+        updateSubplots([xStart, yStart, xSize, ySize], true);
         ticksAndAnnotations();
-        gd.emit('plotly_relayouting', updates);
+        emitPreview();
     }
 
     function updateMatchedAxRange(axLetter, out) {
@@ -855,10 +917,12 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
     // dragTail - finish a drag event with a redraw
     function dragTail() {
+        panStart = undefined;
+        previewKeys = undefined;
         // put the subplot viewboxes back to default (Because we're going to)
         // be repositioning the data in the relayout. But DON'T call
         // ticksAndAnnotations again - it's unnecessary and would overwrite `updates`
-        updateSubplots([0, 0, pw, ph]);
+        updateSubplots();
 
         // since we may have been redrawing some things during the drag, we may have
         // accumulated MathJax promises - wait for them before we relayout.
@@ -871,11 +935,43 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         ], gd);
     }
 
+    function cancelPan(_, removed) {
+        const snapshot = panStart;
+        const keys = previewKeys;
+        panStart = undefined;
+        previewKeys = undefined;
+        if (!removed && snapshot && keys?.size) afterTransition(() => restorePan(snapshot, keys));
+    }
+
+    function restorePan(snapshot, keys) {
+        const fullLayout = gd._fullLayout;
+        // a transition rebuilds the axes from the layout, which the preview does not change
+        const rebuilt = snapshot.axes.some(({ax}) => fullLayout[ax._name] !== ax);
+        if (rebuilt) {
+            recomputeAxisLists();
+        } else {
+            for (const {ax, range, inputRange} of snapshot.axes) {
+                const useInput = inputRange && inputRange[0] === range[0] && inputRange[1] === range[1];
+                ax.range = useInput ? inputRange : range;
+            }
+        }
+        ticksAndAnnotations();
+        updateSubplots();
+        if (hasSVG && (rebuilt || snapshot.replayed)) {
+            // an update during the drag can draw SVG points with preview ranges
+            Registry.subplotsRegistry.cartesian.plot(gd);
+            Plots.style(gd);
+        }
+        fullLayout._replotting = false;
+        Lib.syncOrAsync([Plots.previousPromises, () => emitFinalPreview(keys)], gd);
+    }
+
     // updateSubplots - find all plot viewboxes that should be
     // affected by this drag, and update them. look for all plots
     // sharing an affected axis (including the one being dragged),
     // includes also scattergl and splom logic.
-    function updateSubplots(viewBox) {
+    function updateSubplots(viewBox, previewPan) {
+        const reset = !viewBox;
         var fullLayout = gd._fullLayout;
         var plotinfos = fullLayout._plots;
         var subplots = fullLayout._subplots.cartesian;
@@ -909,13 +1005,15 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         }
 
         if(hasSVG) {
-            var xScaleFactor = viewBox[2] / xa0._length;
-            var yScaleFactor = viewBox[3] / ya0._length;
+            const xScaleFactor = reset ? 1 : viewBox[2] / xa0._length;
+            const yScaleFactor = reset ? 1 : viewBox[3] / ya0._length;
 
             for(i = 0; i < subplots.length; i++) {
                 sp = plotinfos[subplots[i]];
                 xa = sp.xaxis;
                 ya = sp.yaxis;
+
+                if (reset && !previewSubplots.has(sp.id)) continue;
 
                 var editX2 = (editX || matches.isSubplotConstrained) && !xa.fixedrange && xaHash[xa._id];
                 var editY2 = (editY || matches.isSubplotConstrained) && !ya.fixedrange && yaHash[ya._id];
@@ -923,7 +1021,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 var xScaleFactor2, yScaleFactor2;
                 var clipDx, clipDy;
 
-                if(editX2) {
+                if (reset) {
+                    xScaleFactor2 = 1;
+                    clipDx = 0;
+                } else if(editX2) {
                     xScaleFactor2 = xScaleFactor;
                     clipDx = ew || matches.isSubplotConstrained ? viewBox[0] : getShift(xa, xScaleFactor2);
                 } else if(matches.xaHash[xa._id]) {
@@ -936,7 +1037,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                         getShift(xa, xScaleFactor2, {n: 'top', s: 'bottom'}[yActive]);
                 } else {
                     xScaleFactor2 = getLinkedScaleFactor(xa, xScaleFactor, yScaleFactor);
-                    clipDx = scaleAndGetShift(xa, xScaleFactor2);
+                    clipDx = scaleAndGetShift(xa, xScaleFactor2, !previewPan);
                 }
 
                 if(xScaleFactor2 > 1 && (
@@ -947,7 +1048,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                     clipDx = 0;
                 }
 
-                if(editY2) {
+                if (reset) {
+                    yScaleFactor2 = 1;
+                    clipDy = 0;
+                } else if(editY2) {
                     yScaleFactor2 = yScaleFactor;
                     clipDy = ns || matches.isSubplotConstrained ? viewBox[1] : getShift(ya, yScaleFactor2);
                 } else if(matches.yaHash[ya._id]) {
@@ -960,7 +1064,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                         getShift(ya, yScaleFactor2, {e: 'right', w: 'left'}[xActive]);
                 } else {
                     yScaleFactor2 = getLinkedScaleFactor(ya, xScaleFactor, yScaleFactor);
-                    clipDy = scaleAndGetShift(ya, yScaleFactor2);
+                    clipDy = scaleAndGetShift(ya, yScaleFactor2, !previewPan);
                 }
 
                 if(yScaleFactor2 > 1 && (
@@ -979,6 +1083,8 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 // but if only one is, reset the other axis scaling
                 if(!xScaleFactor2) xScaleFactor2 = 1;
                 if(!yScaleFactor2) yScaleFactor2 = 1;
+
+                if (!reset) previewSubplots.add(sp.id);
 
                 var plotDx = xa._offset - clipDx / xScaleFactor2;
                 var plotDy = ya._offset - clipDy / yScaleFactor2;
@@ -1011,6 +1117,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                 sp.yScaleFactor = yScaleFactor2;
             }
         }
+        if (reset) previewSubplots.clear();
     }
 
     // Find the appropriate scaling for this axis, if it's linked to the
@@ -1028,10 +1135,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         return 0;
     }
 
-    function scaleAndGetShift(ax, scaleFactor) {
+    function scaleAndGetShift(ax, scaleFactor, updateInput) {
         if(scaleFactor) {
             ax.range = ax._r.slice();
-            scaleZoom(ax, scaleFactor);
+            scaleZoom(ax, scaleFactor, undefined, updateInput);
             return getShift(ax, scaleFactor);
         }
         return 0;
