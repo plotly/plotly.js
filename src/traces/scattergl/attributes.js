@@ -87,6 +87,12 @@ var attrs = (module.exports = overrideAll(
             })
         }),
         connectgaps: scatterAttrs.connectgaps,
+        cliponaxis: extendFlat({}, scatterAttrs.cliponaxis, {
+            description: [
+                'Determines whether or not the subplot axes clip the markers.',
+                'Lines, fills, error bars and text stay clipped.'
+            ].join(' ')
+        }),
         fill: extendFlat({}, scatterAttrs.fill, { dflt: 'none' }),
         fillcolor: makeFillcolorAttr(),
 

@@ -11,6 +11,7 @@ var failTest = require('../assets/fail_test');
 var delay = require('../assets/delay');
 var readPixel = require('../assets/read_pixel');
 var checkTextTemplate = require('../assets/check_texttemplate');
+const supplyAllDefaults = require('../assets/supply_defaults');
 
 describe('scattergl marker symbol variants', function() {
     var symbolCases = [
@@ -40,6 +41,22 @@ describe('scattergl marker symbol variants', function() {
                 );
             });
         });
+    });
+});
+
+describe('scattergl defaults', () => {
+    it('should coerce `cliponaxis` only for traces with markers', () => {
+        const gd = {
+            data: [
+                { type: 'scattergl', mode: 'markers', y: [1] },
+                { type: 'scattergl', mode: 'lines+markers', y: [1], cliponaxis: false },
+                { type: 'scattergl', mode: 'lines', y: [1], cliponaxis: false },
+                { type: 'scattergl', mode: 'text', y: [1], text: ['a'], cliponaxis: false }
+            ]
+        };
+        supplyAllDefaults(gd);
+
+        expect(gd._fullData.map((trace) => trace.cliponaxis)).toEqual([true, false, undefined, undefined]);
     });
 });
 
@@ -802,6 +819,136 @@ describe('end-to-end scattergl tests', function() {
             expect(viewport.y).toBeCloseTo((50 + 20) * pixelRatio, 3, 'bottom padding');
         })
         .then(done, done.fail);
+    });
+
+    it('@gl should draw the markers of `cliponaxis: false` traces past the axes, but not their lines and error bars', (done) => {
+        const isDrawn = (x, y) => readPixel(gd.querySelector('.gl-canvas-context'), x, y)[3] !== 0;
+
+        Plotly.newPlot(
+            gd,
+            [
+                {
+                    type: 'scattergl',
+                    mode: 'lines+markers',
+                    x: [-1, 1, 2],
+                    y: [1, 1, 2],
+                    marker: { size: 40 },
+                    error_y: { array: [0, 2, 0] },
+                    cliponaxis: false
+                },
+                { type: 'scattergl', mode: 'markers', x: [0.5], y: [0], marker: { size: 40 } }
+            ],
+            {
+                width: 400,
+                height: 400,
+                margin: { l: 100, r: 100, t: 100, b: 100 },
+                xaxis: { range: [0, 2] },
+                yaxis: { range: [0, 2] },
+                showlegend: false
+            },
+            { plotGlPixelRatio: 2 }
+        )
+            .then(() => {
+                const scene = gd._fullLayout._plots.xy._scene;
+                const plotArea = { x: 200, y: 200, width: 400, height: 400 };
+
+                // the pad is the 20px marker radius: 40 device px, or 0.2 in data units
+                expect(scene.scatter2d.groups[0].viewport).toEqual({ x: 160, y: 160, width: 480, height: 480 });
+                expect(scene.scatter2d.groups[0].range).toBeCloseToArray([-0.2, -0.2, 2.2, 2.2]);
+                expect(scene.scatter2d.groups[1].viewport).toEqual(plotArea);
+                expect(scene.scatter2d.groups[1].range).toEqual([0, 0, 2, 2]);
+                expect(scene.line2d.passes[0].viewport).toEqual(plotArea);
+                expect(scene.error2d.groups[2].viewport).toEqual(plotArea);
+
+                expect(isDrawn(620, 620)).toBe(true, 'marker past the top right corner');
+                expect(isDrawn(220, 400)).toBe(true, 'line inside');
+                expect(isDrawn(180, 400)).toBe(false, 'line past the left edge');
+                expect(isDrawn(400, 560)).toBe(true, 'error bar inside');
+                expect(isDrawn(400, 620)).toBe(false, 'error bar past the top edge');
+                expect(isDrawn(300, 220)).toBe(true, 'default marker inside');
+                expect(isDrawn(300, 180)).toBe(false, 'default marker past the bottom edge');
+            })
+            .then(done, done.fail);
+    });
+
+    it('@gl should pad the marker viewport of `cliponaxis: false` traces by the largest marker sprite', (done) => {
+        const viewportLeft = ({ viewport }) => viewport.x;
+        const assertViewportLeft = (expected, msg) => {
+            const scene = gd._fullLayout._plots.xy._scene;
+            expect(scene.scatter2d.groups.map(viewportLeft)).toEqual(expected, `scatter2d ${msg}`);
+            expect(scene.select2d.groups.map(viewportLeft)).toEqual(expected, `select2d ${msg}`);
+        };
+
+        Plotly.newPlot(
+            gd,
+            [
+                {
+                    type: 'scattergl',
+                    mode: 'markers',
+                    x: [1],
+                    y: [1],
+                    marker: { size: 15, line: { width: 0.5 } },
+                    cliponaxis: false
+                },
+                {
+                    type: 'scattergl',
+                    mode: 'markers',
+                    x: [1],
+                    y: [1],
+                    marker: { size: 10, symbol: 'square', line: { width: 4 } },
+                    cliponaxis: false
+                },
+                {
+                    type: 'scattergl',
+                    mode: 'markers',
+                    x: [1, 2],
+                    y: [1, 2],
+                    marker: { size: [10, 30] },
+                    selected: { marker: { size: 50 } },
+                    selectedpoints: [0],
+                    cliponaxis: false
+                },
+                {
+                    type: 'scattergl',
+                    mode: 'markers',
+                    x: [1, 2],
+                    y: [1, 2],
+                    marker: { size: [10, 30], line: { width: [6, 2] } },
+                    cliponaxis: false
+                }
+            ],
+            {
+                width: 400,
+                height: 400,
+                margin: { l: 100, r: 100, t: 100, b: 100 },
+                xaxis: { range: [0, 2] },
+                yaxis: { range: [0, 2] },
+                showlegend: false
+            },
+            { plotGlPixelRatio: 2 }
+        )
+            .then(() => {
+                const scene = gd._fullLayout._plots.xy._scene;
+                assertViewportLeft(
+                    [
+                        // a circle pads by (15 + 0.5) / 2 = 7.75px, which is 15.5 device px and rounds up to 16
+                        200 - 16,
+                        // a square pads by its 10px size, which is 20 device px
+                        200 - 20,
+                        // the selected size and the 1px bubble border set the pad: (50 + 1) / 2 = 25.5px
+                        200 - 51,
+                        // the largest size and the largest border set the pad: (30 + 6) / 2 = 18px
+                        200 - 36
+                    ],
+                    'with `cliponaxis: false`'
+                );
+                // the range grows by the same 16 device px: 2 * 16 / 400
+                expect(scene.scatter2d.groups[0].range).toBeCloseToArray([-0.08, -0.08, 2.08, 2.08]);
+
+                return Plotly.restyle(gd, 'cliponaxis', true);
+            })
+            .then(() => assertViewportLeft([200, 200, 200, 200], 'after the restyle to `cliponaxis: true`'))
+            .then(done, done.fail);
     });
 });
 
