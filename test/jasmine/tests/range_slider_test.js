@@ -1221,6 +1221,45 @@ describe('rangesliders in general', function() {
         })
         .then(done, done.fail);
     });
+
+    it('should not copy _template into layout rangeslider axis options', (done) => {
+        Plotly.newPlot(gd, [{
+            y: [1, 2, 3]
+        }], {
+            xaxis: {rangeslider: {visible: true}}
+        })
+        .then(() => {
+            expect('_template' in gd.layout.xaxis.rangeslider.yaxis).toBe(false);
+            expect(gd._fullLayout.xaxis.rangeslider.yaxis._template).toBe(null);
+
+            return Plotly.newPlot(gd, [{
+                y: [1, 2, 3]
+            }], {
+                xaxis: {rangeslider: {visible: true}},
+                template: {
+                    layout: {
+                        xaxis: {
+                            rangeslider: {
+                                yaxis: {rangemode: 'auto'}
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .then(() => {
+            expect('_template' in gd.layout.xaxis.rangeslider.yaxis).toBe(false);
+            expect(gd.layout.xaxis.rangeslider.yaxis.rangemode).toEqual('auto');
+            expect(gd._fullLayout.xaxis.rangeslider.yaxis._template).toEqual({rangemode: 'auto'});
+
+            return Plotly.relayout(gd, 'xaxis.rangeslider.yaxis.rangemode', 'match');
+        })
+        .then(() => {
+            expect('_template' in gd.layout.xaxis.rangeslider.yaxis).toBe(false);
+            expect(gd.layout.xaxis.rangeslider.yaxis.rangemode).toEqual('match');
+        })
+        .then(done, done.fail);
+    });
 });
 
 function slide(fromX, fromY, toX, toY) {
