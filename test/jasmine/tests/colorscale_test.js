@@ -1199,6 +1199,36 @@ describe('Test colorscale restyle calls:', function() {
         .then(done, done.fail);
     });
 
+    it('should use the trace colorscale after the coloraxis is removed', async () => {
+        const left = [[1, 2, 3], [3, 4, 5]];
+        const right = [[2, 3, 9], [1, 5, 6]];
+        const layout = {width: 700, height: 350, grid: {rows: 1, columns: 2, xgap: 0.25}};
+
+        const shared = () => Plotly.react(gd, [
+            {type: 'heatmap', z: left, coloraxis: 'coloraxis'},
+            {type: 'heatmap', z: right, coloraxis: 'coloraxis', xaxis: 'x2'}
+        ], {...layout, coloraxis: {colorscale: 'Viridis'}});
+
+        const assertOwnColorscales = (msg) => {
+            const fullData = gd._fullData;
+            expect(fullData[0]._colorAx === undefined).withContext(msg).toBe(true);
+            expect(fullData[1]._colorAx === undefined).withContext(msg).toBe(true);
+            expect([fullData[0].zmin, fullData[0].zmax]).withContext(msg).toEqual([1, 5]);
+            expect([fullData[1].zmin, fullData[1].zmax]).withContext(msg).toEqual([1, 9]);
+        };
+
+        await shared();
+        await Plotly.react(gd, [
+            {type: 'heatmap', z: left, colorscale: 'Viridis', colorbar: {x: 0.42}},
+            {type: 'heatmap', z: right, colorscale: 'Viridis', xaxis: 'x2'}
+        ], layout);
+        assertOwnColorscales('react');
+
+        await shared();
+        await Plotly.restyle(gd, {coloraxis: [null]});
+        assertOwnColorscales('restyle');
+    });
+
     it('@gl should work with scatter3d', function(done) {
         Plotly.newPlot(gd, [{
             type: 'scatter3d',

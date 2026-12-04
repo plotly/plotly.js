@@ -8539,6 +8539,55 @@ describe('more react tests', function() {
             expect(gd._fullLayout.xaxis.range).toBeCloseToArray([-0.173, 2]);
         }).then(done, done.fail);
     });
+
+    it('should not keep the day-of-week tick steps after rangebreaks are removed', async () => {
+        const x = [];
+        const y = [];
+        let t = Date.UTC(2024, 0, 1);
+        while(x.length < 15) {
+            const weekday = new Date(t).getUTCDay();
+            if(weekday !== 0 && weekday !== 6) {
+                x.push(new Date(t).toISOString().slice(0, 10));
+                y.push(x.length);
+            }
+            t += ONEDAY;
+        }
+        const data = () => [{x, y}];
+        const layout = () => ({width: 700, height: 350});
+        const layoutWithBreaks = () => ({...layout(), xaxis: {rangebreaks: [{bounds: ['sat', 'mon']}]}});
+
+        await Plotly.newPlot(gd, data(), layout());
+        const newPlotDtick = gd._fullLayout.xaxis.dtick;
+        expect(newPlotDtick).toBeLessThan(ONEWEEK);
+
+        await Plotly.newPlot(gd, data(), layoutWithBreaks());
+        await Plotly.relayout(gd, 'xaxis.rangebreaks', null);
+        expect(gd._fullLayout.xaxis._hasDayOfWeekBreaks).withContext('relayout').toBe(false);
+        expect(gd._fullLayout.xaxis.dtick).withContext('relayout').toBe(newPlotDtick);
+
+        await Plotly.newPlot(gd, data(), layoutWithBreaks());
+        await Plotly.react(gd, data(), layout());
+        expect(gd._fullLayout.xaxis._hasDayOfWeekBreaks).withContext('react').toBe(false);
+        expect(gd._fullLayout.xaxis.dtick).withContext('react').toBe(newPlotDtick);
+    });
+
+    it('should not relayout axes of the previous figure for inside tick labels', async () => {
+        const sales = {y: [1, 3, 2]};
+        const costs = {y: [2, 1, 3], xaxis: 'x2', yaxis: 'y2'};
+
+        await Plotly.react(gd, [sales, costs], {
+            width: 700,
+            height: 400,
+            grid: {rows: 1, columns: 2, pattern: 'independent'},
+            xaxis2: {ticklabelposition: 'inside'},
+            yaxis2: {ticklabelposition: 'inside'}
+        });
+        await Plotly.react(gd, [sales], {width: 700, height: 400});
+
+        expect(gd._fullLayout._insideTickLabelsUpdaterange).toBeUndefined();
+        expect(gd._fullLayout._subplots.cartesian).toEqual(['xy']);
+        expect(d3SelectAll('.subplot').size()).toBe(1);
+    });
 });
 
 describe('category preservation tests on gd passed to Plotly.react()', function() {
