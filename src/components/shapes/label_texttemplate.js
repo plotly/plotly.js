@@ -3,7 +3,11 @@
 // Wrapper functions to handle paper-referenced shapes, which have no axis
 
 function d2l(v, axis) {
-    return axis ? axis.d2l(v) : v;
+    if(!axis) return v;
+    // Category axes expose d2l_noadd, which maps positions without appending
+    // new categories; multicategory axes only define that variant.
+    var conv = axis.d2l_noadd || axis.d2l;
+    return conv(v);
 }
 
 function l2d(v, axis) {
