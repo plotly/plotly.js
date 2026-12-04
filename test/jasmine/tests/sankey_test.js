@@ -592,6 +592,53 @@ describe('sankey tests', function () {
                 .then(done, done.fail);
         });
 
+        it('renders a Sankey trace without valid links', (done) => {
+            const assertEmpty = () => {
+                expect(d3SelectAll('.sankey .sankey-node').size()).toBe(0);
+                expect(d3SelectAll('.sankey .sankey-link').size()).toBe(0);
+            };
+
+            Plotly.newPlot(gd, [{ type: 'sankey' }])
+                .then(assertEmpty)
+                .then(() =>
+                    Plotly.newPlot(gd, [
+                        {
+                            type: 'sankey',
+                            node: { label: ['a', 'b'] },
+                            link: { source: [0], target: [1], value: [0] }
+                        }
+                    ])
+                )
+                .then(assertEmpty)
+                .then(done, done.fail);
+        });
+
+        it('switches between empty and non-empty Sankey on react', (done) => {
+            const emptyCopy = Lib.extendDeep({}, mock);
+            emptyCopy.data[0].link = { source: [], target: [], value: [] };
+
+            Plotly.newPlot(gd, Lib.extendDeep({}, mock))
+                .then(() => {
+                    expect(d3SelectAll('.sankey .sankey-node').size()).toBeGreaterThan(0);
+                    expect(d3SelectAll('.sankey .sankey-link').size()).toBeGreaterThan(0);
+
+                    return Plotly.react(gd, emptyCopy);
+                })
+                .then(delay(1000))
+                .then(() => {
+                    expect(d3SelectAll('.sankey .sankey-node').size()).toBe(0);
+                    expect(d3SelectAll('.sankey .sankey-link').size()).toBe(0);
+
+                    return Plotly.react(gd, Lib.extendDeep({}, mock));
+                })
+                .then(delay(1000))
+                .then(() => {
+                    expect(d3SelectAll('.sankey .sankey-node').size()).toBeGreaterThan(0);
+                    expect(d3SelectAll('.sankey .sankey-link').size()).toBeGreaterThan(0);
+                })
+                .then(done, done.fail);
+        });
+
         it('falls back to the default sort for circular Sankey with node.sort set', (done) => {
             const warnings = [];
             spyOn(Lib, 'warn').and.callFake((msg) => {
