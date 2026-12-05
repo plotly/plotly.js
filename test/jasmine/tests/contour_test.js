@@ -712,6 +712,48 @@ describe('contour plotting and editing', function() {
         })
         .then(done, done.fail);
     });
+
+    ['avg', 'min', 'max'].forEach((histfunc) => {
+        it('colors negative histogram2dcontour ' + histfunc + ' bins', (done) => {
+            Plotly.newPlot(gd, [{
+                type: 'histogram2dcontour',
+                x: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+                y: [1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2],
+                z: [-10, -50, -100, -150, -10, -50, -100, -150,
+                    -20, -60, -110, -160, -20, -60, -110, -160],
+                histfunc: histfunc,
+                contours: {coloring: 'fill'}
+            }])
+            .then(() => {
+                expect(gd._fullData[0].contours.type).toBe('levels');
+                const fills = d3SelectAll('.contourfill path');
+                expect(fills.size()).toBeGreaterThan(0);
+                fills.each((d) => {
+                    expect(d.prefixBoundary).toBe(true, `${histfunc} level ${d.level}`);
+                });
+                const expected = {avg: -15, min: -20, max: -10};
+                expect(gd.calcdata[0][0].z[1][1]).toBe(expected[histfunc]);
+            })
+            .then(done, done.fail);
+        });
+    });
+
+    it('does not activate unsupported histogram2dcontour constraints', (done) => {
+        Plotly.newPlot(gd, [{
+            type: 'histogram2dcontour',
+            x: [1, 2, 1, 2],
+            y: [1, 1, 2, 2],
+            z: [-10, -50, -100, -150],
+            histfunc: 'avg',
+            contours: {type: 'constraint', operation: '<', value: -50}
+        }])
+        .then(() => {
+            expect(gd._fullData[0].contours.type).toBeUndefined();
+            expect(gd._fullData[0].contours._operation).toBeUndefined();
+            expect(d3SelectAll('.contourfill path').size()).toBeGreaterThan(0);
+        })
+        .then(done, done.fail);
+    });
 });
 
 describe('contour hover', function() {
