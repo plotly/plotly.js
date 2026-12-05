@@ -3281,7 +3281,7 @@ describe('splom hover *axis* hoversubplots splom points on same position should 
         assertFirstPointOn(gd, 'x', 'y');
         expect(gd._hoverdata.length).toBe(4);
         assertHoverLabelContent({
-            nums: ['1', '1', '1', '1'],
+            nums: ['1', '4', '4', '4'],
             name: ['', '', '', ''],
             axis: '1'
         });
@@ -3289,20 +3289,20 @@ describe('splom hover *axis* hoversubplots splom points on same position should 
         Lib.clearThrottle();
         Plotly.Fx.hover(gd, {}, 'xy2');
         assertFirstPointOn(gd, 'x', 'y2');
-        expect(gd._hoverdata.length).toBe(3);
+        expect(gd._hoverdata.length).toBe(4);
         assertHoverLabelContent({
-            nums: ['1', '2', '2'],
-            name: ['', '', ''],
+            nums: ['1', '3', '3', '3'],
+            name: ['', '', '', ''],
             axis: '1'
         });
 
         Lib.clearThrottle();
         Plotly.Fx.hover(gd, {}, 'xy3');
         assertFirstPointOn(gd, 'x', 'y3');
-        expect(gd._hoverdata.length).toBe(3);
+        expect(gd._hoverdata.length).toBe(4);
         assertHoverLabelContent({
-            nums: ['1', '2', '2'],
-            name: ['', '', ''],
+            nums: ['1', '3', '3', '3'],
+            name: ['', '', '', ''],
             axis: '1'
         });
 
@@ -5532,6 +5532,106 @@ describe('hover distance', function () {
                 .then(done, done.fail);
         });
 
+        it('only selects points in the category under the cursor on a category axis', (done) => {
+            // Categories 21px wide put the line point at 'c28' within the default hoverdistance of 'Other' (see #7152)
+            const x = Array.from({ length: 29 }, (_, i) => 'c' + i).concat('Other');
+            const mock = {
+                data: [
+                    { type: 'bar', x, y: x.map((_, i) => i + 1) },
+                    { mode: 'lines', x, y: x.map((_, i) => (i === 29 ? null : 40 - i)) }
+                ],
+                layout: {
+                    width: 700,
+                    showlegend: false,
+                    hovermode: 'x',
+                    margin: { l: 0, r: 0 },
+                    xaxis: { range: [-1.753, 31.588] }
+                }
+            };
+            const hoveredCategories = (xval) => {
+                Fx.hover(gd, { xval });
+                Lib.clearThrottle();
+                return gd._hoverdata.map((d) => d.x);
+            };
+
+            Plotly.newPlot(gd, mock)
+                .then(() => {
+                    expect(hoveredCategories(29)).toEqual(['Other']);
+                    expect(hoveredCategories(28.6)).toEqual(['Other']);
+                    expect(hoveredCategories(28)).toEqual(['c28', 'c28']);
+                })
+                .then(done, done.fail);
+        });
+
+        it('keeps heatmap points in the category under the cursor on a category axis', (done) => {
+            // A heatmap must report the cell center, not the cell edge, as its position on a category axis
+            const x = Array.from({ length: 29 }, (_, i) => 'c' + i).concat('Other');
+            const z = x.map((_, i) => i + 1);
+            const mock = {
+                data: [
+                    { type: 'heatmap', name: 'hm', x, y: [0, 1], z: [z, z], showscale: false },
+                    { type: 'bar', name: 'bar', x, y: x.map(() => 1) }
+                ],
+                layout: {
+                    width: 700,
+                    showlegend: false,
+                    hovermode: 'x',
+                    margin: { l: 0, r: 0 },
+                    xaxis: { range: [-1.753, 31.588] }
+                }
+            };
+            const hoveredTraces = (xval) => {
+                Fx.hover(gd, { xval });
+                Lib.clearThrottle();
+                return gd._hoverdata.map((d) => d.data.name).sort();
+            };
+
+            Plotly.newPlot(gd, mock)
+                .then(() => {
+                    expect(hoveredTraces(28)).toEqual(['bar', 'hm']);
+                    expect(hoveredTraces(29)).toEqual(['bar', 'hm']);
+                })
+                .then(done, done.fail);
+        });
+
+        it('drops points in the next category on an overlaying category axis', (done) => {
+            // Categories 21px wide put the line point at 'k28' within the default hoverdistance of 'Other' (see #7152)
+            const x = Array.from({ length: 29 }, (_, i) => 'c' + i).concat('Other');
+            const mock = {
+                data: [
+                    { type: 'bar', name: 'bar', x, y: x.map((_, i) => i + 1) },
+                    {
+                        mode: 'lines',
+                        name: 'line',
+                        xaxis: 'x2',
+                        x: x.map((_, i) => 'k' + i),
+                        y: x.map((_, i) => (i === 29 ? null : 40 - i))
+                    }
+                ],
+                layout: {
+                    width: 700,
+                    showlegend: false,
+                    hovermode: 'x',
+                    margin: { l: 0, r: 0 },
+                    xaxis: { range: [-1.753, 31.588] },
+                    xaxis2: { overlaying: 'x', side: 'top', range: [-1.753, 31.588] }
+                }
+            };
+            const hoveredPoints = (xval) => {
+                Fx.hover(gd, { xval });
+                Lib.clearThrottle();
+                return gd._hoverdata.map((d) => d.data.name + '@' + d.x).sort();
+            };
+
+            Plotly.newPlot(gd, mock)
+                .then(() => {
+                    expect(hoveredPoints(29)).toEqual(['bar@Other']);
+                    expect(hoveredPoints(28.6)).toEqual(['bar@Other']);
+                    expect(hoveredPoints(28)).toEqual(['bar@c28', 'line@k28']);
+                })
+                .then(done, done.fail);
+        });
+
         it('selects all points at the same position on a date axis', function (done) {
             var x = ['2018', '2019', '2020'];
             var mock = {
@@ -5614,6 +5714,44 @@ describe('hover working with zorder', function () {
         expect(hoverTrace.text).toEqual('B');
         expect(hoverTrace.curveNumber).toEqual(0);
         expect(hoverTrace.pointNumber).toEqual(1);
+    });
+});
+
+describe('hover on points at the same position', () => {
+    afterEach(destroyGraphDiv);
+
+    ['scatter', 'scattergl', 'splom'].forEach((type) => {
+        const makeTrace = (x, y) =>
+            type === 'splom' ? { type, dimensions: [{ values: x }, { values: y }] } : { type, x, y };
+        // splom plots dimension 0 against dimension 1 on subplot xy2
+        const subplot = type === 'splom' ? 'xy2' : 'xy';
+
+        it(`picks the trace drawn last for ${type} in closest hovermode`, async () => {
+            const gd = createGraphDiv();
+            await Plotly.newPlot(gd, {
+                data: [makeTrace([0, 1, 2], [1, 0, 1]), makeTrace([0, 1, 2], [2, 0, 2])],
+                layout: { width: 400, height: 400, hovermode: 'closest' }
+            });
+
+            Fx.hover(gd, { xval: 1, yval: 0 }, subplot);
+
+            expect(gd._hoverdata.length).toEqual(1);
+            expect(gd._hoverdata[0].curveNumber).toEqual(1);
+            expect(gd._hoverdata[0].pointNumber).toEqual(1);
+        });
+
+        it(`picks the point drawn last for ${type} in x hovermode`, async () => {
+            const gd = createGraphDiv();
+            await Plotly.newPlot(gd, {
+                data: [makeTrace([0, 1, 1, 2], [1, 0, 0, 1])],
+                layout: { width: 400, height: 400, hovermode: 'x' }
+            });
+
+            Fx.hover(gd, { xval: 1, yval: 0 }, subplot);
+
+            expect(gd._hoverdata.length).toEqual(1);
+            expect(gd._hoverdata[0].pointNumber).toEqual(2);
+        });
     });
 });
 
@@ -7103,6 +7241,76 @@ describe('hovermode: (x|y)unified', function () {
             .then(done, done.fail);
     });
 
+    it('should style bar pattern swatches from the hovered point', async () => {
+        const getSwatch = () => getHoverLabel().select('g.legendpoints path');
+
+        const getPatternId = (fill) => {
+            const match = /url\(["']?#([^"')]+)["']?\)/.exec(fill);
+            return match ? match[1] : null;
+        };
+
+        const getPatternStroke = (patternId) => {
+            const pattern = document.getElementById(patternId);
+            if (!pattern) return null;
+            const painted = pattern.querySelector('path, circle');
+            return painted ? painted.getAttribute('stroke') || painted.getAttribute('fill') : null;
+        };
+
+        const getSwatchStroke = () => getPatternStroke(getPatternId(getSwatch().node().style.fill));
+
+        await Plotly.newPlot(
+            gd,
+            [
+                {
+                    type: 'bar',
+                    x: [0, 1],
+                    y: [1, 2],
+                    marker: {
+                        color: ['red', 'purple'],
+                        pattern: { shape: ['/', '\\'] }
+                    }
+                }
+            ],
+            {
+                hovermode: 'x unified',
+                showlegend: false,
+                width: 400,
+                height: 400,
+                margin: { t: 50, b: 50, l: 50, r: 50 }
+            }
+        );
+
+        _hover(gd, { xval: 0 });
+        assertLabel({ title: '0', items: ['1'] });
+
+        const patternId0 = getPatternId(getSwatch().node().style.fill);
+        expect(patternId0).toBeTruthy('first bar swatch uses a pattern fill');
+        expect(getPatternStroke(patternId0)).toBe('rgb(255, 0, 0)');
+
+        _hover(gd, { xval: 1 });
+        assertLabel({ title: '1', items: ['2'] });
+
+        const patternId1 = getPatternId(getSwatch().node().style.fill);
+        expect(patternId1).toBeTruthy('second bar swatch uses a pattern fill');
+        expect(patternId1).not.toBe(patternId0);
+        expect(getPatternStroke(patternId1)).toBe('rgb(128, 0, 128)');
+
+        await Plotly.restyle(gd, 'marker.pattern.fgcolor', [['blue', 'green']]);
+
+        _hover(gd, { xval: 0 });
+        expect(getSwatchStroke()).toBe('rgb(0, 0, 255)');
+
+        _hover(gd, { xval: 1 });
+        expect(getSwatchStroke()).toBe('rgb(0, 128, 0)');
+
+        await Plotly.restyle(gd, 'marker.pattern.shape', [['/', '']]);
+
+        _hover(gd, { xval: 1 });
+        assertLabel({ title: '1', items: ['2'] });
+        expect(getSwatch().node().style.fill).toBe('rgb(128, 0, 128)');
+        expect(getPatternId(getSwatch().node().style.fill)).toBe(null);
+    });
+
     it('should style funnel symbols accordingly', function (done) {
         var mock = require('../../image/mocks/funnel_custom.json');
         var mockCopy = Lib.extendDeep({}, mock);
@@ -7357,6 +7565,61 @@ describe('hovermode: (x|y)unified', function () {
             .then(done, done.fail);
     });
 
+    it('should align item text with hoverlabel.align', (done) => {
+        const getItems = () => {
+            const items = [];
+            getHoverLabel()
+                .selectAll('g.traces text.legendtext')
+                .each(function () {
+                    const { left, right } = this.getBoundingClientRect();
+                    items.push({
+                        anchor: this.getAttribute('text-anchor'),
+                        left,
+                        right,
+                        x: this.getAttribute('x')
+                    });
+                });
+            return items;
+        };
+        let rightAlignedShort;
+
+        Plotly.newPlot(gd, [{ y: [1, 2, 3] }, { y: [1000000, 2000000, 3000000] }], {
+            hovermode: 'x unified',
+            hoverlabel: { align: 'right' },
+            showlegend: false,
+            width: 500,
+            height: 500
+        })
+            .then(() => {
+                _hover(gd, { xval: 1 });
+                const [short, long] = getItems();
+                expect([short.anchor, long.anchor]).toEqual(['end', 'end']);
+                // Compare anchor positions because the text rect can extend past the anchor by a font-dependent amount
+                expect(short.x).toBe(long.x);
+                expect(short.left).toBeGreaterThan(long.left);
+                rightAlignedShort = short;
+
+                return Plotly.relayout(gd, 'hoverlabel.align', 'left');
+            })
+            .then(() => {
+                _hover(gd, { xval: 1 });
+                const [short, long] = getItems();
+                expect([short.anchor, long.anchor]).toEqual(['start', 'start']);
+                expect(short.left).toBeCloseTo(long.left, 0);
+
+                return Plotly.restyle(gd, 'hoverlabel.align', 'right', [0]);
+            })
+            .then(() => {
+                _hover(gd, { xval: 1 });
+                const [short, long] = getItems();
+                expect([short.anchor, long.anchor]).toEqual(['end', 'start']);
+                // Same text and box as the first step, so the right-aligned item must not move
+                expect(short.x).toBe(rightAlignedShort.x);
+                expect(short.right).toBeCloseTo(rightAlignedShort.right, 0);
+            })
+            .then(done, done.fail);
+    });
+
     it('should work with hovertemplate', function (done) {
         var mockCopy = Lib.extendDeep({}, mock);
         mockCopy.data[0].hovertemplate = 'hovertemplate: %{y:0.2f}';
@@ -7469,6 +7732,63 @@ describe('hovermode: (x|y)unified', function () {
             .then(function () {
                 _hover(gd, { xpx: 200, ypx: 200 });
                 assertLabel({ title: 'X: 02/01/2000 00:00:00', items: ['trace 0 : 2', 'trace 1 : 3'] });
+            })
+            .then(done, done.fail);
+    });
+
+    it('hover label should only show values of hovered category', (done) => {
+        Plotly.newPlot(gd, {
+            data: [
+                { name: 'bar', x: ['A', 'B'], y: [1, 2], type: 'bar' },
+                {
+                    name: 'scatter',
+                    x: ['A', 'B'],
+                    y: [10, null],
+                    type: 'scatter'
+                }
+            ],
+            layout: {
+                width: 400,
+                hovermode: 'x unified',
+                hoverdistance: 110
+            }
+        })
+            .then(() => {
+                _hover(gd, { xval: 1.1 });
+                assertLabel({ title: 'B', items: ['bar : 2'] });
+            })
+            .then(() => {
+                _hover(gd, { xval: 0 });
+                assertLabel({ title: 'A', items: ['bar : 1', 'scatter : 10'] });
+            })
+            .then(done, done.fail);
+    });
+
+    it('hover label should show the category under the cursor when a line point in the next category is within hoverdistance', (done) => {
+        // Categories 21px wide put the line point at 'c28' within the default hoverdistance of 'Other' (see #7152)
+        const x = Array.from({ length: 29 }, (_, i) => 'c' + i).concat('Other');
+        Plotly.newPlot(gd, {
+            data: [
+                { name: 'bar', type: 'bar', x, y: x.map((_, i) => i + 1) },
+                { name: 'line', mode: 'lines', x, y: x.map((_, i) => (i === 29 ? null : 40 - i)) }
+            ],
+            layout: {
+                width: 700,
+                showlegend: false,
+                hovermode: 'x unified',
+                margin: { l: 0, r: 0 },
+                xaxis: { range: [-1.753, 31.588] }
+            }
+        })
+            .then(() => {
+                _hover(gd, { xval: 29 });
+                assertLabel({ title: 'Other', items: ['bar : 30'] });
+
+                _hover(gd, { xval: 28.6 });
+                assertLabel({ title: 'Other', items: ['bar : 30'] });
+
+                _hover(gd, { xval: 28 });
+                assertLabel({ title: 'c28', items: ['bar : 29', 'line : 12'] });
             })
             .then(done, done.fail);
     });

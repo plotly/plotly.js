@@ -6,17 +6,18 @@ This guide is for coding agents. Human contributors must read [CONTRIBUTING.md](
 
 ## The short version
 
-1. Work from an issue. If no issue covers the change, open one and stop there. Never open a PR for an issue labeled with `plotly-internal`.
+1. Work from an issue. If no issue covers the change, open one and stop there. Open a PR only for an issue with the `ready-for-pr` label. The issue must have no assignee, or list your human's GitHub username as an assignee.
 2. A human reviews the code before it reaches a pull request. If you cannot see the rendered plot, do not open a pull request for a visual change.
-3. Backwards compatibility and API consistency come first. Reuse an existing attribute name or enum value before you invent one.
-4. Use TypeScript (when possible) for new files. Don't create new types if similar ones already exist in the repo.
-5. Use modern JavaScript syntax for new and updated code. Extend existing logic instead of adding a new helper.
-6. Every pull request adds a file to `draftlogs/`, one per category of change
-7. Never edit `dist/`. Regenerate `test/plot-schema.json` and the generated types with `npm run schema`.
-8. Write prose in Simplified Technical English. Cap instruction sentences at 20 words.
-9. Name the test suites your change affects. Let the human run the browser tests unless explicitly asked.
-10. Report what you actually ran. Never state that a test passed if you did not run it.
-11. Walk [.agents/pr-checklist.md](.agents/pr-checklist.md) before you hand the work back, and answer every item
+3. You can write the opening post of an issue or a pull request. A human writes every comment and reply after that post, so never post a comment. If you post any text without a human involved, put the bird emoji (🐦) in it.
+4. Backwards compatibility and API consistency come first. Reuse an existing attribute name or enum value before you invent one.
+5. Use TypeScript (when possible) for new files. Don't create new types if similar ones already exist in the repo.
+6. Use modern JavaScript syntax for new and updated code. Extend existing logic instead of adding a new helper.
+7. Every pull request adds a file to `draftlogs/`, one per category of change
+8. Never edit `dist/`. Regenerate `test/plot-schema.json` and the generated types with `npm run schema`.
+9. Write prose in Simplified Technical English. Cap instruction sentences at 20 words.
+10. Name the test suites your change affects. Let the human run the browser tests unless explicitly asked.
+11. Report what you actually ran. Never state that a test passed if you did not run it.
+12. Walk [.agents/pr-checklist.md](.agents/pr-checklist.md) before you hand the work back, and answer every item
 
 ## Documents
 

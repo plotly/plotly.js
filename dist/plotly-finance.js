@@ -1,5 +1,5 @@
 /**
-* plotly.js (finance) v4.1.1
+* plotly.js (finance) v4.3.1
 * Copyright 2012-2026, Plotly, Inc.
 * All rights reserved.
 * Licensed under the MIT license
@@ -24,7 +24,7 @@ var Plotly = (() => {
   var __getProtoOf = Object.getPrototypeOf;
   var __hasOwnProp = Object.prototype.hasOwnProperty;
   var __propIsEnum = Object.prototype.propertyIsEnumerable;
-  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __defNormalProp = (obj, key, value2) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value: value2 }) : obj[key] = value2;
   var __spreadValues = (a, b) => {
     for (var prop in b || (b = {}))
       if (__hasOwnProp.call(b, prop))
@@ -37,6 +37,18 @@ var Plotly = (() => {
     return a;
   };
   var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
+  var __objRest = (source, exclude) => {
+    var target = {};
+    for (var prop in source)
+      if (__hasOwnProp.call(source, prop) && exclude.indexOf(prop) < 0)
+        target[prop] = source[prop];
+    if (source != null && __getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(source)) {
+        if (exclude.indexOf(prop) < 0 && __propIsEnum.call(source, prop))
+          target[prop] = source[prop];
+      }
+    return target;
+  };
   var __esm = (fn, res, err) => function __init() {
     if (err) throw err[0];
     try {
@@ -53,8 +65,8 @@ var Plotly = (() => {
     }
   };
   var __export = (target, all) => {
-    for (var name in all)
-      __defProp(target, name, { get: all[name], enumerable: true });
+    for (var name4 in all)
+      __defProp(target, name4, { get: all[name4], enumerable: true });
   };
   var __copyProps = (to, from, except, desc) => {
     if (from && typeof from === "object" || typeof from === "function") {
@@ -73,25 +85,45 @@ var Plotly = (() => {
     mod2
   ));
   var __toCommonJS = (mod2) => __copyProps(__defProp({}, "__esModule", { value: true }), mod2);
+  var __async = (__this, __arguments, generator) => {
+    return new Promise((resolve, reject) => {
+      var fulfilled = (value2) => {
+        try {
+          step(generator.next(value2));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var rejected = (value2) => {
+        try {
+          step(generator.throw(value2));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      var step = (x) => x.done ? resolve(x.value) : Promise.resolve(x.value).then(fulfilled, rejected);
+      step((generator = generator.apply(__this, __arguments)).next());
+    });
+  };
 
   // src/version.js
   var require_version = __commonJS({
     "src/version.js"(exports) {
       "use strict";
-      exports.version = "4.1.1";
+      exports.version = "4.3.1";
     }
   });
 
   // node_modules/native-promise-only/lib/npo.src.js
   var require_npo_src = __commonJS({
     "node_modules/native-promise-only/lib/npo.src.js"(exports, module) {
-      (function UMD(name, context, definition) {
-        context[name] = context[name] || definition();
+      (function UMD(name4, context, definition) {
+        context[name4] = context[name4] || definition();
         if (typeof module != "undefined" && module.exports) {
-          module.exports = context[name];
+          module.exports = context[name4];
         } else if (typeof define == "function" && false) {
           define(function $AMD$() {
-            return context[name];
+            return context[name4];
           });
         }
       })("Promise", typeof window != "undefined" ? window : exports, function DEF() {
@@ -101,16 +133,16 @@ var Plotly = (() => {
         } : setTimeout;
         try {
           Object.defineProperty({}, "x", {});
-          builtInProp = function builtInProp2(obj, name, val, config) {
-            return Object.defineProperty(obj, name, {
+          builtInProp = function builtInProp2(obj, name4, val, config) {
+            return Object.defineProperty(obj, name4, {
               value: val,
               writable: true,
               configurable: config !== false
             });
           };
         } catch (err) {
-          builtInProp = function builtInProp2(obj, name, val) {
-            obj[name] = val;
+          builtInProp = function builtInProp2(obj, name4, val) {
+            obj[name4] = val;
             return obj;
           };
         }
@@ -405,9 +437,9 @@ var Plotly = (() => {
             d3_array(d3_document.documentElement.childNodes)[0].nodeType;
           } catch (e) {
             d3_array = function(list) {
-              var i = list.length, array = new Array(i);
-              while (i--) array[i] = list[i];
-              return array;
+              var i = list.length, array2 = new Array(i);
+              while (i--) array2[i] = list[i];
+              return array2;
             };
           }
         }
@@ -419,14 +451,14 @@ var Plotly = (() => {
             d3_document.createElement("DIV").style.setProperty("opacity", 0, "");
           } catch (error) {
             var d3_element_prototype = this.Element.prototype, d3_element_setAttribute = d3_element_prototype.setAttribute, d3_element_setAttributeNS = d3_element_prototype.setAttributeNS, d3_style_prototype = this.CSSStyleDeclaration.prototype, d3_style_setProperty = d3_style_prototype.setProperty;
-            d3_element_prototype.setAttribute = function(name, value) {
-              d3_element_setAttribute.call(this, name, value + "");
+            d3_element_prototype.setAttribute = function(name4, value2) {
+              d3_element_setAttribute.call(this, name4, value2 + "");
             };
-            d3_element_prototype.setAttributeNS = function(space, local, value) {
-              d3_element_setAttributeNS.call(this, space, local, value + "");
+            d3_element_prototype.setAttributeNS = function(space, local, value2) {
+              d3_element_setAttributeNS.call(this, space, local, value2 + "");
             };
-            d3_style_prototype.setProperty = function(name, value, priority) {
-              d3_style_setProperty.call(this, name, value + "", priority);
+            d3_style_prototype.setProperty = function(name4, value2, priority) {
+              d3_style_setProperty.call(this, name4, value2 + "", priority);
             };
           }
         }
@@ -437,57 +469,57 @@ var Plotly = (() => {
         d3.descending = function(a, b) {
           return b < a ? -1 : b > a ? 1 : b >= a ? 0 : NaN;
         };
-        d3.min = function(array, f) {
-          var i = -1, n = array.length, a, b;
+        d3.min = function(array2, f) {
+          var i = -1, n = array2.length, a, b;
           if (arguments.length === 1) {
-            while (++i < n) if ((b = array[i]) != null && b >= b) {
+            while (++i < n) if ((b = array2[i]) != null && b >= b) {
               a = b;
               break;
             }
-            while (++i < n) if ((b = array[i]) != null && a > b) a = b;
+            while (++i < n) if ((b = array2[i]) != null && a > b) a = b;
           } else {
-            while (++i < n) if ((b = f.call(array, array[i], i)) != null && b >= b) {
+            while (++i < n) if ((b = f.call(array2, array2[i], i)) != null && b >= b) {
               a = b;
               break;
             }
-            while (++i < n) if ((b = f.call(array, array[i], i)) != null && a > b) a = b;
+            while (++i < n) if ((b = f.call(array2, array2[i], i)) != null && a > b) a = b;
           }
           return a;
         };
-        d3.max = function(array, f) {
-          var i = -1, n = array.length, a, b;
+        d3.max = function(array2, f) {
+          var i = -1, n = array2.length, a, b;
           if (arguments.length === 1) {
-            while (++i < n) if ((b = array[i]) != null && b >= b) {
+            while (++i < n) if ((b = array2[i]) != null && b >= b) {
               a = b;
               break;
             }
-            while (++i < n) if ((b = array[i]) != null && b > a) a = b;
+            while (++i < n) if ((b = array2[i]) != null && b > a) a = b;
           } else {
-            while (++i < n) if ((b = f.call(array, array[i], i)) != null && b >= b) {
+            while (++i < n) if ((b = f.call(array2, array2[i], i)) != null && b >= b) {
               a = b;
               break;
             }
-            while (++i < n) if ((b = f.call(array, array[i], i)) != null && b > a) a = b;
+            while (++i < n) if ((b = f.call(array2, array2[i], i)) != null && b > a) a = b;
           }
           return a;
         };
-        d3.extent = function(array, f) {
-          var i = -1, n = array.length, a, b, c;
+        d3.extent = function(array2, f) {
+          var i = -1, n = array2.length, a, b, c;
           if (arguments.length === 1) {
-            while (++i < n) if ((b = array[i]) != null && b >= b) {
+            while (++i < n) if ((b = array2[i]) != null && b >= b) {
               a = c = b;
               break;
             }
-            while (++i < n) if ((b = array[i]) != null) {
+            while (++i < n) if ((b = array2[i]) != null) {
               if (a > b) a = b;
               if (c < b) c = b;
             }
           } else {
-            while (++i < n) if ((b = f.call(array, array[i], i)) != null && b >= b) {
+            while (++i < n) if ((b = f.call(array2, array2[i], i)) != null && b >= b) {
               a = c = b;
               break;
             }
-            while (++i < n) if ((b = f.call(array, array[i], i)) != null) {
+            while (++i < n) if ((b = f.call(array2, array2[i], i)) != null) {
               if (a > b) a = b;
               if (c < b) c = b;
             }
@@ -500,22 +532,22 @@ var Plotly = (() => {
         function d3_numeric(x) {
           return !isNaN(x);
         }
-        d3.sum = function(array, f) {
-          var s = 0, n = array.length, a, i = -1;
+        d3.sum = function(array2, f) {
+          var s = 0, n = array2.length, a, i = -1;
           if (arguments.length === 1) {
-            while (++i < n) if (d3_numeric(a = +array[i])) s += a;
+            while (++i < n) if (d3_numeric(a = +array2[i])) s += a;
           } else {
-            while (++i < n) if (d3_numeric(a = +f.call(array, array[i], i))) s += a;
+            while (++i < n) if (d3_numeric(a = +f.call(array2, array2[i], i))) s += a;
           }
           return s;
         };
-        d3.mean = function(array, f) {
-          var s = 0, n = array.length, a, i = -1, j = n;
+        d3.mean = function(array2, f) {
+          var s = 0, n = array2.length, a, i = -1, j = n;
           if (arguments.length === 1) {
-            while (++i < n) if (d3_numeric(a = d3_number(array[i]))) s += a;
+            while (++i < n) if (d3_numeric(a = d3_number(array2[i]))) s += a;
             else --j;
           } else {
-            while (++i < n) if (d3_numeric(a = d3_number(f.call(array, array[i], i)))) s += a;
+            while (++i < n) if (d3_numeric(a = d3_number(f.call(array2, array2[i], i)))) s += a;
             else --j;
           }
           if (j) return s / j;
@@ -524,20 +556,20 @@ var Plotly = (() => {
           var H = (values.length - 1) * p + 1, h = Math.floor(H), v = +values[h - 1], e = H - h;
           return e ? v + e * (values[h] - v) : v;
         };
-        d3.median = function(array, f) {
-          var numbers = [], n = array.length, a, i = -1;
+        d3.median = function(array2, f) {
+          var numbers = [], n = array2.length, a, i = -1;
           if (arguments.length === 1) {
-            while (++i < n) if (d3_numeric(a = d3_number(array[i]))) numbers.push(a);
+            while (++i < n) if (d3_numeric(a = d3_number(array2[i]))) numbers.push(a);
           } else {
-            while (++i < n) if (d3_numeric(a = d3_number(f.call(array, array[i], i)))) numbers.push(a);
+            while (++i < n) if (d3_numeric(a = d3_number(f.call(array2, array2[i], i)))) numbers.push(a);
           }
           if (numbers.length) return d3.quantile(numbers.sort(d3_ascending), 0.5);
         };
-        d3.variance = function(array, f) {
-          var n = array.length, m = 0, a, d, s = 0, i = -1, j = 0;
+        d3.variance = function(array2, f) {
+          var n = array2.length, m = 0, a, d, s = 0, i = -1, j = 0;
           if (arguments.length === 1) {
             while (++i < n) {
-              if (d3_numeric(a = d3_number(array[i]))) {
+              if (d3_numeric(a = d3_number(array2[i]))) {
                 d = a - m;
                 m += d / ++j;
                 s += d * (a - m);
@@ -545,7 +577,7 @@ var Plotly = (() => {
             }
           } else {
             while (++i < n) {
-              if (d3_numeric(a = d3_number(f.call(array, array[i], i)))) {
+              if (d3_numeric(a = d3_number(f.call(array2, array2[i], i)))) {
                 d = a - m;
                 m += d / ++j;
                 s += d * (a - m);
@@ -590,26 +622,26 @@ var Plotly = (() => {
             return d3_ascending(f(d), x);
           } : f);
         };
-        d3.shuffle = function(array, i0, i1) {
+        d3.shuffle = function(array2, i0, i1) {
           if ((m = arguments.length) < 3) {
-            i1 = array.length;
+            i1 = array2.length;
             if (m < 2) i0 = 0;
           }
           var m = i1 - i0, t, i;
           while (m) {
             i = Math.random() * m-- | 0;
-            t = array[m + i0], array[m + i0] = array[i + i0], array[i + i0] = t;
+            t = array2[m + i0], array2[m + i0] = array2[i + i0], array2[i + i0] = t;
           }
-          return array;
+          return array2;
         };
-        d3.permute = function(array, indexes) {
+        d3.permute = function(array2, indexes) {
           var i = indexes.length, permutes = new Array(i);
-          while (i--) permutes[i] = array[indexes[i]];
+          while (i--) permutes[i] = array2[indexes[i]];
           return permutes;
         };
-        d3.pairs = function(array) {
-          var i = 0, n = array.length - 1, p0, p1 = array[0], pairs = new Array(n < 0 ? 0 : n);
-          while (i < n) pairs[i] = [p0 = p1, p1 = array[++i]];
+        d3.pairs = function(array2) {
+          var i = 0, n = array2.length - 1, p0, p1 = array2[0], pairs = new Array(n < 0 ? 0 : n);
+          while (i < n) pairs[i] = [p0 = p1, p1 = array2[++i]];
           return pairs;
         };
         d3.transpose = function(matrix) {
@@ -646,14 +678,14 @@ var Plotly = (() => {
           return entries;
         };
         d3.merge = function(arrays) {
-          var n = arrays.length, m, i = -1, j = 0, merged, array;
+          var n = arrays.length, m, i = -1, j = 0, merged, array2;
           while (++i < n) j += arrays[i].length;
           merged = new Array(j);
           while (--n >= 0) {
-            array = arrays[n];
-            m = array.length;
+            array2 = arrays[n];
+            m = array2.length;
             while (--m >= 0) {
-              merged[--j] = array[m];
+              merged[--j] = array2[m];
             }
           }
           return merged;
@@ -687,18 +719,18 @@ var Plotly = (() => {
             });
           }
         }
-        d3.map = function(object, f) {
+        d3.map = function(object2, f) {
           var map = new d3_Map();
-          if (object instanceof d3_Map) {
-            object.forEach(function(key2, value) {
-              map.set(key2, value);
+          if (object2 instanceof d3_Map) {
+            object2.forEach(function(key2, value2) {
+              map.set(key2, value2);
             });
-          } else if (Array.isArray(object)) {
-            var i = -1, n = object.length, o;
-            if (arguments.length === 1) while (++i < n) map.set(i, object[i]);
-            else while (++i < n) map.set(f.call(object, o = object[i], i), o);
+          } else if (Array.isArray(object2)) {
+            var i = -1, n = object2.length, o;
+            if (arguments.length === 1) while (++i < n) map.set(i, object2[i]);
+            else while (++i < n) map.set(f.call(object2, o = object2[i], i), o);
           } else {
-            for (var key in object) map.set(key, object[key]);
+            for (var key in object2) map.set(key, object2[key]);
           }
           return map;
         };
@@ -711,8 +743,8 @@ var Plotly = (() => {
           get: function(key) {
             return this._[d3_map_escape(key)];
           },
-          set: function(key, value) {
-            return this._[d3_map_escape(key)] = value;
+          set: function(key, value2) {
+            return this._[d3_map_escape(key)] = value2;
           },
           remove: d3_map_remove,
           keys: d3_map_keys,
@@ -763,48 +795,48 @@ var Plotly = (() => {
         }
         d3.nest = function() {
           var nest = {}, keys = [], sortKeys = [], sortValues, rollup;
-          function map(mapType, array, depth) {
-            if (depth >= keys.length) return rollup ? rollup.call(nest, array) : sortValues ? array.sort(sortValues) : array;
-            var i = -1, n = array.length, key = keys[depth++], keyValue, object, setter, valuesByKey = new d3_Map(), values;
+          function map(mapType, array2, depth) {
+            if (depth >= keys.length) return rollup ? rollup.call(nest, array2) : sortValues ? array2.sort(sortValues) : array2;
+            var i = -1, n = array2.length, key = keys[depth++], keyValue, object2, setter, valuesByKey = new d3_Map(), values;
             while (++i < n) {
-              if (values = valuesByKey.get(keyValue = key(object = array[i]))) {
-                values.push(object);
+              if (values = valuesByKey.get(keyValue = key(object2 = array2[i]))) {
+                values.push(object2);
               } else {
-                valuesByKey.set(keyValue, [object]);
+                valuesByKey.set(keyValue, [object2]);
               }
             }
             if (mapType) {
-              object = mapType();
+              object2 = mapType();
               setter = function(keyValue2, values2) {
-                object.set(keyValue2, map(mapType, values2, depth));
+                object2.set(keyValue2, map(mapType, values2, depth));
               };
             } else {
-              object = {};
+              object2 = {};
               setter = function(keyValue2, values2) {
-                object[keyValue2] = map(mapType, values2, depth);
+                object2[keyValue2] = map(mapType, values2, depth);
               };
             }
             valuesByKey.forEach(setter);
-            return object;
+            return object2;
           }
           function entries(map2, depth) {
             if (depth >= keys.length) return map2;
-            var array = [], sortKey = sortKeys[depth++];
+            var array2 = [], sortKey = sortKeys[depth++];
             map2.forEach(function(key, keyMap) {
-              array.push({
+              array2.push({
                 key,
                 values: entries(keyMap, depth)
               });
             });
-            return sortKey ? array.sort(function(a, b) {
+            return sortKey ? array2.sort(function(a, b) {
               return sortKey(a.key, b.key);
-            }) : array;
+            }) : array2;
           }
-          nest.map = function(array, mapType) {
-            return map(mapType, array, 0);
+          nest.map = function(array2, mapType) {
+            return map(mapType, array2, 0);
           };
-          nest.entries = function(array) {
-            return entries(map(d3.map, array, 0), 0);
+          nest.entries = function(array2) {
+            return entries(map(d3.map, array2, 0), 0);
           };
           nest.key = function(d) {
             keys.push(d);
@@ -824,9 +856,9 @@ var Plotly = (() => {
           };
           return nest;
         };
-        d3.set = function(array) {
+        d3.set = function(array2) {
           var set = new d3_Set();
-          if (array) for (var i = 0, n = array.length; i < n; ++i) set.add(array[i]);
+          if (array2) for (var i = 0, n = array2.length; i < n; ++i) set.add(array2[i]);
           return set;
         };
         function d3_Set() {
@@ -857,16 +889,16 @@ var Plotly = (() => {
         };
         function d3_rebind(target, source, method) {
           return function() {
-            var value = method.apply(source, arguments);
-            return value === source ? target : value;
+            var value2 = method.apply(source, arguments);
+            return value2 === source ? target : value2;
           };
         }
-        function d3_vendorSymbol(object, name) {
-          if (name in object) return name;
-          name = name.charAt(0).toUpperCase() + name.slice(1);
+        function d3_vendorSymbol(object2, name4) {
+          if (name4 in object2) return name4;
+          name4 = name4.charAt(0).toUpperCase() + name4.slice(1);
           for (var i = 0, n = d3_vendorPrefixes.length; i < n; ++i) {
-            var prefixName = d3_vendorPrefixes[i] + name;
-            if (prefixName in object) return prefixName;
+            var prefixName = d3_vendorPrefixes[i] + name4;
+            if (prefixName in object2) return prefixName;
           }
         }
         var d3_vendorPrefixes = ["webkit", "ms", "moz", "Moz", "o", "O"];
@@ -880,15 +912,15 @@ var Plotly = (() => {
         function d3_dispatch() {
         }
         d3_dispatch.prototype.on = function(type, listener) {
-          var i = type.indexOf("."), name = "";
+          var i = type.indexOf("."), name4 = "";
           if (i >= 0) {
-            name = type.slice(i + 1);
+            name4 = type.slice(i + 1);
             type = type.slice(0, i);
           }
-          if (type) return arguments.length < 2 ? this[type].on(name) : this[type].on(name, listener);
+          if (type) return arguments.length < 2 ? this[type].on(name4) : this[type].on(name4, listener);
           if (arguments.length === 2) {
             if (listener == null) for (type in this) {
-              if (this.hasOwnProperty(type)) this[type].on(name, null);
+              if (this.hasOwnProperty(type)) this[type].on(name4, null);
             }
             return this;
           }
@@ -900,15 +932,15 @@ var Plotly = (() => {
             while (++i < n) if (l = z[i].on) l.apply(this, arguments);
             return dispatch;
           }
-          event.on = function(name, listener) {
-            var l = listenerByName.get(name), i;
+          event.on = function(name4, listener) {
+            var l = listenerByName.get(name4), i;
             if (arguments.length < 2) return l && l.on;
             if (l) {
               l.on = null;
               listeners = listeners.slice(0, i = listeners.indexOf(l)).concat(listeners.slice(i + 1));
-              listenerByName.remove(name);
+              listenerByName.remove(name4);
             }
-            if (listener) listeners.push(listenerByName.set(name, {
+            if (listener) listeners.push(listenerByName.set(name4, {
               on: listener
             }));
             return dispatch;
@@ -945,10 +977,10 @@ var Plotly = (() => {
           return s.replace(d3_requote_re, "\\$&");
         };
         var d3_requote_re = /[\\\^\$\*\+\?\|\[\]\(\)\.\{\}]/g;
-        var d3_subclass = {}.__proto__ ? function(object, prototype) {
-          object.__proto__ = prototype;
-        } : function(object, prototype) {
-          for (var property in prototype) object[property] = prototype[property];
+        var d3_subclass = {}.__proto__ ? function(object2, prototype) {
+          object2.__proto__ = prototype;
+        } : function(object2, prototype) {
+          for (var property in prototype) object2[property] = prototype[property];
         };
         function d3_selection(groups) {
           d3_subclass(groups, d3_selectionPrototype);
@@ -1026,198 +1058,198 @@ var Plotly = (() => {
         };
         d3.ns = {
           prefix: d3_nsPrefix,
-          qualify: function(name) {
-            var i = name.indexOf(":"), prefix = name;
-            if (i >= 0 && (prefix = name.slice(0, i)) !== "xmlns") name = name.slice(i + 1);
+          qualify: function(name4) {
+            var i = name4.indexOf(":"), prefix = name4;
+            if (i >= 0 && (prefix = name4.slice(0, i)) !== "xmlns") name4 = name4.slice(i + 1);
             return d3_nsPrefix.hasOwnProperty(prefix) ? {
               space: d3_nsPrefix[prefix],
-              local: name
-            } : name;
+              local: name4
+            } : name4;
           }
         };
-        d3_selectionPrototype.attr = function(name, value) {
+        d3_selectionPrototype.attr = function(name4, value2) {
           if (arguments.length < 2) {
-            if (typeof name === "string") {
+            if (typeof name4 === "string") {
               var node = this.node();
-              name = d3.ns.qualify(name);
-              return name.local ? node.getAttributeNS(name.space, name.local) : node.getAttribute(name);
+              name4 = d3.ns.qualify(name4);
+              return name4.local ? node.getAttributeNS(name4.space, name4.local) : node.getAttribute(name4);
             }
-            for (value in name) this.each(d3_selection_attr(value, name[value]));
+            for (value2 in name4) this.each(d3_selection_attr(value2, name4[value2]));
             return this;
           }
-          return this.each(d3_selection_attr(name, value));
+          return this.each(d3_selection_attr(name4, value2));
         };
-        function d3_selection_attr(name, value) {
-          name = d3.ns.qualify(name);
+        function d3_selection_attr(name4, value2) {
+          name4 = d3.ns.qualify(name4);
           function attrNull() {
-            this.removeAttribute(name);
+            this.removeAttribute(name4);
           }
           function attrNullNS() {
-            this.removeAttributeNS(name.space, name.local);
+            this.removeAttributeNS(name4.space, name4.local);
           }
           function attrConstant() {
-            this.setAttribute(name, value);
+            this.setAttribute(name4, value2);
           }
           function attrConstantNS() {
-            this.setAttributeNS(name.space, name.local, value);
+            this.setAttributeNS(name4.space, name4.local, value2);
           }
           function attrFunction() {
-            var x = value.apply(this, arguments);
-            if (x == null) this.removeAttribute(name);
-            else this.setAttribute(name, x);
+            var x = value2.apply(this, arguments);
+            if (x == null) this.removeAttribute(name4);
+            else this.setAttribute(name4, x);
           }
           function attrFunctionNS() {
-            var x = value.apply(this, arguments);
-            if (x == null) this.removeAttributeNS(name.space, name.local);
-            else this.setAttributeNS(name.space, name.local, x);
+            var x = value2.apply(this, arguments);
+            if (x == null) this.removeAttributeNS(name4.space, name4.local);
+            else this.setAttributeNS(name4.space, name4.local, x);
           }
-          return value == null ? name.local ? attrNullNS : attrNull : typeof value === "function" ? name.local ? attrFunctionNS : attrFunction : name.local ? attrConstantNS : attrConstant;
+          return value2 == null ? name4.local ? attrNullNS : attrNull : typeof value2 === "function" ? name4.local ? attrFunctionNS : attrFunction : name4.local ? attrConstantNS : attrConstant;
         }
         function d3_collapse(s) {
           return s.trim().replace(/\s+/g, " ");
         }
-        d3_selectionPrototype.classed = function(name, value) {
+        d3_selectionPrototype.classed = function(name4, value2) {
           if (arguments.length < 2) {
-            if (typeof name === "string") {
-              var node = this.node(), n = (name = d3_selection_classes(name)).length, i = -1;
-              if (value = node.classList) {
-                while (++i < n) if (!value.contains(name[i])) return false;
+            if (typeof name4 === "string") {
+              var node = this.node(), n = (name4 = d3_selection_classes(name4)).length, i = -1;
+              if (value2 = node.classList) {
+                while (++i < n) if (!value2.contains(name4[i])) return false;
               } else {
-                value = node.getAttribute("class");
-                while (++i < n) if (!d3_selection_classedRe(name[i]).test(value)) return false;
+                value2 = node.getAttribute("class");
+                while (++i < n) if (!d3_selection_classedRe(name4[i]).test(value2)) return false;
               }
               return true;
             }
-            for (value in name) this.each(d3_selection_classed(value, name[value]));
+            for (value2 in name4) this.each(d3_selection_classed(value2, name4[value2]));
             return this;
           }
-          return this.each(d3_selection_classed(name, value));
+          return this.each(d3_selection_classed(name4, value2));
         };
-        function d3_selection_classedRe(name) {
-          return new RegExp("(?:^|\\s+)" + d3.requote(name) + "(?:\\s+|$)", "g");
+        function d3_selection_classedRe(name4) {
+          return new RegExp("(?:^|\\s+)" + d3.requote(name4) + "(?:\\s+|$)", "g");
         }
-        function d3_selection_classes(name) {
-          return (name + "").trim().split(/^|\s+/);
+        function d3_selection_classes(name4) {
+          return (name4 + "").trim().split(/^|\s+/);
         }
-        function d3_selection_classed(name, value) {
-          name = d3_selection_classes(name).map(d3_selection_classedName);
-          var n = name.length;
+        function d3_selection_classed(name4, value2) {
+          name4 = d3_selection_classes(name4).map(d3_selection_classedName);
+          var n = name4.length;
           function classedConstant() {
             var i = -1;
-            while (++i < n) name[i](this, value);
+            while (++i < n) name4[i](this, value2);
           }
           function classedFunction() {
-            var i = -1, x = value.apply(this, arguments);
-            while (++i < n) name[i](this, x);
+            var i = -1, x = value2.apply(this, arguments);
+            while (++i < n) name4[i](this, x);
           }
-          return typeof value === "function" ? classedFunction : classedConstant;
+          return typeof value2 === "function" ? classedFunction : classedConstant;
         }
-        function d3_selection_classedName(name) {
-          var re = d3_selection_classedRe(name);
-          return function(node, value) {
-            if (c = node.classList) return value ? c.add(name) : c.remove(name);
+        function d3_selection_classedName(name4) {
+          var re = d3_selection_classedRe(name4);
+          return function(node, value2) {
+            if (c = node.classList) return value2 ? c.add(name4) : c.remove(name4);
             var c = node.getAttribute("class") || "";
-            if (value) {
+            if (value2) {
               re.lastIndex = 0;
-              if (!re.test(c)) node.setAttribute("class", d3_collapse(c + " " + name));
+              if (!re.test(c)) node.setAttribute("class", d3_collapse(c + " " + name4));
             } else {
               node.setAttribute("class", d3_collapse(c.replace(re, " ")));
             }
           };
         }
-        d3_selectionPrototype.style = function(name, value, priority) {
+        d3_selectionPrototype.style = function(name4, value2, priority) {
           var n = arguments.length;
           if (n < 3) {
-            if (typeof name !== "string") {
-              if (n < 2) value = "";
-              for (priority in name) this.each(d3_selection_style(priority, name[priority], value));
+            if (typeof name4 !== "string") {
+              if (n < 2) value2 = "";
+              for (priority in name4) this.each(d3_selection_style(priority, name4[priority], value2));
               return this;
             }
             if (n < 2) {
               var node = this.node();
-              return d3_window(node).getComputedStyle(node, null).getPropertyValue(name);
+              return d3_window(node).getComputedStyle(node, null).getPropertyValue(name4);
             }
             priority = "";
           }
-          return this.each(d3_selection_style(name, value, priority));
+          return this.each(d3_selection_style(name4, value2, priority));
         };
-        function d3_selection_style(name, value, priority) {
+        function d3_selection_style(name4, value2, priority) {
           function styleNull() {
-            this.style.removeProperty(name);
+            this.style.removeProperty(name4);
           }
           function styleConstant() {
-            this.style.setProperty(name, value, priority);
+            this.style.setProperty(name4, value2, priority);
           }
           function styleFunction() {
-            var x = value.apply(this, arguments);
-            if (x == null) this.style.removeProperty(name);
-            else this.style.setProperty(name, x, priority);
+            var x = value2.apply(this, arguments);
+            if (x == null) this.style.removeProperty(name4);
+            else this.style.setProperty(name4, x, priority);
           }
-          return value == null ? styleNull : typeof value === "function" ? styleFunction : styleConstant;
+          return value2 == null ? styleNull : typeof value2 === "function" ? styleFunction : styleConstant;
         }
-        d3_selectionPrototype.property = function(name, value) {
+        d3_selectionPrototype.property = function(name4, value2) {
           if (arguments.length < 2) {
-            if (typeof name === "string") return this.node()[name];
-            for (value in name) this.each(d3_selection_property(value, name[value]));
+            if (typeof name4 === "string") return this.node()[name4];
+            for (value2 in name4) this.each(d3_selection_property(value2, name4[value2]));
             return this;
           }
-          return this.each(d3_selection_property(name, value));
+          return this.each(d3_selection_property(name4, value2));
         };
-        function d3_selection_property(name, value) {
+        function d3_selection_property(name4, value2) {
           function propertyNull() {
-            delete this[name];
+            delete this[name4];
           }
           function propertyConstant() {
-            this[name] = value;
+            this[name4] = value2;
           }
           function propertyFunction() {
-            var x = value.apply(this, arguments);
-            if (x == null) delete this[name];
-            else this[name] = x;
+            var x = value2.apply(this, arguments);
+            if (x == null) delete this[name4];
+            else this[name4] = x;
           }
-          return value == null ? propertyNull : typeof value === "function" ? propertyFunction : propertyConstant;
+          return value2 == null ? propertyNull : typeof value2 === "function" ? propertyFunction : propertyConstant;
         }
-        d3_selectionPrototype.text = function(value) {
-          return arguments.length ? this.each(typeof value === "function" ? function() {
-            var v = value.apply(this, arguments);
+        d3_selectionPrototype.text = function(value2) {
+          return arguments.length ? this.each(typeof value2 === "function" ? function() {
+            var v = value2.apply(this, arguments);
             this.textContent = v == null ? "" : v;
-          } : value == null ? function() {
+          } : value2 == null ? function() {
             this.textContent = "";
           } : function() {
-            this.textContent = value;
+            this.textContent = value2;
           }) : this.node().textContent;
         };
-        d3_selectionPrototype.html = function(value) {
-          return arguments.length ? this.each(typeof value === "function" ? function() {
-            var v = value.apply(this, arguments);
+        d3_selectionPrototype.html = function(value2) {
+          return arguments.length ? this.each(typeof value2 === "function" ? function() {
+            var v = value2.apply(this, arguments);
             this.innerHTML = v == null ? "" : v;
-          } : value == null ? function() {
+          } : value2 == null ? function() {
             this.innerHTML = "";
           } : function() {
-            this.innerHTML = value;
+            this.innerHTML = value2;
           }) : this.node().innerHTML;
         };
-        d3_selectionPrototype.append = function(name) {
-          name = d3_selection_creator(name);
+        d3_selectionPrototype.append = function(name4) {
+          name4 = d3_selection_creator(name4);
           return this.select(function() {
-            return this.appendChild(name.apply(this, arguments));
+            return this.appendChild(name4.apply(this, arguments));
           });
         };
-        function d3_selection_creator(name) {
+        function d3_selection_creator(name4) {
           function create() {
             var document2 = this.ownerDocument, namespace = this.namespaceURI;
-            return namespace === d3_nsXhtml && document2.documentElement.namespaceURI === d3_nsXhtml ? document2.createElement(name) : document2.createElementNS(namespace, name);
+            return namespace === d3_nsXhtml && document2.documentElement.namespaceURI === d3_nsXhtml ? document2.createElement(name4) : document2.createElementNS(namespace, name4);
           }
           function createNS() {
-            return this.ownerDocument.createElementNS(name.space, name.local);
+            return this.ownerDocument.createElementNS(name4.space, name4.local);
           }
-          return typeof name === "function" ? name : (name = d3.ns.qualify(name)).local ? createNS : create;
+          return typeof name4 === "function" ? name4 : (name4 = d3.ns.qualify(name4)).local ? createNS : create;
         }
-        d3_selectionPrototype.insert = function(name, before) {
-          name = d3_selection_creator(name);
+        d3_selectionPrototype.insert = function(name4, before) {
+          name4 = d3_selection_creator(name4);
           before = d3_selection_selector(before);
           return this.select(function() {
-            return this.insertBefore(name.apply(this, arguments), before.apply(this, arguments) || null);
+            return this.insertBefore(name4.apply(this, arguments), before.apply(this, arguments) || null);
           });
         };
         d3_selectionPrototype.remove = function() {
@@ -1227,16 +1259,16 @@ var Plotly = (() => {
           var parent = this.parentNode;
           if (parent) parent.removeChild(this);
         }
-        d3_selectionPrototype.data = function(value, key) {
+        d3_selectionPrototype.data = function(value2, key) {
           var i = -1, n = this.length, group, node;
           if (!arguments.length) {
-            value = new Array(n = (group = this[0]).length);
+            value2 = new Array(n = (group = this[0]).length);
             while (++i < n) {
               if (node = group[i]) {
-                value[i] = node.__data__;
+                value2[i] = node.__data__;
               }
             }
-            return value;
+            return value2;
           }
           function bind(group2, groupData) {
             var i2, n2 = group2.length, m = groupData.length, n0 = Math.min(n2, m), updateNodes = new Array(m), enterNodes = new Array(m), exitNodes = new Array(n2), node2, nodeData;
@@ -1291,13 +1323,13 @@ var Plotly = (() => {
             exit.push(exitNodes);
           }
           var enter = d3_selection_enter([]), update = d3_selection([]), exit = d3_selection([]);
-          if (typeof value === "function") {
+          if (typeof value2 === "function") {
             while (++i < n) {
-              bind(group = this[i], value.call(group, group.parentNode.__data__, i));
+              bind(group = this[i], value2.call(group, group.parentNode.__data__, i));
             }
           } else {
             while (++i < n) {
-              bind(group = this[i], value);
+              bind(group = this[i], value2);
             }
           }
           update.enter = function() {
@@ -1313,8 +1345,8 @@ var Plotly = (() => {
             __data__: data
           };
         }
-        d3_selectionPrototype.datum = function(value) {
-          return arguments.length ? this.property("__data__", value) : this.property("__data__");
+        d3_selectionPrototype.datum = function(value2) {
+          return arguments.length ? this.property("__data__", value2) : this.property("__data__");
         };
         d3_selectionPrototype.filter = function(filter) {
           var subgroups = [], subgroup, group, node;
@@ -1423,9 +1455,9 @@ var Plotly = (() => {
           }
           return d3_selection(subgroups);
         };
-        d3_selection_enterPrototype.insert = function(name, before) {
+        d3_selection_enterPrototype.insert = function(name4, before) {
           if (arguments.length < 2) before = d3_selection_enterInsertBefore(this);
-          return d3_selectionPrototype.insert.call(this, name, before);
+          return d3_selectionPrototype.insert.call(this, name4, before);
         };
         function d3_selection_enterInsertBefore(enter) {
           var i0, j0;
@@ -1473,30 +1505,30 @@ var Plotly = (() => {
           return this.each(d3_selection_on(type, listener, capture));
         };
         function d3_selection_on(type, listener, capture) {
-          var name = "__on" + type, i = type.indexOf("."), wrap = d3_selection_onListener;
+          var name4 = "__on" + type, i = type.indexOf("."), wrap = d3_selection_onListener;
           if (i > 0) type = type.slice(0, i);
           var filter = d3_selection_onFilters.get(type);
           if (filter) type = filter, wrap = d3_selection_onFilter;
           function onRemove() {
-            var l = this[name];
+            var l = this[name4];
             if (l) {
               this.removeEventListener(type, l, l.$);
-              delete this[name];
+              delete this[name4];
             }
           }
           function onAdd() {
             var l = wrap(listener, d3_array(arguments));
             onRemove.call(this);
-            this.addEventListener(type, this[name] = l, l.$ = capture);
+            this.addEventListener(type, this[name4] = l, l.$ = capture);
             l._ = listener;
           }
           function removeAll() {
             var re = new RegExp("^__on([^.]+)" + d3.requote(type) + "$"), match;
-            for (var name2 in this) {
-              if (match = name2.match(re)) {
-                var l = this[name2];
+            for (var name5 in this) {
+              if (match = name5.match(re)) {
+                var l = this[name5];
                 this.removeEventListener(match[1], l, l.$);
-                delete this[name2];
+                delete this[name5];
               }
             }
           }
@@ -1534,7 +1566,7 @@ var Plotly = (() => {
         }
         var d3_event_dragSelect, d3_event_dragId = 0;
         function d3_event_dragSuppress(node) {
-          var name = ".dragsuppress-" + ++d3_event_dragId, click = "click" + name, w = d3.select(d3_window(node)).on("touchmove" + name, d3_eventPreventDefault).on("dragstart" + name, d3_eventPreventDefault).on("selectstart" + name, d3_eventPreventDefault);
+          var name4 = ".dragsuppress-" + ++d3_event_dragId, click = "click" + name4, w = d3.select(d3_window(node)).on("touchmove" + name4, d3_eventPreventDefault).on("dragstart" + name4, d3_eventPreventDefault).on("selectstart" + name4, d3_eventPreventDefault);
           if (d3_event_dragSelect == null) {
             d3_event_dragSelect = "onselectstart" in node ? false : d3_vendorSymbol(node.style, "userSelect");
           }
@@ -1543,7 +1575,7 @@ var Plotly = (() => {
             style[d3_event_dragSelect] = "none";
           }
           return function(suppressClick) {
-            w.on(name, null);
+            w.on(name4, null);
             if (d3_event_dragSelect) style[d3_event_dragSelect] = select;
             if (suppressClick) {
               var off = function() {
@@ -1563,13 +1595,13 @@ var Plotly = (() => {
         var d3_mouse_bug44083 = this.navigator && /WebKit/.test(this.navigator.userAgent) ? -1 : 0;
         function d3_mousePoint(container, e) {
           if (e.changedTouches) e = e.changedTouches[0];
-          var svg = container.ownerSVGElement || container;
-          if (svg.createSVGPoint) {
-            var point = svg.createSVGPoint();
+          var svg2 = container.ownerSVGElement || container;
+          if (svg2.createSVGPoint) {
+            var point = svg2.createSVGPoint();
             if (d3_mouse_bug44083 < 0) {
               var window2 = d3_window(container);
               if (window2.scrollX || window2.scrollY) {
-                svg = d3.select("body").append("svg").style({
+                svg2 = d3.select("body").append("svg").style({
                   position: "absolute",
                   top: 0,
                   left: 0,
@@ -1577,9 +1609,9 @@ var Plotly = (() => {
                   padding: 0,
                   border: "none"
                 }, "important");
-                var ctm = svg[0][0].getScreenCTM();
+                var ctm = svg2[0][0].getScreenCTM();
                 d3_mouse_bug44083 = !(ctm.f || ctm.e);
-                svg.remove();
+                svg2.remove();
               }
             }
             if (d3_mouse_bug44083) point.x = e.pageX, point.y = e.pageY;
@@ -1707,7 +1739,7 @@ var Plotly = (() => {
             x: 0,
             y: 0,
             k: 1
-          }, translate0, center0, center, size = [960, 500], scaleExtent = d3_behavior_zoomInfinity, duration = 250, zooming = 0, mousedown = "mousedown.zoom", mousemove = "mousemove.zoom", mouseup = "mouseup.zoom", mousewheelTimer, touchstart = "touchstart.zoom", touchtime, event = d3_eventDispatch(zoom, "zoomstart", "zoom", "zoomend"), x0, x1, y0, y1;
+          }, translate0, center0, center, size = [960, 500], scaleExtent = d3_behavior_zoomInfinity, duration = 250, zooming = 0, mousedown = "mousedown.zoom", mousemove = "mousemove.zoom", mouseup = "mouseup.zoom", mousewheelTimer, touchstart = "touchstart.zoom", touchtime, event = d3_eventDispatch(zoom2, "zoomstart", "zoom", "zoomend"), x0, x1, y0, y1;
           if (!d3_behavior_zoomWheel) {
             d3_behavior_zoomWheel = "onwheel" in d3_document ? (d3_behavior_zoomDelta = function() {
               return -d3.event.deltaY * (d3.event.deltaMode ? 120 : 1);
@@ -1717,10 +1749,10 @@ var Plotly = (() => {
               return -d3.event.detail;
             }, "MozMousePixelScroll");
           }
-          function zoom(g) {
+          function zoom2(g) {
             g.on(mousedown, mousedowned).on(d3_behavior_zoomWheel + ".zoom", mousewheeled).on("dblclick.zoom", dblclicked).on(touchstart, touchstarted);
           }
-          zoom.event = function(g) {
+          zoom2.event = function(g) {
             g.each(function() {
               var dispatch = event.of(this, arguments), view1 = view;
               if (d3_transitionInheritId) {
@@ -1755,7 +1787,7 @@ var Plotly = (() => {
               }
             });
           };
-          zoom.translate = function(_) {
+          zoom2.translate = function(_) {
             if (!arguments.length) return [view.x, view.y];
             view = {
               x: +_[0],
@@ -1763,9 +1795,9 @@ var Plotly = (() => {
               k: view.k
             };
             rescale();
-            return zoom;
+            return zoom2;
           };
-          zoom.scale = function(_) {
+          zoom2.scale = function(_) {
             if (!arguments.length) return view.k;
             view = {
               x: view.x,
@@ -1774,29 +1806,29 @@ var Plotly = (() => {
             };
             scaleTo(+_);
             rescale();
-            return zoom;
+            return zoom2;
           };
-          zoom.scaleExtent = function(_) {
+          zoom2.scaleExtent = function(_) {
             if (!arguments.length) return scaleExtent;
             scaleExtent = _ == null ? d3_behavior_zoomInfinity : [+_[0], +_[1]];
-            return zoom;
+            return zoom2;
           };
-          zoom.center = function(_) {
+          zoom2.center = function(_) {
             if (!arguments.length) return center;
             center = _ && [+_[0], +_[1]];
-            return zoom;
+            return zoom2;
           };
-          zoom.size = function(_) {
+          zoom2.size = function(_) {
             if (!arguments.length) return size;
             size = _ && [+_[0], +_[1]];
-            return zoom;
+            return zoom2;
           };
-          zoom.duration = function(_) {
+          zoom2.duration = function(_) {
             if (!arguments.length) return duration;
             duration = +_;
-            return zoom;
+            return zoom2;
           };
-          zoom.x = function(z) {
+          zoom2.x = function(z) {
             if (!arguments.length) return x1;
             x1 = z;
             x0 = z.copy();
@@ -1805,9 +1837,9 @@ var Plotly = (() => {
               y: 0,
               k: 1
             };
-            return zoom;
+            return zoom2;
           };
-          zoom.y = function(z) {
+          zoom2.y = function(z) {
             if (!arguments.length) return y1;
             y1 = z;
             y0 = z.copy();
@@ -1816,7 +1848,7 @@ var Plotly = (() => {
               y: 0,
               k: 1
             };
-            return zoom;
+            return zoom2;
           };
           function location(p) {
             return [(p[0] - view.x) / view.k, (p[1] - view.y) / view.k];
@@ -1842,7 +1874,7 @@ var Plotly = (() => {
             translateTo(center0 = p, l);
             that = d3.select(that);
             if (duration > 0) that = that.transition().duration(duration);
-            that.call(zoom.event);
+            that.call(zoom2.event);
           }
           function rescale() {
             if (x1) x1.domain(x0.range().map(function(x) {
@@ -1972,7 +2004,7 @@ var Plotly = (() => {
             var p = d3.mouse(this), k = Math.log(view.k) / Math.LN2;
             zoomTo(this, p, location(p), d3.event.shiftKey ? Math.ceil(k) - 1 : Math.floor(k) + 1);
           }
-          return d3.rebind(zoom, event, "on");
+          return d3.rebind(zoom2, event, "on");
         };
         var d3_behavior_zoomInfinity = [0, Infinity], d3_behavior_zoomDelta, d3_behavior_zoomWheel;
         d3.color = d3_color;
@@ -2075,11 +2107,11 @@ var Plotly = (() => {
         function d3_rgb(r, g, b) {
           return this instanceof d3_rgb ? void (this.r = ~~r, this.g = ~~g, this.b = ~~b) : arguments.length < 2 ? r instanceof d3_rgb ? new d3_rgb(r.r, r.g, r.b) : d3_rgb_parse("" + r, d3_rgb, d3_hsl_rgb) : new d3_rgb(r, g, b);
         }
-        function d3_rgbNumber(value) {
-          return new d3_rgb(value >> 16, value >> 8 & 255, value & 255);
+        function d3_rgbNumber(value2) {
+          return new d3_rgb(value2 >> 16, value2 >> 8 & 255, value2 & 255);
         }
-        function d3_rgbString(value) {
-          return d3_rgbNumber(value) + "";
+        function d3_rgbString(value2) {
+          return d3_rgbNumber(value2) + "";
         }
         var d3_rgbPrototype = d3_rgb.prototype = new d3_color();
         d3_rgbPrototype.brighter = function(k) {
@@ -2104,7 +2136,7 @@ var Plotly = (() => {
         function d3_rgb_hex(v) {
           return v < 16 ? "0" + Math.max(0, v).toString(16) : Math.min(255, v).toString(16);
         }
-        function d3_rgb_parse(format, rgb2, hsl3) {
+        function d3_rgb_parse(format, rgb3, hsl3) {
           var r = 0, g = 0, b = 0, m1, m2, color2;
           m1 = /([a-z]+)\((.*)\)/.exec(format = format.toLowerCase());
           if (m1) {
@@ -2114,12 +2146,12 @@ var Plotly = (() => {
                 return hsl3(parseFloat(m2[0]), parseFloat(m2[1]) / 100, parseFloat(m2[2]) / 100);
               }
               case "rgb": {
-                return rgb2(d3_rgb_parseNumber(m2[0]), d3_rgb_parseNumber(m2[1]), d3_rgb_parseNumber(m2[2]));
+                return rgb3(d3_rgb_parseNumber(m2[0]), d3_rgb_parseNumber(m2[1]), d3_rgb_parseNumber(m2[2]));
               }
             }
           }
           if (color2 = d3_rgb_names.get(format)) {
-            return rgb2(color2.r, color2.g, color2.b);
+            return rgb3(color2.r, color2.g, color2.b);
           }
           if (format != null && format.charAt(0) === "#" && !isNaN(color2 = parseInt(format.slice(1), 16))) {
             if (format.length === 4) {
@@ -2135,7 +2167,7 @@ var Plotly = (() => {
               b = color2 & 255;
             }
           }
-          return rgb2(r, g, b);
+          return rgb3(r, g, b);
         }
         function d3_rgb_hsl(r, g, b) {
           var min = Math.min(r /= 255, g /= 255, b /= 255), max = Math.max(r, g, b), d = max - min, h, s, l = (max + min) / 2;
@@ -2315,8 +2347,8 @@ var Plotly = (() => {
           yellow: 16776960,
           yellowgreen: 10145074
         });
-        d3_rgb_names.forEach(function(key, value) {
-          d3_rgb_names.set(key, d3_rgbNumber(value));
+        d3_rgb_names.forEach(function(key, value2) {
+          d3_rgb_names.set(key, d3_rgbNumber(value2));
         });
         function d3_functor(v) {
           return typeof v === "function" ? v : function() {
@@ -2360,25 +2392,25 @@ var Plotly = (() => {
               d3.event = o;
             }
           };
-          xhr.header = function(name, value) {
-            name = (name + "").toLowerCase();
-            if (arguments.length < 2) return headers[name];
-            if (value == null) delete headers[name];
-            else headers[name] = value + "";
+          xhr.header = function(name4, value2) {
+            name4 = (name4 + "").toLowerCase();
+            if (arguments.length < 2) return headers[name4];
+            if (value2 == null) delete headers[name4];
+            else headers[name4] = value2 + "";
             return xhr;
           };
-          xhr.mimeType = function(value) {
+          xhr.mimeType = function(value2) {
             if (!arguments.length) return mimeType;
-            mimeType = value == null ? null : value + "";
+            mimeType = value2 == null ? null : value2 + "";
             return xhr;
           };
-          xhr.responseType = function(value) {
+          xhr.responseType = function(value2) {
             if (!arguments.length) return responseType;
-            responseType = value;
+            responseType = value2;
             return xhr;
           };
-          xhr.response = function(value) {
-            response = value;
+          xhr.response = function(value2) {
+            response = value2;
             return xhr;
           };
           ["get", "post"].forEach(function(method) {
@@ -2390,7 +2422,7 @@ var Plotly = (() => {
             if (arguments.length === 2 && typeof data === "function") callback2 = data, data = null;
             request.open(method, url, true);
             if (mimeType != null && !("accept" in headers)) headers["accept"] = mimeType + ",*/*";
-            if (request.setRequestHeader) for (var name in headers) request.setRequestHeader(name, headers[name]);
+            if (request.setRequestHeader) for (var name4 in headers) request.setRequestHeader(name4, headers[name4]);
             if (mimeType != null && request.overrideMimeType) request.overrideMimeType(mimeType);
             if (responseType != null) request.responseType = responseType;
             if (callback2 != null) xhr.on("error", callback2).on("load", function(request2) {
@@ -2984,10 +3016,10 @@ var Plotly = (() => {
         function d3_geom_voronoiConnectEdge(edge, extent) {
           var vb = edge.b;
           if (vb) return true;
-          var va = edge.a, x0 = extent[0][0], x1 = extent[1][0], y0 = extent[0][1], y1 = extent[1][1], lSite = edge.l, rSite = edge.r, lx = lSite.x, ly = lSite.y, rx = rSite.x, ry = rSite.y, fx = (lx + rx) / 2, fy = (ly + ry) / 2, fm, fb;
-          if (ry === ly) {
+          var va = edge.a, x0 = extent[0][0], x1 = extent[1][0], y0 = extent[0][1], y1 = extent[1][1], lSite = edge.l, rSite = edge.r, lx = lSite.x, ly = lSite.y, rx3 = rSite.x, ry3 = rSite.y, fx = (lx + rx3) / 2, fy = (ly + ry3) / 2, fm, fb;
+          if (ry3 === ly) {
             if (fx < x0 || fx >= x1) return;
-            if (lx > rx) {
+            if (lx > rx3) {
               if (!va) va = {
                 x: fx,
                 y: y0
@@ -3009,10 +3041,10 @@ var Plotly = (() => {
               };
             }
           } else {
-            fm = (lx - rx) / (ry - ly);
+            fm = (lx - rx3) / (ry3 - ly);
             fb = fy - fm * fx;
             if (fm < -1 || fm > 1) {
-              if (lx > rx) {
+              if (lx > rx3) {
                 if (!va) va = {
                   x: (y0 - fb) / fm,
                   y: y0
@@ -3034,7 +3066,7 @@ var Plotly = (() => {
                 };
               }
             } else {
-              if (ly < ry) {
+              if (ly < ry3) {
                 if (!va) va = {
                   x: x0,
                   y: fm * x0 + fb
@@ -3711,8 +3743,8 @@ var Plotly = (() => {
             return d3_ease_reflect(d3_ease_reverse(f));
           }
         });
-        d3.ease = function(name) {
-          var i = name.indexOf("-"), t = i >= 0 ? name.slice(0, i) : name, m = i >= 0 ? name.slice(i + 1) : "in";
+        d3.ease = function(name4) {
+          var i = name4.indexOf("-"), t = i >= 0 ? name4.slice(0, i) : name4, m = i >= 0 ? name4.slice(i + 1) : "in";
           t = d3_ease.get(t) || d3_ease_default;
           m = d3_ease_mode.get(m) || d3_identity;
           return d3_ease_clamp(m(t.apply(null, d3_arraySlice.call(arguments, 1))));
@@ -3818,15 +3850,15 @@ var Plotly = (() => {
             return Math.round(a + b * t);
           };
         }
-        d3.transform = function(string) {
+        d3.transform = function(string2) {
           var g = d3_document.createElementNS(d3.ns.prefix.svg, "g");
-          return (d3.transform = function(string2) {
-            if (string2 != null) {
-              g.setAttribute("transform", string2);
+          return (d3.transform = function(string3) {
+            if (string3 != null) {
+              g.setAttribute("transform", string3);
               var t = g.transform.baseVal.consolidate();
             }
             return new d3_transform(t ? t.matrix : d3_transformIdentity);
-          })(string);
+          })(string2);
         };
         function d3_transform(m) {
           var r0 = [m.a, m.b], r1 = [m.c, m.d], kx = d3_transformNormalize(r0), kz = d3_transformDot(r0, r1), ky = d3_transformNormalize(d3_transformCombine(r1, r0, -kz)) || 0;
@@ -4365,7 +4397,7 @@ var Plotly = (() => {
         }
         var d3_layout_forceLinkDistance = 20, d3_layout_forceLinkStrength = 1, d3_layout_forceChargeDistance2 = Infinity;
         d3.layout.hierarchy = function() {
-          var sort = d3_layout_hierarchySort, children = d3_layout_hierarchyChildren, value = d3_layout_hierarchyValue;
+          var sort = d3_layout_hierarchySort, children = d3_layout_hierarchyChildren, value2 = d3_layout_hierarchyValue;
           function hierarchy(root) {
             var stack = [root], nodes = [], node;
             root.depth = 0;
@@ -4378,17 +4410,17 @@ var Plotly = (() => {
                   child.parent = node;
                   child.depth = node.depth + 1;
                 }
-                if (value) node.value = 0;
+                if (value2) node.value = 0;
                 node.children = childs;
               } else {
-                if (value) node.value = +value.call(hierarchy, node, node.depth) || 0;
+                if (value2) node.value = +value2.call(hierarchy, node, node.depth) || 0;
                 delete node.children;
               }
             }
             d3_layout_hierarchyVisitAfter(root, function(node2) {
               var childs2, parent;
               if (sort && (childs2 = node2.children)) childs2.sort(sort);
-              if (value && (parent = node2.parent)) parent.value += node2.value;
+              if (value2 && (parent = node2.parent)) parent.value += node2.value;
             });
             return nodes;
           }
@@ -4403,18 +4435,18 @@ var Plotly = (() => {
             return hierarchy;
           };
           hierarchy.value = function(x) {
-            if (!arguments.length) return value;
-            value = x;
+            if (!arguments.length) return value2;
+            value2 = x;
             return hierarchy;
           };
           hierarchy.revalue = function(root) {
-            if (value) {
+            if (value2) {
               d3_layout_hierarchyVisitBefore(root, function(node) {
                 if (node.children) node.value = 0;
               });
               d3_layout_hierarchyVisitAfter(root, function(node) {
                 var parent;
-                if (!node.children) node.value = +value.call(hierarchy, node, node.depth) || 0;
+                if (!node.children) node.value = +value2.call(hierarchy, node, node.depth) || 0;
                 if (parent = node.parent) parent.value += node.value;
               });
             }
@@ -4422,11 +4454,11 @@ var Plotly = (() => {
           };
           return hierarchy;
         };
-        function d3_layout_hierarchyRebind(object, hierarchy) {
-          d3.rebind(object, hierarchy, "sort", "children", "value");
-          object.nodes = object;
-          object.links = d3_layout_hierarchyLinks;
-          return object;
+        function d3_layout_hierarchyRebind(object2, hierarchy) {
+          d3.rebind(object2, hierarchy, "sort", "children", "value");
+          object2.nodes = object2;
+          object2.links = d3_layout_hierarchyLinks;
+          return object2;
         }
         function d3_layout_hierarchyVisitBefore(node, callback) {
           var nodes = [node];
@@ -4508,10 +4540,10 @@ var Plotly = (() => {
           return d3_layout_hierarchyRebind(partition, hierarchy);
         };
         d3.layout.pie = function() {
-          var value = Number, sort = d3_layout_pieSortByValue, startAngle = 0, endAngle = \u03C4, padAngle = 0;
+          var value2 = Number, sort = d3_layout_pieSortByValue, startAngle = 0, endAngle = \u03C4, padAngle = 0;
           function pie(data) {
             var n = data.length, values = data.map(function(d, i) {
-              return +value.call(pie, d, i);
+              return +value2.call(pie, d, i);
             }), a = +(typeof startAngle === "function" ? startAngle.apply(this, arguments) : startAngle), da = (typeof endAngle === "function" ? endAngle.apply(this, arguments) : endAngle) - a, p = Math.min(Math.abs(da) / n, +(typeof padAngle === "function" ? padAngle.apply(this, arguments) : padAngle)), pa = p * (da < 0 ? -1 : 1), sum = d3.sum(values), k = sum ? (da - n * pa) / sum : 0, index = d3.range(n), arcs = [], v;
             if (sort != null) index.sort(sort === d3_layout_pieSortByValue ? function(i, j) {
               return values[j] - values[i];
@@ -4530,8 +4562,8 @@ var Plotly = (() => {
             return arcs;
           }
           pie.value = function(_) {
-            if (!arguments.length) return value;
-            value = _;
+            if (!arguments.length) return value2;
+            value2 = _;
             return pie;
           };
           pie.sort = function(_) {
@@ -4696,10 +4728,10 @@ var Plotly = (() => {
           while (++j < m) y0[j] = 0;
           return y0;
         }
-        function d3_layout_stackMaxIndex(array) {
-          var i = 1, j = 0, v = array[0][1], k, n = array.length;
+        function d3_layout_stackMaxIndex(array2) {
+          var i = 1, j = 0, v = array2[0][1], k, n = array2.length;
           for (; i < n; ++i) {
-            if ((k = array[i][1]) > v) {
+            if ((k = array2[i][1]) > v) {
               j = i;
               v = k;
             }
@@ -5133,7 +5165,7 @@ var Plotly = (() => {
           return children && (n = children.length) ? d3_layout_clusterRight(children[n - 1]) : node;
         }
         d3.layout.treemap = function() {
-          var hierarchy = d3.layout.hierarchy(), round = Math.round, size = [1, 1], padding = null, pad = d3_layout_treemapPadNull, sticky = false, stickies, mode = "squarify", ratio = 0.5 * (1 + Math.sqrt(5));
+          var hierarchy = d3.layout.hierarchy(), round2 = Math.round, size = [1, 1], padding = null, pad = d3_layout_treemapPadNull, sticky = false, stickies, mode = "squarify", ratio = 0.5 * (1 + Math.sqrt(5));
           function scale(children, k) {
             var i = -1, n = children.length, child, area;
             while (++i < n) {
@@ -5197,7 +5229,7 @@ var Plotly = (() => {
             return s ? Math.max(u * rmax * ratio / s, s / (u * rmin * ratio)) : Infinity;
           }
           function position(row, u, rect, flush) {
-            var i = -1, n = row.length, x = rect.x, y = rect.y, v = u ? round(row.area / u) : 0, o;
+            var i = -1, n = row.length, x = rect.x, y = rect.y, v = u ? round2(row.area / u) : 0, o;
             if (u == rect.dx) {
               if (flush || v > rect.dy) v = rect.dy;
               while (++i < n) {
@@ -5205,7 +5237,7 @@ var Plotly = (() => {
                 o.x = x;
                 o.y = y;
                 o.dy = v;
-                x += o.dx = Math.min(rect.x + rect.dx - x, v ? round(o.area / v) : 0);
+                x += o.dx = Math.min(rect.x + rect.dx - x, v ? round2(o.area / v) : 0);
               }
               o.z = true;
               o.dx += rect.x + rect.dx - x;
@@ -5218,7 +5250,7 @@ var Plotly = (() => {
                 o.x = x;
                 o.y = y;
                 o.dx = v;
-                y += o.dy = Math.min(rect.y + rect.dy - y, v ? round(o.area / v) : 0);
+                y += o.dy = Math.min(rect.y + rect.dy - y, v ? round2(o.area / v) : 0);
               }
               o.z = false;
               o.dy += rect.y + rect.dy - y;
@@ -5256,8 +5288,8 @@ var Plotly = (() => {
             return treemap;
           };
           treemap.round = function(x) {
-            if (!arguments.length) return round != Number;
-            round = x ? Math.round : Number;
+            if (!arguments.length) return round2 != Number;
+            round2 = x ? Math.round : Number;
             return treemap;
           };
           treemap.sticky = function(x) {
@@ -5474,8 +5506,8 @@ var Plotly = (() => {
           r: 1,
           e: 1
         };
-        function d3_scale_linearPrecision(value) {
-          return -Math.floor(Math.log(value) / Math.LN10 + 0.01);
+        function d3_scale_linearPrecision(value2) {
+          return -Math.floor(Math.log(value2) / Math.LN10 + 0.01);
         }
         function d3_scale_linearFormatPrecision(type, range) {
           var p = d3_scale_linearPrecision(range[2]);
@@ -5825,9 +5857,9 @@ var Plotly = (() => {
           return 0;
         }
         d3.svg.arc = function() {
-          var innerRadius = d3_svg_arcInnerRadius, outerRadius = d3_svg_arcOuterRadius, cornerRadius = d3_zero, padRadius = d3_svg_arcAuto, startAngle = d3_svg_arcStartAngle, endAngle = d3_svg_arcEndAngle, padAngle = d3_svg_arcPadAngle;
+          var innerRadius2 = d3_svg_arcInnerRadius, outerRadius = d3_svg_arcOuterRadius, cornerRadius = d3_zero, padRadius = d3_svg_arcAuto, startAngle = d3_svg_arcStartAngle, endAngle = d3_svg_arcEndAngle, padAngle = d3_svg_arcPadAngle;
           function arc() {
-            var r0 = Math.max(0, +innerRadius.apply(this, arguments)), r1 = Math.max(0, +outerRadius.apply(this, arguments)), a0 = startAngle.apply(this, arguments) - half\u03C0, a1 = endAngle.apply(this, arguments) - half\u03C0, da = Math.abs(a1 - a0), cw = a0 > a1 ? 0 : 1;
+            var r0 = Math.max(0, +innerRadius2.apply(this, arguments)), r1 = Math.max(0, +outerRadius.apply(this, arguments)), a0 = startAngle.apply(this, arguments) - half\u03C0, a1 = endAngle.apply(this, arguments) - half\u03C0, da = Math.abs(a1 - a0), cw = a0 > a1 ? 0 : 1;
             if (r1 < r0) rc = r1, r1 = r0, r0 = rc;
             if (da >= \u03C4\u03B5) return circleSegment(r1, cw) + (r0 ? circleSegment(r0, 1 - cw) : "") + "Z";
             var rc, cr, rp, ap, p0 = 0, p1 = 0, x0, y0, x1, y1, x2, y2, x3, y3, path = [];
@@ -5908,8 +5940,8 @@ var Plotly = (() => {
             return "M0," + r1 + "A" + r1 + "," + r1 + " 0 1," + cw + " 0," + -r1 + "A" + r1 + "," + r1 + " 0 1," + cw + " 0," + r1;
           }
           arc.innerRadius = function(v) {
-            if (!arguments.length) return innerRadius;
-            innerRadius = d3_functor(v);
+            if (!arguments.length) return innerRadius2;
+            innerRadius2 = d3_functor(v);
             return arc;
           };
           arc.outerRadius = function(v) {
@@ -5943,7 +5975,7 @@ var Plotly = (() => {
             return arc;
           };
           arc.centroid = function() {
-            var r = (+innerRadius.apply(this, arguments) + +outerRadius.apply(this, arguments)) / 2, a = (+startAngle.apply(this, arguments) + +endAngle.apply(this, arguments)) / 2 - half\u03C0;
+            var r = (+innerRadius2.apply(this, arguments) + +outerRadius.apply(this, arguments)) / 2, a = (+startAngle.apply(this, arguments) + +endAngle.apply(this, arguments)) / 2 - half\u03C0;
             return [Math.cos(a) * r, Math.sin(a) * r];
           };
           return arc;
@@ -6039,9 +6071,9 @@ var Plotly = (() => {
           "cardinal-closed": d3_svg_lineCardinalClosed,
           monotone: d3_svg_lineMonotone
         });
-        d3_svg_lineInterpolators.forEach(function(key, value) {
-          value.key = key;
-          value.closed = /-closed$/.test(key);
+        d3_svg_lineInterpolators.forEach(function(key, value2) {
+          value2.key = key;
+          value2.closed = /-closed$/.test(key);
         });
         function d3_svg_lineLinear(points) {
           return points.length > 1 ? points.join("L") : points + "Z";
@@ -6471,26 +6503,26 @@ var Plotly = (() => {
             return "M" + -3 * r + "," + -r + "H" + -r + "V" + -3 * r + "H" + r + "V" + -r + "H" + 3 * r + "V" + r + "H" + r + "V" + 3 * r + "H" + -r + "V" + r + "H" + -3 * r + "Z";
           },
           diamond: function(size) {
-            var ry = Math.sqrt(size / (2 * d3_svg_symbolTan30)), rx = ry * d3_svg_symbolTan30;
-            return "M0," + -ry + "L" + rx + ",0 0," + ry + " " + -rx + ",0Z";
+            var ry3 = Math.sqrt(size / (2 * d3_svg_symbolTan30)), rx3 = ry3 * d3_svg_symbolTan30;
+            return "M0," + -ry3 + "L" + rx3 + ",0 0," + ry3 + " " + -rx3 + ",0Z";
           },
           square: function(size) {
             var r = Math.sqrt(size) / 2;
             return "M" + -r + "," + -r + "L" + r + "," + -r + " " + r + "," + r + " " + -r + "," + r + "Z";
           },
           "triangle-down": function(size) {
-            var rx = Math.sqrt(size / d3_svg_symbolSqrt3), ry = rx * d3_svg_symbolSqrt3 / 2;
-            return "M0," + ry + "L" + rx + "," + -ry + " " + -rx + "," + -ry + "Z";
+            var rx3 = Math.sqrt(size / d3_svg_symbolSqrt3), ry3 = rx3 * d3_svg_symbolSqrt3 / 2;
+            return "M0," + ry3 + "L" + rx3 + "," + -ry3 + " " + -rx3 + "," + -ry3 + "Z";
           },
           "triangle-up": function(size) {
-            var rx = Math.sqrt(size / d3_svg_symbolSqrt3), ry = rx * d3_svg_symbolSqrt3 / 2;
-            return "M0," + -ry + "L" + rx + "," + ry + " " + -rx + "," + ry + "Z";
+            var rx3 = Math.sqrt(size / d3_svg_symbolSqrt3), ry3 = rx3 * d3_svg_symbolSqrt3 / 2;
+            return "M0," + -ry3 + "L" + rx3 + "," + ry3 + " " + -rx3 + "," + ry3 + "Z";
           }
         });
         d3.svg.symbolTypes = d3_svg_symbols.keys();
         var d3_svg_symbolSqrt3 = Math.sqrt(3), d3_svg_symbolTan30 = Math.tan(30 * d3_radians);
-        d3_selectionPrototype.transition = function(name) {
-          var id = d3_transitionInheritId || ++d3_transitionId, ns = d3_transitionNamespace(name), subgroups = [], subgroup, node, transition = d3_transitionInherit || {
+        d3_selectionPrototype.transition = function(name4) {
+          var id = d3_transitionInheritId || ++d3_transitionId, ns = d3_transitionNamespace(name4), subgroups = [], subgroup, node, transition = d3_transitionInherit || {
             time: Date.now(),
             ease: d3_ease_cubicInOut,
             delay: 0,
@@ -6505,8 +6537,8 @@ var Plotly = (() => {
           }
           return d3_transition(subgroups, ns, id);
         };
-        d3_selectionPrototype.interrupt = function(name) {
-          return this.each(name == null ? d3_selection_interrupt : d3_selection_interruptNS(d3_transitionNamespace(name)));
+        d3_selectionPrototype.interrupt = function(name4) {
+          return this.each(name4 == null ? d3_selection_interrupt : d3_selection_interruptNS(d3_transitionNamespace(name4)));
         };
         var d3_selection_interrupt = d3_selection_interruptNS(d3_transitionNamespace());
         function d3_selection_interruptNS(ns) {
@@ -6533,8 +6565,8 @@ var Plotly = (() => {
         d3_transitionPrototype.empty = d3_selectionPrototype.empty;
         d3_transitionPrototype.node = d3_selectionPrototype.node;
         d3_transitionPrototype.size = d3_selectionPrototype.size;
-        d3.transition = function(selection, name) {
-          return selection && selection.transition ? d3_transitionInheritId ? selection.transition(name) : selection : d3.selection().transition(selection);
+        d3.transition = function(selection, name4) {
+          return selection && selection.transition ? d3_transitionInheritId ? selection.transition(name4) : selection : d3.selection().transition(selection);
         };
         d3.transition.prototype = d3_transitionPrototype;
         d3_transitionPrototype.select = function(selector) {
@@ -6585,104 +6617,104 @@ var Plotly = (() => {
           }
           return d3_transition(subgroups, this.namespace, this.id);
         };
-        d3_transitionPrototype.tween = function(name, tween) {
+        d3_transitionPrototype.tween = function(name4, tween) {
           var id = this.id, ns = this.namespace;
-          if (arguments.length < 2) return this.node()[ns][id].tween.get(name);
+          if (arguments.length < 2) return this.node()[ns][id].tween.get(name4);
           return d3_selection_each(this, tween == null ? function(node) {
-            node[ns][id].tween.remove(name);
+            node[ns][id].tween.remove(name4);
           } : function(node) {
-            node[ns][id].tween.set(name, tween);
+            node[ns][id].tween.set(name4, tween);
           });
         };
-        function d3_transition_tween(groups, name, value, tween) {
+        function d3_transition_tween(groups, name4, value2, tween) {
           var id = groups.id, ns = groups.namespace;
-          return d3_selection_each(groups, typeof value === "function" ? function(node, i, j) {
-            node[ns][id].tween.set(name, tween(value.call(node, node.__data__, i, j)));
-          } : (value = tween(value), function(node) {
-            node[ns][id].tween.set(name, value);
+          return d3_selection_each(groups, typeof value2 === "function" ? function(node, i, j) {
+            node[ns][id].tween.set(name4, tween(value2.call(node, node.__data__, i, j)));
+          } : (value2 = tween(value2), function(node) {
+            node[ns][id].tween.set(name4, value2);
           }));
         }
-        d3_transitionPrototype.attr = function(nameNS, value) {
+        d3_transitionPrototype.attr = function(nameNS, value2) {
           if (arguments.length < 2) {
-            for (value in nameNS) this.attr(value, nameNS[value]);
+            for (value2 in nameNS) this.attr(value2, nameNS[value2]);
             return this;
           }
-          var interpolate = nameNS == "transform" ? d3_interpolateTransform : d3_interpolate, name = d3.ns.qualify(nameNS);
+          var interpolate = nameNS == "transform" ? d3_interpolateTransform : d3_interpolate, name4 = d3.ns.qualify(nameNS);
           function attrNull() {
-            this.removeAttribute(name);
+            this.removeAttribute(name4);
           }
           function attrNullNS() {
-            this.removeAttributeNS(name.space, name.local);
+            this.removeAttributeNS(name4.space, name4.local);
           }
           function attrTween(b) {
             return b == null ? attrNull : (b += "", function() {
-              var a = this.getAttribute(name), i;
+              var a = this.getAttribute(name4), i;
               return a !== b && (i = interpolate(a, b), function(t) {
-                this.setAttribute(name, i(t));
+                this.setAttribute(name4, i(t));
               });
             });
           }
           function attrTweenNS(b) {
             return b == null ? attrNullNS : (b += "", function() {
-              var a = this.getAttributeNS(name.space, name.local), i;
+              var a = this.getAttributeNS(name4.space, name4.local), i;
               return a !== b && (i = interpolate(a, b), function(t) {
-                this.setAttributeNS(name.space, name.local, i(t));
+                this.setAttributeNS(name4.space, name4.local, i(t));
               });
             });
           }
-          return d3_transition_tween(this, "attr." + nameNS, value, name.local ? attrTweenNS : attrTween);
+          return d3_transition_tween(this, "attr." + nameNS, value2, name4.local ? attrTweenNS : attrTween);
         };
         d3_transitionPrototype.attrTween = function(nameNS, tween) {
-          var name = d3.ns.qualify(nameNS);
+          var name4 = d3.ns.qualify(nameNS);
           function attrTween(d, i) {
-            var f = tween.call(this, d, i, this.getAttribute(name));
+            var f = tween.call(this, d, i, this.getAttribute(name4));
             return f && function(t) {
-              this.setAttribute(name, f(t));
+              this.setAttribute(name4, f(t));
             };
           }
           function attrTweenNS(d, i) {
-            var f = tween.call(this, d, i, this.getAttributeNS(name.space, name.local));
+            var f = tween.call(this, d, i, this.getAttributeNS(name4.space, name4.local));
             return f && function(t) {
-              this.setAttributeNS(name.space, name.local, f(t));
+              this.setAttributeNS(name4.space, name4.local, f(t));
             };
           }
-          return this.tween("attr." + nameNS, name.local ? attrTweenNS : attrTween);
+          return this.tween("attr." + nameNS, name4.local ? attrTweenNS : attrTween);
         };
-        d3_transitionPrototype.style = function(name, value, priority) {
+        d3_transitionPrototype.style = function(name4, value2, priority) {
           var n = arguments.length;
           if (n < 3) {
-            if (typeof name !== "string") {
-              if (n < 2) value = "";
-              for (priority in name) this.style(priority, name[priority], value);
+            if (typeof name4 !== "string") {
+              if (n < 2) value2 = "";
+              for (priority in name4) this.style(priority, name4[priority], value2);
               return this;
             }
             priority = "";
           }
           function styleNull() {
-            this.style.removeProperty(name);
+            this.style.removeProperty(name4);
           }
           function styleString(b) {
             return b == null ? styleNull : (b += "", function() {
-              var a = d3_window(this).getComputedStyle(this, null).getPropertyValue(name), i;
+              var a = d3_window(this).getComputedStyle(this, null).getPropertyValue(name4), i;
               return a !== b && (i = d3_interpolate(a, b), function(t) {
-                this.style.setProperty(name, i(t), priority);
+                this.style.setProperty(name4, i(t), priority);
               });
             });
           }
-          return d3_transition_tween(this, "style." + name, value, styleString);
+          return d3_transition_tween(this, "style." + name4, value2, styleString);
         };
-        d3_transitionPrototype.styleTween = function(name, tween, priority) {
+        d3_transitionPrototype.styleTween = function(name4, tween, priority) {
           if (arguments.length < 3) priority = "";
           function styleTween(d, i) {
-            var f = tween.call(this, d, i, d3_window(this).getComputedStyle(this, null).getPropertyValue(name));
+            var f = tween.call(this, d, i, d3_window(this).getComputedStyle(this, null).getPropertyValue(name4));
             return f && function(t) {
-              this.style.setProperty(name, f(t), priority);
+              this.style.setProperty(name4, f(t), priority);
             };
           }
-          return this.tween("style." + name, styleTween);
+          return this.tween("style." + name4, styleTween);
         };
-        d3_transitionPrototype.text = function(value) {
-          return d3_transition_tween(this, "text", value, d3_transition_text);
+        d3_transitionPrototype.text = function(value2) {
+          return d3_transition_tween(this, "text", value2, d3_transition_text);
         };
         function d3_transition_text(b) {
           if (b == null) b = "";
@@ -6697,30 +6729,30 @@ var Plotly = (() => {
             if (this[ns].count < 2 && (p = this.parentNode)) p.removeChild(this);
           });
         };
-        d3_transitionPrototype.ease = function(value) {
+        d3_transitionPrototype.ease = function(value2) {
           var id = this.id, ns = this.namespace;
           if (arguments.length < 1) return this.node()[ns][id].ease;
-          if (typeof value !== "function") value = d3.ease.apply(d3, arguments);
+          if (typeof value2 !== "function") value2 = d3.ease.apply(d3, arguments);
           return d3_selection_each(this, function(node) {
-            node[ns][id].ease = value;
+            node[ns][id].ease = value2;
           });
         };
-        d3_transitionPrototype.delay = function(value) {
+        d3_transitionPrototype.delay = function(value2) {
           var id = this.id, ns = this.namespace;
           if (arguments.length < 1) return this.node()[ns][id].delay;
-          return d3_selection_each(this, typeof value === "function" ? function(node, i, j) {
-            node[ns][id].delay = +value.call(node, node.__data__, i, j);
-          } : (value = +value, function(node) {
-            node[ns][id].delay = value;
+          return d3_selection_each(this, typeof value2 === "function" ? function(node, i, j) {
+            node[ns][id].delay = +value2.call(node, node.__data__, i, j);
+          } : (value2 = +value2, function(node) {
+            node[ns][id].delay = value2;
           }));
         };
-        d3_transitionPrototype.duration = function(value) {
+        d3_transitionPrototype.duration = function(value2) {
           var id = this.id, ns = this.namespace;
           if (arguments.length < 1) return this.node()[ns][id].duration;
-          return d3_selection_each(this, typeof value === "function" ? function(node, i, j) {
-            node[ns][id].duration = Math.max(1, value.call(node, node.__data__, i, j));
-          } : (value = Math.max(1, value), function(node) {
-            node[ns][id].duration = value;
+          return d3_selection_each(this, typeof value2 === "function" ? function(node, i, j) {
+            node[ns][id].duration = Math.max(1, value2.call(node, node.__data__, i, j));
+          } : (value2 = Math.max(1, value2), function(node) {
+            node[ns][id].duration = value2;
           }));
         };
         d3_transitionPrototype.each = function(type, listener) {
@@ -6764,8 +6796,8 @@ var Plotly = (() => {
           }
           return d3_transition(subgroups, ns, id1);
         };
-        function d3_transitionNamespace(name) {
-          return name == null ? "__transition__" : "__transition_" + name + "__";
+        function d3_transitionNamespace(name4) {
+          return name4 == null ? "__transition__" : "__transition_" + name4 + "__";
         }
         function d3_transitionNode(node, i, ns, id, inherit) {
           var lock = node[ns] || (node[ns] = {
@@ -6807,9 +6839,9 @@ var Plotly = (() => {
             lock.active = id;
             transition.event && transition.event.start.call(node, node.__data__, i);
             tweens = [];
-            transition.tween.forEach(function(key, value) {
-              if (value = value.call(node, node.__data__, i)) {
-                tweens.push(value);
+            transition.tween.forEach(function(key, value2) {
+              if (value2 = value2.call(node, node.__data__, i)) {
+                tweens.push(value2);
               }
             });
             ease = transition.ease;
@@ -7280,21 +7312,21 @@ var Plotly = (() => {
         "use strict";
         var t02 = /* @__PURE__ */ new Date(), t12 = /* @__PURE__ */ new Date();
         function newInterval(floori, offseti, count, field) {
-          function interval(date) {
-            return floori(date = arguments.length === 0 ? /* @__PURE__ */ new Date() : /* @__PURE__ */ new Date(+date)), date;
+          function interval(date2) {
+            return floori(date2 = arguments.length === 0 ? /* @__PURE__ */ new Date() : /* @__PURE__ */ new Date(+date2)), date2;
           }
-          interval.floor = function(date) {
-            return floori(date = /* @__PURE__ */ new Date(+date)), date;
+          interval.floor = function(date2) {
+            return floori(date2 = /* @__PURE__ */ new Date(+date2)), date2;
           };
-          interval.ceil = function(date) {
-            return floori(date = new Date(date - 1)), offseti(date, 1), floori(date), date;
+          interval.ceil = function(date2) {
+            return floori(date2 = new Date(date2 - 1)), offseti(date2, 1), floori(date2), date2;
           };
-          interval.round = function(date) {
-            var d0 = interval(date), d1 = interval.ceil(date);
-            return date - d0 < d1 - date ? d0 : d1;
+          interval.round = function(date2) {
+            var d0 = interval(date2), d1 = interval.ceil(date2);
+            return date2 - d0 < d1 - date2 ? d0 : d1;
           };
-          interval.offset = function(date, step) {
-            return offseti(date = /* @__PURE__ */ new Date(+date), step == null ? 1 : Math.floor(step)), date;
+          interval.offset = function(date2, step) {
+            return offseti(date2 = /* @__PURE__ */ new Date(+date2), step == null ? 1 : Math.floor(step)), date2;
           };
           interval.range = function(start, stop, step) {
             var range = [], previous;
@@ -7307,16 +7339,16 @@ var Plotly = (() => {
             return range;
           };
           interval.filter = function(test) {
-            return newInterval(function(date) {
-              if (date >= date) while (floori(date), !test(date)) date.setTime(date - 1);
-            }, function(date, step) {
-              if (date >= date) {
+            return newInterval(function(date2) {
+              if (date2 >= date2) while (floori(date2), !test(date2)) date2.setTime(date2 - 1);
+            }, function(date2, step) {
+              if (date2 >= date2) {
                 if (step < 0) while (++step <= 0) {
-                  while (offseti(date, -1), !test(date)) {
+                  while (offseti(date2, -1), !test(date2)) {
                   }
                 }
                 else while (--step >= 0) {
-                  while (offseti(date, 1), !test(date)) {
+                  while (offseti(date2, 1), !test(date2)) {
                   }
                 }
               }
@@ -7340,8 +7372,8 @@ var Plotly = (() => {
           return interval;
         }
         var millisecond = newInterval(function() {
-        }, function(date, step) {
-          date.setTime(+date + step);
+        }, function(date2, step) {
+          date2.setTime(+date2 + step);
         }, function(start, end) {
           return end - start;
         });
@@ -7349,10 +7381,10 @@ var Plotly = (() => {
           k = Math.floor(k);
           if (!isFinite(k) || !(k > 0)) return null;
           if (!(k > 1)) return millisecond;
-          return newInterval(function(date) {
-            date.setTime(Math.floor(date / k) * k);
-          }, function(date, step) {
-            date.setTime(+date + step * k);
+          return newInterval(function(date2) {
+            date2.setTime(Math.floor(date2 / k) * k);
+          }, function(date2, step) {
+            date2.setTime(+date2 + step * k);
           }, function(start, end) {
             return (end - start) / k;
           });
@@ -7363,52 +7395,52 @@ var Plotly = (() => {
         var durationHour = 36e5;
         var durationDay = 864e5;
         var durationWeek = 6048e5;
-        var second = newInterval(function(date) {
-          date.setTime(date - date.getMilliseconds());
-        }, function(date, step) {
-          date.setTime(+date + step * durationSecond);
+        var second = newInterval(function(date2) {
+          date2.setTime(date2 - date2.getMilliseconds());
+        }, function(date2, step) {
+          date2.setTime(+date2 + step * durationSecond);
         }, function(start, end) {
           return (end - start) / durationSecond;
-        }, function(date) {
-          return date.getUTCSeconds();
+        }, function(date2) {
+          return date2.getUTCSeconds();
         });
         var seconds = second.range;
-        var minute = newInterval(function(date) {
-          date.setTime(date - date.getMilliseconds() - date.getSeconds() * durationSecond);
-        }, function(date, step) {
-          date.setTime(+date + step * durationMinute);
+        var minute = newInterval(function(date2) {
+          date2.setTime(date2 - date2.getMilliseconds() - date2.getSeconds() * durationSecond);
+        }, function(date2, step) {
+          date2.setTime(+date2 + step * durationMinute);
         }, function(start, end) {
           return (end - start) / durationMinute;
-        }, function(date) {
-          return date.getMinutes();
+        }, function(date2) {
+          return date2.getMinutes();
         });
         var minutes = minute.range;
-        var hour = newInterval(function(date) {
-          date.setTime(date - date.getMilliseconds() - date.getSeconds() * durationSecond - date.getMinutes() * durationMinute);
-        }, function(date, step) {
-          date.setTime(+date + step * durationHour);
+        var hour = newInterval(function(date2) {
+          date2.setTime(date2 - date2.getMilliseconds() - date2.getSeconds() * durationSecond - date2.getMinutes() * durationMinute);
+        }, function(date2, step) {
+          date2.setTime(+date2 + step * durationHour);
         }, function(start, end) {
           return (end - start) / durationHour;
-        }, function(date) {
-          return date.getHours();
+        }, function(date2) {
+          return date2.getHours();
         });
         var hours = hour.range;
-        var day = newInterval(function(date) {
-          date.setHours(0, 0, 0, 0);
-        }, function(date, step) {
-          date.setDate(date.getDate() + step);
+        var day = newInterval(function(date2) {
+          date2.setHours(0, 0, 0, 0);
+        }, function(date2, step) {
+          date2.setDate(date2.getDate() + step);
         }, function(start, end) {
           return (end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationDay;
-        }, function(date) {
-          return date.getDate() - 1;
+        }, function(date2) {
+          return date2.getDate() - 1;
         });
         var days = day.range;
         function weekday(i) {
-          return newInterval(function(date) {
-            date.setDate(date.getDate() - (date.getDay() + 7 - i) % 7);
-            date.setHours(0, 0, 0, 0);
-          }, function(date, step) {
-            date.setDate(date.getDate() + step * 7);
+          return newInterval(function(date2) {
+            date2.setDate(date2.getDate() - (date2.getDay() + 7 - i) % 7);
+            date2.setHours(0, 0, 0, 0);
+          }, function(date2, step) {
+            date2.setDate(date2.getDate() + step * 7);
           }, function(start, end) {
             return (end - start - (end.getTimezoneOffset() - start.getTimezoneOffset()) * durationMinute) / durationWeek;
           });
@@ -7427,73 +7459,73 @@ var Plotly = (() => {
         var thursdays = thursday.range;
         var fridays = friday.range;
         var saturdays = saturday.range;
-        var month = newInterval(function(date) {
-          date.setDate(1);
-          date.setHours(0, 0, 0, 0);
-        }, function(date, step) {
-          date.setMonth(date.getMonth() + step);
+        var month = newInterval(function(date2) {
+          date2.setDate(1);
+          date2.setHours(0, 0, 0, 0);
+        }, function(date2, step) {
+          date2.setMonth(date2.getMonth() + step);
         }, function(start, end) {
           return end.getMonth() - start.getMonth() + (end.getFullYear() - start.getFullYear()) * 12;
-        }, function(date) {
-          return date.getMonth();
+        }, function(date2) {
+          return date2.getMonth();
         });
         var months = month.range;
-        var year = newInterval(function(date) {
-          date.setMonth(0, 1);
-          date.setHours(0, 0, 0, 0);
-        }, function(date, step) {
-          date.setFullYear(date.getFullYear() + step);
+        var year = newInterval(function(date2) {
+          date2.setMonth(0, 1);
+          date2.setHours(0, 0, 0, 0);
+        }, function(date2, step) {
+          date2.setFullYear(date2.getFullYear() + step);
         }, function(start, end) {
           return end.getFullYear() - start.getFullYear();
-        }, function(date) {
-          return date.getFullYear();
+        }, function(date2) {
+          return date2.getFullYear();
         });
         year.every = function(k) {
-          return !isFinite(k = Math.floor(k)) || !(k > 0) ? null : newInterval(function(date) {
-            date.setFullYear(Math.floor(date.getFullYear() / k) * k);
-            date.setMonth(0, 1);
-            date.setHours(0, 0, 0, 0);
-          }, function(date, step) {
-            date.setFullYear(date.getFullYear() + step * k);
+          return !isFinite(k = Math.floor(k)) || !(k > 0) ? null : newInterval(function(date2) {
+            date2.setFullYear(Math.floor(date2.getFullYear() / k) * k);
+            date2.setMonth(0, 1);
+            date2.setHours(0, 0, 0, 0);
+          }, function(date2, step) {
+            date2.setFullYear(date2.getFullYear() + step * k);
           });
         };
         var years = year.range;
-        var utcMinute = newInterval(function(date) {
-          date.setUTCSeconds(0, 0);
-        }, function(date, step) {
-          date.setTime(+date + step * durationMinute);
+        var utcMinute = newInterval(function(date2) {
+          date2.setUTCSeconds(0, 0);
+        }, function(date2, step) {
+          date2.setTime(+date2 + step * durationMinute);
         }, function(start, end) {
           return (end - start) / durationMinute;
-        }, function(date) {
-          return date.getUTCMinutes();
+        }, function(date2) {
+          return date2.getUTCMinutes();
         });
         var utcMinutes = utcMinute.range;
-        var utcHour = newInterval(function(date) {
-          date.setUTCMinutes(0, 0, 0);
-        }, function(date, step) {
-          date.setTime(+date + step * durationHour);
+        var utcHour = newInterval(function(date2) {
+          date2.setUTCMinutes(0, 0, 0);
+        }, function(date2, step) {
+          date2.setTime(+date2 + step * durationHour);
         }, function(start, end) {
           return (end - start) / durationHour;
-        }, function(date) {
-          return date.getUTCHours();
+        }, function(date2) {
+          return date2.getUTCHours();
         });
         var utcHours = utcHour.range;
-        var utcDay = newInterval(function(date) {
-          date.setUTCHours(0, 0, 0, 0);
-        }, function(date, step) {
-          date.setUTCDate(date.getUTCDate() + step);
+        var utcDay = newInterval(function(date2) {
+          date2.setUTCHours(0, 0, 0, 0);
+        }, function(date2, step) {
+          date2.setUTCDate(date2.getUTCDate() + step);
         }, function(start, end) {
           return (end - start) / durationDay;
-        }, function(date) {
-          return date.getUTCDate() - 1;
+        }, function(date2) {
+          return date2.getUTCDate() - 1;
         });
         var utcDays = utcDay.range;
         function utcWeekday(i) {
-          return newInterval(function(date) {
-            date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 7 - i) % 7);
-            date.setUTCHours(0, 0, 0, 0);
-          }, function(date, step) {
-            date.setUTCDate(date.getUTCDate() + step * 7);
+          return newInterval(function(date2) {
+            date2.setUTCDate(date2.getUTCDate() - (date2.getUTCDay() + 7 - i) % 7);
+            date2.setUTCHours(0, 0, 0, 0);
+          }, function(date2, step) {
+            date2.setUTCDate(date2.getUTCDate() + step * 7);
           }, function(start, end) {
             return (end - start) / durationWeek;
           });
@@ -7512,34 +7544,34 @@ var Plotly = (() => {
         var utcThursdays = utcThursday.range;
         var utcFridays = utcFriday.range;
         var utcSaturdays = utcSaturday.range;
-        var utcMonth = newInterval(function(date) {
-          date.setUTCDate(1);
-          date.setUTCHours(0, 0, 0, 0);
-        }, function(date, step) {
-          date.setUTCMonth(date.getUTCMonth() + step);
+        var utcMonth = newInterval(function(date2) {
+          date2.setUTCDate(1);
+          date2.setUTCHours(0, 0, 0, 0);
+        }, function(date2, step) {
+          date2.setUTCMonth(date2.getUTCMonth() + step);
         }, function(start, end) {
           return end.getUTCMonth() - start.getUTCMonth() + (end.getUTCFullYear() - start.getUTCFullYear()) * 12;
-        }, function(date) {
-          return date.getUTCMonth();
+        }, function(date2) {
+          return date2.getUTCMonth();
         });
         var utcMonths = utcMonth.range;
-        var utcYear = newInterval(function(date) {
-          date.setUTCMonth(0, 1);
-          date.setUTCHours(0, 0, 0, 0);
-        }, function(date, step) {
-          date.setUTCFullYear(date.getUTCFullYear() + step);
+        var utcYear = newInterval(function(date2) {
+          date2.setUTCMonth(0, 1);
+          date2.setUTCHours(0, 0, 0, 0);
+        }, function(date2, step) {
+          date2.setUTCFullYear(date2.getUTCFullYear() + step);
         }, function(start, end) {
           return end.getUTCFullYear() - start.getUTCFullYear();
-        }, function(date) {
-          return date.getUTCFullYear();
+        }, function(date2) {
+          return date2.getUTCFullYear();
         });
         utcYear.every = function(k) {
-          return !isFinite(k = Math.floor(k)) || !(k > 0) ? null : newInterval(function(date) {
-            date.setUTCFullYear(Math.floor(date.getUTCFullYear() / k) * k);
-            date.setUTCMonth(0, 1);
-            date.setUTCHours(0, 0, 0, 0);
-          }, function(date, step) {
-            date.setUTCFullYear(date.getUTCFullYear() + step * k);
+          return !isFinite(k = Math.floor(k)) || !(k > 0) ? null : newInterval(function(date2) {
+            date2.setUTCFullYear(Math.floor(date2.getUTCFullYear() / k) * k);
+            date2.setUTCMonth(0, 1);
+            date2.setUTCHours(0, 0, 0, 0);
+          }, function(date2, step) {
+            date2.setUTCFullYear(date2.getUTCFullYear() + step * k);
           });
         };
         var utcYears = utcYear.range;
@@ -7618,17 +7650,17 @@ var Plotly = (() => {
         "use strict";
         function localDate(d) {
           if (0 <= d.y && d.y < 100) {
-            var date = new Date(-1, d.m, d.d, d.H, d.M, d.S, d.L);
-            date.setFullYear(d.y);
-            return date;
+            var date2 = new Date(-1, d.m, d.d, d.H, d.M, d.S, d.L);
+            date2.setFullYear(d.y);
+            return date2;
           }
           return new Date(d.y, d.m, d.d, d.H, d.M, d.S, d.L);
         }
         function utcDate(d) {
           if (0 <= d.y && d.y < 100) {
-            var date = new Date(Date.UTC(-1, d.m, d.d, d.H, d.M, d.S, d.L));
-            date.setUTCFullYear(d.y);
-            return date;
+            var date2 = new Date(Date.UTC(-1, d.m, d.d, d.H, d.M, d.S, d.L));
+            date2.setUTCFullYear(d.y);
+            return date2;
           }
           return new Date(Date.UTC(d.y, d.m, d.d, d.H, d.M, d.S, d.L));
         }
@@ -7747,27 +7779,27 @@ var Plotly = (() => {
           utcFormats.X = newFormat(locale_time, utcFormats);
           utcFormats.c = newFormat(locale_dateTime, utcFormats);
           function newFormat(specifier, formats2) {
-            return function(date) {
-              var string = [], i = -1, j = 0, n = specifier.length, c, pad2, format;
-              if (!(date instanceof Date)) date = /* @__PURE__ */ new Date(+date);
+            return function(date2) {
+              var string2 = [], i = -1, j = 0, n = specifier.length, c, pad2, format;
+              if (!(date2 instanceof Date)) date2 = /* @__PURE__ */ new Date(+date2);
               while (++i < n) {
                 if (specifier.charCodeAt(i) === 37) {
-                  string.push(specifier.slice(j, i));
+                  string2.push(specifier.slice(j, i));
                   if ((pad2 = pads[c = specifier.charAt(++i)]) != null) c = specifier.charAt(++i);
                   else pad2 = c === "e" ? " " : "0";
-                  if (format = formats2[c]) c = format(date, pad2);
-                  string.push(c);
+                  if (format = formats2[c]) c = format(date2, pad2);
+                  string2.push(c);
                   j = i + 1;
                 }
               }
-              string.push(specifier.slice(j, i));
-              return string.join("");
+              string2.push(specifier.slice(j, i));
+              return string2.join("");
             };
           }
           function newParse(specifier, Z) {
-            return function(string) {
-              var d = newDate(1900, void 0, 1), i = parseSpecifier(d, specifier, string += "", 0), week, day;
-              if (i != string.length) return null;
+            return function(string2) {
+              var d = newDate(1900, void 0, 1), i = parseSpecifier(d, specifier, string2 += "", 0), week, day;
+              if (i != string2.length) return null;
               if ("Q" in d) return new Date(d.Q);
               if ("s" in d) return new Date(d.s * 1e3 + ("L" in d ? d.L : 0));
               if (Z && !("Z" in d)) d.Z = 0;
@@ -7805,49 +7837,49 @@ var Plotly = (() => {
               return localDate(d);
             };
           }
-          function parseSpecifier(d, specifier, string, j) {
-            var i = 0, n = specifier.length, m = string.length, c, parse;
+          function parseSpecifier(d, specifier, string2, j) {
+            var i = 0, n = specifier.length, m = string2.length, c, parse;
             while (i < n) {
               if (j >= m) return -1;
               c = specifier.charCodeAt(i++);
               if (c === 37) {
                 c = specifier.charAt(i++);
                 parse = parses[c in pads ? specifier.charAt(i++) : c];
-                if (!parse || (j = parse(d, string, j)) < 0) return -1;
-              } else if (c != string.charCodeAt(j++)) {
+                if (!parse || (j = parse(d, string2, j)) < 0) return -1;
+              } else if (c != string2.charCodeAt(j++)) {
                 return -1;
               }
             }
             return j;
           }
-          function parsePeriod(d, string, i) {
-            var n = periodRe.exec(string.slice(i));
+          function parsePeriod(d, string2, i) {
+            var n = periodRe.exec(string2.slice(i));
             return n ? (d.p = periodLookup[n[0].toLowerCase()], i + n[0].length) : -1;
           }
-          function parseShortWeekday(d, string, i) {
-            var n = shortWeekdayRe.exec(string.slice(i));
+          function parseShortWeekday(d, string2, i) {
+            var n = shortWeekdayRe.exec(string2.slice(i));
             return n ? (d.w = shortWeekdayLookup[n[0].toLowerCase()], i + n[0].length) : -1;
           }
-          function parseWeekday(d, string, i) {
-            var n = weekdayRe.exec(string.slice(i));
+          function parseWeekday(d, string2, i) {
+            var n = weekdayRe.exec(string2.slice(i));
             return n ? (d.w = weekdayLookup[n[0].toLowerCase()], i + n[0].length) : -1;
           }
-          function parseShortMonth(d, string, i) {
-            var n = shortMonthRe.exec(string.slice(i));
+          function parseShortMonth(d, string2, i) {
+            var n = shortMonthRe.exec(string2.slice(i));
             return n ? (d.m = shortMonthLookup[n[0].toLowerCase()], i + n[0].length) : -1;
           }
-          function parseMonth(d, string, i) {
-            var n = monthRe.exec(string.slice(i));
+          function parseMonth(d, string2, i) {
+            var n = monthRe.exec(string2.slice(i));
             return n ? (d.m = monthLookup[n[0].toLowerCase()], i + n[0].length) : -1;
           }
-          function parseLocaleDateTime(d, string, i) {
-            return parseSpecifier(d, locale_dateTime, string, i);
+          function parseLocaleDateTime(d, string2, i) {
+            return parseSpecifier(d, locale_dateTime, string2, i);
           }
-          function parseLocaleDate(d, string, i) {
-            return parseSpecifier(d, locale_date, string, i);
+          function parseLocaleDate(d, string2, i) {
+            return parseSpecifier(d, locale_date, string2, i);
           }
-          function parseLocaleTime(d, string, i) {
-            return parseSpecifier(d, locale_time, string, i);
+          function parseLocaleTime(d, string2, i) {
+            return parseSpecifier(d, locale_time, string2, i);
           }
           function formatShortWeekday(d) {
             return locale_shortWeekdays[d.getDay()];
@@ -7917,9 +7949,9 @@ var Plotly = (() => {
           };
         }
         var pads = { "-": "", "_": " ", "0": "0" }, numberRe = /^\s*\d+/, percentRe = /^%/, requoteRe = /[\\^$*+?|[\]().{}]/g;
-        function pad(value, fill, width) {
-          var sign = value < 0 ? "-" : "", string = (sign ? -value : value) + "", length = string.length;
-          return sign + (length < width ? new Array(width - length + 1).join(fill) + string : string);
+        function pad(value2, fill, width) {
+          var sign = value2 < 0 ? "-" : "", string2 = (sign ? -value2 : value2) + "", length = string2.length;
+          return sign + (length < width ? new Array(width - length + 1).join(fill) + string2 : string2);
         }
         function requote(s) {
           return s.replace(requoteRe, "\\$&");
@@ -7932,84 +7964,84 @@ var Plotly = (() => {
           while (++i < n) map[names[i].toLowerCase()] = i;
           return map;
         }
-        function parseWeekdayNumberSunday(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 1));
+        function parseWeekdayNumberSunday(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 1));
           return n ? (d.w = +n[0], i + n[0].length) : -1;
         }
-        function parseWeekdayNumberMonday(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 1));
+        function parseWeekdayNumberMonday(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 1));
           return n ? (d.u = +n[0], i + n[0].length) : -1;
         }
-        function parseWeekNumberSunday(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseWeekNumberSunday(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.U = +n[0], i + n[0].length) : -1;
         }
-        function parseWeekNumberISO(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseWeekNumberISO(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.V = +n[0], i + n[0].length) : -1;
         }
-        function parseWeekNumberMonday(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseWeekNumberMonday(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.W = +n[0], i + n[0].length) : -1;
         }
-        function parseFullYear(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 4));
+        function parseFullYear(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 4));
           return n ? (d.y = +n[0], i + n[0].length) : -1;
         }
-        function parseYear(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseYear(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.y = +n[0] + (+n[0] > 68 ? 1900 : 2e3), i + n[0].length) : -1;
         }
-        function parseZone(d, string, i) {
-          var n = /^(Z)|([+-]\d\d)(?::?(\d\d))?/.exec(string.slice(i, i + 6));
+        function parseZone(d, string2, i) {
+          var n = /^(Z)|([+-]\d\d)(?::?(\d\d))?/.exec(string2.slice(i, i + 6));
           return n ? (d.Z = n[1] ? 0 : -(n[2] + (n[3] || "00")), i + n[0].length) : -1;
         }
-        function parseQuarter(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 1));
+        function parseQuarter(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 1));
           return n ? (d.q = n[0] * 3 - 3, i + n[0].length) : -1;
         }
-        function parseMonthNumber(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseMonthNumber(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.m = n[0] - 1, i + n[0].length) : -1;
         }
-        function parseDayOfMonth(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseDayOfMonth(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.d = +n[0], i + n[0].length) : -1;
         }
-        function parseDayOfYear(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 3));
+        function parseDayOfYear(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 3));
           return n ? (d.m = 0, d.d = +n[0], i + n[0].length) : -1;
         }
-        function parseHour24(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseHour24(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.H = +n[0], i + n[0].length) : -1;
         }
-        function parseMinutes(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseMinutes(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.M = +n[0], i + n[0].length) : -1;
         }
-        function parseSeconds(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 2));
+        function parseSeconds(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 2));
           return n ? (d.S = +n[0], i + n[0].length) : -1;
         }
-        function parseMilliseconds(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 3));
+        function parseMilliseconds(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 3));
           return n ? (d.L = +n[0], i + n[0].length) : -1;
         }
-        function parseMicroseconds(d, string, i) {
-          var n = numberRe.exec(string.slice(i, i + 6));
+        function parseMicroseconds(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i, i + 6));
           return n ? (d.L = Math.floor(n[0] / 1e3), i + n[0].length) : -1;
         }
-        function parseLiteralPercent(d, string, i) {
-          var n = percentRe.exec(string.slice(i, i + 1));
+        function parseLiteralPercent(d, string2, i) {
+          var n = percentRe.exec(string2.slice(i, i + 1));
           return n ? i + n[0].length : -1;
         }
-        function parseUnixTimestamp(d, string, i) {
-          var n = numberRe.exec(string.slice(i));
+        function parseUnixTimestamp(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i));
           return n ? (d.Q = +n[0], i + n[0].length) : -1;
         }
-        function parseUnixTimestampSeconds(d, string, i) {
-          var n = numberRe.exec(string.slice(i));
+        function parseUnixTimestampSeconds(d, string2, i) {
+          var n = numberRe.exec(string2.slice(i));
           return n ? (d.s = +n[0], i + n[0].length) : -1;
         }
         function formatDayOfMonth(d, p) {
@@ -8174,13 +8206,13 @@ var Plotly = (() => {
           return locale;
         }
         var isoSpecifier = "%Y-%m-%dT%H:%M:%S.%LZ";
-        function formatIsoNative(date) {
-          return date.toISOString();
+        function formatIsoNative(date2) {
+          return date2.toISOString();
         }
         var formatIso = Date.prototype.toISOString ? formatIsoNative : exports2.utcFormat(isoSpecifier);
-        function parseIsoNative(string) {
-          var date = new Date(string);
-          return isNaN(date) ? null : date;
+        function parseIsoNative(string2) {
+          var date2 = new Date(string2);
+          return isNaN(date2) ? null : date2;
         }
         var parseIso = +/* @__PURE__ */ new Date("2000-01-01T00:00:00.000Z") ? parseIsoNative : exports2.utcParse(isoSpecifier);
         exports2.isoFormat = formatIso;
@@ -8214,11 +8246,11 @@ var Plotly = (() => {
           return x = formatDecimalParts(Math.abs(x)), x ? x[1] : NaN;
         }
         function formatGroup(grouping, thousands) {
-          return function(value, width) {
-            var i = value.length, t = [], j = 0, g = grouping[0], length = 0;
+          return function(value2, width) {
+            var i = value2.length, t = [], j = 0, g = grouping[0], length = 0;
             while (i > 0 && g > 0) {
               if (length + g + 1 > width) g = Math.max(1, width - length);
-              t.push(value.substring(i -= g, i + g));
+              t.push(value2.substring(i -= g, i + g));
               if ((length += g + 1) > width) break;
               g = grouping[j = (j + 1) % grouping.length];
             }
@@ -8226,8 +8258,8 @@ var Plotly = (() => {
           };
         }
         function formatNumerals(numerals) {
-          return function(value) {
-            return value.replace(/[0-9]/g, function(i) {
+          return function(value2) {
+            return value2.replace(/[0-9]/g, function(i) {
               return numerals[+i];
             });
           };
@@ -8346,58 +8378,58 @@ var Plotly = (() => {
             var prefix = symbol === "$" ? currencyPrefix : symbol === "#" && /[boxX]/.test(type) ? "0" + type.toLowerCase() : "", suffix = symbol === "$" ? currencySuffix : /[%p]/.test(type) ? percent : "";
             var formatType = formatTypes[type], maybeSuffix = /[defgprs%]/.test(type);
             precision = precision === void 0 ? 6 : /[gprs]/.test(type) ? Math.max(1, Math.min(21, precision)) : Math.max(0, Math.min(20, precision));
-            function format(value) {
+            function format(value2) {
               var valuePrefix = prefix, valueSuffix = suffix, i, n, c;
               if (type === "c") {
-                valueSuffix = formatType(value) + valueSuffix;
-                value = "";
+                valueSuffix = formatType(value2) + valueSuffix;
+                value2 = "";
               } else {
-                value = +value;
-                var valueNegative = value < 0 || 1 / value < 0;
-                value = isNaN(value) ? nan : formatType(Math.abs(value), precision);
-                if (trim) value = formatTrim(value);
-                if (valueNegative && +value === 0 && sign !== "+") valueNegative = false;
+                value2 = +value2;
+                var valueNegative = value2 < 0 || 1 / value2 < 0;
+                value2 = isNaN(value2) ? nan : formatType(Math.abs(value2), precision);
+                if (trim) value2 = formatTrim(value2);
+                if (valueNegative && +value2 === 0 && sign !== "+") valueNegative = false;
                 valuePrefix = (valueNegative ? sign === "(" ? sign : minus : sign === "-" || sign === "(" ? "" : sign) + valuePrefix;
                 valueSuffix = (type === "s" ? prefixes[8 + prefixExponent / 3] : "") + valueSuffix + (valueNegative && sign === "(" ? ")" : "");
                 if (maybeSuffix) {
-                  i = -1, n = value.length;
+                  i = -1, n = value2.length;
                   while (++i < n) {
-                    if (c = value.charCodeAt(i), 48 > c || c > 57) {
-                      valueSuffix = (c === 46 ? decimal + value.slice(i + 1) : value.slice(i)) + valueSuffix;
-                      value = value.slice(0, i);
+                    if (c = value2.charCodeAt(i), 48 > c || c > 57) {
+                      valueSuffix = (c === 46 ? decimal + value2.slice(i + 1) : value2.slice(i)) + valueSuffix;
+                      value2 = value2.slice(0, i);
                       break;
                     }
                   }
                 }
               }
-              if (comma && !zero2) value = group(value, Infinity);
-              var length = valuePrefix.length + value.length + valueSuffix.length, padding = length < width ? new Array(width - length + 1).join(fill) : "";
-              if (comma && zero2) value = group(padding + value, padding.length ? width - valueSuffix.length : Infinity), padding = "";
+              if (comma && !zero2) value2 = group(value2, Infinity);
+              var length = valuePrefix.length + value2.length + valueSuffix.length, padding = length < width ? new Array(width - length + 1).join(fill) : "";
+              if (comma && zero2) value2 = group(padding + value2, padding.length ? width - valueSuffix.length : Infinity), padding = "";
               switch (align) {
                 case "<":
-                  value = valuePrefix + value + valueSuffix + padding;
+                  value2 = valuePrefix + value2 + valueSuffix + padding;
                   break;
                 case "=":
-                  value = valuePrefix + padding + value + valueSuffix;
+                  value2 = valuePrefix + padding + value2 + valueSuffix;
                   break;
                 case "^":
-                  value = padding.slice(0, length = padding.length >> 1) + valuePrefix + value + valueSuffix + padding.slice(length);
+                  value2 = padding.slice(0, length = padding.length >> 1) + valuePrefix + value2 + valueSuffix + padding.slice(length);
                   break;
                 default:
-                  value = padding + valuePrefix + value + valueSuffix;
+                  value2 = padding + valuePrefix + value2 + valueSuffix;
                   break;
               }
-              return numerals(value);
+              return numerals(value2);
             }
             format.toString = function() {
               return specifier + "";
             };
             return format;
           }
-          function formatPrefix(specifier, value) {
-            var f = newFormat((specifier = formatSpecifier(specifier), specifier.type = "f", specifier)), e = Math.max(-8, Math.min(8, Math.floor(exponent(value) / 3))) * 3, k = Math.pow(10, -e), prefix = prefixes[8 + e / 3];
-            return function(value2) {
-              return f(k * value2) + prefix;
+          function formatPrefix(specifier, value2) {
+            var f = newFormat((specifier = formatSpecifier(specifier), specifier.type = "f", specifier)), e = Math.max(-8, Math.min(8, Math.floor(exponent(value2) / 3))) * 3, k = Math.pow(10, -e), prefix = prefixes[8 + e / 3];
+            return function(value3) {
+              return f(k * value3) + prefix;
             };
           }
           return {
@@ -8422,8 +8454,8 @@ var Plotly = (() => {
         function precisionFixed(step) {
           return Math.max(0, -exponent(Math.abs(step)));
         }
-        function precisionPrefix(step, value) {
-          return Math.max(0, Math.max(-8, Math.min(8, Math.floor(exponent(value) / 3))) * 3 - exponent(Math.abs(step)));
+        function precisionPrefix(step, value2) {
+          return Math.max(0, Math.max(-8, Math.min(8, Math.floor(exponent(value2) / 3))) * 3 - exponent(Math.abs(step)));
         }
         function precisionRound(step, max) {
           step = Math.abs(step), max = Math.abs(max) - step;
@@ -8475,77 +8507,58 @@ var Plotly = (() => {
     }
   });
 
-  // src/constants/numerical.js
-  var require_numerical = __commonJS({
-    "src/constants/numerical.js"(exports, module) {
+  // src/constants/numerical.ts
+  var numerical_exports = {};
+  __export(numerical_exports, {
+    ALMOST_EQUAL: () => ALMOST_EQUAL,
+    BADNUM: () => BADNUM,
+    EPOCHJD: () => EPOCHJD,
+    FP_SAFE: () => FP_SAFE,
+    LOG_CLIP: () => LOG_CLIP,
+    MINUS_SIGN: () => MINUS_SIGN,
+    ONEAVGMONTH: () => ONEAVGMONTH,
+    ONEAVGQUARTER: () => ONEAVGQUARTER,
+    ONEAVGYEAR: () => ONEAVGYEAR,
+    ONEDAY: () => ONEDAY,
+    ONEHOUR: () => ONEHOUR,
+    ONEMAXMONTH: () => ONEMAXMONTH,
+    ONEMAXQUARTER: () => ONEMAXQUARTER,
+    ONEMAXYEAR: () => ONEMAXYEAR,
+    ONEMICROSEC: () => ONEMICROSEC,
+    ONEMILLI: () => ONEMILLI,
+    ONEMIN: () => ONEMIN,
+    ONEMINMONTH: () => ONEMINMONTH,
+    ONEMINQUARTER: () => ONEMINQUARTER,
+    ONEMINYEAR: () => ONEMINYEAR,
+    ONESEC: () => ONESEC,
+    ONEWEEK: () => ONEWEEK
+  });
+  var BADNUM, FP_SAFE, ONEMAXYEAR, ONEAVGYEAR, ONEMINYEAR, ONEMAXQUARTER, ONEAVGQUARTER, ONEMINQUARTER, ONEMAXMONTH, ONEAVGMONTH, ONEMINMONTH, ONEWEEK, ONEDAY, ONEHOUR, ONEMIN, ONESEC, ONEMILLI, ONEMICROSEC, EPOCHJD, ALMOST_EQUAL, LOG_CLIP, MINUS_SIGN;
+  var init_numerical = __esm({
+    "src/constants/numerical.ts"() {
       "use strict";
-      module.exports = {
-        /**
-         * Standardize all missing data in calcdata to use undefined
-         * never null or NaN.
-         * That way we can use !==undefined, or !== BADNUM,
-         * to test for real data
-         */
-        BADNUM: void 0,
-        /*
-         * Limit certain operations to well below floating point max value
-         * to avoid glitches: Make sure that even when you multiply it by the
-         * number of pixels on a giant screen it still works
-         */
-        FP_SAFE: Number.MAX_VALUE * 1e-4,
-        /*
-         * conversion of date units to milliseconds
-         * year and month constants are marked "AVG"
-         * to remind us that not all years and months
-         * have the same length
-         */
-        ONEMAXYEAR: 316224e5,
-        // 366 * ONEDAY
-        ONEAVGYEAR: 315576e5,
-        // 365.25 days
-        ONEMINYEAR: 31536e6,
-        // 365 * ONEDAY
-        ONEMAXQUARTER: 79488e5,
-        // 92 * ONEDAY
-        ONEAVGQUARTER: 78894e5,
-        // 1/4 of ONEAVGYEAR
-        ONEMINQUARTER: 76896e5,
-        // 89 * ONEDAY
-        ONEMAXMONTH: 26784e5,
-        // 31 * ONEDAY
-        ONEAVGMONTH: 26298e5,
-        // 1/12 of ONEAVGYEAR
-        ONEMINMONTH: 24192e5,
-        // 28 * ONEDAY
-        ONEWEEK: 6048e5,
-        // 7 * ONEDAY
-        ONEDAY: 864e5,
-        // 24 * ONEHOUR
-        ONEHOUR: 36e5,
-        ONEMIN: 6e4,
-        ONESEC: 1e3,
-        ONEMILLI: 1,
-        ONEMICROSEC: 1e-3,
-        /*
-         * For fast conversion btwn world calendars and epoch ms, the Julian Day Number
-         * of the unix epoch. From calendars.instance().newDate(1970, 1, 1).toJD()
-         */
-        EPOCHJD: 24405875e-1,
-        /*
-         * Are two values nearly equal? Compare to 1PPM
-         */
-        ALMOST_EQUAL: 1 - 1e-6,
-        /*
-         * If we're asked to clip a non-positive log value, how far off-screen
-         * do we put it?
-         */
-        LOG_CLIP: 10,
-        /*
-         * not a number, but for displaying numbers: the "minus sign" symbol is
-         * wider than the regular ascii dash "-"
-         */
-        MINUS_SIGN: "\u2212"
-      };
+      BADNUM = void 0;
+      FP_SAFE = Number.MAX_VALUE * 1e-4;
+      ONEMAXYEAR = 316224e5;
+      ONEAVGYEAR = 315576e5;
+      ONEMINYEAR = 31536e6;
+      ONEMAXQUARTER = 79488e5;
+      ONEAVGQUARTER = 78894e5;
+      ONEMINQUARTER = 76896e5;
+      ONEMAXMONTH = 26784e5;
+      ONEAVGMONTH = 26298e5;
+      ONEMINMONTH = 24192e5;
+      ONEWEEK = 6048e5;
+      ONEDAY = 864e5;
+      ONEHOUR = 36e5;
+      ONEMIN = 6e4;
+      ONESEC = 1e3;
+      ONEMILLI = 1;
+      ONEMICROSEC = 1e-3;
+      EPOCHJD = 24405875e-1;
+      ALMOST_EQUAL = 1 - 1e-6;
+      LOG_CLIP = 10;
+      MINUS_SIGN = "\u2212";
     }
   });
 
@@ -9013,38 +9026,38 @@ var Plotly = (() => {
         }
         var isSimpleValueProp = SIMPLE_PROPERTY_REGEX.test(valueName);
         var obj = {
-          set: function(name, value) {
-            var changeType = value === null ? UNSET : NONE;
+          set: function(name4, value2) {
+            var changeType = value2 === null ? UNSET : NONE;
             if (!arr) {
               if (!baseProp || changeType === UNSET) return;
               arr = [];
               baseProp.set(arr);
             }
-            var idx = indexLookup[name];
+            var idx = indexLookup[name4];
             if (idx === void 0) {
               if (changeType === UNSET) return;
               changeType = changeType | BOTH;
               idx = arr.length;
-              indexLookup[name] = idx;
-            } else if (value !== (isSimpleValueProp ? arr[idx][valueName] : nestedProperty(arr[idx], valueName).get())) {
+              indexLookup[name4] = idx;
+            } else if (value2 !== (isSimpleValueProp ? arr[idx][valueName] : nestedProperty(arr[idx], valueName).get())) {
               changeType = changeType | VALUE;
             }
             var newValue = arr[idx] = arr[idx] || {};
-            newValue[keyName] = name;
+            newValue[keyName] = name4;
             if (isSimpleValueProp) {
-              newValue[valueName] = value;
+              newValue[valueName] = value2;
             } else {
-              nestedProperty(newValue, valueName).set(value);
+              nestedProperty(newValue, valueName).set(value2);
             }
-            if (value !== null) {
+            if (value2 !== null) {
               changeType = changeType & ~UNSET;
             }
             changeTypes[idx] = changeTypes[idx] | changeType;
             return obj;
           },
-          get: function(name) {
+          get: function(name4) {
             if (!arr) return;
-            var idx = indexLookup[name];
+            var idx = indexLookup[name4];
             if (idx === void 0) {
               return void 0;
             } else if (isSimpleValueProp) {
@@ -9053,22 +9066,22 @@ var Plotly = (() => {
               return nestedProperty(arr[idx], valueName).get();
             }
           },
-          rename: function(name, newName) {
-            var idx = indexLookup[name];
+          rename: function(name4, newName) {
+            var idx = indexLookup[name4];
             if (idx === void 0) return obj;
             changeTypes[idx] = changeTypes[idx] | NAME;
             indexLookup[newName] = idx;
-            delete indexLookup[name];
+            delete indexLookup[name4];
             arr[idx][keyName] = newName;
             return obj;
           },
-          remove: function(name) {
-            var idx = indexLookup[name];
+          remove: function(name4) {
+            var idx = indexLookup[name4];
             if (idx === void 0) return obj;
-            var object = arr[idx];
-            if (Object.keys(object).length > 2) {
+            var object2 = arr[idx];
+            if (Object.keys(object2).length > 2) {
               changeTypes[idx] = changeTypes[idx] | VALUE;
-              return obj.set(name, null);
+              return obj.set(name4, null);
             }
             if (isSimpleValueProp) {
               for (i = idx; i < arr.length; i++) {
@@ -9078,9 +9091,9 @@ var Plotly = (() => {
                 indexLookup[arr[i][keyName]]--;
               }
               arr.splice(idx, 1);
-              delete indexLookup[name];
+              delete indexLookup[name4];
             } else {
-              nestedProperty(object, valueName).set(null);
+              nestedProperty(object2, valueName).set(null);
               changeTypes[idx] = changeTypes[idx] | VALUE | UNSET;
             }
             return obj;
@@ -9209,14 +9222,14 @@ var Plotly = (() => {
       var isPlainObject = require_is_plain_object();
       var isArray = Array.isArray;
       function primitivesLoopSplice(source, target) {
-        var i, value;
+        var i, value2;
         for (i = 0; i < source.length; i++) {
-          value = source[i];
-          if (value !== null && typeof value === "object") {
+          value2 = source[i];
+          if (value2 !== null && typeof value2 === "object") {
             return false;
           }
-          if (value !== void 0) {
-            target[i] = value;
+          if (value2 !== void 0) {
+            target[i] = value2;
           }
         }
         return true;
@@ -9248,7 +9261,7 @@ var Plotly = (() => {
         for (var i = 1; i < length; i++) {
           input = inputs[i];
           for (key in input) {
-            src = target[key];
+            src = Object.prototype.hasOwnProperty.call(target, key) ? target[key] : void 0;
             copy = input[key];
             if (noArrayCopies && isArray(copy)) {
               target[key] = copy;
@@ -9378,26 +9391,28 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/fx/constants.js
-  var require_constants = __commonJS({
-    "src/components/fx/constants.js"(exports, module) {
+  // src/components/fx/constants.ts
+  var constants_exports = {};
+  __export(constants_exports, {
+    HOVERARROWSIZE: () => HOVERARROWSIZE,
+    HOVERFONT: () => HOVERFONT,
+    HOVERFONTSIZE: () => HOVERFONTSIZE,
+    HOVERID: () => HOVERID,
+    HOVERMINTIME: () => HOVERMINTIME,
+    HOVERTEXTPAD: () => HOVERTEXTPAD,
+    YANGLE: () => YANGLE
+  });
+  var YANGLE, HOVERARROWSIZE, HOVERTEXTPAD, HOVERFONTSIZE, HOVERFONT, HOVERMINTIME, HOVERID;
+  var init_constants = __esm({
+    "src/components/fx/constants.ts"() {
       "use strict";
-      module.exports = {
-        // hover labels for multiple horizontal bars get tilted by this angle
-        YANGLE: 60,
-        // size and display constants for hover text
-        // pixel size of hover arrows
-        HOVERARROWSIZE: 6,
-        // pixels padding around text
-        HOVERTEXTPAD: 3,
-        // hover font
-        HOVERFONTSIZE: 13,
-        HOVERFONT: "Arial, sans-serif",
-        // minimum time (msec) between hover calls
-        HOVERMINTIME: 50,
-        // ID suffix (with fullLayout._uid) for hover events in the throttle cache
-        HOVERID: "-hover"
-      };
+      YANGLE = 60;
+      HOVERARROWSIZE = 6;
+      HOVERTEXTPAD = 3;
+      HOVERFONTSIZE = 13;
+      HOVERFONT = "Arial, sans-serif";
+      HOVERMINTIME = 50;
+      HOVERID = "-hover";
     }
   });
 
@@ -9405,7 +9420,7 @@ var Plotly = (() => {
   var require_layout_attributes = __commonJS({
     "src/components/fx/layout_attributes.js"(exports, module) {
       "use strict";
-      var constants2 = require_constants();
+      var constants2 = (init_constants(), __toCommonJS(constants_exports));
       var fontAttrs = require_font_attributes();
       var font = fontAttrs({
         editType: "none"
@@ -9671,8 +9686,8 @@ var Plotly = (() => {
       var __getOwnPropNames2 = Object.getOwnPropertyNames;
       var __hasOwnProp2 = Object.prototype.hasOwnProperty;
       var __export2 = (target, all) => {
-        for (var name in all)
-          __defProp2(target, name, { get: all[name], enumerable: true });
+        for (var name4 in all)
+          __defProp2(target, name4, { get: all[name4], enumerable: true });
       };
       var __copyProps2 = (to, from, except, desc) => {
         if (from && typeof from === "object" || typeof from === "function") {
@@ -9683,8 +9698,8 @@ var Plotly = (() => {
         return to;
       };
       var __toCommonJS2 = (mod22) => __copyProps2(__defProp2({}, "__esModule", { value: true }), mod22);
-      var src_exports2 = {};
-      __export2(src_exports2, {
+      var src_exports = {};
+      __export2(src_exports, {
         a98: () => a98,
         average: () => average,
         averageAngle: () => averageAngle,
@@ -9887,7 +9902,7 @@ var Plotly = (() => {
         rec2020: () => rec2020,
         removeParser: () => removeParser,
         rgb: () => rgb4,
-        round: () => round_default2,
+        round: () => round_default,
         samples: () => samples_default,
         serializeHex: () => serializeHex,
         serializeHex8: () => serializeHex8,
@@ -9905,7 +9920,7 @@ var Plotly = (() => {
         xyz65: () => xyz65,
         yiq: () => yiq
       });
-      module.exports = __toCommonJS2(src_exports2);
+      module.exports = __toCommonJS2(src_exports);
       var parseNumber = (color2, len) => {
         if (typeof color2 !== "number") return;
         if (len === 3) {
@@ -10299,33 +10314,33 @@ var Plotly = (() => {
         turn: 360
       };
       function num2(chars) {
-        let value = "";
+        let value2 = "";
         if (chars[_i] === "-" || chars[_i] === "+") {
-          value += chars[_i++];
+          value2 += chars[_i++];
         }
-        value += digits(chars);
+        value2 += digits(chars);
         if (chars[_i] === "." && /\d/.test(chars[_i + 1])) {
-          value += chars[_i++] + digits(chars);
+          value2 += chars[_i++] + digits(chars);
         }
         if (chars[_i] === "e" || chars[_i] === "E") {
           if ((chars[_i + 1] === "-" || chars[_i + 1] === "+") && /\d/.test(chars[_i + 2])) {
-            value += chars[_i++] + chars[_i++] + digits(chars);
+            value2 += chars[_i++] + chars[_i++] + digits(chars);
           } else if (/\d/.test(chars[_i + 1])) {
-            value += chars[_i++] + digits(chars);
+            value2 += chars[_i++] + digits(chars);
           }
         }
         if (is_ident(chars)) {
           let id = ident(chars);
           if (id === "deg" || id === "rad" || id === "turn" || id === "grad") {
-            return { type: Tok.Hue, value: value * huenits[id] };
+            return { type: Tok.Hue, value: value2 * huenits[id] };
           }
           return void 0;
         }
         if (chars[_i] === "%") {
           _i++;
-          return { type: Tok.Percentage, value: +value };
+          return { type: Tok.Percentage, value: +value2 };
         }
-        return { type: Tok.Number, value: +value };
+        return { type: Tok.Number, value: +value2 };
       }
       function digits(chars) {
         let v = "";
@@ -11114,7 +11129,7 @@ var Plotly = (() => {
       var convertLab65ToXyz65_default = convertLab65ToXyz65;
       var convertLab65ToRgb = (lab22) => convertXyz65ToRgb_default(convertLab65ToXyz65_default(lab22));
       var convertLab65ToRgb_default = convertLab65ToRgb;
-      var f = (value) => value > e ? Math.cbrt(value) : (k * value + 16) / 116;
+      var f = (value2) => value2 > e ? Math.cbrt(value2) : (k * value2 + 16) / 116;
       var convertXyz65ToLab65 = ({ x, y, z, alpha }) => {
         if (x === void 0) x = 0;
         if (y === void 0) y = 0;
@@ -11415,7 +11430,7 @@ var Plotly = (() => {
             return val * 360;
         }
       };
-      var hue_default2 = hueToDeg;
+      var hue_default = hueToDeg;
       var hsl_old = new RegExp(
         `^hsla?\\(\\s*${hue2}${c}${per}${c}${per}\\s*(?:,\\s*${num_per}\\s*)?\\)$`
       );
@@ -11426,7 +11441,7 @@ var Plotly = (() => {
         if (match[3] !== void 0) {
           res.h = +match[3];
         } else if (match[1] !== void 0 && match[2] !== void 0) {
-          res.h = hue_default2(match[1], match[2]);
+          res.h = hue_default(match[1], match[2]);
         }
         if (match[4] !== void 0) {
           res.s = Math.min(Math.max(0, match[4] / 100), 1);
@@ -11988,7 +12003,7 @@ var Plotly = (() => {
         return res;
       };
       var convertRgbToXyz50_default = convertRgbToXyz50;
-      var f2 = (value) => value > e3 ? Math.cbrt(value) : (k3 * value + 16) / 116;
+      var f2 = (value2) => value2 > e3 ? Math.cbrt(value2) : (k3 * value2 + 16) / 116;
       var convertXyz50ToLab = ({ x, y, z, alpha }) => {
         if (x === void 0) x = 0;
         if (y === void 0) y = 0;
@@ -12214,7 +12229,7 @@ var Plotly = (() => {
       var v_fn = (x, y, z) => 9 * y / (x + 15 * y + 3 * z);
       var un = u_fn(D50.X, D50.Y, D50.Z);
       var vn = v_fn(D50.X, D50.Y, D50.Z);
-      var l_fn = (value) => value <= e3 ? k3 * value : 116 * Math.cbrt(value) - 16;
+      var l_fn = (value2) => value2 <= e3 ? k3 * value2 : 116 * Math.cbrt(value2) - 16;
       var convertXyz50ToLuv = ({ x, y, z, alpha }) => {
         if (x === void 0) x = 0;
         if (y === void 0) y = 0;
@@ -13198,13 +13213,13 @@ var Plotly = (() => {
         }
       };
       var definition_default28 = definition28;
-      var r = (value, precision) => Math.round(value * (precision = Math.pow(10, precision))) / precision;
-      var round = (precision = 4) => (value) => typeof value === "number" ? r(value, precision) : value;
-      var round_default2 = round;
-      var twoDecimals = round_default2(2);
-      var clamp = (value) => Math.max(0, Math.min(1, value || 0));
-      var fixup = (value) => Math.round(clamp(value) * 255);
-      var rgb2 = converter_default("rgb");
+      var r = (value2, precision) => Math.round(value2 * (precision = Math.pow(10, precision))) / precision;
+      var round2 = (precision = 4) => (value2) => typeof value2 === "number" ? r(value2, precision) : value2;
+      var round_default = round2;
+      var twoDecimals = round_default(2);
+      var clamp = (value2) => Math.max(0, Math.min(1, value2 || 0));
+      var fixup = (value2) => Math.round(clamp(value2) * 255);
+      var rgb3 = converter_default("rgb");
       var hsl3 = converter_default("hsl");
       var serializeHex = (color2) => {
         if (color2 === void 0) {
@@ -13271,9 +13286,9 @@ var Plotly = (() => {
         }
         return void 0;
       };
-      var formatHex = (c2) => serializeHex(rgb2(c2));
-      var formatHex8 = (c2) => serializeHex8(rgb2(c2));
-      var formatRgb = (c2) => serializeRgb(rgb2(c2));
+      var formatHex = (c2) => serializeHex(rgb3(c2));
+      var formatHex8 = (c2) => serializeHex8(rgb3(c2));
+      var formatRgb = (c2) => serializeRgb(rgb3(c2));
       var formatHsl = (c2) => serializeHsl(hsl3(c2));
       var BLENDS = {
         normal: (b, s) => s,
@@ -13956,7 +13971,7 @@ var Plotly = (() => {
         );
       };
       var filterHueRotate = (deg = 0, mode = "rgb") => matrix(matrixHueRotate(deg), mode, true);
-      var rgb3 = converter_default("rgb");
+      var rgb32 = converter_default("rgb");
       var PROT = [
         [1, 0, -0, 0, 1, 0, -0, -0, 1],
         [
@@ -14310,7 +14325,7 @@ var Plotly = (() => {
           if (c2 === void 0) {
             return void 0;
           }
-          let { r: r2, g, b } = rgb3(c2);
+          let { r: r2, g, b } = rgb32(c2);
           let ret = {
             mode: "rgb",
             r: arr[0] * r2 + arr[1] * g + arr[2] * b,
@@ -14374,10 +14389,81 @@ var Plotly = (() => {
     }
   });
 
+  // src/plot_api/to_image_attributes.ts
+  var to_image_attributes_exports = {};
+  __export(to_image_attributes_exports, {
+    default: () => to_image_attributes_default
+  });
+  var attributes, to_image_attributes_default;
+  var init_to_image_attributes = __esm({
+    "src/plot_api/to_image_attributes.ts"() {
+      "use strict";
+      attributes = {
+        format: {
+          valType: "enumerated",
+          values: ["png", "jpeg", "webp", "svg", "full-json"],
+          dflt: "png",
+          description: "Sets the format of exported image."
+        },
+        width: {
+          valType: "number",
+          min: 1,
+          description: [
+            "Sets the exported image width.",
+            "Defaults to the value found in `layout.width`",
+            "If set to *null*, the exported image width will match the current graph width."
+          ].join(" ")
+        },
+        height: {
+          valType: "number",
+          min: 1,
+          description: [
+            "Sets the exported image height.",
+            "Defaults to the value found in `layout.height`",
+            "If set to *null*, the exported image height will match the current graph height."
+          ].join(" ")
+        },
+        scale: {
+          valType: "number",
+          min: 0,
+          dflt: 1,
+          description: [
+            "Sets a scaling for the generated image.",
+            "If set, all features of a graphs (e.g. text, line width)",
+            "are scaled, unlike simply setting",
+            "a bigger *width* and *height*."
+          ].join(" ")
+        },
+        setBackground: {
+          valType: "any",
+          dflt: false,
+          description: [
+            "Sets the image background mode.",
+            "By default, the image background is determined by `layout.paper_bgcolor`,",
+            "the *transparent* mode.",
+            "One might consider setting `setBackground` to *opaque*",
+            "when exporting a *jpeg* image as JPEGs do not support opacity."
+          ].join(" ")
+        },
+        imageDataOnly: {
+          valType: "boolean",
+          dflt: false,
+          description: [
+            "Determines whether or not the return value is prefixed by",
+            "the image format's corresponding 'data:image;' spec."
+          ].join(" ")
+        }
+      };
+      to_image_attributes_default = attributes;
+    }
+  });
+
   // src/plot_api/plot_config.js
   var require_plot_config = __commonJS({
     "src/plot_api/plot_config.js"(exports, module) {
       "use strict";
+      var { format, width, height, scale } = (init_to_image_attributes(), __toCommonJS(to_image_attributes_exports)).default;
+      var _a = scale, { dflt: scaleDflt } = _a, buttonScale = __objRest(_a, ["dflt"]);
       var configAttributes = {
         staticPlot: {
           valType: "boolean",
@@ -14513,8 +14599,13 @@ var Plotly = (() => {
           dflt: false
         },
         toImageButtonOptions: {
-          valType: "any",
-          dflt: {}
+          format,
+          filename: {
+            valType: "string"
+          },
+          width,
+          height,
+          scale: buttonScale
         },
         displaylogo: {
           valType: "boolean",
@@ -14568,10 +14659,11 @@ var Plotly = (() => {
       };
       var dfltConfig = {};
       function crawl(src, target) {
-        for (var k in src) {
-          var obj = src[k];
+        for (const k in src) {
+          const obj = src[k];
+          if (typeof obj !== "object" || obj === null) continue;
           if (obj.valType) {
-            target[k] = obj.dflt;
+            if ("dflt" in obj) target[k] = obj.dflt;
           } else {
             if (!target[k]) {
               target[k] = {};
@@ -14778,7 +14870,7 @@ var Plotly = (() => {
         (_a = c.alpha) != null ? _a : c.alpha = 1;
         return c;
       };
-      var rgb2 = (cstr) => formatRgb(__spreadProps(__spreadValues({}, parse(cstr)), { alpha: 1 }));
+      var rgb3 = (cstr) => formatRgb(__spreadProps(__spreadValues({}, parse(cstr)), { alpha: 1 }));
       var opacity = (cstr) => cstr ? parse(cstr).alpha : 0;
       var isChannelArray = (v) => {
         return isArrayOrTypedArray(v) && v.length > 2 && Number.isFinite(v[0]) && Number.isFinite(v[1]) && Number.isFinite(v[2]);
@@ -14822,21 +14914,21 @@ var Plotly = (() => {
       var isDark = (cstr) => wcagContrast(cstr, background) > wcagContrast(cstr, defaultLine);
       var backgroundRgb = formatRgb(parse(background));
       var defaultLineRgb = formatRgb(parse(defaultLine));
-      var contrast = (cstr, lightAmount, darkAmount) => {
+      var contrast = (cstr, lightAmount2, darkAmount2) => {
         if (parse(cstr).alpha !== 1) cstr = combine(cstr, background);
         if (isDark(cstr)) {
-          return lightAmount ? adjustLightness(cstr, lightAmount) : backgroundRgb;
+          return lightAmount2 ? adjustLightness(cstr, lightAmount2) : backgroundRgb;
         } else {
-          return darkAmount ? adjustLightness(cstr, -darkAmount) : defaultLineRgb;
+          return darkAmount2 ? adjustLightness(cstr, -darkAmount2) : defaultLineRgb;
         }
       };
       var stroke = (s, cstr) => {
-        s.style({ stroke: rgb2(cstr), "stroke-opacity": parse(cstr).alpha });
+        s.style({ stroke: rgb3(cstr), "stroke-opacity": parse(cstr).alpha });
       };
       var fill = (s, cstr) => {
-        s.style({ fill: rgb2(cstr), "fill-opacity": parse(cstr).alpha });
+        s.style({ fill: rgb3(cstr), "fill-opacity": parse(cstr).alpha });
       };
-      var equals = (cstr1, cstr2) => !!(cstr1 && cstr2 && rgb2(cstr1) === rgb2(cstr2));
+      var equals = (cstr1, cstr2) => !!(cstr1 && cstr2 && rgb3(cstr1) === rgb3(cstr2));
       var isValid = (cstr) => toColor(cstr) !== void 0;
       var brighten = (cstr, amount) => {
         amount = amount === 0 ? 0 : amount || 10;
@@ -14911,7 +15003,7 @@ var Plotly = (() => {
         normalize,
         opacity,
         parse,
-        rgb: rgb2,
+        rgb: rgb3,
         rgbaArray,
         rgbaArrayToString,
         rgbaString,
@@ -15147,19 +15239,20 @@ var Plotly = (() => {
     }
   });
 
-  // src/constants/interactions.js
-  var require_interactions = __commonJS({
-    "src/constants/interactions.js"(exports, module) {
+  // src/constants/interactions.ts
+  var interactions_exports = {};
+  __export(interactions_exports, {
+    DESELECTDIM: () => DESELECTDIM,
+    HIDE_PLACEHOLDER: () => HIDE_PLACEHOLDER,
+    SHOW_PLACEHOLDER: () => SHOW_PLACEHOLDER
+  });
+  var SHOW_PLACEHOLDER, HIDE_PLACEHOLDER, DESELECTDIM;
+  var init_interactions = __esm({
+    "src/constants/interactions.ts"() {
       "use strict";
-      module.exports = {
-        /**
-         * Timing information for interactive elements
-         */
-        SHOW_PLACEHOLDER: 100,
-        HIDE_PLACEHOLDER: 1e3,
-        // opacity dimming fraction for points that are not in selection
-        DESELECTDIM: 0.2
-      };
+      SHOW_PLACEHOLDER = 100;
+      HIDE_PLACEHOLDER = 1e3;
+      DESELECTDIM = 0.2;
     }
   });
 
@@ -15190,7 +15283,7 @@ var Plotly = (() => {
       var baseTraceAttrs = require_attributes2();
       var colorscales = require_scales();
       var Color2 = require_color();
-      var DESELECTDIM = require_interactions().DESELECTDIM;
+      var DESELECTDIM2 = (init_interactions(), __toCommonJS(interactions_exports)).DESELECTDIM;
       var nestedProperty = require_nested_property();
       var counterRegex = (init_regex(), __toCommonJS(regex_exports)).counter;
       var modHalf2 = (init_mod(), __toCommonJS(mod_exports)).modHalf;
@@ -15225,7 +15318,7 @@ var Plotly = (() => {
         },
         boolean: {
           coerceFunction: function(v, propOut, dflt, opts) {
-            const isBoolean = (value) => value === true || value === false;
+            const isBoolean = (value2) => value2 === true || value2 === false;
             if (isBoolean(v) || opts.arrayOk && Array.isArray(v) && v.length > 0 && v.every(isBoolean)) {
               propOut.set(v);
             } else {
@@ -15294,7 +15387,7 @@ var Plotly = (() => {
         subplotid: {
           coerceFunction: function(v, propOut, dflt, opts) {
             var regex = opts.regex || counterRegex(dflt);
-            const isSubplotId = (value) => typeof value === "string" && regex.test(value);
+            const isSubplotId = (value2) => typeof value2 === "string" && regex.test(value2);
             if (isSubplotId(v) || opts.arrayOk && isArrayOrTypedArray(v) && v.length > 0 && v.every(isSubplotId)) {
               propOut.set(v);
             } else {
@@ -15417,8 +15510,8 @@ var Plotly = (() => {
           }
         }
       };
-      exports.coerce = function(containerIn, containerOut, attributes2, attribute, dflt) {
-        var opts = nestedProperty(attributes2, attribute).get();
+      exports.coerce = function(containerIn, containerOut, attributes3, attribute, dflt) {
+        var opts = nestedProperty(attributes3, attribute).get();
         var propIn = nestedProperty(containerIn, attribute);
         var propOut = nestedProperty(containerOut, attribute);
         var v = propIn.get();
@@ -15450,9 +15543,9 @@ var Plotly = (() => {
         }
         return out;
       };
-      exports.coerce2 = function(containerIn, containerOut, attributes2, attribute, dflt) {
+      exports.coerce2 = function(containerIn, containerOut, attributes3, attribute, dflt) {
         var propIn = nestedProperty(containerIn, attribute);
-        var propOut = exports.coerce(containerIn, containerOut, attributes2, attribute, dflt);
+        var propOut = exports.coerce(containerIn, containerOut, attributes3, attribute, dflt);
         var valIn = propIn.get();
         return valIn !== void 0 && valIn !== null ? propOut : false;
       };
@@ -15519,16 +15612,16 @@ var Plotly = (() => {
         var usmoDflt;
         if (!isArrayOrTypedArray(mo) && !traceOut.selected && !traceOut.unselected) {
           smoDflt = mo;
-          usmoDflt = DESELECTDIM * mo;
+          usmoDflt = DESELECTDIM2 * mo;
         }
         coerce("selected.marker.opacity", smoDflt);
         coerce("unselected.marker.opacity", usmoDflt);
       };
-      function validate(value, opts) {
+      function validate(value2, opts) {
         var valObjectDef = exports.valObjectMeta[opts.valType];
-        if (opts.arrayOk && isArrayOrTypedArray(value)) return true;
+        if (opts.arrayOk && isArrayOrTypedArray(value2)) return true;
         if (valObjectDef.validateFunction) {
-          return valObjectDef.validateFunction(value, opts);
+          return valObjectDef.validateFunction(value2, opts);
         }
         var failed = {};
         var out = failed;
@@ -15537,7 +15630,7 @@ var Plotly = (() => {
             out = v;
           }
         };
-        valObjectDef.coerceFunction(value, propMock, failed, opts);
+        valObjectDef.coerceFunction(value2, propMock, failed, opts);
         return out !== failed;
       }
       exports.validate = validate;
@@ -15557,17 +15650,17 @@ var Plotly = (() => {
   var require_push_unique = __commonJS({
     "src/lib/push_unique.js"(exports, module) {
       "use strict";
-      module.exports = function pushUnique(array, item) {
+      module.exports = function pushUnique(array2, item) {
         if (item instanceof RegExp) {
           var itemStr = item.toString();
-          for (var i = 0; i < array.length; i++) {
-            if (array[i] instanceof RegExp && array[i].toString() === itemStr) {
-              return array;
+          for (var i = 0; i < array2.length; i++) {
+            if (array2[i] instanceof RegExp && array2[i].toString() === itemStr) {
+              return array2;
             }
           }
-          array.push(item);
-        } else if ((item || item === 0) && array.indexOf(item) === -1) array.push(item);
-        return array;
+          array2.push(item);
+        } else if ((item || item === 0) && array2.indexOf(item) === -1) array2.push(item);
+        return array2;
       };
     }
   });
@@ -16504,9 +16597,9 @@ var Plotly = (() => {
       "use strict";
       var mat4X4 = require_gl_mat4();
       exports.init2dArray = function(rowLength, colLength) {
-        var array = new Array(rowLength);
-        for (var i = 0; i < rowLength; i++) array[i] = new Array(colLength);
-        return array;
+        var array2 = new Array(rowLength);
+        for (var i = 0; i < rowLength; i++) array2[i] = new Array(colLength);
+        return array2;
       };
       exports.transposeRagged = function(z) {
         var maxlen = 0;
@@ -16704,20 +16797,26 @@ var Plotly = (() => {
           element = document;
         }
         element.querySelectorAll(selector).forEach(function(el) {
+          el._hoverStyle = {
+            activeStyleParts,
+            inactiveStyleParts
+          };
           if (!el.getAttribute(eventAddedAttrName)) {
             el.addEventListener("mouseenter", function() {
+              var hoverStyle = this._hoverStyle;
               var childEl = this.querySelector(childSelector);
               if (childEl) {
-                childEl.style[activeStyleParts[0]] = activeStyleParts[1];
+                childEl.style[hoverStyle.activeStyleParts[0]] = hoverStyle.activeStyleParts[1];
               }
             });
             el.addEventListener("mouseleave", function() {
+              var hoverStyle = this._hoverStyle;
               var childEl = this.querySelector(childSelector);
               if (childEl) {
                 if (activeSelector && this.matches(activeSelector)) {
-                  childEl.style[activeStyleParts[0]] = activeStyleParts[1];
+                  childEl.style[hoverStyle.activeStyleParts[0]] = hoverStyle.activeStyleParts[1];
                 } else {
-                  childEl.style[inactiveStyleParts[0]] = inactiveStyleParts[1];
+                  childEl.style[hoverStyle.inactiveStyleParts[0]] = hoverStyle.inactiveStyleParts[1];
                 }
               }
             });
@@ -17053,14 +17152,18 @@ var Plotly = (() => {
     }
   });
 
-  // src/constants/docs.js
-  var require_docs = __commonJS({
-    "src/constants/docs.js"(exports, module) {
+  // src/constants/docs.ts
+  var docs_exports = {};
+  __export(docs_exports, {
+    DATE_FORMAT_LINK: () => DATE_FORMAT_LINK,
+    FORMAT_LINK: () => FORMAT_LINK
+  });
+  var FORMAT_LINK, DATE_FORMAT_LINK;
+  var init_docs = __esm({
+    "src/constants/docs.ts"() {
       "use strict";
-      module.exports = {
-        FORMAT_LINK: "https://github.com/d3/d3-format/tree/v1.4.5#d3-format",
-        DATE_FORMAT_LINK: "https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format"
-      };
+      FORMAT_LINK = "https://github.com/d3/d3-format/tree/v1.4.5#d3-format";
+      DATE_FORMAT_LINK = "https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format";
     }
   });
 
@@ -17068,7 +17171,7 @@ var Plotly = (() => {
   var require_template_attributes = __commonJS({
     "src/plots/template_attributes.js"(exports) {
       "use strict";
-      var { DATE_FORMAT_LINK, FORMAT_LINK } = require_docs();
+      var { DATE_FORMAT_LINK: DATE_FORMAT_LINK2, FORMAT_LINK: FORMAT_LINK2 } = (init_docs(), __toCommonJS(docs_exports));
       var MISSING_UNDEFINED_DESCRIPTION = [
         "Variables that can't be found will be replaced with the specifier.",
         'For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing.',
@@ -17080,10 +17183,10 @@ var Plotly = (() => {
           "Variables are inserted using %{variable},",
           'for example "y: %{y}"' + (supportOther ? supportOtherText : "."),
           `Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}".`,
-          FORMAT_LINK,
+          FORMAT_LINK2,
           "for details on the formatting syntax.",
           `Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}".`,
-          DATE_FORMAT_LINK,
+          DATE_FORMAT_LINK2,
           "for details on the date formatting syntax.",
           MISSING_UNDEFINED_DESCRIPTION
         ].join(" ");
@@ -17657,10 +17760,10 @@ var Plotly = (() => {
   var require_maplibre_gl = __commonJS({
     "node_modules/maplibre-gl/dist/maplibre-gl.css"() {
       (function() {
-        if (!document.getElementById("9f215cf04c5486422605d13261cb87401f4e7763b6296af81e98efbc0130da53")) {
+        if (!document.getElementById("17ae9e42e4fa3e7c06fe95ec91b1119e5a4c05dc79afabe050bbaba88da47580")) {
           var e = document.createElement("style");
-          e.id = "9f215cf04c5486422605d13261cb87401f4e7763b6296af81e98efbc0130da53";
-          e.textContent = `.maplibregl-map{font:12px/20px Helvetica Neue,Arial,Helvetica,sans-serif;overflow:hidden;position:relative;-webkit-tap-highlight-color:rgb(0 0 0/0)}.maplibregl-canvas{position:absolute;left:0;top:0}.maplibregl-map:fullscreen{width:100%;height:100%}.maplibregl-ctrl-group button.maplibregl-ctrl-compass{touch-action:none}.maplibregl-canvas-container.maplibregl-interactive,.maplibregl-ctrl-group button.maplibregl-ctrl-compass{cursor:grab;-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-canvas-container.maplibregl-interactive.maplibregl-track-pointer{cursor:pointer}.maplibregl-canvas-container.maplibregl-interactive:active,.maplibregl-ctrl-group button.maplibregl-ctrl-compass:active{cursor:grabbing}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-canvas-container.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:pinch-zoom}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:none}.maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures,.maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right{position:absolute;pointer-events:none;z-index:2}.maplibregl-ctrl-top-left{top:0;left:0}.maplibregl-ctrl-top-right{top:0;right:0}.maplibregl-ctrl-bottom-left{bottom:0;left:0}.maplibregl-ctrl-bottom-right{right:0;bottom:0}.maplibregl-ctrl{clear:both;pointer-events:auto;transform:translate(0)}.maplibregl-ctrl-top-left .maplibregl-ctrl{margin:10px 0 0 10px;float:left}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:10px 10px 0 0;float:right}.maplibregl-ctrl-bottom-left .maplibregl-ctrl{margin:0 0 10px 10px;float:left}.maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0 10px 10px 0;float:right}.maplibregl-ctrl-group{border-radius:4px;background:#fff}.maplibregl-ctrl-group:not(:empty){box-shadow:0 0 0 2px rgba(0,0,0,.1)}@media (forced-colors:active){.maplibregl-ctrl-group:not(:empty){box-shadow:0 0 0 2px ButtonText}}.maplibregl-ctrl-group button{width:29px;height:29px;display:block;padding:0;outline:none;border:0;box-sizing:border-box;background-color:transparent;cursor:pointer}.maplibregl-ctrl-group button+button{border-top:1px solid #ddd}.maplibregl-ctrl button .maplibregl-ctrl-icon{display:block;width:100%;height:100%;background-repeat:no-repeat;background-position:50%}@media (forced-colors:active){.maplibregl-ctrl-icon{background-color:transparent}.maplibregl-ctrl-group button+button{border-top:1px solid ButtonText}}.maplibregl-ctrl button::-moz-focus-inner{border:0;padding:0}.maplibregl-ctrl-attrib-button:focus,.maplibregl-ctrl-group button:focus{box-shadow:0 0 2px 2px #0096ff}.maplibregl-ctrl button:disabled{cursor:not-allowed}.maplibregl-ctrl button:disabled .maplibregl-ctrl-icon{opacity:.25}@media (hover:hover){.maplibregl-ctrl button:not(:disabled):hover{background-color:rgba(0,0,0,.05)}}.maplibregl-ctrl button:not(:disabled):active{background-color:rgba(0,0,0,.05)}.maplibregl-ctrl-group button:focus:focus-visible{box-shadow:0 0 2px 2px #0096ff}.maplibregl-ctrl-group button:focus:not(:focus-visible){box-shadow:none}.maplibregl-ctrl-group button:focus:first-child{border-radius:4px 4px 0 0}.maplibregl-ctrl-group button:focus:last-child{border-radius:0 0 4px 4px}.maplibregl-ctrl-group button:focus:only-child{border-radius:inherit}.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23333%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M10%2013c-.75%200-1.5.75-1.5%201.5S9.25%2016%2010%2016h9c.75%200%201.5-.75%201.5-1.5S19.75%2013%2019%2013z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23333%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M14.5%208.5c-.75%200-1.5.75-1.5%201.5v3h-3c-.75%200-1.5.75-1.5%201.5S9.25%2016%2010%2016h3v3c0%20.75.75%201.5%201.5%201.5S16%2019.75%2016%2019v-3h3c.75%200%201.5-.75%201.5-1.5S19.75%2013%2019%2013h-3v-3c0-.75-.75-1.5-1.5-1.5%22%2F%3E%3C%2Fsvg%3E")}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23fff%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M10%2013c-.75%200-1.5.75-1.5%201.5S9.25%2016%2010%2016h9c.75%200%201.5-.75%201.5-1.5S19.75%2013%2019%2013z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23fff%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M14.5%208.5c-.75%200-1.5.75-1.5%201.5v3h-3c-.75%200-1.5.75-1.5%201.5S9.25%2016%2010%2016h3v3c0%20.75.75%201.5%201.5%201.5S16%2019.75%2016%2019v-3h3c.75%200%201.5-.75%201.5-1.5S19.75%2013%2019%2013h-3v-3c0-.75-.75-1.5-1.5-1.5%22%2F%3E%3C%2Fsvg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M10%2013c-.75%200-1.5.75-1.5%201.5S9.25%2016%2010%2016h9c.75%200%201.5-.75%201.5-1.5S19.75%2013%2019%2013z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M14.5%208.5c-.75%200-1.5.75-1.5%201.5v3h-3c-.75%200-1.5.75-1.5%201.5S9.25%2016%2010%2016h3v3c0%20.75.75%201.5%201.5%201.5S16%2019.75%2016%2019v-3h3c.75%200%201.5-.75%201.5-1.5S19.75%2013%2019%2013h-3v-3c0-.75-.75-1.5-1.5-1.5%22%2F%3E%3C%2Fsvg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23333%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M24%2016v5.5c0%201.75-.75%202.5-2.5%202.5H16v-1l3-1.5-4-5.5%201-1%205.5%204%201.5-3zM6%2016l1.5%203%205.5-4%201%201-4%205.5%203%201.5v1H7.5C5.75%2024%205%2023.25%205%2021.5V16zm7-11v1l-3%201.5%204%205.5-1%201-5.5-4L6%2013H5V7.5C5%205.75%205.75%205%207.5%205zm11%202.5c0-1.75-.75-2.5-2.5-2.5H16v1l3%201.5-4%205.5%201%201%205.5-4%201.5%203h1z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M18.5%2016c-1.75%200-2.5.75-2.5%202.5V24h1l1.5-3%205.5%204%201-1-4-5.5%203-1.5v-1zM13%2018.5c0-1.75-.75-2.5-2.5-2.5H5v1l3%201.5L4%2024l1%201%205.5-4%201.5%203h1zm3-8c0%201.75.75%202.5%202.5%202.5H24v-1l-3-1.5L25%205l-1-1-5.5%204L17%205h-1zM10.5%2013c1.75%200%202.5-.75%202.5-2.5V5h-1l-1.5%203L5%204%204%205l4%205.5L5%2012v1z%22%2F%3E%3C%2Fsvg%3E")}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23fff%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M24%2016v5.5c0%201.75-.75%202.5-2.5%202.5H16v-1l3-1.5-4-5.5%201-1%205.5%204%201.5-3zM6%2016l1.5%203%205.5-4%201%201-4%205.5%203%201.5v1H7.5C5.75%2024%205%2023.25%205%2021.5V16zm7-11v1l-3%201.5%204%205.5-1%201-5.5-4L6%2013H5V7.5C5%205.75%205.75%205%207.5%205zm11%202.5c0-1.75-.75-2.5-2.5-2.5H16v1l3%201.5-4%205.5%201%201%205.5-4%201.5%203h1z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23fff%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M18.5%2016c-1.75%200-2.5.75-2.5%202.5V24h1l1.5-3%205.5%204%201-1-4-5.5%203-1.5v-1zM13%2018.5c0-1.75-.75-2.5-2.5-2.5H5v1l3%201.5L4%2024l1%201%205.5-4%201.5%203h1zm3-8c0%201.75.75%202.5%202.5%202.5H24v-1l-3-1.5L25%205l-1-1-5.5%204L17%205h-1zM10.5%2013c1.75%200%202.5-.75%202.5-2.5V5h-1l-1.5%203L5%204%204%205l4%205.5L5%2012v1z%22%2F%3E%3C%2Fsvg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M24%2016v5.5c0%201.75-.75%202.5-2.5%202.5H16v-1l3-1.5-4-5.5%201-1%205.5%204%201.5-3zM6%2016l1.5%203%205.5-4%201%201-4%205.5%203%201.5v1H7.5C5.75%2024%205%2023.25%205%2021.5V16zm7-11v1l-3%201.5%204%205.5-1%201-5.5-4L6%2013H5V7.5C5%205.75%205.75%205%207.5%205zm11%202.5c0-1.75-.75-2.5-2.5-2.5H16v1l3%201.5-4%205.5%201%201%205.5-4%201.5%203h1z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22M18.5%2016c-1.75%200-2.5.75-2.5%202.5V24h1l1.5-3%205.5%204%201-1-4-5.5%203-1.5v-1zM13%2018.5c0-1.75-.75-2.5-2.5-2.5H5v1l3%201.5L4%2024l1%201%205.5-4%201.5%203h1zm3-8c0%201.75.75%202.5%202.5%202.5H24v-1l-3-1.5L25%205l-1-1-5.5%204L17%205h-1zM10.5%2013c1.75%200%202.5-.75%202.5-2.5V5h-1l-1.5%203L5%204%204%205l4%205.5L5%2012v1z%22%2F%3E%3C%2Fsvg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23333%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22m10.5%2014%204-8%204%208z%22%2F%3E%3Cpath%20fill%3D%22%23ccc%22%20d%3D%22m10.5%2016%204%208%204-8z%22%2F%3E%3C%2Fsvg%3E")}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23fff%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22m10.5%2014%204-8%204%208z%22%2F%3E%3Cpath%20fill%3D%22%23ccc%22%20d%3D%22m10.5%2016%204%208%204-8z%22%2F%3E%3C%2Fsvg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2029%2029%22%3E%3Cpath%20d%3D%22m10.5%2014%204-8%204%208z%22%2F%3E%3Cpath%20fill%3D%22%23ccc%22%20d%3D%22m10.5%2016%204%208%204-8z%22%2F%3E%3C%2Fsvg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-globe .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%23333%22%20viewBox%3D%220%200%2022%2022%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228.5%22%2F%3E%3Cpath%20d%3D%22M17.5%2011c0%204.819-3.02%208.5-6.5%208.5S4.5%2015.819%204.5%2011%207.52%202.5%2011%202.5s6.5%203.681%206.5%208.5Z%22%2F%3E%3Cpath%20d%3D%22M13.5%2011c0%202.447-.331%204.64-.853%206.206-.262.785-.562%201.384-.872%201.777-.314.399-.58.517-.775.517s-.461-.118-.775-.517c-.31-.393-.61-.992-.872-1.777C8.831%2015.64%208.5%2013.446%208.5%2011s.331-4.64.853-6.206c.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517s.461.118.775.517c.31.393.61.992.872%201.777.522%201.565.853%203.76.853%206.206Z%22%2F%3E%3Cpath%20d%3D%22M11%207.5c-1.909%200-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3%201.3%200%200%201-.224-.138q.07-.058.224-.138c.299-.151.763-.302%201.379-.434C7.378%205.666%209.091%205.5%2011%205.5s3.622.166%204.845.428c.616.132%201.08.283%201.379.434.105.053.177.1.224.138q-.07.058-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm0%209c-1.909%200-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3%201.3%200%200%201-.224-.138%201.3%201.3%200%200%201%20.224-.138c.299-.151.763-.302%201.379-.434C7.378%2014.666%209.091%2014.5%2011%2014.5s3.622.166%204.845.428c.616.132%201.08.283%201.379.434.105.053.177.1.224.138a1.3%201.3%200%200%201-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm0-4c-2.46%200-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.5%201.5%200%200%201-.39-.272.3.3%200%200%201-.047-.064.3.3%200%200%201%20.048-.064c.066-.073.189-.167.389-.272.399-.21%201.009-.413%201.805-.59C6.328%209.722%208.54%209.5%2011%209.5s4.672.222%206.256.574c.795.177%201.405.38%201.804.59.2.105.323.2.39.272a.3.3%200%200%201%20.047.064.3.3%200%200%201-.048.064%201.4%201.4%200%200%201-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002zm0%20.018v.002zm17.002.002v-.002zm0-.018v-.002z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-globe-enabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22none%22%20stroke%3D%22%2333b5e5%22%20viewBox%3D%220%200%2022%2022%22%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%228.5%22%2F%3E%3Cpath%20d%3D%22M17.5%2011c0%204.819-3.02%208.5-6.5%208.5S4.5%2015.819%204.5%2011%207.52%202.5%2011%202.5s6.5%203.681%206.5%208.5Z%22%2F%3E%3Cpath%20d%3D%22M13.5%2011c0%202.447-.331%204.64-.853%206.206-.262.785-.562%201.384-.872%201.777-.314.399-.58.517-.775.517s-.461-.118-.775-.517c-.31-.393-.61-.992-.872-1.777C8.831%2015.64%208.5%2013.446%208.5%2011s.331-4.64.853-6.206c.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517s.461.118.775.517c.31.393.61.992.872%201.777.522%201.565.853%203.76.853%206.206Z%22%2F%3E%3Cpath%20d%3D%22M11%207.5c-1.909%200-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3%201.3%200%200%201-.224-.138q.07-.058.224-.138c.299-.151.763-.302%201.379-.434C7.378%205.666%209.091%205.5%2011%205.5s3.622.166%204.845.428c.616.132%201.08.283%201.379.434.105.053.177.1.224.138q-.07.058-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm0%209c-1.909%200-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3%201.3%200%200%201-.224-.138%201.3%201.3%200%200%201%20.224-.138c.299-.151.763-.302%201.379-.434C7.378%2014.666%209.091%2014.5%2011%2014.5s3.622.166%204.845.428c.616.132%201.08.283%201.379.434.105.053.177.1.224.138a1.3%201.3%200%200%201-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm0-4c-2.46%200-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.5%201.5%200%200%201-.39-.272.3.3%200%200%201-.047-.064.3.3%200%200%201%20.048-.064c.066-.073.189-.167.389-.272.399-.21%201.009-.413%201.805-.59C6.328%209.722%208.54%209.5%2011%209.5s4.672.222%206.256.574c.795.177%201.405.38%201.804.59.2.105.323.2.39.272a.3.3%200%200%201%20.047.064.3.3%200%200%201-.048.064%201.4%201.4%200%200%201-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002zm0%20.018v.002zm17.002.002v-.002zm0-.018v-.002z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22%23333%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cpath%20d%3D%22m1.754%2013.406%204.453-4.851%203.09%203.09%203.281%203.277.969-.969-3.309-3.312%203.844-4.121%206.148%206.886h1.082v-.855l-7.207-8.07-4.84%205.187L6.169%206.57l-5.48%205.965v.871ZM.688%2016.844h20.625v1.375H.688Zm0%200%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-terrain-enabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2222%22%20height%3D%2222%22%20fill%3D%22%2333b5e5%22%20viewBox%3D%220%200%2022%2022%22%3E%3Cpath%20d%3D%22m1.754%2013.406%204.453-4.851%203.09%203.09%203.281%203.277.969-.969-3.309-3.312%203.844-4.121%206.148%206.886h1.082v-.855l-7.207-8.07-4.84%205.187L6.169%206.57l-5.48%205.965v.871ZM.688%2016.844h20.625v1.375H.688Zm0%200%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23333%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23aaa%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3Cpath%20fill%3D%22red%22%20d%3D%22m14%205%201%201-9%209-1-1z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%2333b5e5%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23e58978%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%2333b5e5%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23e54e33%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-waiting .maplibregl-ctrl-icon{animation:maplibregl-spin 2s linear infinite}@media (forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23fff%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23999%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3Cpath%20fill%3D%22red%22%20d%3D%22m14%205%201%201-9%209-1-1z%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%2333b5e5%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23e58978%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%2333b5e5%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23e54e33%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3C%2Fsvg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3C%2Fsvg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2229%22%20height%3D%2229%22%20fill%3D%22%23666%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M10%204C9%204%209%205%209%205v.1A5%205%200%200%200%205.1%209H5s-1%200-1%201%201%201%201%201h.1A5%205%200%200%200%209%2014.9v.1s0%201%201%201%201-1%201-1v-.1a5%205%200%200%200%203.9-3.9h.1s1%200%201-1-1-1-1-1h-.1A5%205%200%200%200%2011%205.1V5s0-1-1-1m0%202.5a3.5%203.5%200%201%201%200%207%203.5%203.5%200%201%201%200-7%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%222%22%2F%3E%3Cpath%20fill%3D%22red%22%20d%3D%22m14%205%201%201-9%209-1-1z%22%2F%3E%3C%2Fsvg%3E")}}@keyframes maplibregl-spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}a.maplibregl-ctrl-logo{width:88px;height:23px;margin:0 0 -4px -4px;display:block;background-repeat:no-repeat;cursor:pointer;overflow:hidden;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2288%22%20height%3D%2223%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-opacity%3D%22.4%22%20fill-rule%3D%22evenodd%22%20d%3D%22M17.408%2016.796h-1.827l2.501-12.095h.198l3.324%206.533.988%202.19.988-2.19%203.258-6.533h.181l2.6%2012.095h-1.81l-1.218-5.644-.362-1.71-.658%201.71-2.929%205.644h-.098l-2.914-5.644-.757-1.71-.345%201.71zm1.958-3.42-.726%203.663a1.255%201.255%200%200%201-1.232%201.011h-1.827a1.255%201.255%200%200%201-1.229-1.509l2.501-12.095a1.255%201.255%200%200%201%201.23-1.001h.197a1.25%201.25%200%200%201%201.12.685l3.19%206.273%203.125-6.263a1.25%201.25%200%200%201%201.123-.695h.181a1.255%201.255%200%200%201%201.227.991l1.443%206.71a5%205%200%200%201%20.314-.787l.009-.016a4.6%204.6%200%200%201%201.777-1.887c.782-.46%201.668-.667%202.611-.667a4.6%204.6%200%200%201%201.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255%201.255%200%200%201%201.212.925%201.255%201.255%200%200%201%201.212-.925h1.711c.284%200%20.545.094.755.252.613-.3%201.312-.45%202.075-.45%201.356%200%202.557.445%203.482%201.4q.47.48.763%201.064V4.701a1.255%201.255%200%200%201%201.255-1.255h1.86A1.255%201.255%200%200%201%2054.44%204.7v9.194h2.217c.19%200%20.37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42%202.42%200%200%201-.682-1.71c0-.665.267-1.253.735-1.7a2.45%202.45%200%200%201%201.722-.674%202.43%202.43%200%200%201%201.705.675q.318.302.504.683V4.7a1.255%201.255%200%200%201%201.255-1.255h1.744A1.255%201.255%200%200%201%2065.812%204.7v3.335a4.8%204.8%200%200%201%201.526-.246c.938%200%201.817.214%202.59.69a4.47%204.47%200%200%201%201.67%201.743v-.98a1.255%201.255%200%200%201%201.256-1.256h1.777c.233%200%20.451.064.639.174a3.4%203.4%200%200%201%201.567-.372c.346%200%20.861.02%201.285.232a1.25%201.25%200%200%201%20.689%201.004%204.7%204.7%200%200%201%20.853-.588c.795-.44%201.675-.647%202.61-.647%201.385%200%202.65.39%203.525%201.396.836.938%201.168%202.173%201.168%203.528q-.001.515-.056%201.051a1.255%201.255%200%200%201-.947%201.09l.408.952a1.255%201.255%200%200%201-.477%201.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06%200-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8%205.8%200%200%201-.548-2.512q0-.429.053-.843a1.3%201.3%200%200%201-.333-.086l-.166-.004c-.223%200-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255%201.255%200%200%201-1.256%201.256h-1.777a1.255%201.255%200%200%201-1.256-1.256V15.69l-.032.057a4.8%204.8%200%200%201-1.86%201.833%205.04%205.04%200%200%201-2.484.634%204.5%204.5%200%200%201-1.935-.424%201.25%201.25%200%200%201-.764.258h-1.71a1.255%201.255%200%200%201-1.256-1.255V7.687a2.4%202.4%200%200%201-.428.625c.253.23.412.561.412.93v7.553a1.255%201.255%200%200%201-1.256%201.255h-1.843a1.25%201.25%200%200%201-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255%201.255%200%200%201-1.256-1.255v-1.251l-.061.117a4.7%204.7%200%200%201-1.782%201.884%204.77%204.77%200%200%201-2.485.67%205.6%205.6%200%200%201-1.485-.188l.009%202.764a1.255%201.255%200%200%201-1.255%201.259h-1.729a1.255%201.255%200%200%201-1.255-1.255v-3.537a1.255%201.255%200%200%201-1.167.793h-1.679a1.25%201.25%200%200%201-.77-.263%204.5%204.5%200%200%201-1.945.429c-.885%200-1.724-.21-2.495-.632l-.017-.01a5%205%200%200%201-1.081-.836%201.255%201.255%200%200%201-1.254%201.312h-1.81a1.255%201.255%200%200%201-1.228-.99l-.782-3.625-2.044%203.939a1.25%201.25%200%200%201-1.115.676h-.098a1.25%201.25%200%200%201-1.116-.68l-2.061-3.994zM35.92%2016.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033%201.332h1.678V9.242h-1.694l-.033%201.267q-.133-.329-.526-.658l-.032-.028a3.2%203.2%200%200%200-.668-.428l-.27-.12a3.3%203.3%200%200%200-1.235-.23q-1.136-.001-1.974.493a3.36%203.36%200%200%200-1.3%201.382q-.445.89-.444%202.074%200%201.2.51%202.107a3.8%203.8%200%200%200%201.382%201.381%203.9%203.9%200%200%200%201.893.477q.795%200%201.455-.33zm-2.789-5.38q-.576.675-.575%201.762%200%201.102.559%201.794.576.675%201.645.675a2.25%202.25%200%200%200%20.934-.19%202.2%202.2%200%200%200%20.468-.29l.178-.161a2.2%202.2%200%200%200%20.397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2%202.2%200%200%200-.633-.709l-.13-.086-.047-.028a2.1%202.1%200%200%200-1.073-.285q-1.052%200-1.629.692zm2.316%202.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96%200%200%200-.353-.389.85.85%200%200%200-.464-.127c-.4%200-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945%200%20.506.122.801.27.99.097.11.266.224.68.224.303%200%20.504-.09.687-.269zm7.545%201.705a2.6%202.6%200%200%200%20.331.423q.319.33.755.548l.173.074q.65.255%201.49.255%201.02%200%201.844-.493a3.45%203.45%200%200%200%201.316-1.4q.493-.904.493-2.089%200-1.909-.988-2.913-.988-1.02-2.584-1.02-.898%200-1.575.347a3%203%200%200%200-.415.262l-.199.166a3.4%203.4%200%200%200-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296%201.119.297%201.07%200%201.645-.675.577-.69.576-1.762%200-1.119-.576-1.777-.558-.675-1.645-.675-.435%200-.835.16a2%202%200%200%200-.284.136%202%202%200%200%200-.363.254%202.2%202.2%200%200%200-.46.569l-.082.162a2.6%202.6%200%200%200-.213%201.072v.115q0%20.707.296%201.267l.135.211zm.964-.818a1.1%201.1%200%200%200%20.367.385.94.94%200%200%200%20.476.118c.423%200%20.59-.117.687-.23.159-.194.28-.478.28-.95%200-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1%201%200%200%200-.503.135l-.012.007a.86.86%200%200%200-.335.343c-.073.133-.132.324-.132.614v.115a1.4%201.4%200%200%200%20.14.66zm15.7-6.222q.347-.346.346-.856a1.05%201.05%200%200%200-.345-.79%201.18%201.18%200%200%200-.84-.329q-.51%200-.855.33a1.05%201.05%200%200%200-.346.79q0%20.51.346.855.345.346.856.346.51%200%20.839-.346zm4.337%209.314.033-1.332q.191.403.59.747l.098.081a4%204%200%200%200%20.316.224l.223.122a3.2%203.2%200%200%200%201.44.322%203.8%203.8%200%200%200%201.875-.477%203.5%203.5%200%200%200%201.382-1.366q.527-.89.526-2.09%200-1.184-.444-2.073a3.24%203.24%200%200%200-1.283-1.399q-.823-.51-1.942-.51a3.5%203.5%200%200%200-1.527.344l-.086.043-.165.09a3%203%200%200%200-.33.214q-.432.315-.656.707a2%202%200%200%200-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5%202.5%200%200%200%20.566.7q.117.098.245.18l.144.08a2.1%202.1%200%200%200%20.975.232q1.07%200%201.645-.675.576-.69.576-1.778%200-1.102-.576-1.777-.56-.691-1.645-.692a2.2%202.2%200%200%200-1.015.235q-.22.113-.415.282l-.15.142a2.1%202.1%200%200%200-.42.594q-.223.479-.223%201.1v.115q0%20.705.293%201.26zm2.616-.293c.157-.191.28-.479.28-.967%200-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87%200%200%200-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0%20.285.057.499.144.669a1.1%201.1%200%200%200%20.367.405c.137.082.28.123.455.123.423%200%20.59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493%200%20.642.099l.247-1.794q-.196-.099-.717-.099a2.3%202.3%200%200%200-.545.063%202%202%200%200%200-.411.148%202.2%202.2%200%200%200-.4.249%202.5%202.5%200%200%200-.485.499%202.7%202.7%200%200%200-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5%201.5%200%200%201%20.466-.636%202.5%202.5%200%200%201%20.399-.253%202%202%200%200%201%20.224-.099zm9.784%202.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46%203.46%200%200%200-1.4%201.382q-.493.906-.493%202.106%200%201.07.428%201.975.428.89%201.332%201.432.906.526%202.255.526.973%200%201.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954%200-1.497-.444a1.6%201.6%200%200%201-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1%201%200%200%200-.156-.176q-.46-.428-1.316-.428-.986%200-1.494.604-.379.45-.494%201.234zm-27.053%202.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22m19.63%2011.151-.757-1.71-.345%201.71-1.12%205.644h-1.827L18.083%204.7h.197l3.325%206.533.988%202.19.988-2.19L26.839%204.7h.181l2.6%2012.095h-1.81l-1.218-5.644-.362-1.71-.658%201.71-2.93%205.644h-.098l-2.913-5.644zm14.836%205.81q-1.02%200-1.893-.478a3.8%203.8%200%200%201-1.381-1.382q-.51-.906-.51-2.106%200-1.185.444-2.074a3.36%203.36%200%200%201%201.3-1.382q.839-.494%201.974-.494a3.3%203.3%200%200%201%201.234.231%203.3%203.3%200%200%201%20.97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02%201.053a3.17%203.17%200%200%201-1.662.444zm.296-1.482q.938%200%201.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2%202.2%200%200%200-.807-.872%202.1%202.1%200%200%200-1.119-.313q-1.053%200-1.629.692-.575.675-.575%201.76%200%201.103.559%201.795.577.675%201.645.675zm6.521-6.237h1.711v1.4q.906-1.597%202.83-1.597%201.596%200%202.584%201.02.988%201.005.988%202.914%200%201.185-.493%202.09a3.46%203.46%200%200%201-1.316%201.399%203.5%203.5%200%200%201-1.844.493q-.954%200-1.662-.329a2.67%202.67%200%200%201-1.086-.97l.017%205.134h-1.728zm4.048%206.22q1.07%200%201.645-.674.577-.69.576-1.762%200-1.119-.576-1.777-.558-.675-1.645-.675-.592%200-1.12.296-.51.28-.822.823-.296.527-.296%201.234v.115q0%20.708.296%201.267.313.543.823.855.51.296%201.119.297z%22%2F%3E%3Cpath%20fill%3D%22%23e1e3e9%22%20d%3D%22M51.325%204.7h1.86v10.45h3.473v1.646h-5.333zm7.12%204.542h1.843v7.553h-1.843zm.905-1.415a1.16%201.16%200%200%201-.856-.346%201.17%201.17%200%200%201-.346-.856%201.05%201.05%200%200%201%20.346-.79q.346-.329.856-.329.494%200%20.839.33a1.05%201.05%200%200%201%20.345.79%201.16%201.16%200%200%201-.345.855q-.33.346-.84.346zm7.875%209.133a3.17%203.17%200%200%201-1.662-.444q-.723-.46-1.004-1.053l-.033%201.332h-1.71V4.701h1.743v4.657l-.082%201.283q.279-.658%201.086-1.119a3.5%203.5%200%200%201%201.778-.477q1.119%200%201.942.51a3.24%203.24%200%200%201%201.283%201.4q.445.888.444%202.072%200%201.201-.526%202.09a3.5%203.5%200%200%201-1.382%201.366%203.8%203.8%200%200%201-1.876.477zm-.296-1.481q1.069%200%201.645-.675.577-.69.577-1.778%200-1.102-.577-1.776-.56-.691-1.645-.692a2.12%202.12%200%200%200-1.58.659q-.642.641-.642%201.694v.115q0%20.71.296%201.267a2.4%202.4%200%200%200%20.807.872%202.1%202.1%200%200%200%201.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14%202.14%200%200%201%201.349-.46q.527%200%20.724.098l-.247%201.794q-.149-.099-.642-.099-.774%200-1.416.494-.626.493-.626%201.58v3.883h-1.777V9.242zm9.534%207.718q-1.35%200-2.255-.526-.904-.543-1.332-1.432a4.6%204.6%200%200%201-.428-1.975q0-1.2.493-2.106a3.46%203.46%200%200%201%201.4-1.382q.889-.495%202.007-.494%201.744%200%202.584.97.855.956.856%202.7%200%20.444-.05.92h-5.43q.18%201.005.708%201.45.542.443%201.497.443.79%200%201.3-.131a4%204%200%200%200%20.938-.362l.542%201.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728%200-1.991%201.86z%22%2F%3E%3Cpath%20d%3D%22M5.074%2015.948a.484.657%200%200%200-.486.659v1.84a.484.657%200%200%200%20.486.659h4.101a.484.657%200%200%200%20.486-.659v-1.84a.484.657%200%200%200-.486-.659zm3.56%201.16H5.617v.838h3.017z%22%20style%3D%22fill%3A%23fff%3Bfill-rule%3Aevenodd%3Bstroke-width%3A1.03600001%22%2F%3E%3Cg%20style%3D%22stroke-width%3A1.12603545%22%3E%3Cpath%20d%3D%22M-9.408-1.416c-3.833-.025-7.056%202.912-7.08%206.615-.02%203.08%201.653%204.832%203.107%206.268.903.892%201.721%201.74%202.32%202.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87%201.87%200%200%200-.362%201.121l-.011%201.877c-.003.402.104.787.347%201.125.244.338.688.653%201.23.656l4.142.028c.542.003.99-.306%201.238-.641a1.87%201.87%200%200%200%20.363-1.121l.012-1.875a1.87%201.87%200%200%200-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145%201.425-1.983%202.348-2.87%201.473-1.414%203.18-3.149%203.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006%201.1v.002c3.274.02%205.92%202.532%205.9%205.6-.017%202.706-1.39%204.026-2.863%205.44-1.034.994-2.118%202.033-2.814%203.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34%200%200%201-.226.084.34.34%200%200%201-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067%202.7-5.545%205.975-5.523m-.02%202.826c-1.62-.01-2.944%201.315-2.955%202.96-.01%201.646%201.295%202.988%202.916%202.999h.002c1.621.01%202.943-1.316%202.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005%201.1c1.017.006%201.829.83%201.822%201.89s-.83%201.874-1.848%201.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874%201.848-1.868m-2.155%2011.857%204.14.025c.271.002.49.305.487.676l-.013%201.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668%22%20style%3D%22color%3A%23000%3Bfont-style%3Anormal%3Bfont-variant%3Anormal%3Bfont-weight%3A400%3Bfont-stretch%3Anormal%3Bfont-size%3Amedium%3Bline-height%3Anormal%3Bfont-family%3Asans-serif%3Bfont-variant-ligatures%3Anormal%3Bfont-variant-position%3Anormal%3Bfont-variant-caps%3Anormal%3Bfont-variant-numeric%3Anormal%3Bfont-variant-alternates%3Anormal%3Bfont-feature-settings%3Anormal%3Btext-indent%3A0%3Btext-align%3Astart%3Btext-decoration%3Anone%3Btext-decoration-line%3Anone%3Btext-decoration-style%3Asolid%3Btext-decoration-color%3A%23000%3Bletter-spacing%3Anormal%3Bword-spacing%3Anormal%3Btext-transform%3Anone%3Bwriting-mode%3Alr-tb%3Bdirection%3Altr%3Btext-orientation%3Amixed%3Bdominant-baseline%3Aauto%3Bbaseline-shift%3Abaseline%3Btext-anchor%3Astart%3Bwhite-space%3Anormal%3Bshape-padding%3A0%3Bclip-rule%3Aevenodd%3Bdisplay%3Ainline%3Boverflow%3Avisible%3Bvisibility%3Avisible%3Bopacity%3A1%3Bisolation%3Aauto%3Bmix-blend-mode%3Anormal%3Bcolor-interpolation%3AsRGB%3Bcolor-interpolation-filters%3AlinearRGB%3Bsolid-color%3A%23000%3Bsolid-opacity%3A1%3Bvector-effect%3Anone%3Bfill%3A%23000%3Bfill-opacity%3A.4%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-linecap%3Abutt%3Bstroke-linejoin%3Amiter%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-dashoffset%3A0%3Bstroke-opacity%3A1%3Bcolor-rendering%3Aauto%3Bimage-rendering%3Aauto%3Bshape-rendering%3Aauto%3Btext-rendering%3Aauto%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3Cpath%20d%3D%22M-9.415-.316C-12.69-.338-15.37%202.14-15.39%205.207c-.017%202.716%201.326%204.041%202.78%205.477%201.013%201%202.081%202.055%202.78%203.67l.092.076a.34.34%200%200%200%20.225.086.34.34%200%200%200%20.227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6%201.78-2.64%202.814-3.634%201.473-1.414%202.847-2.733%202.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057%208.784c1.621.011%202.944-1.315%202.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945%201.315-2.955%202.96s1.295%202.989%202.916%203%22%20style%3D%22clip-rule%3Aevenodd%3Bfill%3A%23e1e3e9%3Bfill-opacity%3A1%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-opacity%3A.4%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3Cpath%20d%3D%22M-11.594%2015.465c-.27-.002-.492.297-.494.668l-.012%201.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z%22%20style%3D%22clip-rule%3Aevenodd%3Bfill%3A%23fff%3Bfill-opacity%3A1%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-opacity%3A.4%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}a.maplibregl-ctrl-logo.maplibregl-compact{width:14px}@media (forced-colors:active){a.maplibregl-ctrl-logo{background-color:transparent;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2288%22%20height%3D%2223%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-opacity%3D%22.4%22%20fill-rule%3D%22evenodd%22%20d%3D%22M17.408%2016.796h-1.827l2.501-12.095h.198l3.324%206.533.988%202.19.988-2.19%203.258-6.533h.181l2.6%2012.095h-1.81l-1.218-5.644-.362-1.71-.658%201.71-2.929%205.644h-.098l-2.914-5.644-.757-1.71-.345%201.71zm1.958-3.42-.726%203.663a1.255%201.255%200%200%201-1.232%201.011h-1.827a1.255%201.255%200%200%201-1.229-1.509l2.501-12.095a1.255%201.255%200%200%201%201.23-1.001h.197a1.25%201.25%200%200%201%201.12.685l3.19%206.273%203.125-6.263a1.25%201.25%200%200%201%201.123-.695h.181a1.255%201.255%200%200%201%201.227.991l1.443%206.71a5%205%200%200%201%20.314-.787l.009-.016a4.6%204.6%200%200%201%201.777-1.887c.782-.46%201.668-.667%202.611-.667a4.6%204.6%200%200%201%201.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255%201.255%200%200%201%201.212.925%201.255%201.255%200%200%201%201.212-.925h1.711c.284%200%20.545.094.755.252.613-.3%201.312-.45%202.075-.45%201.356%200%202.557.445%203.482%201.4q.47.48.763%201.064V4.701a1.255%201.255%200%200%201%201.255-1.255h1.86A1.255%201.255%200%200%201%2054.44%204.7v9.194h2.217c.19%200%20.37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42%202.42%200%200%201-.682-1.71c0-.665.267-1.253.735-1.7a2.45%202.45%200%200%201%201.722-.674%202.43%202.43%200%200%201%201.705.675q.318.302.504.683V4.7a1.255%201.255%200%200%201%201.255-1.255h1.744A1.255%201.255%200%200%201%2065.812%204.7v3.335a4.8%204.8%200%200%201%201.526-.246c.938%200%201.817.214%202.59.69a4.47%204.47%200%200%201%201.67%201.743v-.98a1.255%201.255%200%200%201%201.256-1.256h1.777c.233%200%20.451.064.639.174a3.4%203.4%200%200%201%201.567-.372c.346%200%20.861.02%201.285.232a1.25%201.25%200%200%201%20.689%201.004%204.7%204.7%200%200%201%20.853-.588c.795-.44%201.675-.647%202.61-.647%201.385%200%202.65.39%203.525%201.396.836.938%201.168%202.173%201.168%203.528q-.001.515-.056%201.051a1.255%201.255%200%200%201-.947%201.09l.408.952a1.255%201.255%200%200%201-.477%201.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06%200-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8%205.8%200%200%201-.548-2.512q0-.429.053-.843a1.3%201.3%200%200%201-.333-.086l-.166-.004c-.223%200-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255%201.255%200%200%201-1.256%201.256h-1.777a1.255%201.255%200%200%201-1.256-1.256V15.69l-.032.057a4.8%204.8%200%200%201-1.86%201.833%205.04%205.04%200%200%201-2.484.634%204.5%204.5%200%200%201-1.935-.424%201.25%201.25%200%200%201-.764.258h-1.71a1.255%201.255%200%200%201-1.256-1.255V7.687a2.4%202.4%200%200%201-.428.625c.253.23.412.561.412.93v7.553a1.255%201.255%200%200%201-1.256%201.255h-1.843a1.25%201.25%200%200%201-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255%201.255%200%200%201-1.256-1.255v-1.251l-.061.117a4.7%204.7%200%200%201-1.782%201.884%204.77%204.77%200%200%201-2.485.67%205.6%205.6%200%200%201-1.485-.188l.009%202.764a1.255%201.255%200%200%201-1.255%201.259h-1.729a1.255%201.255%200%200%201-1.255-1.255v-3.537a1.255%201.255%200%200%201-1.167.793h-1.679a1.25%201.25%200%200%201-.77-.263%204.5%204.5%200%200%201-1.945.429c-.885%200-1.724-.21-2.495-.632l-.017-.01a5%205%200%200%201-1.081-.836%201.255%201.255%200%200%201-1.254%201.312h-1.81a1.255%201.255%200%200%201-1.228-.99l-.782-3.625-2.044%203.939a1.25%201.25%200%200%201-1.115.676h-.098a1.25%201.25%200%200%201-1.116-.68l-2.061-3.994zM35.92%2016.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033%201.332h1.678V9.242h-1.694l-.033%201.267q-.133-.329-.526-.658l-.032-.028a3.2%203.2%200%200%200-.668-.428l-.27-.12a3.3%203.3%200%200%200-1.235-.23q-1.136-.001-1.974.493a3.36%203.36%200%200%200-1.3%201.382q-.445.89-.444%202.074%200%201.2.51%202.107a3.8%203.8%200%200%200%201.382%201.381%203.9%203.9%200%200%200%201.893.477q.795%200%201.455-.33zm-2.789-5.38q-.576.675-.575%201.762%200%201.102.559%201.794.576.675%201.645.675a2.25%202.25%200%200%200%20.934-.19%202.2%202.2%200%200%200%20.468-.29l.178-.161a2.2%202.2%200%200%200%20.397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2%202.2%200%200%200-.633-.709l-.13-.086-.047-.028a2.1%202.1%200%200%200-1.073-.285q-1.052%200-1.629.692zm2.316%202.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96%200%200%200-.353-.389.85.85%200%200%200-.464-.127c-.4%200-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945%200%20.506.122.801.27.99.097.11.266.224.68.224.303%200%20.504-.09.687-.269zm7.545%201.705a2.6%202.6%200%200%200%20.331.423q.319.33.755.548l.173.074q.65.255%201.49.255%201.02%200%201.844-.493a3.45%203.45%200%200%200%201.316-1.4q.493-.904.493-2.089%200-1.909-.988-2.913-.988-1.02-2.584-1.02-.898%200-1.575.347a3%203%200%200%200-.415.262l-.199.166a3.4%203.4%200%200%200-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296%201.119.297%201.07%200%201.645-.675.577-.69.576-1.762%200-1.119-.576-1.777-.558-.675-1.645-.675-.435%200-.835.16a2%202%200%200%200-.284.136%202%202%200%200%200-.363.254%202.2%202.2%200%200%200-.46.569l-.082.162a2.6%202.6%200%200%200-.213%201.072v.115q0%20.707.296%201.267l.135.211zm.964-.818a1.1%201.1%200%200%200%20.367.385.94.94%200%200%200%20.476.118c.423%200%20.59-.117.687-.23.159-.194.28-.478.28-.95%200-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1%201%200%200%200-.503.135l-.012.007a.86.86%200%200%200-.335.343c-.073.133-.132.324-.132.614v.115a1.4%201.4%200%200%200%20.14.66zm15.7-6.222q.347-.346.346-.856a1.05%201.05%200%200%200-.345-.79%201.18%201.18%200%200%200-.84-.329q-.51%200-.855.33a1.05%201.05%200%200%200-.346.79q0%20.51.346.855.345.346.856.346.51%200%20.839-.346zm4.337%209.314.033-1.332q.191.403.59.747l.098.081a4%204%200%200%200%20.316.224l.223.122a3.2%203.2%200%200%200%201.44.322%203.8%203.8%200%200%200%201.875-.477%203.5%203.5%200%200%200%201.382-1.366q.527-.89.526-2.09%200-1.184-.444-2.073a3.24%203.24%200%200%200-1.283-1.399q-.823-.51-1.942-.51a3.5%203.5%200%200%200-1.527.344l-.086.043-.165.09a3%203%200%200%200-.33.214q-.432.315-.656.707a2%202%200%200%200-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5%202.5%200%200%200%20.566.7q.117.098.245.18l.144.08a2.1%202.1%200%200%200%20.975.232q1.07%200%201.645-.675.576-.69.576-1.778%200-1.102-.576-1.777-.56-.691-1.645-.692a2.2%202.2%200%200%200-1.015.235q-.22.113-.415.282l-.15.142a2.1%202.1%200%200%200-.42.594q-.223.479-.223%201.1v.115q0%20.705.293%201.26zm2.616-.293c.157-.191.28-.479.28-.967%200-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87%200%200%200-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0%20.285.057.499.144.669a1.1%201.1%200%200%200%20.367.405c.137.082.28.123.455.123.423%200%20.59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493%200%20.642.099l.247-1.794q-.196-.099-.717-.099a2.3%202.3%200%200%200-.545.063%202%202%200%200%200-.411.148%202.2%202.2%200%200%200-.4.249%202.5%202.5%200%200%200-.485.499%202.7%202.7%200%200%200-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5%201.5%200%200%201%20.466-.636%202.5%202.5%200%200%201%20.399-.253%202%202%200%200%201%20.224-.099zm9.784%202.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46%203.46%200%200%200-1.4%201.382q-.493.906-.493%202.106%200%201.07.428%201.975.428.89%201.332%201.432.906.526%202.255.526.973%200%201.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954%200-1.497-.444a1.6%201.6%200%200%201-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1%201%200%200%200-.156-.176q-.46-.428-1.316-.428-.986%200-1.494.604-.379.45-.494%201.234zm-27.053%202.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22m19.63%2011.151-.757-1.71-.345%201.71-1.12%205.644h-1.827L18.083%204.7h.197l3.325%206.533.988%202.19.988-2.19L26.839%204.7h.181l2.6%2012.095h-1.81l-1.218-5.644-.362-1.71-.658%201.71-2.93%205.644h-.098l-2.913-5.644zm14.836%205.81q-1.02%200-1.893-.478a3.8%203.8%200%200%201-1.381-1.382q-.51-.906-.51-2.106%200-1.185.444-2.074a3.36%203.36%200%200%201%201.3-1.382q.839-.494%201.974-.494a3.3%203.3%200%200%201%201.234.231%203.3%203.3%200%200%201%20.97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02%201.053a3.17%203.17%200%200%201-1.662.444zm.296-1.482q.938%200%201.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2%202.2%200%200%200-.807-.872%202.1%202.1%200%200%200-1.119-.313q-1.053%200-1.629.692-.575.675-.575%201.76%200%201.103.559%201.795.577.675%201.645.675zm6.521-6.237h1.711v1.4q.906-1.597%202.83-1.597%201.596%200%202.584%201.02.988%201.005.988%202.914%200%201.185-.493%202.09a3.46%203.46%200%200%201-1.316%201.399%203.5%203.5%200%200%201-1.844.493q-.954%200-1.662-.329a2.67%202.67%200%200%201-1.086-.97l.017%205.134h-1.728zm4.048%206.22q1.07%200%201.645-.674.577-.69.576-1.762%200-1.119-.576-1.777-.558-.675-1.645-.675-.592%200-1.12.296-.51.28-.822.823-.296.527-.296%201.234v.115q0%20.708.296%201.267.313.543.823.855.51.296%201.119.297z%22%2F%3E%3Cpath%20fill%3D%22%23e1e3e9%22%20d%3D%22M51.325%204.7h1.86v10.45h3.473v1.646h-5.333zm7.12%204.542h1.843v7.553h-1.843zm.905-1.415a1.16%201.16%200%200%201-.856-.346%201.17%201.17%200%200%201-.346-.856%201.05%201.05%200%200%201%20.346-.79q.346-.329.856-.329.494%200%20.839.33a1.05%201.05%200%200%201%20.345.79%201.16%201.16%200%200%201-.345.855q-.33.346-.84.346zm7.875%209.133a3.17%203.17%200%200%201-1.662-.444q-.723-.46-1.004-1.053l-.033%201.332h-1.71V4.701h1.743v4.657l-.082%201.283q.279-.658%201.086-1.119a3.5%203.5%200%200%201%201.778-.477q1.119%200%201.942.51a3.24%203.24%200%200%201%201.283%201.4q.445.888.444%202.072%200%201.201-.526%202.09a3.5%203.5%200%200%201-1.382%201.366%203.8%203.8%200%200%201-1.876.477zm-.296-1.481q1.069%200%201.645-.675.577-.69.577-1.778%200-1.102-.577-1.776-.56-.691-1.645-.692a2.12%202.12%200%200%200-1.58.659q-.642.641-.642%201.694v.115q0%20.71.296%201.267a2.4%202.4%200%200%200%20.807.872%202.1%202.1%200%200%200%201.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14%202.14%200%200%201%201.349-.46q.527%200%20.724.098l-.247%201.794q-.149-.099-.642-.099-.774%200-1.416.494-.626.493-.626%201.58v3.883h-1.777V9.242zm9.534%207.718q-1.35%200-2.255-.526-.904-.543-1.332-1.432a4.6%204.6%200%200%201-.428-1.975q0-1.2.493-2.106a3.46%203.46%200%200%201%201.4-1.382q.889-.495%202.007-.494%201.744%200%202.584.97.855.956.856%202.7%200%20.444-.05.92h-5.43q.18%201.005.708%201.45.542.443%201.497.443.79%200%201.3-.131a4%204%200%200%200%20.938-.362l.542%201.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728%200-1.991%201.86z%22%2F%3E%3Cpath%20d%3D%22M5.074%2015.948a.484.657%200%200%200-.486.659v1.84a.484.657%200%200%200%20.486.659h4.101a.484.657%200%200%200%20.486-.659v-1.84a.484.657%200%200%200-.486-.659zm3.56%201.16H5.617v.838h3.017z%22%20style%3D%22fill%3A%23fff%3Bfill-rule%3Aevenodd%3Bstroke-width%3A1.03600001%22%2F%3E%3Cg%20style%3D%22stroke-width%3A1.12603545%22%3E%3Cpath%20d%3D%22M-9.408-1.416c-3.833-.025-7.056%202.912-7.08%206.615-.02%203.08%201.653%204.832%203.107%206.268.903.892%201.721%201.74%202.32%202.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87%201.87%200%200%200-.362%201.121l-.011%201.877c-.003.402.104.787.347%201.125.244.338.688.653%201.23.656l4.142.028c.542.003.99-.306%201.238-.641a1.87%201.87%200%200%200%20.363-1.121l.012-1.875a1.87%201.87%200%200%200-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145%201.425-1.983%202.348-2.87%201.473-1.414%203.18-3.149%203.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006%201.1v.002c3.274.02%205.92%202.532%205.9%205.6-.017%202.706-1.39%204.026-2.863%205.44-1.034.994-2.118%202.033-2.814%203.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34%200%200%201-.226.084.34.34%200%200%201-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067%202.7-5.545%205.975-5.523m-.02%202.826c-1.62-.01-2.944%201.315-2.955%202.96-.01%201.646%201.295%202.988%202.916%202.999h.002c1.621.01%202.943-1.316%202.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005%201.1c1.017.006%201.829.83%201.822%201.89s-.83%201.874-1.848%201.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874%201.848-1.868m-2.155%2011.857%204.14.025c.271.002.49.305.487.676l-.013%201.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668%22%20style%3D%22color%3A%23000%3Bfont-style%3Anormal%3Bfont-variant%3Anormal%3Bfont-weight%3A400%3Bfont-stretch%3Anormal%3Bfont-size%3Amedium%3Bline-height%3Anormal%3Bfont-family%3Asans-serif%3Bfont-variant-ligatures%3Anormal%3Bfont-variant-position%3Anormal%3Bfont-variant-caps%3Anormal%3Bfont-variant-numeric%3Anormal%3Bfont-variant-alternates%3Anormal%3Bfont-feature-settings%3Anormal%3Btext-indent%3A0%3Btext-align%3Astart%3Btext-decoration%3Anone%3Btext-decoration-line%3Anone%3Btext-decoration-style%3Asolid%3Btext-decoration-color%3A%23000%3Bletter-spacing%3Anormal%3Bword-spacing%3Anormal%3Btext-transform%3Anone%3Bwriting-mode%3Alr-tb%3Bdirection%3Altr%3Btext-orientation%3Amixed%3Bdominant-baseline%3Aauto%3Bbaseline-shift%3Abaseline%3Btext-anchor%3Astart%3Bwhite-space%3Anormal%3Bshape-padding%3A0%3Bclip-rule%3Aevenodd%3Bdisplay%3Ainline%3Boverflow%3Avisible%3Bvisibility%3Avisible%3Bopacity%3A1%3Bisolation%3Aauto%3Bmix-blend-mode%3Anormal%3Bcolor-interpolation%3AsRGB%3Bcolor-interpolation-filters%3AlinearRGB%3Bsolid-color%3A%23000%3Bsolid-opacity%3A1%3Bvector-effect%3Anone%3Bfill%3A%23000%3Bfill-opacity%3A.4%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-linecap%3Abutt%3Bstroke-linejoin%3Amiter%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-dashoffset%3A0%3Bstroke-opacity%3A1%3Bcolor-rendering%3Aauto%3Bimage-rendering%3Aauto%3Bshape-rendering%3Aauto%3Btext-rendering%3Aauto%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3Cpath%20d%3D%22M-9.415-.316C-12.69-.338-15.37%202.14-15.39%205.207c-.017%202.716%201.326%204.041%202.78%205.477%201.013%201%202.081%202.055%202.78%203.67l.092.076a.34.34%200%200%200%20.225.086.34.34%200%200%200%20.227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6%201.78-2.64%202.814-3.634%201.473-1.414%202.847-2.733%202.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057%208.784c1.621.011%202.944-1.315%202.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945%201.315-2.955%202.96s1.295%202.989%202.916%203%22%20style%3D%22clip-rule%3Aevenodd%3Bfill%3A%23e1e3e9%3Bfill-opacity%3A1%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-opacity%3A.4%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3Cpath%20d%3D%22M-11.594%2015.465c-.27-.002-.492.297-.494.668l-.012%201.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z%22%20style%3D%22clip-rule%3Aevenodd%3Bfill%3A%23fff%3Bfill-opacity%3A1%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-opacity%3A.4%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}}@media (forced-colors:active) and (prefers-color-scheme:light){a.maplibregl-ctrl-logo{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2288%22%20height%3D%2223%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23000%22%20fill-opacity%3D%22.4%22%20fill-rule%3D%22evenodd%22%20d%3D%22M17.408%2016.796h-1.827l2.501-12.095h.198l3.324%206.533.988%202.19.988-2.19%203.258-6.533h.181l2.6%2012.095h-1.81l-1.218-5.644-.362-1.71-.658%201.71-2.929%205.644h-.098l-2.914-5.644-.757-1.71-.345%201.71zm1.958-3.42-.726%203.663a1.255%201.255%200%200%201-1.232%201.011h-1.827a1.255%201.255%200%200%201-1.229-1.509l2.501-12.095a1.255%201.255%200%200%201%201.23-1.001h.197a1.25%201.25%200%200%201%201.12.685l3.19%206.273%203.125-6.263a1.25%201.25%200%200%201%201.123-.695h.181a1.255%201.255%200%200%201%201.227.991l1.443%206.71a5%205%200%200%201%20.314-.787l.009-.016a4.6%204.6%200%200%201%201.777-1.887c.782-.46%201.668-.667%202.611-.667a4.6%204.6%200%200%201%201.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255%201.255%200%200%201%201.212.925%201.255%201.255%200%200%201%201.212-.925h1.711c.284%200%20.545.094.755.252.613-.3%201.312-.45%202.075-.45%201.356%200%202.557.445%203.482%201.4q.47.48.763%201.064V4.701a1.255%201.255%200%200%201%201.255-1.255h1.86A1.255%201.255%200%200%201%2054.44%204.7v9.194h2.217c.19%200%20.37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42%202.42%200%200%201-.682-1.71c0-.665.267-1.253.735-1.7a2.45%202.45%200%200%201%201.722-.674%202.43%202.43%200%200%201%201.705.675q.318.302.504.683V4.7a1.255%201.255%200%200%201%201.255-1.255h1.744A1.255%201.255%200%200%201%2065.812%204.7v3.335a4.8%204.8%200%200%201%201.526-.246c.938%200%201.817.214%202.59.69a4.47%204.47%200%200%201%201.67%201.743v-.98a1.255%201.255%200%200%201%201.256-1.256h1.777c.233%200%20.451.064.639.174a3.4%203.4%200%200%201%201.567-.372c.346%200%20.861.02%201.285.232a1.25%201.25%200%200%201%20.689%201.004%204.7%204.7%200%200%201%20.853-.588c.795-.44%201.675-.647%202.61-.647%201.385%200%202.65.39%203.525%201.396.836.938%201.168%202.173%201.168%203.528q-.001.515-.056%201.051a1.255%201.255%200%200%201-.947%201.09l.408.952a1.255%201.255%200%200%201-.477%201.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06%200-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8%205.8%200%200%201-.548-2.512q0-.429.053-.843a1.3%201.3%200%200%201-.333-.086l-.166-.004c-.223%200-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255%201.255%200%200%201-1.256%201.256h-1.777a1.255%201.255%200%200%201-1.256-1.256V15.69l-.032.057a4.8%204.8%200%200%201-1.86%201.833%205.04%205.04%200%200%201-2.484.634%204.5%204.5%200%200%201-1.935-.424%201.25%201.25%200%200%201-.764.258h-1.71a1.255%201.255%200%200%201-1.256-1.255V7.687a2.4%202.4%200%200%201-.428.625c.253.23.412.561.412.93v7.553a1.255%201.255%200%200%201-1.256%201.255h-1.843a1.25%201.25%200%200%201-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255%201.255%200%200%201-1.256-1.255v-1.251l-.061.117a4.7%204.7%200%200%201-1.782%201.884%204.77%204.77%200%200%201-2.485.67%205.6%205.6%200%200%201-1.485-.188l.009%202.764a1.255%201.255%200%200%201-1.255%201.259h-1.729a1.255%201.255%200%200%201-1.255-1.255v-3.537a1.255%201.255%200%200%201-1.167.793h-1.679a1.25%201.25%200%200%201-.77-.263%204.5%204.5%200%200%201-1.945.429c-.885%200-1.724-.21-2.495-.632l-.017-.01a5%205%200%200%201-1.081-.836%201.255%201.255%200%200%201-1.254%201.312h-1.81a1.255%201.255%200%200%201-1.228-.99l-.782-3.625-2.044%203.939a1.25%201.25%200%200%201-1.115.676h-.098a1.25%201.25%200%200%201-1.116-.68l-2.061-3.994zM35.92%2016.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033%201.332h1.678V9.242h-1.694l-.033%201.267q-.133-.329-.526-.658l-.032-.028a3.2%203.2%200%200%200-.668-.428l-.27-.12a3.3%203.3%200%200%200-1.235-.23q-1.136-.001-1.974.493a3.36%203.36%200%200%200-1.3%201.382q-.445.89-.444%202.074%200%201.2.51%202.107a3.8%203.8%200%200%200%201.382%201.381%203.9%203.9%200%200%200%201.893.477q.795%200%201.455-.33zm-2.789-5.38q-.576.675-.575%201.762%200%201.102.559%201.794.576.675%201.645.675a2.25%202.25%200%200%200%20.934-.19%202.2%202.2%200%200%200%20.468-.29l.178-.161a2.2%202.2%200%200%200%20.397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2%202.2%200%200%200-.633-.709l-.13-.086-.047-.028a2.1%202.1%200%200%200-1.073-.285q-1.052%200-1.629.692zm2.316%202.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96%200%200%200-.353-.389.85.85%200%200%200-.464-.127c-.4%200-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945%200%20.506.122.801.27.99.097.11.266.224.68.224.303%200%20.504-.09.687-.269zm7.545%201.705a2.6%202.6%200%200%200%20.331.423q.319.33.755.548l.173.074q.65.255%201.49.255%201.02%200%201.844-.493a3.45%203.45%200%200%200%201.316-1.4q.493-.904.493-2.089%200-1.909-.988-2.913-.988-1.02-2.584-1.02-.898%200-1.575.347a3%203%200%200%200-.415.262l-.199.166a3.4%203.4%200%200%200-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296%201.119.297%201.07%200%201.645-.675.577-.69.576-1.762%200-1.119-.576-1.777-.558-.675-1.645-.675-.435%200-.835.16a2%202%200%200%200-.284.136%202%202%200%200%200-.363.254%202.2%202.2%200%200%200-.46.569l-.082.162a2.6%202.6%200%200%200-.213%201.072v.115q0%20.707.296%201.267l.135.211zm.964-.818a1.1%201.1%200%200%200%20.367.385.94.94%200%200%200%20.476.118c.423%200%20.59-.117.687-.23.159-.194.28-.478.28-.95%200-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1%201%200%200%200-.503.135l-.012.007a.86.86%200%200%200-.335.343c-.073.133-.132.324-.132.614v.115a1.4%201.4%200%200%200%20.14.66zm15.7-6.222q.347-.346.346-.856a1.05%201.05%200%200%200-.345-.79%201.18%201.18%200%200%200-.84-.329q-.51%200-.855.33a1.05%201.05%200%200%200-.346.79q0%20.51.346.855.345.346.856.346.51%200%20.839-.346zm4.337%209.314.033-1.332q.191.403.59.747l.098.081a4%204%200%200%200%20.316.224l.223.122a3.2%203.2%200%200%200%201.44.322%203.8%203.8%200%200%200%201.875-.477%203.5%203.5%200%200%200%201.382-1.366q.527-.89.526-2.09%200-1.184-.444-2.073a3.24%203.24%200%200%200-1.283-1.399q-.823-.51-1.942-.51a3.5%203.5%200%200%200-1.527.344l-.086.043-.165.09a3%203%200%200%200-.33.214q-.432.315-.656.707a2%202%200%200%200-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5%202.5%200%200%200%20.566.7q.117.098.245.18l.144.08a2.1%202.1%200%200%200%20.975.232q1.07%200%201.645-.675.576-.69.576-1.778%200-1.102-.576-1.777-.56-.691-1.645-.692a2.2%202.2%200%200%200-1.015.235q-.22.113-.415.282l-.15.142a2.1%202.1%200%200%200-.42.594q-.223.479-.223%201.1v.115q0%20.705.293%201.26zm2.616-.293c.157-.191.28-.479.28-.967%200-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87%200%200%200-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0%20.285.057.499.144.669a1.1%201.1%200%200%200%20.367.405c.137.082.28.123.455.123.423%200%20.59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493%200%20.642.099l.247-1.794q-.196-.099-.717-.099a2.3%202.3%200%200%200-.545.063%202%202%200%200%200-.411.148%202.2%202.2%200%200%200-.4.249%202.5%202.5%200%200%200-.485.499%202.7%202.7%200%200%200-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5%201.5%200%200%201%20.466-.636%202.5%202.5%200%200%201%20.399-.253%202%202%200%200%201%20.224-.099zm9.784%202.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46%203.46%200%200%200-1.4%201.382q-.493.906-.493%202.106%200%201.07.428%201.975.428.89%201.332%201.432.906.526%202.255.526.973%200%201.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954%200-1.497-.444a1.6%201.6%200%200%201-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1%201%200%200%200-.156-.176q-.46-.428-1.316-.428-.986%200-1.494.604-.379.45-.494%201.234zm-27.053%202.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z%22%2F%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22m19.63%2011.151-.757-1.71-.345%201.71-1.12%205.644h-1.827L18.083%204.7h.197l3.325%206.533.988%202.19.988-2.19L26.839%204.7h.181l2.6%2012.095h-1.81l-1.218-5.644-.362-1.71-.658%201.71-2.93%205.644h-.098l-2.913-5.644zm14.836%205.81q-1.02%200-1.893-.478a3.8%203.8%200%200%201-1.381-1.382q-.51-.906-.51-2.106%200-1.185.444-2.074a3.36%203.36%200%200%201%201.3-1.382q.839-.494%201.974-.494a3.3%203.3%200%200%201%201.234.231%203.3%203.3%200%200%201%20.97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02%201.053a3.17%203.17%200%200%201-1.662.444zm.296-1.482q.938%200%201.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2%202.2%200%200%200-.807-.872%202.1%202.1%200%200%200-1.119-.313q-1.053%200-1.629.692-.575.675-.575%201.76%200%201.103.559%201.795.577.675%201.645.675zm6.521-6.237h1.711v1.4q.906-1.597%202.83-1.597%201.596%200%202.584%201.02.988%201.005.988%202.914%200%201.185-.493%202.09a3.46%203.46%200%200%201-1.316%201.399%203.5%203.5%200%200%201-1.844.493q-.954%200-1.662-.329a2.67%202.67%200%200%201-1.086-.97l.017%205.134h-1.728zm4.048%206.22q1.07%200%201.645-.674.577-.69.576-1.762%200-1.119-.576-1.777-.558-.675-1.645-.675-.592%200-1.12.296-.51.28-.822.823-.296.527-.296%201.234v.115q0%20.708.296%201.267.313.543.823.855.51.296%201.119.297z%22%2F%3E%3Cpath%20fill%3D%22%23e1e3e9%22%20d%3D%22M51.325%204.7h1.86v10.45h3.473v1.646h-5.333zm7.12%204.542h1.843v7.553h-1.843zm.905-1.415a1.16%201.16%200%200%201-.856-.346%201.17%201.17%200%200%201-.346-.856%201.05%201.05%200%200%201%20.346-.79q.346-.329.856-.329.494%200%20.839.33a1.05%201.05%200%200%201%20.345.79%201.16%201.16%200%200%201-.345.855q-.33.346-.84.346zm7.875%209.133a3.17%203.17%200%200%201-1.662-.444q-.723-.46-1.004-1.053l-.033%201.332h-1.71V4.701h1.743v4.657l-.082%201.283q.279-.658%201.086-1.119a3.5%203.5%200%200%201%201.778-.477q1.119%200%201.942.51a3.24%203.24%200%200%201%201.283%201.4q.445.888.444%202.072%200%201.201-.526%202.09a3.5%203.5%200%200%201-1.382%201.366%203.8%203.8%200%200%201-1.876.477zm-.296-1.481q1.069%200%201.645-.675.577-.69.577-1.778%200-1.102-.577-1.776-.56-.691-1.645-.692a2.12%202.12%200%200%200-1.58.659q-.642.641-.642%201.694v.115q0%20.71.296%201.267a2.4%202.4%200%200%200%20.807.872%202.1%202.1%200%200%200%201.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14%202.14%200%200%201%201.349-.46q.527%200%20.724.098l-.247%201.794q-.149-.099-.642-.099-.774%200-1.416.494-.626.493-.626%201.58v3.883h-1.777V9.242zm9.534%207.718q-1.35%200-2.255-.526-.904-.543-1.332-1.432a4.6%204.6%200%200%201-.428-1.975q0-1.2.493-2.106a3.46%203.46%200%200%201%201.4-1.382q.889-.495%202.007-.494%201.744%200%202.584.97.855.956.856%202.7%200%20.444-.05.92h-5.43q.18%201.005.708%201.45.542.443%201.497.443.79%200%201.3-.131a4%204%200%200%200%20.938-.362l.542%201.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728%200-1.991%201.86z%22%2F%3E%3Cpath%20d%3D%22M5.074%2015.948a.484.657%200%200%200-.486.659v1.84a.484.657%200%200%200%20.486.659h4.101a.484.657%200%200%200%20.486-.659v-1.84a.484.657%200%200%200-.486-.659zm3.56%201.16H5.617v.838h3.017z%22%20style%3D%22fill%3A%23fff%3Bfill-rule%3Aevenodd%3Bstroke-width%3A1.03600001%22%2F%3E%3Cg%20style%3D%22stroke-width%3A1.12603545%22%3E%3Cpath%20d%3D%22M-9.408-1.416c-3.833-.025-7.056%202.912-7.08%206.615-.02%203.08%201.653%204.832%203.107%206.268.903.892%201.721%201.74%202.32%202.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87%201.87%200%200%200-.362%201.121l-.011%201.877c-.003.402.104.787.347%201.125.244.338.688.653%201.23.656l4.142.028c.542.003.99-.306%201.238-.641a1.87%201.87%200%200%200%20.363-1.121l.012-1.875a1.87%201.87%200%200%200-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145%201.425-1.983%202.348-2.87%201.473-1.414%203.18-3.149%203.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006%201.1v.002c3.274.02%205.92%202.532%205.9%205.6-.017%202.706-1.39%204.026-2.863%205.44-1.034.994-2.118%202.033-2.814%203.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34%200%200%201-.226.084.34.34%200%200%201-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067%202.7-5.545%205.975-5.523m-.02%202.826c-1.62-.01-2.944%201.315-2.955%202.96-.01%201.646%201.295%202.988%202.916%202.999h.002c1.621.01%202.943-1.316%202.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005%201.1c1.017.006%201.829.83%201.822%201.89s-.83%201.874-1.848%201.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874%201.848-1.868m-2.155%2011.857%204.14.025c.271.002.49.305.487.676l-.013%201.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668%22%20style%3D%22color%3A%23000%3Bfont-style%3Anormal%3Bfont-variant%3Anormal%3Bfont-weight%3A400%3Bfont-stretch%3Anormal%3Bfont-size%3Amedium%3Bline-height%3Anormal%3Bfont-family%3Asans-serif%3Bfont-variant-ligatures%3Anormal%3Bfont-variant-position%3Anormal%3Bfont-variant-caps%3Anormal%3Bfont-variant-numeric%3Anormal%3Bfont-variant-alternates%3Anormal%3Bfont-feature-settings%3Anormal%3Btext-indent%3A0%3Btext-align%3Astart%3Btext-decoration%3Anone%3Btext-decoration-line%3Anone%3Btext-decoration-style%3Asolid%3Btext-decoration-color%3A%23000%3Bletter-spacing%3Anormal%3Bword-spacing%3Anormal%3Btext-transform%3Anone%3Bwriting-mode%3Alr-tb%3Bdirection%3Altr%3Btext-orientation%3Amixed%3Bdominant-baseline%3Aauto%3Bbaseline-shift%3Abaseline%3Btext-anchor%3Astart%3Bwhite-space%3Anormal%3Bshape-padding%3A0%3Bclip-rule%3Aevenodd%3Bdisplay%3Ainline%3Boverflow%3Avisible%3Bvisibility%3Avisible%3Bopacity%3A1%3Bisolation%3Aauto%3Bmix-blend-mode%3Anormal%3Bcolor-interpolation%3AsRGB%3Bcolor-interpolation-filters%3AlinearRGB%3Bsolid-color%3A%23000%3Bsolid-opacity%3A1%3Bvector-effect%3Anone%3Bfill%3A%23000%3Bfill-opacity%3A.4%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-linecap%3Abutt%3Bstroke-linejoin%3Amiter%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-dashoffset%3A0%3Bstroke-opacity%3A1%3Bcolor-rendering%3Aauto%3Bimage-rendering%3Aauto%3Bshape-rendering%3Aauto%3Btext-rendering%3Aauto%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3Cpath%20d%3D%22M-9.415-.316C-12.69-.338-15.37%202.14-15.39%205.207c-.017%202.716%201.326%204.041%202.78%205.477%201.013%201%202.081%202.055%202.78%203.67l.092.076a.34.34%200%200%200%20.225.086.34.34%200%200%200%20.227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6%201.78-2.64%202.814-3.634%201.473-1.414%202.847-2.733%202.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057%208.784c1.621.011%202.944-1.315%202.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945%201.315-2.955%202.96s1.295%202.989%202.916%203%22%20style%3D%22clip-rule%3Aevenodd%3Bfill%3A%23e1e3e9%3Bfill-opacity%3A1%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-opacity%3A.4%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3Cpath%20d%3D%22M-11.594%2015.465c-.27-.002-.492.297-.494.668l-.012%201.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z%22%20style%3D%22clip-rule%3Aevenodd%3Bfill%3A%23fff%3Bfill-opacity%3A1%3Bfill-rule%3Aevenodd%3Bstroke%3Anone%3Bstroke-width%3A2.47727823%3Bstroke-miterlimit%3A4%3Bstroke-dasharray%3Anone%3Bstroke-opacity%3A.4%22%20transform%3D%22translate(15.553%202.85)scale(.88807)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}}.maplibregl-ctrl.maplibregl-ctrl-attrib{padding:0 5px;background-color:hsla(0,0%,100%,.5);margin:0}@media screen{.maplibregl-ctrl-attrib.maplibregl-compact{min-height:20px;padding:2px 24px 2px 0;margin:10px;position:relative;background-color:#fff;color:#000;border-radius:12px;box-sizing:content-box}.maplibregl-ctrl-attrib.maplibregl-compact-show{padding:2px 28px 2px 8px;visibility:visible}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact-show,.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact-show{padding:2px 8px 2px 28px;border-radius:12px}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner{display:none}.maplibregl-ctrl-attrib-button{display:none;cursor:pointer;position:absolute;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20fill-rule%3D%22evenodd%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M4%2010a6%206%200%201%200%2012%200%206%206%200%201%200-12%200m5-3a1%201%200%201%200%202%200%201%201%200%201%200-2%200m0%203a1%201%200%201%201%202%200v3a1%201%200%201%201-2%200%22%2F%3E%3C%2Fsvg%3E");background-color:hsla(0,0%,100%,.5);width:24px;height:24px;box-sizing:border-box;border-radius:12px;outline:none;top:0;right:0;border:0}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button{-webkit-appearance:none;-moz-appearance:none;appearance:none;list-style:none}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button::-webkit-details-marker{display:none}.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib-button{left:0}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner{display:block}.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button{background-color:rgba(0,0,0,.05)}.maplibregl-ctrl-bottom-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;right:0}.maplibregl-ctrl-top-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{top:0;right:0}.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{top:0;left:0}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;left:0}}@media screen and (forced-colors:active){.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20fill%3D%22%23fff%22%20fill-rule%3D%22evenodd%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M4%2010a6%206%200%201%200%2012%200%206%206%200%201%200-12%200m5-3a1%201%200%201%200%202%200%201%201%200%201%200-2%200m0%203a1%201%200%201%201%202%200v3a1%201%200%201%201-2%200%22%2F%3E%3C%2Fsvg%3E")}}@media screen and (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20fill-rule%3D%22evenodd%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20d%3D%22M4%2010a6%206%200%201%200%2012%200%206%206%200%201%200-12%200m5-3a1%201%200%201%200%202%200%201%201%200%201%200-2%200m0%203a1%201%200%201%201%202%200v3a1%201%200%201%201-2%200%22%2F%3E%3C%2Fsvg%3E")}}.maplibregl-ctrl-attrib a{color:rgba(0,0,0,.75);text-decoration:none}.maplibregl-ctrl-attrib a:hover{color:inherit;text-decoration:underline}.maplibregl-attrib-empty{display:none}.maplibregl-ctrl-scale{background-color:hsla(0,0%,100%,.75);font-size:10px;white-space:nowrap;border-color:#333;border-style:none solid solid;border-width:medium 2px 2px;padding:0 5px;color:#333;box-sizing:border-box}.maplibregl-popup{position:absolute;top:0;left:0;display:flex;will-change:transform;pointer-events:none}.maplibregl-popup-anchor-top,.maplibregl-popup-anchor-top-left,.maplibregl-popup-anchor-top-right{flex-direction:column}.maplibregl-popup-anchor-bottom,.maplibregl-popup-anchor-bottom-left,.maplibregl-popup-anchor-bottom-right{flex-direction:column-reverse}.maplibregl-popup-anchor-left{flex-direction:row}.maplibregl-popup-anchor-right{flex-direction:row-reverse}.maplibregl-popup-tip{width:0;height:0;border:10px solid transparent;z-index:1}.maplibregl-popup-anchor-top .maplibregl-popup-tip{align-self:center;border-top:none;border-bottom-color:#fff}.maplibregl-popup-anchor-top-left .maplibregl-popup-tip{align-self:flex-start;border-top:none;border-left:none;border-bottom-color:#fff}.maplibregl-popup-anchor-top-right .maplibregl-popup-tip{align-self:flex-end;border-top:none;border-right:none;border-bottom-color:#fff}.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{align-self:center;border-bottom:none;border-top-color:#fff}.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip{align-self:flex-start;border-bottom:none;border-left:none;border-top-color:#fff}.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{align-self:flex-end;border-bottom:none;border-right:none;border-top-color:#fff}.maplibregl-popup-anchor-left .maplibregl-popup-tip{align-self:center;border-left:none;border-right-color:#fff}.maplibregl-popup-anchor-right .maplibregl-popup-tip{align-self:center;border-right:none;border-left-color:#fff}[dir=rtl] .maplibregl-popup-anchor-left{flex-direction:row-reverse}[dir=rtl] .maplibregl-popup-anchor-right{flex-direction:row}[dir=rtl] .maplibregl-popup-anchor-top-left .maplibregl-popup-tip{align-self:flex-end}[dir=rtl] .maplibregl-popup-anchor-top-right .maplibregl-popup-tip{align-self:flex-start}[dir=rtl] .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip{align-self:flex-end}[dir=rtl] .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{align-self:flex-start}.maplibregl-popup-close-button{position:absolute;right:0;top:0;border:0;border-radius:0 3px 0 0;cursor:pointer;background-color:transparent}.maplibregl-popup-close-button:hover{background-color:rgba(0,0,0,.05)}.maplibregl-popup-content{position:relative;background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.1);padding:15px 10px;pointer-events:auto}.maplibregl-popup-anchor-top-left .maplibregl-popup-content{border-top-left-radius:0}.maplibregl-popup-anchor-top-right .maplibregl-popup-content{border-top-right-radius:0}.maplibregl-popup-anchor-bottom-left .maplibregl-popup-content{border-bottom-left-radius:0}.maplibregl-popup-anchor-bottom-right .maplibregl-popup-content{border-bottom-right-radius:0}.maplibregl-popup-track-pointer{display:none}.maplibregl-popup-track-pointer *{pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-map:hover .maplibregl-popup-track-pointer{display:flex}.maplibregl-map:active .maplibregl-popup-track-pointer{display:none}.maplibregl-marker{position:absolute;top:0;left:0;will-change:transform;transition:opacity .2s}.maplibregl-marker-draggable{cursor:grab}.maplibregl-user-location-dot,.maplibregl-user-location-dot:before{background-color:#1da1f2;width:15px;height:15px;border-radius:50%}.maplibregl-user-location-dot:before{content:"";position:absolute;animation:maplibregl-user-location-dot-pulse 2s infinite}.maplibregl-user-location-dot:after{border-radius:50%;border:2px solid #fff;content:"";height:19px;left:-2px;position:absolute;top:-2px;width:19px;box-sizing:border-box;box-shadow:0 0 3px rgba(0,0,0,.35)}@media (prefers-reduced-motion:reduce){.maplibregl-user-location-dot:before{animation:none}}@keyframes maplibregl-user-location-dot-pulse{0%{transform:scale(1);opacity:1}70%{transform:scale(3);opacity:0}to{transform:scale(1);opacity:0}}.maplibregl-user-location-dot-stale{background-color:#aaa}.maplibregl-user-location-dot-stale:after{display:none}.maplibregl-user-location-accuracy-circle{background-color:#1da1f233;width:1px;height:1px;border-radius:100%}.maplibregl-crosshair,.maplibregl-crosshair .maplibregl-interactive,.maplibregl-crosshair .maplibregl-interactive:active{cursor:crosshair}.maplibregl-boxzoom{position:absolute;top:0;left:0;width:0;height:0;background:#fff;border:2px dotted #202020;opacity:.5}.maplibregl-cooperative-gesture-screen{background:rgba(0,0,0,.4);position:absolute;inset:0;display:flex;justify-content:center;align-items:center;color:#fff;padding:1rem;font-size:1.4em;line-height:1.2;opacity:0;pointer-events:none;transition:opacity 1s ease 1s;z-index:99999}.maplibregl-cooperative-gesture-screen.maplibregl-show{opacity:1;transition:opacity .05s}.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message{display:none}@media (hover:none),(pointer:coarse){.maplibregl-cooperative-gesture-screen .maplibregl-desktop-message{display:none}.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message{display:block}}.maplibregl-pseudo-fullscreen{position:fixed!important;width:100%!important;height:100%!important;top:0!important;left:0!important;z-index:99999}`;
+          e.id = "17ae9e42e4fa3e7c06fe95ec91b1119e5a4c05dc79afabe050bbaba88da47580";
+          e.textContent = `.maplibregl-map{font:12px/20px Helvetica Neue,Arial,Helvetica,sans-serif;overflow:hidden;position:relative;-webkit-tap-highlight-color:rgb(0 0 0/0);-webkit-touch-callout:none}.maplibregl-canvas{position:absolute;left:0;top:0}.maplibregl-map:fullscreen{width:100%;height:100%}.maplibregl-ctrl-group button.maplibregl-ctrl-compass{touch-action:none}.maplibregl-canvas-container.maplibregl-interactive,.maplibregl-ctrl-group button.maplibregl-ctrl-compass{cursor:grab;-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-canvas-container.maplibregl-interactive.maplibregl-track-pointer{cursor:pointer}.maplibregl-canvas-container.maplibregl-interactive:active,.maplibregl-ctrl-group button.maplibregl-ctrl-compass:active{cursor:grabbing}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-canvas-container.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:pinch-zoom}.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan,.maplibregl-canvas-container.maplibregl-touch-zoom-rotate.maplibregl-touch-drag-pan .maplibregl-canvas{touch-action:none}.maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures,.maplibregl-canvas-container.maplibregl-touch-drag-pan.maplibregl-cooperative-gestures .maplibregl-canvas{touch-action:pan-x pan-y}.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-top-left,.maplibregl-ctrl-top-right{position:absolute;pointer-events:none;z-index:2}.maplibregl-ctrl-top-left{top:0;left:0}.maplibregl-ctrl-top-right{top:0;right:0}.maplibregl-ctrl-bottom-left{bottom:0;left:0}.maplibregl-ctrl-bottom-right{right:0;bottom:0}.maplibregl-ctrl{clear:both;pointer-events:auto;transform:translate(0)}.maplibregl-ctrl-top-left .maplibregl-ctrl{margin:10px 0 0 10px;float:left}.maplibregl-ctrl-top-right .maplibregl-ctrl{margin:10px 10px 0 0;float:right}.maplibregl-ctrl-bottom-left .maplibregl-ctrl{margin:0 0 10px 10px;float:left}.maplibregl-ctrl-bottom-right .maplibregl-ctrl{margin:0 10px 10px 0;float:right}.maplibregl-ctrl-group{border-radius:4px;background:#fff}.maplibregl-ctrl-group:not(:empty){box-shadow:0 0 0 2px rgba(0,0,0,.1)}.maplibregl-ctrl-group button{width:29px;height:29px;display:block;padding:0;outline:none;border:0;box-sizing:border-box;background-color:transparent;cursor:pointer}.maplibregl-ctrl button{-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-ctrl-group button+button{border-top:1px solid #ddd}.maplibregl-ctrl button .maplibregl-ctrl-icon{display:block;width:100%;height:100%;background-repeat:no-repeat;background-position:50%}@media(forced-colors:active){.maplibregl-ctrl-group:not(:empty){box-shadow:0 0 0 2px ButtonText}.maplibregl-ctrl-icon{background-color:transparent}.maplibregl-ctrl-group button+button{border-top:1px solid buttontext}}.maplibregl-ctrl button::-moz-focus-inner{border:0;padding:0}.maplibregl-ctrl-attrib-button:focus,.maplibregl-ctrl-group button:focus{box-shadow:0 0 2px 2px #0096ff}.maplibregl-ctrl button:disabled{cursor:not-allowed}.maplibregl-ctrl button:disabled .maplibregl-ctrl-icon{opacity:.25}@media(hover:hover){.maplibregl-ctrl button:not(:disabled):hover{background-color:rgba(0,0,0,.05)}}.maplibregl-ctrl button:not(:disabled):active{background-color:rgba(0,0,0,.05)}.maplibregl-ctrl-group button:focus:focus-visible{box-shadow:0 0 2px 2px #0096ff}.maplibregl-ctrl-group button:focus:not(:focus-visible){box-shadow:none}.maplibregl-ctrl-group button:focus:first-child{border-radius:4px 4px 0 0}.maplibregl-ctrl-group button:focus:last-child{border-radius:0 0 4px 4px}.maplibregl-ctrl-group button:focus:only-child{border-radius:inherit}.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E %3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E %3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5'/%3E %3C/svg%3E")}@media(forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23fff'%3E %3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23fff'%3E %3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5'/%3E %3C/svg%3E")}}@media(forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-zoom-out .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23000'%3E %3Cpath d='M10 13c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h9c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-zoom-in .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23000'%3E %3Cpath d='M14.5 8.5c-.75 0-1.5.75-1.5 1.5v3h-3c-.75 0-1.5.75-1.5 1.5S9.25 16 10 16h3v3c0 .75.75 1.5 1.5 1.5S16 19.75 16 19v-3h3c.75 0 1.5-.75 1.5-1.5S19.75 13 19 13h-3v-3c0-.75-.75-1.5-1.5-1.5'/%3E %3C/svg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E %3Cpath d='M24 16v5.5c0 1.75-.75 2.5-2.5 2.5H16v-1l3-1.5-4-5.5 1-1 5.5 4 1.5-3zM6 16l1.5 3 5.5-4 1 1-4 5.5 3 1.5v1H7.5C5.75 24 5 23.25 5 21.5V16zm7-11v1l-3 1.5 4 5.5-1 1-5.5-4L6 13H5V7.5C5 5.75 5.75 5 7.5 5zm11 2.5c0-1.75-.75-2.5-2.5-2.5H16v1l3 1.5-4 5.5 1 1 5.5-4 1.5 3h1z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29'%3E %3Cpath d='M18.5 16c-1.75 0-2.5.75-2.5 2.5V24h1l1.5-3 5.5 4 1-1-4-5.5 3-1.5v-1zM13 18.5c0-1.75-.75-2.5-2.5-2.5H5v1l3 1.5L4 24l1 1 5.5-4 1.5 3h1zm3-8c0 1.75.75 2.5 2.5 2.5H24v-1l-3-1.5L25 5l-1-1-5.5 4L17 5h-1zM10.5 13c1.75 0 2.5-.75 2.5-2.5V5h-1l-1.5 3L5 4 4 5l4 5.5L5 12v1z'/%3E %3C/svg%3E")}@media(forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23fff'%3E %3Cpath d='M24 16v5.5c0 1.75-.75 2.5-2.5 2.5H16v-1l3-1.5-4-5.5 1-1 5.5 4 1.5-3zM6 16l1.5 3 5.5-4 1 1-4 5.5 3 1.5v1H7.5C5.75 24 5 23.25 5 21.5V16zm7-11v1l-3 1.5 4 5.5-1 1-5.5-4L6 13H5V7.5C5 5.75 5.75 5 7.5 5zm11 2.5c0-1.75-.75-2.5-2.5-2.5H16v1l3 1.5-4 5.5 1 1 5.5-4 1.5 3h1z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23fff'%3E %3Cpath d='M18.5 16c-1.75 0-2.5.75-2.5 2.5V24h1l1.5-3 5.5 4 1-1-4-5.5 3-1.5v-1zM13 18.5c0-1.75-.75-2.5-2.5-2.5H5v1l3 1.5L4 24l1 1 5.5-4 1.5 3h1zm3-8c0 1.75.75 2.5 2.5 2.5H24v-1l-3-1.5L25 5l-1-1-5.5 4L17 5h-1zM10.5 13c1.75 0 2.5-.75 2.5-2.5V5h-1l-1.5 3L5 4 4 5l4 5.5L5 12v1z'/%3E %3C/svg%3E")}}@media(forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23000'%3E %3Cpath d='M24 16v5.5c0 1.75-.75 2.5-2.5 2.5H16v-1l3-1.5-4-5.5 1-1 5.5 4 1.5-3zM6 16l1.5 3 5.5-4 1 1-4 5.5 3 1.5v1H7.5C5.75 24 5 23.25 5 21.5V16zm7-11v1l-3 1.5 4 5.5-1 1-5.5-4L6 13H5V7.5C5 5.75 5.75 5 7.5 5zm11 2.5c0-1.75-.75-2.5-2.5-2.5H16v1l3 1.5-4 5.5 1 1 5.5-4 1.5 3h1z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-shrink .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23000'%3E %3Cpath d='M18.5 16c-1.75 0-2.5.75-2.5 2.5V24h1l1.5-3 5.5 4 1-1-4-5.5 3-1.5v-1zM13 18.5c0-1.75-.75-2.5-2.5-2.5H5v1l3 1.5L4 24l1 1 5.5-4 1.5 3h1zm3-8c0 1.75.75 2.5 2.5 2.5H24v-1l-3-1.5L25 5l-1-1-5.5 4L17 5h-1zM10.5 13c1.75 0 2.5-.75 2.5-2.5V5h-1l-1.5 3L5 4 4 5l4 5.5L5 12v1z'/%3E %3C/svg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23333'%3E %3Cpath d='m10.5 14 4-8 4 8z'/%3E %3Cpath fill='%23ccc' d='m10.5 16 4 8 4-8z'/%3E %3C/svg%3E")}@media(forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23fff'%3E %3Cpath d='m10.5 14 4-8 4 8z'/%3E %3Cpath fill='%23ccc' d='m10.5 16 4 8 4-8z'/%3E %3C/svg%3E")}}@media(forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-compass .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 29 29' fill='%23000'%3E %3Cpath d='m10.5 14 4-8 4 8z'/%3E %3Cpath fill='%23ccc' d='m10.5 16 4 8 4-8z'/%3E %3C/svg%3E")}}.maplibregl-ctrl button.maplibregl-ctrl-globe .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' viewBox='0 0 22 22' stroke='%23333'%3E %3Ccircle cx='11' cy='11' r='8.5'/%3E %3Cpath d='M17.5 11c0 4.819-3.02 8.5-6.5 8.5S4.5 15.819 4.5 11 7.52 2.5 11 2.5s6.5 3.681 6.5 8.5Z'/%3E %3Cpath d='M13.5 11c0 2.447-.331 4.64-.853 6.206-.262.785-.562 1.384-.872 1.777-.314.399-.58.517-.775.517-.195 0-.461-.118-.775-.517-.31-.393-.61-.992-.872-1.777C8.831 15.64 8.5 13.446 8.5 11c0-2.447.331-4.64.853-6.206.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517.195 0 .461.118.775.517.31.393.61.992.872 1.777.522 1.565.853 3.76.853 6.206Z'/%3E %3Cpath d='M11 7.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.333 1.333 0 0 1-.224-.138c.047-.038.12-.085.224-.138.299-.151.763-.302 1.379-.434C7.378 5.666 9.091 5.5 11 5.5c1.909 0 3.622.166 4.845.428.616.132 1.08.283 1.379.434.105.053.177.1.224.138-.047.038-.12.085-.224.138-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428ZM4.486 6.436ZM11 16.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.33 1.33 0 0 1-.224-.138 1.33 1.33 0 0 1 .224-.138c.299-.151.763-.302 1.379-.434C7.378 14.666 9.091 14.5 11 14.5c1.909 0 3.622.166 4.845.428.616.132 1.08.283 1.379.434.105.053.177.1.224.138a1.33 1.33 0 0 1-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm-6.514-1.064ZM11 12.5c-2.46 0-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.465 1.465 0 0 1-.39-.272.293.293 0 0 1-.047-.064.293.293 0 0 1 .048-.064c.066-.073.189-.167.389-.272.399-.21 1.009-.413 1.805-.59C6.328 9.722 8.54 9.5 11 9.5s4.672.222 6.256.574c.795.177 1.405.38 1.804.59.2.105.323.2.39.272a.33.33 0 0 1 .047.064.293.293 0 0 1-.048.064 1.435 1.435 0 0 1-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002-.002Zm0 .018v.002-.002Zm17.002.002v-.002.002Zm0-.018v-.002.002Z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-globe-enabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' viewBox='0 0 22 22' stroke='%2333b5e5'%3E %3Ccircle cx='11' cy='11' r='8.5'/%3E %3Cpath d='M17.5 11c0 4.819-3.02 8.5-6.5 8.5S4.5 15.819 4.5 11 7.52 2.5 11 2.5s6.5 3.681 6.5 8.5Z'/%3E %3Cpath d='M13.5 11c0 2.447-.331 4.64-.853 6.206-.262.785-.562 1.384-.872 1.777-.314.399-.58.517-.775.517-.195 0-.461-.118-.775-.517-.31-.393-.61-.992-.872-1.777C8.831 15.64 8.5 13.446 8.5 11c0-2.447.331-4.64.853-6.206.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517.195 0 .461.118.775.517.31.393.61.992.872 1.777.522 1.565.853 3.76.853 6.206Z'/%3E %3Cpath d='M11 7.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.333 1.333 0 0 1-.224-.138c.047-.038.12-.085.224-.138.299-.151.763-.302 1.379-.434C7.378 5.666 9.091 5.5 11 5.5c1.909 0 3.622.166 4.845.428.616.132 1.08.283 1.379.434.105.053.177.1.224.138-.047.038-.12.085-.224.138-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428ZM4.486 6.436ZM11 16.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.33 1.33 0 0 1-.224-.138 1.33 1.33 0 0 1 .224-.138c.299-.151.763-.302 1.379-.434C7.378 14.666 9.091 14.5 11 14.5c1.909 0 3.622.166 4.845.428.616.132 1.08.283 1.379.434.105.053.177.1.224.138a1.33 1.33 0 0 1-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm-6.514-1.064ZM11 12.5c-2.46 0-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.465 1.465 0 0 1-.39-.272.293.293 0 0 1-.047-.064.293.293 0 0 1 .048-.064c.066-.073.189-.167.389-.272.399-.21 1.009-.413 1.805-.59C6.328 9.722 8.54 9.5 11 9.5s4.672.222 6.256.574c.795.177 1.405.38 1.804.59.2.105.323.2.39.272a.33.33 0 0 1 .047.064.293.293 0 0 1-.048.064 1.435 1.435 0 0 1-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002-.002Zm0 .018v.002-.002Zm17.002.002v-.002.002Zm0-.018v-.002.002Z'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-terrain .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22' fill='%23333'%3E %3Cpath d='m1.754 13.406 4.453-4.851 3.09 3.09 3.281 3.277.969-.969-3.309-3.312 3.844-4.121 6.148 6.886h1.082v-.855l-7.207-8.07-4.84 5.187L6.169 6.57l-5.48 5.965v.871ZM.688 16.844h20.625v1.375H.688Zm0 0'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-terrain-enabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22' fill='%2333b5e5'%3E %3Cpath d='m1.754 13.406 4.453-4.851 3.09 3.09 3.281 3.277.969-.969-3.309-3.312 3.844-4.121 6.148 6.886h1.082v-.855l-7.207-8.07-4.84 5.187L6.169 6.57l-5.48 5.965v.871ZM.688 16.844h20.625v1.375H.688Zm0 0'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23333'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23aaa'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' fill='%23f00'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%2333b5e5'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23e58978'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%2333b5e5'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2' display='none'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23e54e33'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2' display='none'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-waiting .maplibregl-ctrl-icon{animation:maplibregl-spin 2s linear infinite}@media(forced-colors:active){.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23fff'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23999'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' fill='%23f00'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%2333b5e5'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-active-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23e58978'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%2333b5e5'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2' display='none'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate.maplibregl-ctrl-geolocate-background-error .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23e54e33'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2' display='none'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}}@media(forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl button.maplibregl-ctrl-geolocate .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23000'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' display='none'/%3E %3C/svg%3E")}.maplibregl-ctrl button.maplibregl-ctrl-geolocate:disabled .maplibregl-ctrl-icon{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' viewBox='0 0 20 20' fill='%23666'%3E %3Cpath d='M10 4C9 4 9 5 9 5v.1A5 5 0 0 0 5.1 9H5s-1 0-1 1 1 1 1 1h.1A5 5 0 0 0 9 14.9v.1s0 1 1 1 1-1 1-1v-.1a5 5 0 0 0 3.9-3.9h.1s1 0 1-1-1-1-1-1h-.1A5 5 0 0 0 11 5.1V5s0-1-1-1m0 2.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 1 1 0-7'/%3E %3Ccircle id='dot' cx='10' cy='10' r='2'/%3E %3Cpath id='stroke' d='m14 5 1 1-9 9-1-1z' fill='%23f00'/%3E %3C/svg%3E")}}@keyframes maplibregl-spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}a.maplibregl-ctrl-logo{width:88px;height:23px;margin:0 0 -4px -4px;display:block;background-repeat:no-repeat;cursor:pointer;overflow:hidden;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='23' fill='none'%3E %3Cpath fill='%23000' fill-opacity='.4' fill-rule='evenodd' d='M17.408 16.796h-1.827l2.501-12.095h.198l3.324 6.533.988 2.19.988-2.19 3.258-6.533h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.929 5.644h-.098l-2.914-5.644-.757-1.71-.345 1.71zm1.958-3.42-.726 3.663a1.255 1.255 0 0 1-1.232 1.011h-1.827a1.255 1.255 0 0 1-1.229-1.509l2.501-12.095a1.255 1.255 0 0 1 1.23-1.001h.197a1.25 1.25 0 0 1 1.12.685l3.19 6.273 3.125-6.263a1.25 1.25 0 0 1 1.123-.695h.181a1.255 1.255 0 0 1 1.227.991l1.443 6.71a5 5 0 0 1 .314-.787l.009-.016a4.6 4.6 0 0 1 1.777-1.887c.782-.46 1.668-.667 2.611-.667a4.6 4.6 0 0 1 1.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255 1.255 0 0 1 1.212.925 1.255 1.255 0 0 1 1.212-.925h1.711c.284 0 .545.094.755.252.613-.3 1.312-.45 2.075-.45 1.356 0 2.557.445 3.482 1.4q.47.48.763 1.064V4.701a1.255 1.255 0 0 1 1.255-1.255h1.86A1.255 1.255 0 0 1 54.44 4.7v9.194h2.217c.19 0 .37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42 2.42 0 0 1-.682-1.71c0-.665.267-1.253.735-1.7a2.45 2.45 0 0 1 1.722-.674 2.43 2.43 0 0 1 1.705.675q.318.302.504.683V4.7a1.255 1.255 0 0 1 1.255-1.255h1.744A1.255 1.255 0 0 1 65.812 4.7v3.335a4.8 4.8 0 0 1 1.526-.246c.938 0 1.817.214 2.59.69a4.47 4.47 0 0 1 1.67 1.743v-.98a1.255 1.255 0 0 1 1.256-1.256h1.777c.233 0 .451.064.639.174a3.4 3.4 0 0 1 1.567-.372c.346 0 .861.02 1.285.232a1.25 1.25 0 0 1 .689 1.004 4.7 4.7 0 0 1 .853-.588c.795-.44 1.675-.647 2.61-.647 1.385 0 2.65.39 3.525 1.396.836.938 1.168 2.173 1.168 3.528q-.001.515-.056 1.051a1.255 1.255 0 0 1-.947 1.09l.408.952a1.255 1.255 0 0 1-.477 1.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06 0-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8 5.8 0 0 1-.548-2.512q0-.429.053-.843a1.3 1.3 0 0 1-.333-.086l-.166-.004c-.223 0-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255 1.255 0 0 1-1.256 1.256h-1.777a1.255 1.255 0 0 1-1.256-1.256V15.69l-.032.057a4.8 4.8 0 0 1-1.86 1.833 5.04 5.04 0 0 1-2.484.634 4.5 4.5 0 0 1-1.935-.424 1.25 1.25 0 0 1-.764.258h-1.71a1.255 1.255 0 0 1-1.256-1.255V7.687a2.4 2.4 0 0 1-.428.625c.253.23.412.561.412.93v7.553a1.255 1.255 0 0 1-1.256 1.255h-1.843a1.25 1.25 0 0 1-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255 1.255 0 0 1-1.256-1.255v-1.251l-.061.117a4.7 4.7 0 0 1-1.782 1.884 4.77 4.77 0 0 1-2.485.67 5.6 5.6 0 0 1-1.485-.188l.009 2.764a1.255 1.255 0 0 1-1.255 1.259h-1.729a1.255 1.255 0 0 1-1.255-1.255v-3.537a1.255 1.255 0 0 1-1.167.793h-1.679a1.25 1.25 0 0 1-.77-.263 4.5 4.5 0 0 1-1.945.429c-.885 0-1.724-.21-2.495-.632l-.017-.01a5 5 0 0 1-1.081-.836 1.255 1.255 0 0 1-1.254 1.312h-1.81a1.255 1.255 0 0 1-1.228-.99l-.782-3.625-2.044 3.939a1.25 1.25 0 0 1-1.115.676h-.098a1.25 1.25 0 0 1-1.116-.68l-2.061-3.994zM35.92 16.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033 1.332h1.678V9.242h-1.694l-.033 1.267q-.133-.329-.526-.658l-.032-.028a3.2 3.2 0 0 0-.668-.428l-.27-.12a3.3 3.3 0 0 0-1.235-.23q-1.136-.001-1.974.493a3.36 3.36 0 0 0-1.3 1.382q-.445.89-.444 2.074 0 1.2.51 2.107a3.8 3.8 0 0 0 1.382 1.381 3.9 3.9 0 0 0 1.893.477q.795 0 1.455-.33zm-2.789-5.38q-.576.675-.575 1.762 0 1.102.559 1.794.576.675 1.645.675a2.25 2.25 0 0 0 .934-.19 2.2 2.2 0 0 0 .468-.29l.178-.161a2.2 2.2 0 0 0 .397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2 2.2 0 0 0-.633-.709l-.13-.086-.047-.028a2.1 2.1 0 0 0-1.073-.285q-1.052 0-1.629.692zm2.316 2.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96 0 0 0-.353-.389.85.85 0 0 0-.464-.127c-.4 0-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945 0 .506.122.801.27.99.097.11.266.224.68.224.303 0 .504-.09.687-.269zm7.545 1.705a2.6 2.6 0 0 0 .331.423q.319.33.755.548l.173.074q.65.255 1.49.255 1.02 0 1.844-.493a3.45 3.45 0 0 0 1.316-1.4q.493-.904.493-2.089 0-1.909-.988-2.913-.988-1.02-2.584-1.02-.898 0-1.575.347a3 3 0 0 0-.415.262l-.199.166a3.4 3.4 0 0 0-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296 1.119.297 1.07 0 1.645-.675.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.435 0-.835.16a2 2 0 0 0-.284.136 2 2 0 0 0-.363.254 2.2 2.2 0 0 0-.46.569l-.082.162a2.6 2.6 0 0 0-.213 1.072v.115q0 .707.296 1.267l.135.211zm.964-.818a1.1 1.1 0 0 0 .367.385.94.94 0 0 0 .476.118c.423 0 .59-.117.687-.23.159-.194.28-.478.28-.95 0-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1 1 0 0 0-.503.135l-.012.007a.86.86 0 0 0-.335.343c-.073.133-.132.324-.132.614v.115a1.4 1.4 0 0 0 .14.66zm15.7-6.222q.347-.346.346-.856a1.05 1.05 0 0 0-.345-.79 1.18 1.18 0 0 0-.84-.329q-.51 0-.855.33a1.05 1.05 0 0 0-.346.79q0 .51.346.855.345.346.856.346.51 0 .839-.346zm4.337 9.314.033-1.332q.191.403.59.747l.098.081a4 4 0 0 0 .316.224l.223.122a3.2 3.2 0 0 0 1.44.322 3.8 3.8 0 0 0 1.875-.477 3.5 3.5 0 0 0 1.382-1.366q.527-.89.526-2.09 0-1.184-.444-2.073a3.24 3.24 0 0 0-1.283-1.399q-.823-.51-1.942-.51a3.5 3.5 0 0 0-1.527.344l-.086.043-.165.09a3 3 0 0 0-.33.214q-.432.315-.656.707a2 2 0 0 0-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5 2.5 0 0 0 .566.7q.117.098.245.18l.144.08a2.1 2.1 0 0 0 .975.232q1.07 0 1.645-.675.576-.69.576-1.778 0-1.102-.576-1.777-.56-.691-1.645-.692a2.2 2.2 0 0 0-1.015.235q-.22.113-.415.282l-.15.142a2.1 2.1 0 0 0-.42.594q-.223.479-.223 1.1v.115q0 .705.293 1.26zm2.616-.293c.157-.191.28-.479.28-.967 0-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87 0 0 0-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0 .285.057.499.144.669a1.1 1.1 0 0 0 .367.405c.137.082.28.123.455.123.423 0 .59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493 0 .642.099l.247-1.794q-.196-.099-.717-.099a2.3 2.3 0 0 0-.545.063 2 2 0 0 0-.411.148 2.2 2.2 0 0 0-.4.249 2.5 2.5 0 0 0-.485.499 2.7 2.7 0 0 0-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5 1.5 0 0 1 .466-.636 2.5 2.5 0 0 1 .399-.253 2 2 0 0 1 .224-.099zm9.784 2.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46 3.46 0 0 0-1.4 1.382q-.493.906-.493 2.106 0 1.07.428 1.975.428.89 1.332 1.432.906.526 2.255.526.973 0 1.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954 0-1.497-.444a1.6 1.6 0 0 1-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1 1 0 0 0-.156-.176q-.46-.428-1.316-.428-.986 0-1.494.604-.379.45-.494 1.234zm-27.053 2.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z'/%3E %3Cpath fill='%23fff' d='m19.63 11.151-.757-1.71-.345 1.71-1.12 5.644h-1.827L18.083 4.7h.197l3.325 6.533.988 2.19.988-2.19L26.839 4.7h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.93 5.644h-.098l-2.913-5.644zm14.836 5.81q-1.02 0-1.893-.478a3.8 3.8 0 0 1-1.381-1.382q-.51-.906-.51-2.106 0-1.185.444-2.074a3.36 3.36 0 0 1 1.3-1.382q.839-.494 1.974-.494a3.3 3.3 0 0 1 1.234.231 3.3 3.3 0 0 1 .97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02 1.053a3.17 3.17 0 0 1-1.662.444zm.296-1.482q.938 0 1.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2 2.2 0 0 0-.807-.872 2.1 2.1 0 0 0-1.119-.313q-1.053 0-1.629.692-.575.675-.575 1.76 0 1.103.559 1.795.577.675 1.645.675zm6.521-6.237h1.711v1.4q.906-1.597 2.83-1.597 1.596 0 2.584 1.02.988 1.005.988 2.914 0 1.185-.493 2.09a3.46 3.46 0 0 1-1.316 1.399 3.5 3.5 0 0 1-1.844.493q-.954 0-1.662-.329a2.67 2.67 0 0 1-1.086-.97l.017 5.134h-1.728zm4.048 6.22q1.07 0 1.645-.674.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.592 0-1.12.296-.51.28-.822.823-.296.527-.296 1.234v.115q0 .708.296 1.267.313.543.823.855.51.296 1.119.297z'/%3E %3Cpath fill='%23e1e3e9' d='M51.325 4.7h1.86v10.45h3.473v1.646h-5.333zm7.12 4.542h1.843v7.553h-1.843zm.905-1.415a1.16 1.16 0 0 1-.856-.346 1.17 1.17 0 0 1-.346-.856 1.05 1.05 0 0 1 .346-.79q.346-.329.856-.329.494 0 .839.33a1.05 1.05 0 0 1 .345.79 1.16 1.16 0 0 1-.345.855q-.33.346-.84.346zm7.875 9.133a3.17 3.17 0 0 1-1.662-.444q-.723-.46-1.004-1.053l-.033 1.332h-1.71V4.701h1.743v4.657l-.082 1.283q.279-.658 1.086-1.119a3.5 3.5 0 0 1 1.778-.477q1.119 0 1.942.51a3.24 3.24 0 0 1 1.283 1.4q.445.888.444 2.072 0 1.201-.526 2.09a3.5 3.5 0 0 1-1.382 1.366 3.8 3.8 0 0 1-1.876.477zm-.296-1.481q1.069 0 1.645-.675.577-.69.577-1.778 0-1.102-.577-1.776-.56-.691-1.645-.692a2.12 2.12 0 0 0-1.58.659q-.642.641-.642 1.694v.115q0 .71.296 1.267a2.4 2.4 0 0 0 .807.872 2.1 2.1 0 0 0 1.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14 2.14 0 0 1 1.349-.46q.527 0 .724.098l-.247 1.794q-.149-.099-.642-.099-.774 0-1.416.494-.626.493-.626 1.58v3.883h-1.777V9.242zm9.534 7.718q-1.35 0-2.255-.526-.904-.543-1.332-1.432a4.6 4.6 0 0 1-.428-1.975q0-1.2.493-2.106a3.46 3.46 0 0 1 1.4-1.382q.889-.495 2.007-.494 1.744 0 2.584.97.855.956.856 2.7 0 .444-.05.92h-5.43q.18 1.005.708 1.45.542.443 1.497.443.79 0 1.3-.131a4 4 0 0 0 .938-.362l.542 1.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728 0-1.991 1.86z'/%3E %3Cpath d='M5.074 15.948a.484.657 0 0 0-.486.659v1.84a.484.657 0 0 0 .486.659h4.101a.484.657 0 0 0 .486-.659v-1.84a.484.657 0 0 0-.486-.659zm3.56 1.16H5.617v.838h3.017z' style='fill:%23fff;fill-rule:evenodd;stroke-width:1.03600001'/%3E %3Cg style='stroke-width:1.12603545'%3E %3Cpath d='M-9.408-1.416c-3.833-.025-7.056 2.912-7.08 6.615-.02 3.08 1.653 4.832 3.107 6.268.903.892 1.721 1.74 2.32 2.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87 1.87 0 0 0-.362 1.121l-.011 1.877c-.003.402.104.787.347 1.125.244.338.688.653 1.23.656l4.142.028c.542.003.99-.306 1.238-.641a1.87 1.87 0 0 0 .363-1.121l.012-1.875a1.87 1.87 0 0 0-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145 1.425-1.983 2.348-2.87 1.473-1.414 3.18-3.149 3.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006 1.1v.002c3.274.02 5.92 2.532 5.9 5.6-.017 2.706-1.39 4.026-2.863 5.44-1.034.994-2.118 2.033-2.814 3.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34 0 0 1-.226.084.34.34 0 0 1-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067 2.7-5.545 5.975-5.523m-.02 2.826c-1.62-.01-2.944 1.315-2.955 2.96-.01 1.646 1.295 2.988 2.916 2.999h.002c1.621.01 2.943-1.316 2.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005 1.1c1.017.006 1.829.83 1.822 1.89s-.83 1.874-1.848 1.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874 1.848-1.868m-2.155 11.857 4.14.025c.271.002.49.305.487.676l-.013 1.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668' style='color:%23000;font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:%23000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:evenodd;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:%23000;solid-opacity:1;vector-effect:none;fill:%23000;fill-opacity:.4;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto' transform='translate(15.553 2.85)scale(.88807)'/%3E %3Cpath d='M-9.415-.316C-12.69-.338-15.37 2.14-15.39 5.207c-.017 2.716 1.326 4.041 2.78 5.477 1.013 1 2.081 2.055 2.78 3.67l.092.076a.34.34 0 0 0 .225.086.34.34 0 0 0 .227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6 1.78-2.64 2.814-3.634 1.473-1.414 2.847-2.733 2.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057 8.784c1.621.011 2.944-1.315 2.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945 1.315-2.955 2.96s1.295 2.989 2.916 3' style='clip-rule:evenodd;fill:%23e1e3e9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E %3Cpath d='M-11.594 15.465c-.27-.002-.492.297-.494.668l-.012 1.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z' style='clip-rule:evenodd;fill:%23fff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E %3C/g%3E %3C/svg%3E")}a.maplibregl-ctrl-logo.maplibregl-compact{width:14px}@media(forced-colors:active){a.maplibregl-ctrl-logo{background-color:transparent;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='23' fill='none'%3E %3Cpath fill='%23000' fill-opacity='.4' fill-rule='evenodd' d='M17.408 16.796h-1.827l2.501-12.095h.198l3.324 6.533.988 2.19.988-2.19 3.258-6.533h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.929 5.644h-.098l-2.914-5.644-.757-1.71-.345 1.71zm1.958-3.42-.726 3.663a1.255 1.255 0 0 1-1.232 1.011h-1.827a1.255 1.255 0 0 1-1.229-1.509l2.501-12.095a1.255 1.255 0 0 1 1.23-1.001h.197a1.25 1.25 0 0 1 1.12.685l3.19 6.273 3.125-6.263a1.25 1.25 0 0 1 1.123-.695h.181a1.255 1.255 0 0 1 1.227.991l1.443 6.71a5 5 0 0 1 .314-.787l.009-.016a4.6 4.6 0 0 1 1.777-1.887c.782-.46 1.668-.667 2.611-.667a4.6 4.6 0 0 1 1.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255 1.255 0 0 1 1.212.925 1.255 1.255 0 0 1 1.212-.925h1.711c.284 0 .545.094.755.252.613-.3 1.312-.45 2.075-.45 1.356 0 2.557.445 3.482 1.4q.47.48.763 1.064V4.701a1.255 1.255 0 0 1 1.255-1.255h1.86A1.255 1.255 0 0 1 54.44 4.7v9.194h2.217c.19 0 .37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42 2.42 0 0 1-.682-1.71c0-.665.267-1.253.735-1.7a2.45 2.45 0 0 1 1.722-.674 2.43 2.43 0 0 1 1.705.675q.318.302.504.683V4.7a1.255 1.255 0 0 1 1.255-1.255h1.744A1.255 1.255 0 0 1 65.812 4.7v3.335a4.8 4.8 0 0 1 1.526-.246c.938 0 1.817.214 2.59.69a4.47 4.47 0 0 1 1.67 1.743v-.98a1.255 1.255 0 0 1 1.256-1.256h1.777c.233 0 .451.064.639.174a3.4 3.4 0 0 1 1.567-.372c.346 0 .861.02 1.285.232a1.25 1.25 0 0 1 .689 1.004 4.7 4.7 0 0 1 .853-.588c.795-.44 1.675-.647 2.61-.647 1.385 0 2.65.39 3.525 1.396.836.938 1.168 2.173 1.168 3.528q-.001.515-.056 1.051a1.255 1.255 0 0 1-.947 1.09l.408.952a1.255 1.255 0 0 1-.477 1.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06 0-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8 5.8 0 0 1-.548-2.512q0-.429.053-.843a1.3 1.3 0 0 1-.333-.086l-.166-.004c-.223 0-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255 1.255 0 0 1-1.256 1.256h-1.777a1.255 1.255 0 0 1-1.256-1.256V15.69l-.032.057a4.8 4.8 0 0 1-1.86 1.833 5.04 5.04 0 0 1-2.484.634 4.5 4.5 0 0 1-1.935-.424 1.25 1.25 0 0 1-.764.258h-1.71a1.255 1.255 0 0 1-1.256-1.255V7.687a2.4 2.4 0 0 1-.428.625c.253.23.412.561.412.93v7.553a1.255 1.255 0 0 1-1.256 1.255h-1.843a1.25 1.25 0 0 1-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255 1.255 0 0 1-1.256-1.255v-1.251l-.061.117a4.7 4.7 0 0 1-1.782 1.884 4.77 4.77 0 0 1-2.485.67 5.6 5.6 0 0 1-1.485-.188l.009 2.764a1.255 1.255 0 0 1-1.255 1.259h-1.729a1.255 1.255 0 0 1-1.255-1.255v-3.537a1.255 1.255 0 0 1-1.167.793h-1.679a1.25 1.25 0 0 1-.77-.263 4.5 4.5 0 0 1-1.945.429c-.885 0-1.724-.21-2.495-.632l-.017-.01a5 5 0 0 1-1.081-.836 1.255 1.255 0 0 1-1.254 1.312h-1.81a1.255 1.255 0 0 1-1.228-.99l-.782-3.625-2.044 3.939a1.25 1.25 0 0 1-1.115.676h-.098a1.25 1.25 0 0 1-1.116-.68l-2.061-3.994zM35.92 16.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033 1.332h1.678V9.242h-1.694l-.033 1.267q-.133-.329-.526-.658l-.032-.028a3.2 3.2 0 0 0-.668-.428l-.27-.12a3.3 3.3 0 0 0-1.235-.23q-1.136-.001-1.974.493a3.36 3.36 0 0 0-1.3 1.382q-.445.89-.444 2.074 0 1.2.51 2.107a3.8 3.8 0 0 0 1.382 1.381 3.9 3.9 0 0 0 1.893.477q.795 0 1.455-.33zm-2.789-5.38q-.576.675-.575 1.762 0 1.102.559 1.794.576.675 1.645.675a2.25 2.25 0 0 0 .934-.19 2.2 2.2 0 0 0 .468-.29l.178-.161a2.2 2.2 0 0 0 .397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2 2.2 0 0 0-.633-.709l-.13-.086-.047-.028a2.1 2.1 0 0 0-1.073-.285q-1.052 0-1.629.692zm2.316 2.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96 0 0 0-.353-.389.85.85 0 0 0-.464-.127c-.4 0-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945 0 .506.122.801.27.99.097.11.266.224.68.224.303 0 .504-.09.687-.269zm7.545 1.705a2.6 2.6 0 0 0 .331.423q.319.33.755.548l.173.074q.65.255 1.49.255 1.02 0 1.844-.493a3.45 3.45 0 0 0 1.316-1.4q.493-.904.493-2.089 0-1.909-.988-2.913-.988-1.02-2.584-1.02-.898 0-1.575.347a3 3 0 0 0-.415.262l-.199.166a3.4 3.4 0 0 0-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296 1.119.297 1.07 0 1.645-.675.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.435 0-.835.16a2 2 0 0 0-.284.136 2 2 0 0 0-.363.254 2.2 2.2 0 0 0-.46.569l-.082.162a2.6 2.6 0 0 0-.213 1.072v.115q0 .707.296 1.267l.135.211zm.964-.818a1.1 1.1 0 0 0 .367.385.94.94 0 0 0 .476.118c.423 0 .59-.117.687-.23.159-.194.28-.478.28-.95 0-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1 1 0 0 0-.503.135l-.012.007a.86.86 0 0 0-.335.343c-.073.133-.132.324-.132.614v.115a1.4 1.4 0 0 0 .14.66zm15.7-6.222q.347-.346.346-.856a1.05 1.05 0 0 0-.345-.79 1.18 1.18 0 0 0-.84-.329q-.51 0-.855.33a1.05 1.05 0 0 0-.346.79q0 .51.346.855.345.346.856.346.51 0 .839-.346zm4.337 9.314.033-1.332q.191.403.59.747l.098.081a4 4 0 0 0 .316.224l.223.122a3.2 3.2 0 0 0 1.44.322 3.8 3.8 0 0 0 1.875-.477 3.5 3.5 0 0 0 1.382-1.366q.527-.89.526-2.09 0-1.184-.444-2.073a3.24 3.24 0 0 0-1.283-1.399q-.823-.51-1.942-.51a3.5 3.5 0 0 0-1.527.344l-.086.043-.165.09a3 3 0 0 0-.33.214q-.432.315-.656.707a2 2 0 0 0-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5 2.5 0 0 0 .566.7q.117.098.245.18l.144.08a2.1 2.1 0 0 0 .975.232q1.07 0 1.645-.675.576-.69.576-1.778 0-1.102-.576-1.777-.56-.691-1.645-.692a2.2 2.2 0 0 0-1.015.235q-.22.113-.415.282l-.15.142a2.1 2.1 0 0 0-.42.594q-.223.479-.223 1.1v.115q0 .705.293 1.26zm2.616-.293c.157-.191.28-.479.28-.967 0-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87 0 0 0-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0 .285.057.499.144.669a1.1 1.1 0 0 0 .367.405c.137.082.28.123.455.123.423 0 .59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493 0 .642.099l.247-1.794q-.196-.099-.717-.099a2.3 2.3 0 0 0-.545.063 2 2 0 0 0-.411.148 2.2 2.2 0 0 0-.4.249 2.5 2.5 0 0 0-.485.499 2.7 2.7 0 0 0-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5 1.5 0 0 1 .466-.636 2.5 2.5 0 0 1 .399-.253 2 2 0 0 1 .224-.099zm9.784 2.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46 3.46 0 0 0-1.4 1.382q-.493.906-.493 2.106 0 1.07.428 1.975.428.89 1.332 1.432.906.526 2.255.526.973 0 1.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954 0-1.497-.444a1.6 1.6 0 0 1-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1 1 0 0 0-.156-.176q-.46-.428-1.316-.428-.986 0-1.494.604-.379.45-.494 1.234zm-27.053 2.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z'/%3E %3Cpath fill='%23fff' d='m19.63 11.151-.757-1.71-.345 1.71-1.12 5.644h-1.827L18.083 4.7h.197l3.325 6.533.988 2.19.988-2.19L26.839 4.7h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.93 5.644h-.098l-2.913-5.644zm14.836 5.81q-1.02 0-1.893-.478a3.8 3.8 0 0 1-1.381-1.382q-.51-.906-.51-2.106 0-1.185.444-2.074a3.36 3.36 0 0 1 1.3-1.382q.839-.494 1.974-.494a3.3 3.3 0 0 1 1.234.231 3.3 3.3 0 0 1 .97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02 1.053a3.17 3.17 0 0 1-1.662.444zm.296-1.482q.938 0 1.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2 2.2 0 0 0-.807-.872 2.1 2.1 0 0 0-1.119-.313q-1.053 0-1.629.692-.575.675-.575 1.76 0 1.103.559 1.795.577.675 1.645.675zm6.521-6.237h1.711v1.4q.906-1.597 2.83-1.597 1.596 0 2.584 1.02.988 1.005.988 2.914 0 1.185-.493 2.09a3.46 3.46 0 0 1-1.316 1.399 3.5 3.5 0 0 1-1.844.493q-.954 0-1.662-.329a2.67 2.67 0 0 1-1.086-.97l.017 5.134h-1.728zm4.048 6.22q1.07 0 1.645-.674.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.592 0-1.12.296-.51.28-.822.823-.296.527-.296 1.234v.115q0 .708.296 1.267.313.543.823.855.51.296 1.119.297z'/%3E %3Cpath fill='%23e1e3e9' d='M51.325 4.7h1.86v10.45h3.473v1.646h-5.333zm7.12 4.542h1.843v7.553h-1.843zm.905-1.415a1.16 1.16 0 0 1-.856-.346 1.17 1.17 0 0 1-.346-.856 1.05 1.05 0 0 1 .346-.79q.346-.329.856-.329.494 0 .839.33a1.05 1.05 0 0 1 .345.79 1.16 1.16 0 0 1-.345.855q-.33.346-.84.346zm7.875 9.133a3.17 3.17 0 0 1-1.662-.444q-.723-.46-1.004-1.053l-.033 1.332h-1.71V4.701h1.743v4.657l-.082 1.283q.279-.658 1.086-1.119a3.5 3.5 0 0 1 1.778-.477q1.119 0 1.942.51a3.24 3.24 0 0 1 1.283 1.4q.445.888.444 2.072 0 1.201-.526 2.09a3.5 3.5 0 0 1-1.382 1.366 3.8 3.8 0 0 1-1.876.477zm-.296-1.481q1.069 0 1.645-.675.577-.69.577-1.778 0-1.102-.577-1.776-.56-.691-1.645-.692a2.12 2.12 0 0 0-1.58.659q-.642.641-.642 1.694v.115q0 .71.296 1.267a2.4 2.4 0 0 0 .807.872 2.1 2.1 0 0 0 1.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14 2.14 0 0 1 1.349-.46q.527 0 .724.098l-.247 1.794q-.149-.099-.642-.099-.774 0-1.416.494-.626.493-.626 1.58v3.883h-1.777V9.242zm9.534 7.718q-1.35 0-2.255-.526-.904-.543-1.332-1.432a4.6 4.6 0 0 1-.428-1.975q0-1.2.493-2.106a3.46 3.46 0 0 1 1.4-1.382q.889-.495 2.007-.494 1.744 0 2.584.97.855.956.856 2.7 0 .444-.05.92h-5.43q.18 1.005.708 1.45.542.443 1.497.443.79 0 1.3-.131a4 4 0 0 0 .938-.362l.542 1.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728 0-1.991 1.86z'/%3E %3Cpath d='M5.074 15.948a.484.657 0 0 0-.486.659v1.84a.484.657 0 0 0 .486.659h4.101a.484.657 0 0 0 .486-.659v-1.84a.484.657 0 0 0-.486-.659zm3.56 1.16H5.617v.838h3.017z' style='fill:%23fff;fill-rule:evenodd;stroke-width:1.03600001'/%3E %3Cg style='stroke-width:1.12603545'%3E %3Cpath d='M-9.408-1.416c-3.833-.025-7.056 2.912-7.08 6.615-.02 3.08 1.653 4.832 3.107 6.268.903.892 1.721 1.74 2.32 2.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87 1.87 0 0 0-.362 1.121l-.011 1.877c-.003.402.104.787.347 1.125.244.338.688.653 1.23.656l4.142.028c.542.003.99-.306 1.238-.641a1.87 1.87 0 0 0 .363-1.121l.012-1.875a1.87 1.87 0 0 0-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145 1.425-1.983 2.348-2.87 1.473-1.414 3.18-3.149 3.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006 1.1v.002c3.274.02 5.92 2.532 5.9 5.6-.017 2.706-1.39 4.026-2.863 5.44-1.034.994-2.118 2.033-2.814 3.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34 0 0 1-.226.084.34.34 0 0 1-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067 2.7-5.545 5.975-5.523m-.02 2.826c-1.62-.01-2.944 1.315-2.955 2.96-.01 1.646 1.295 2.988 2.916 2.999h.002c1.621.01 2.943-1.316 2.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005 1.1c1.017.006 1.829.83 1.822 1.89s-.83 1.874-1.848 1.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874 1.848-1.868m-2.155 11.857 4.14.025c.271.002.49.305.487.676l-.013 1.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668' style='color:%23000;font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:%23000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:evenodd;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:%23000;solid-opacity:1;vector-effect:none;fill:%23000;fill-opacity:.4;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto' transform='translate(15.553 2.85)scale(.88807)'/%3E %3Cpath d='M-9.415-.316C-12.69-.338-15.37 2.14-15.39 5.207c-.017 2.716 1.326 4.041 2.78 5.477 1.013 1 2.081 2.055 2.78 3.67l.092.076a.34.34 0 0 0 .225.086.34.34 0 0 0 .227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6 1.78-2.64 2.814-3.634 1.473-1.414 2.847-2.733 2.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057 8.784c1.621.011 2.944-1.315 2.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945 1.315-2.955 2.96s1.295 2.989 2.916 3' style='clip-rule:evenodd;fill:%23e1e3e9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E %3Cpath d='M-11.594 15.465c-.27-.002-.492.297-.494.668l-.012 1.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z' style='clip-rule:evenodd;fill:%23fff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E %3C/g%3E %3C/svg%3E")}}@media(forced-colors:active) and (prefers-color-scheme:light){a.maplibregl-ctrl-logo{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='23' fill='none'%3E %3Cpath fill='%23000' fill-opacity='.4' fill-rule='evenodd' d='M17.408 16.796h-1.827l2.501-12.095h.198l3.324 6.533.988 2.19.988-2.19 3.258-6.533h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.929 5.644h-.098l-2.914-5.644-.757-1.71-.345 1.71zm1.958-3.42-.726 3.663a1.255 1.255 0 0 1-1.232 1.011h-1.827a1.255 1.255 0 0 1-1.229-1.509l2.501-12.095a1.255 1.255 0 0 1 1.23-1.001h.197a1.25 1.25 0 0 1 1.12.685l3.19 6.273 3.125-6.263a1.25 1.25 0 0 1 1.123-.695h.181a1.255 1.255 0 0 1 1.227.991l1.443 6.71a5 5 0 0 1 .314-.787l.009-.016a4.6 4.6 0 0 1 1.777-1.887c.782-.46 1.668-.667 2.611-.667a4.6 4.6 0 0 1 1.7.32l.306.134c.21-.16.474-.256.759-.256h1.694a1.255 1.255 0 0 1 1.212.925 1.255 1.255 0 0 1 1.212-.925h1.711c.284 0 .545.094.755.252.613-.3 1.312-.45 2.075-.45 1.356 0 2.557.445 3.482 1.4q.47.48.763 1.064V4.701a1.255 1.255 0 0 1 1.255-1.255h1.86A1.255 1.255 0 0 1 54.44 4.7v9.194h2.217c.19 0 .37.043.532.118v-4.77c0-.356.147-.678.385-.906a2.42 2.42 0 0 1-.682-1.71c0-.665.267-1.253.735-1.7a2.45 2.45 0 0 1 1.722-.674 2.43 2.43 0 0 1 1.705.675q.318.302.504.683V4.7a1.255 1.255 0 0 1 1.255-1.255h1.744A1.255 1.255 0 0 1 65.812 4.7v3.335a4.8 4.8 0 0 1 1.526-.246c.938 0 1.817.214 2.59.69a4.47 4.47 0 0 1 1.67 1.743v-.98a1.255 1.255 0 0 1 1.256-1.256h1.777c.233 0 .451.064.639.174a3.4 3.4 0 0 1 1.567-.372c.346 0 .861.02 1.285.232a1.25 1.25 0 0 1 .689 1.004 4.7 4.7 0 0 1 .853-.588c.795-.44 1.675-.647 2.61-.647 1.385 0 2.65.39 3.525 1.396.836.938 1.168 2.173 1.168 3.528q-.001.515-.056 1.051a1.255 1.255 0 0 1-.947 1.09l.408.952a1.255 1.255 0 0 1-.477 1.552c-.418.268-.92.463-1.458.612-.613.171-1.304.244-2.049.244-1.06 0-2.043-.207-2.886-.698l-.015-.008c-.798-.48-1.419-1.135-1.818-1.963l-.004-.008a5.8 5.8 0 0 1-.548-2.512q0-.429.053-.843a1.3 1.3 0 0 1-.333-.086l-.166-.004c-.223 0-.426.062-.643.228-.03.024-.142.139-.142.59v3.883a1.255 1.255 0 0 1-1.256 1.256h-1.777a1.255 1.255 0 0 1-1.256-1.256V15.69l-.032.057a4.8 4.8 0 0 1-1.86 1.833 5.04 5.04 0 0 1-2.484.634 4.5 4.5 0 0 1-1.935-.424 1.25 1.25 0 0 1-.764.258h-1.71a1.255 1.255 0 0 1-1.256-1.255V7.687a2.4 2.4 0 0 1-.428.625c.253.23.412.561.412.93v7.553a1.255 1.255 0 0 1-1.256 1.255h-1.843a1.25 1.25 0 0 1-.894-.373c-.228.23-.544.373-.894.373H51.32a1.255 1.255 0 0 1-1.256-1.255v-1.251l-.061.117a4.7 4.7 0 0 1-1.782 1.884 4.77 4.77 0 0 1-2.485.67 5.6 5.6 0 0 1-1.485-.188l.009 2.764a1.255 1.255 0 0 1-1.255 1.259h-1.729a1.255 1.255 0 0 1-1.255-1.255v-3.537a1.255 1.255 0 0 1-1.167.793h-1.679a1.25 1.25 0 0 1-.77-.263 4.5 4.5 0 0 1-1.945.429c-.885 0-1.724-.21-2.495-.632l-.017-.01a5 5 0 0 1-1.081-.836 1.255 1.255 0 0 1-1.254 1.312h-1.81a1.255 1.255 0 0 1-1.228-.99l-.782-3.625-2.044 3.939a1.25 1.25 0 0 1-1.115.676h-.098a1.25 1.25 0 0 1-1.116-.68l-2.061-3.994zM35.92 16.63l.207-.114.223-.15q.493-.356.735-.785l.061-.118.033 1.332h1.678V9.242h-1.694l-.033 1.267q-.133-.329-.526-.658l-.032-.028a3.2 3.2 0 0 0-.668-.428l-.27-.12a3.3 3.3 0 0 0-1.235-.23q-1.136-.001-1.974.493a3.36 3.36 0 0 0-1.3 1.382q-.445.89-.444 2.074 0 1.2.51 2.107a3.8 3.8 0 0 0 1.382 1.381 3.9 3.9 0 0 0 1.893.477q.795 0 1.455-.33zm-2.789-5.38q-.576.675-.575 1.762 0 1.102.559 1.794.576.675 1.645.675a2.25 2.25 0 0 0 .934-.19 2.2 2.2 0 0 0 .468-.29l.178-.161a2.2 2.2 0 0 0 .397-.561q.244-.5.244-1.15v-.115q0-.708-.296-1.267l-.043-.077a2.2 2.2 0 0 0-.633-.709l-.13-.086-.047-.028a2.1 2.1 0 0 0-1.073-.285q-1.052 0-1.629.692zm2.316 2.706c.163-.17.28-.407.28-.83v-.114c0-.292-.06-.508-.15-.68a.96.96 0 0 0-.353-.389.85.85 0 0 0-.464-.127c-.4 0-.56.114-.664.239l-.01.012c-.148.174-.275.45-.275.945 0 .506.122.801.27.99.097.11.266.224.68.224.303 0 .504-.09.687-.269zm7.545 1.705a2.6 2.6 0 0 0 .331.423q.319.33.755.548l.173.074q.65.255 1.49.255 1.02 0 1.844-.493a3.45 3.45 0 0 0 1.316-1.4q.493-.904.493-2.089 0-1.909-.988-2.913-.988-1.02-2.584-1.02-.898 0-1.575.347a3 3 0 0 0-.415.262l-.199.166a3.4 3.4 0 0 0-.64.82V9.242h-1.712v11.553h1.729l-.017-5.134zm.53-1.138q.206.29.48.5l.155.11.053.034q.51.296 1.119.297 1.07 0 1.645-.675.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.435 0-.835.16a2 2 0 0 0-.284.136 2 2 0 0 0-.363.254 2.2 2.2 0 0 0-.46.569l-.082.162a2.6 2.6 0 0 0-.213 1.072v.115q0 .707.296 1.267l.135.211zm.964-.818a1.1 1.1 0 0 0 .367.385.94.94 0 0 0 .476.118c.423 0 .59-.117.687-.23.159-.194.28-.478.28-.95 0-.53-.133-.8-.266-.952l-.021-.025c-.078-.094-.231-.221-.68-.221a1 1 0 0 0-.503.135l-.012.007a.86.86 0 0 0-.335.343c-.073.133-.132.324-.132.614v.115a1.4 1.4 0 0 0 .14.66zm15.7-6.222q.347-.346.346-.856a1.05 1.05 0 0 0-.345-.79 1.18 1.18 0 0 0-.84-.329q-.51 0-.855.33a1.05 1.05 0 0 0-.346.79q0 .51.346.855.345.346.856.346.51 0 .839-.346zm4.337 9.314.033-1.332q.191.403.59.747l.098.081a4 4 0 0 0 .316.224l.223.122a3.2 3.2 0 0 0 1.44.322 3.8 3.8 0 0 0 1.875-.477 3.5 3.5 0 0 0 1.382-1.366q.527-.89.526-2.09 0-1.184-.444-2.073a3.24 3.24 0 0 0-1.283-1.399q-.823-.51-1.942-.51a3.5 3.5 0 0 0-1.527.344l-.086.043-.165.09a3 3 0 0 0-.33.214q-.432.315-.656.707a2 2 0 0 0-.099.198l.082-1.283V4.701h-1.744v12.095zm.473-2.509a2.5 2.5 0 0 0 .566.7q.117.098.245.18l.144.08a2.1 2.1 0 0 0 .975.232q1.07 0 1.645-.675.576-.69.576-1.778 0-1.102-.576-1.777-.56-.691-1.645-.692a2.2 2.2 0 0 0-1.015.235q-.22.113-.415.282l-.15.142a2.1 2.1 0 0 0-.42.594q-.223.479-.223 1.1v.115q0 .705.293 1.26zm2.616-.293c.157-.191.28-.479.28-.967 0-.51-.13-.79-.276-.961l-.021-.026c-.082-.1-.232-.225-.67-.225a.87.87 0 0 0-.681.279l-.012.011c-.154.155-.274.38-.274.807v.115c0 .285.057.499.144.669a1.1 1.1 0 0 0 .367.405c.137.082.28.123.455.123.423 0 .59-.118.686-.23zm8.266-3.013q.345-.13.724-.14l.069-.002q.493 0 .642.099l.247-1.794q-.196-.099-.717-.099a2.3 2.3 0 0 0-.545.063 2 2 0 0 0-.411.148 2.2 2.2 0 0 0-.4.249 2.5 2.5 0 0 0-.485.499 2.7 2.7 0 0 0-.32.581l-.05.137v-1.48h-1.778v7.553h1.777v-3.884q0-.546.159-.943a1.5 1.5 0 0 1 .466-.636 2.5 2.5 0 0 1 .399-.253 2 2 0 0 1 .224-.099zm9.784 2.656.05-.922q0-1.743-.856-2.698-.838-.97-2.584-.97-1.119-.001-2.007.493a3.46 3.46 0 0 0-1.4 1.382q-.493.906-.493 2.106 0 1.07.428 1.975.428.89 1.332 1.432.906.526 2.255.526.973 0 1.668-.185l.044-.012.135-.04q.613-.184.984-.421l-.542-1.267q-.3.162-.642.274l-.297.087q-.51.131-1.3.131-.954 0-1.497-.444a1.6 1.6 0 0 1-.192-.193q-.366-.44-.512-1.234l-.004-.021zm-5.427-1.256-.003.022h3.752v-.138q-.011-.727-.288-1.118a1 1 0 0 0-.156-.176q-.46-.428-1.316-.428-.986 0-1.494.604-.379.45-.494 1.234zm-27.053 2.77V4.7h-1.86v12.095h5.333V15.15zm7.103-5.908v7.553h-1.843V9.242h1.843z'/%3E %3Cpath fill='%23fff' d='m19.63 11.151-.757-1.71-.345 1.71-1.12 5.644h-1.827L18.083 4.7h.197l3.325 6.533.988 2.19.988-2.19L26.839 4.7h.181l2.6 12.095h-1.81l-1.218-5.644-.362-1.71-.658 1.71-2.93 5.644h-.098l-2.913-5.644zm14.836 5.81q-1.02 0-1.893-.478a3.8 3.8 0 0 1-1.381-1.382q-.51-.906-.51-2.106 0-1.185.444-2.074a3.36 3.36 0 0 1 1.3-1.382q.839-.494 1.974-.494a3.3 3.3 0 0 1 1.234.231 3.3 3.3 0 0 1 .97.575q.396.33.527.659l.033-1.267h1.694v7.553H37.18l-.033-1.332q-.279.593-1.02 1.053a3.17 3.17 0 0 1-1.662.444zm.296-1.482q.938 0 1.58-.642.642-.66.642-1.711v-.115q0-.708-.296-1.267a2.2 2.2 0 0 0-.807-.872 2.1 2.1 0 0 0-1.119-.313q-1.053 0-1.629.692-.575.675-.575 1.76 0 1.103.559 1.795.577.675 1.645.675zm6.521-6.237h1.711v1.4q.906-1.597 2.83-1.597 1.596 0 2.584 1.02.988 1.005.988 2.914 0 1.185-.493 2.09a3.46 3.46 0 0 1-1.316 1.399 3.5 3.5 0 0 1-1.844.493q-.954 0-1.662-.329a2.67 2.67 0 0 1-1.086-.97l.017 5.134h-1.728zm4.048 6.22q1.07 0 1.645-.674.577-.69.576-1.762 0-1.119-.576-1.777-.558-.675-1.645-.675-.592 0-1.12.296-.51.28-.822.823-.296.527-.296 1.234v.115q0 .708.296 1.267.313.543.823.855.51.296 1.119.297z'/%3E %3Cpath fill='%23e1e3e9' d='M51.325 4.7h1.86v10.45h3.473v1.646h-5.333zm7.12 4.542h1.843v7.553h-1.843zm.905-1.415a1.16 1.16 0 0 1-.856-.346 1.17 1.17 0 0 1-.346-.856 1.05 1.05 0 0 1 .346-.79q.346-.329.856-.329.494 0 .839.33a1.05 1.05 0 0 1 .345.79 1.16 1.16 0 0 1-.345.855q-.33.346-.84.346zm7.875 9.133a3.17 3.17 0 0 1-1.662-.444q-.723-.46-1.004-1.053l-.033 1.332h-1.71V4.701h1.743v4.657l-.082 1.283q.279-.658 1.086-1.119a3.5 3.5 0 0 1 1.778-.477q1.119 0 1.942.51a3.24 3.24 0 0 1 1.283 1.4q.445.888.444 2.072 0 1.201-.526 2.09a3.5 3.5 0 0 1-1.382 1.366 3.8 3.8 0 0 1-1.876.477zm-.296-1.481q1.069 0 1.645-.675.577-.69.577-1.778 0-1.102-.577-1.776-.56-.691-1.645-.692a2.12 2.12 0 0 0-1.58.659q-.642.641-.642 1.694v.115q0 .71.296 1.267a2.4 2.4 0 0 0 .807.872 2.1 2.1 0 0 0 1.119.313zm5.927-6.237h1.777v1.481q.263-.757.856-1.217a2.14 2.14 0 0 1 1.349-.46q.527 0 .724.098l-.247 1.794q-.149-.099-.642-.099-.774 0-1.416.494-.626.493-.626 1.58v3.883h-1.777V9.242zm9.534 7.718q-1.35 0-2.255-.526-.904-.543-1.332-1.432a4.6 4.6 0 0 1-.428-1.975q0-1.2.493-2.106a3.46 3.46 0 0 1 1.4-1.382q.889-.495 2.007-.494 1.744 0 2.584.97.855.956.856 2.7 0 .444-.05.92h-5.43q.18 1.005.708 1.45.542.443 1.497.443.79 0 1.3-.131a4 4 0 0 0 .938-.362l.542 1.267q-.411.263-1.119.46-.708.198-1.711.197zm1.596-4.558q.016-1.02-.444-1.432-.46-.428-1.316-.428-1.728 0-1.991 1.86z'/%3E %3Cpath d='M5.074 15.948a.484.657 0 0 0-.486.659v1.84a.484.657 0 0 0 .486.659h4.101a.484.657 0 0 0 .486-.659v-1.84a.484.657 0 0 0-.486-.659zm3.56 1.16H5.617v.838h3.017z' style='fill:%23fff;fill-rule:evenodd;stroke-width:1.03600001'/%3E %3Cg style='stroke-width:1.12603545'%3E %3Cpath d='M-9.408-1.416c-3.833-.025-7.056 2.912-7.08 6.615-.02 3.08 1.653 4.832 3.107 6.268.903.892 1.721 1.74 2.32 2.902l-.525-.004c-.543-.003-.992.304-1.24.639a1.87 1.87 0 0 0-.362 1.121l-.011 1.877c-.003.402.104.787.347 1.125.244.338.688.653 1.23.656l4.142.028c.542.003.99-.306 1.238-.641a1.87 1.87 0 0 0 .363-1.121l.012-1.875a1.87 1.87 0 0 0-.348-1.127c-.243-.338-.688-.653-1.23-.656l-.518-.004c.597-1.145 1.425-1.983 2.348-2.87 1.473-1.414 3.18-3.149 3.2-6.226-.016-3.59-2.923-6.684-6.993-6.707m-.006 1.1v.002c3.274.02 5.92 2.532 5.9 5.6-.017 2.706-1.39 4.026-2.863 5.44-1.034.994-2.118 2.033-2.814 3.633-.018.041-.052.055-.075.065q-.013.004-.02.01a.34.34 0 0 1-.226.084.34.34 0 0 1-.224-.086l-.092-.077c-.699-1.615-1.768-2.669-2.781-3.67-1.454-1.435-2.797-2.762-2.78-5.478.02-3.067 2.7-5.545 5.975-5.523m-.02 2.826c-1.62-.01-2.944 1.315-2.955 2.96-.01 1.646 1.295 2.988 2.916 2.999h.002c1.621.01 2.943-1.316 2.953-2.961.011-1.646-1.294-2.988-2.916-2.998m-.005 1.1c1.017.006 1.829.83 1.822 1.89s-.83 1.874-1.848 1.867c-1.018-.006-1.829-.83-1.822-1.89s.83-1.874 1.848-1.868m-2.155 11.857 4.14.025c.271.002.49.305.487.676l-.013 1.875c-.003.37-.224.67-.495.668l-4.14-.025c-.27-.002-.487-.306-.485-.676l.012-1.875c.003-.37.224-.67.494-.668' style='color:%23000;font-style:normal;font-variant:normal;font-weight:400;font-stretch:normal;font-size:medium;line-height:normal;font-family:sans-serif;font-variant-ligatures:normal;font-variant-position:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-alternates:normal;font-feature-settings:normal;text-indent:0;text-align:start;text-decoration:none;text-decoration-line:none;text-decoration-style:solid;text-decoration-color:%23000;letter-spacing:normal;word-spacing:normal;text-transform:none;writing-mode:lr-tb;direction:ltr;text-orientation:mixed;dominant-baseline:auto;baseline-shift:baseline;text-anchor:start;white-space:normal;shape-padding:0;clip-rule:evenodd;display:inline;overflow:visible;visibility:visible;opacity:1;isolation:auto;mix-blend-mode:normal;color-interpolation:sRGB;color-interpolation-filters:linearRGB;solid-color:%23000;solid-opacity:1;vector-effect:none;fill:%23000;fill-opacity:.4;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;color-rendering:auto;image-rendering:auto;shape-rendering:auto;text-rendering:auto' transform='translate(15.553 2.85)scale(.88807)'/%3E %3Cpath d='M-9.415-.316C-12.69-.338-15.37 2.14-15.39 5.207c-.017 2.716 1.326 4.041 2.78 5.477 1.013 1 2.081 2.055 2.78 3.67l.092.076a.34.34 0 0 0 .225.086.34.34 0 0 0 .227-.083l.019-.01c.022-.009.057-.024.074-.064.697-1.6 1.78-2.64 2.814-3.634 1.473-1.414 2.847-2.733 2.864-5.44.02-3.067-2.627-5.58-5.901-5.601m-.057 8.784c1.621.011 2.944-1.315 2.955-2.96.01-1.646-1.295-2.988-2.916-2.999-1.622-.01-2.945 1.315-2.955 2.96s1.295 2.989 2.916 3' style='clip-rule:evenodd;fill:%23e1e3e9;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E %3Cpath d='M-11.594 15.465c-.27-.002-.492.297-.494.668l-.012 1.876c-.003.371.214.673.485.675l4.14.027c.271.002.492-.298.495-.668l.012-1.877c.003-.37-.215-.672-.485-.674z' style='clip-rule:evenodd;fill:%23fff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:2.47727823;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:.4' transform='translate(15.553 2.85)scale(.88807)'/%3E %3C/g%3E %3C/svg%3E")}}.maplibregl-ctrl.maplibregl-ctrl-attrib{padding:0 5px;background-color:hsla(0,0%,100%,.5);margin:0}@media screen{.maplibregl-ctrl-attrib.maplibregl-compact{min-height:20px;padding:2px 24px 2px 0;margin:10px;position:relative;background-color:#fff;color:#000;border-radius:12px;box-sizing:content-box}.maplibregl-ctrl-attrib.maplibregl-compact-show{padding:2px 28px 2px 8px;visibility:visible}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact-show,.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact-show{padding:2px 8px 2px 28px;border-radius:12px}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-inner{display:none}.maplibregl-ctrl-attrib-button{display:none;cursor:pointer;position:absolute;background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E %3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E %3C/svg%3E");background-color:hsla(0,0%,100%,.5);width:24px;height:24px;box-sizing:border-box;border-radius:12px;outline:none;top:0;right:0;border:0}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button{-webkit-appearance:none;-moz-appearance:none;appearance:none;list-style:none}.maplibregl-ctrl-attrib summary.maplibregl-ctrl-attrib-button::-webkit-details-marker{display:none}.maplibregl-ctrl-bottom-left .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-top-left .maplibregl-ctrl-attrib-button{left:0}.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button,.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner{display:block}.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-button{background-color:rgba(0,0,0,.05)}.maplibregl-ctrl-bottom-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;right:0}.maplibregl-ctrl-top-right>.maplibregl-ctrl-attrib.maplibregl-compact:after{top:0;right:0}.maplibregl-ctrl-top-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{top:0;left:0}.maplibregl-ctrl-bottom-left>.maplibregl-ctrl-attrib.maplibregl-compact:after{bottom:0;left:0}}@media screen and (forced-colors:active){.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20' fill='%23fff'%3E %3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E %3C/svg%3E")}}@media screen and (forced-colors:active) and (prefers-color-scheme:light){.maplibregl-ctrl-attrib.maplibregl-compact:after{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill-rule='evenodd' viewBox='0 0 20 20'%3E %3Cpath d='M4 10a6 6 0 1 0 12 0 6 6 0 1 0-12 0m5-3a1 1 0 1 0 2 0 1 1 0 1 0-2 0m0 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0'/%3E %3C/svg%3E")}}.maplibregl-ctrl-attrib a{color:rgba(0,0,0,.75);text-decoration:none}.maplibregl-ctrl-attrib a:hover{color:inherit;text-decoration:underline}.maplibregl-attrib-empty{display:none}.maplibregl-ctrl-scale{background-color:hsla(0,0%,100%,.75);font-size:10px;white-space:nowrap;border-color:#333;border-style:none solid solid;border-width:medium 2px 2px;padding:0 5px;color:#333;box-sizing:border-box}.maplibregl-popup{position:absolute;top:0;left:0;display:flex;will-change:transform;pointer-events:none}.maplibregl-popup-anchor-top,.maplibregl-popup-anchor-top-left,.maplibregl-popup-anchor-top-right{flex-direction:column}.maplibregl-popup-anchor-bottom,.maplibregl-popup-anchor-bottom-left,.maplibregl-popup-anchor-bottom-right{flex-direction:column-reverse}.maplibregl-popup-anchor-left{flex-direction:row}.maplibregl-popup-anchor-right,[dir=rtl] .maplibregl-popup-anchor-left{flex-direction:row-reverse}.maplibregl-popup-tip{width:0;height:0;border:10px solid transparent;z-index:1}.maplibregl-popup-anchor-top .maplibregl-popup-tip{align-self:center;border-top:none;border-bottom-color:#fff}.maplibregl-popup-anchor-top-left .maplibregl-popup-tip{align-self:flex-start;border-top:none;border-left:none;border-bottom-color:#fff}.maplibregl-popup-anchor-top-right .maplibregl-popup-tip{align-self:flex-end;border-top:none;border-right:none;border-bottom-color:#fff}.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{align-self:center;border-bottom:none;border-top-color:#fff}.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip{align-self:flex-start;border-bottom:none;border-left:none;border-top-color:#fff}.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{align-self:flex-end;border-bottom:none;border-right:none;border-top-color:#fff}.maplibregl-popup-anchor-left .maplibregl-popup-tip{align-self:center;border-left:none;border-right-color:#fff}.maplibregl-popup-anchor-right .maplibregl-popup-tip{align-self:center;border-right:none;border-left-color:#fff}[dir=rtl] .maplibregl-popup-anchor-right{flex-direction:row}[dir=rtl] .maplibregl-popup-anchor-top-left .maplibregl-popup-tip{align-self:flex-end}[dir=rtl] .maplibregl-popup-anchor-top-right .maplibregl-popup-tip{align-self:flex-start}[dir=rtl] .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip{align-self:flex-end}[dir=rtl] .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip{align-self:flex-start}.maplibregl-popup-close-button{position:absolute;right:0;top:0;border:0;border-radius:0 3px 0 0;cursor:pointer;background-color:transparent}.maplibregl-popup-close-button:hover{background-color:rgba(0,0,0,.05)}.maplibregl-popup-content{position:relative;background:#fff;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.1);padding:15px 10px;pointer-events:auto}.maplibregl-popup-anchor-top-left .maplibregl-popup-content{border-top-left-radius:0}.maplibregl-popup-anchor-top-right .maplibregl-popup-content{border-top-right-radius:0}.maplibregl-popup-anchor-bottom-left .maplibregl-popup-content{border-bottom-left-radius:0}.maplibregl-popup-anchor-bottom-right .maplibregl-popup-content{border-bottom-right-radius:0}.maplibregl-popup-track-pointer{display:none}.maplibregl-popup-track-pointer *{pointer-events:none;-webkit-user-select:none;-moz-user-select:none;user-select:none}.maplibregl-map:hover .maplibregl-popup-track-pointer{display:flex}.maplibregl-map:active .maplibregl-popup-track-pointer{display:none}.maplibregl-marker{position:absolute;top:0;left:0;will-change:transform;transition:opacity .2s}.maplibregl-marker-draggable{cursor:grab}.maplibregl-user-location-dot,.maplibregl-user-location-dot:before{background-color:#1da1f2;width:15px;height:15px;border-radius:50%}.maplibregl-user-location-dot:before{content:"";position:absolute;animation:maplibregl-user-location-dot-pulse 2s infinite}.maplibregl-user-location-dot:after{border-radius:50%;border:2px solid #fff;content:"";height:19px;left:-2px;position:absolute;top:-2px;width:19px;box-sizing:border-box;box-shadow:0 0 3px rgba(0,0,0,.35)}@media(prefers-reduced-motion:reduce){.maplibregl-user-location-dot:before{animation:none}}@keyframes maplibregl-user-location-dot-pulse{0%{transform:scale(1);opacity:1}70%{transform:scale(3);opacity:0}to{transform:scale(1);opacity:0}}.maplibregl-user-location-dot-stale{background-color:#aaa}.maplibregl-user-location-dot-stale:after{display:none}.maplibregl-user-location-accuracy-circle{background-color:#1da1f233;width:1px;height:1px;border-radius:100%}.maplibregl-crosshair,.maplibregl-crosshair .maplibregl-interactive,.maplibregl-crosshair .maplibregl-interactive:active{cursor:crosshair}.maplibregl-boxzoom{position:absolute;top:0;left:0;width:0;height:0;background:#fff;border:2px dotted #202020;opacity:.5}.maplibregl-cooperative-gesture-screen{background:rgba(0,0,0,.4);position:absolute;inset:0;display:flex;justify-content:center;align-items:center;color:#fff;padding:1rem;font-size:1.4em;line-height:1.2;opacity:0;pointer-events:none;transition:opacity 1s 1s;z-index:99999}.maplibregl-cooperative-gesture-screen.maplibregl-show{opacity:1;transition:opacity .05s}.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message{display:none}@media(hover:none),(pointer:coarse){.maplibregl-cooperative-gesture-screen .maplibregl-desktop-message{display:none}.maplibregl-cooperative-gesture-screen .maplibregl-mobile-message{display:block}}.maplibregl-pseudo-fullscreen{position:fixed!important;width:100%!important;height:100%!important;top:0!important;left:0!important;z-index:99999}`;
           document.head.appendChild(e);
         }
       })();
@@ -17714,8 +17817,8 @@ var Plotly = (() => {
               registerLocale(newModule);
               break;
             case "apiMethod":
-              var name = newModule.name;
-              exports.apiMethodRegistry[name] = newModule.fn;
+              var name4 = newModule.name;
+              exports.apiMethodRegistry[name4] = newModule.fn;
               break;
             default:
               throw new Error("Invalid module was attempted to be registered!");
@@ -17739,15 +17842,15 @@ var Plotly = (() => {
         }
         return !!_module.categories[category];
       };
-      exports.getComponentMethod = function(name, method) {
-        var _module = exports.componentsRegistry[name];
+      exports.getComponentMethod = function(name4, method) {
+        var _module = exports.componentsRegistry[name4];
         if (!_module) return noop;
         return _module[method] || noop;
       };
       exports.call = function() {
-        var name = arguments[0];
+        var name4 = arguments[0];
         var args = [].slice.call(arguments, 1);
-        return exports.apiMethodRegistry[name].apply(null, args);
+        return exports.apiMethodRegistry[name4].apply(null, args);
       };
       function registerTraceModule(_module) {
         var thisType = _module.name;
@@ -17804,19 +17907,19 @@ var Plotly = (() => {
         if (typeof _module.name !== "string") {
           throw new Error("Component module *name* must be a string.");
         }
-        var name = _module.name;
-        exports.componentsRegistry[name] = _module;
+        var name4 = _module.name;
+        exports.componentsRegistry[name4] = _module;
         if (_module.layoutAttributes) {
           if (_module.layoutAttributes._isLinkedToArray) {
-            pushUnique(exports.layoutArrayContainers, name);
+            pushUnique(exports.layoutArrayContainers, name4);
           }
           findArrayRegexps(_module);
         }
         for (var traceType in exports.modules) {
-          mergeComponentAttrsToTrace(name, traceType);
+          mergeComponentAttrsToTrace(name4, traceType);
         }
         for (var subplotName in exports.subplotsRegistry) {
-          mergeComponentAttrsToSubplot(name, subplotName);
+          mergeComponentAttrsToSubplot(name4, subplotName);
         }
         if (_module.schema && _module.schema.layout) {
           extendDeepAll(baseLayoutAttributes, _module.schema.layout);
@@ -17890,13 +17993,13 @@ var Plotly = (() => {
       var isNumeric2 = require_fast_isnumeric();
       var Loggers = require_loggers();
       var mod2 = (init_mod(), __toCommonJS(mod_exports)).mod;
-      var constants2 = require_numerical();
+      var constants2 = (init_numerical(), __toCommonJS(numerical_exports));
       var BADNUM2 = constants2.BADNUM;
-      var ONEDAY = constants2.ONEDAY;
-      var ONEHOUR = constants2.ONEHOUR;
-      var ONEMIN = constants2.ONEMIN;
-      var ONESEC = constants2.ONESEC;
-      var EPOCHJD = constants2.EPOCHJD;
+      var ONEDAY2 = constants2.ONEDAY;
+      var ONEHOUR2 = constants2.ONEHOUR;
+      var ONEMIN2 = constants2.ONEMIN;
+      var ONESEC2 = constants2.ONESEC;
+      var EPOCHJD2 = constants2.EPOCHJD;
       var Registry = require_registry();
       var utcFormat = require_d3_time_format().utcFormat;
       var DATETIME_REGEXP = /^\s*(-?\d\d\d\d|\d\d)(-(\d?\d)(-(\d?\d)([ Tt]([01]?\d|2[0-3])(:([0-5]\d)(:([0-5]\d(\.\d+)?))?(Z|z|[+\-]\d\d(:?\d\d)?)?)?)?)?)?\s*$/m;
@@ -17909,7 +18012,7 @@ var Plotly = (() => {
         var tick0 = _dateTick0(calendar, !!dayOfWeek);
         if (dayOfWeek < 2) return tick0;
         var v = exports.dateTime2ms(tick0, calendar);
-        v += ONEDAY * (dayOfWeek - 1);
+        v += ONEDAY2 * (dayOfWeek - 1);
         return exports.ms2DateTime(v, 0, calendar);
       };
       function _dateTick0(calendar, sunday) {
@@ -17933,10 +18036,10 @@ var Plotly = (() => {
       var MAX_MS;
       exports.dateTime2ms = function(s, calendar) {
         if (exports.isJSDate(s)) {
-          var tzOffset = s.getTimezoneOffset() * ONEMIN;
-          var offsetTweak = (s.getUTCMinutes() - s.getMinutes()) * ONEMIN + (s.getUTCSeconds() - s.getSeconds()) * ONESEC + (s.getUTCMilliseconds() - s.getMilliseconds());
+          var tzOffset = s.getTimezoneOffset() * ONEMIN2;
+          var offsetTweak = (s.getUTCMinutes() - s.getMinutes()) * ONEMIN2 + (s.getUTCSeconds() - s.getSeconds()) * ONESEC2 + (s.getUTCMilliseconds() - s.getMilliseconds());
           if (offsetTweak) {
-            var comb = 3 * ONEMIN;
+            var comb = 3 * ONEMIN2;
             tzOffset = tzOffset - comb / 2 + mod2(offsetTweak - tzOffset + comb / 2, comb);
           }
           s = Number(s) - tzOffset;
@@ -17977,17 +18080,17 @@ var Plotly = (() => {
             return BADNUM2;
           }
           if (!cDate) return BADNUM2;
-          return (cDate.toJD() - EPOCHJD) * ONEDAY + H * ONEHOUR + M * ONEMIN + S * ONESEC;
+          return (cDate.toJD() - EPOCHJD2) * ONEDAY2 + H * ONEHOUR2 + M * ONEMIN2 + S * ONESEC2;
         }
         if (y.length === 2) {
           y = (Number(y) + 2e3 - YFIRST) % 100 + YFIRST;
         } else y = Number(y);
         m -= 1;
-        var date = new Date(Date.UTC(2e3, m, d, H, M));
-        date.setUTCFullYear(y);
-        if (date.getUTCMonth() !== m) return BADNUM2;
-        if (date.getUTCDate() !== d) return BADNUM2;
-        return date.getTime() + S * ONESEC;
+        var date2 = new Date(Date.UTC(2e3, m, d, H, M));
+        date2.setUTCFullYear(y);
+        if (date2.getUTCMonth() !== m) return BADNUM2;
+        if (date2.getUTCDate() !== d) return BADNUM2;
+        return date2.getTime() + S * ONESEC2;
       };
       MIN_MS = exports.MIN_MS = exports.dateTime2ms("-9999");
       MAX_MS = exports.MAX_MS = exports.dateTime2ms("9999-12-31 23:59:59.9999");
@@ -17997,9 +18100,9 @@ var Plotly = (() => {
       function lpad(val, digits) {
         return String(val + Math.pow(10, digits)).slice(1);
       }
-      var NINETYDAYS = 90 * ONEDAY;
-      var THREEHOURS = 3 * ONEHOUR;
-      var FIVEMIN = 5 * ONEMIN;
+      var NINETYDAYS = 90 * ONEDAY2;
+      var THREEHOURS = 3 * ONEHOUR2;
+      var FIVEMIN = 5 * ONEMIN2;
       exports.ms2DateTime = function(ms, r, calendar) {
         if (typeof ms !== "number" || !(ms >= MIN_MS && ms <= MAX_MS)) return BADNUM2;
         if (!r) r = 0;
@@ -18007,8 +18110,8 @@ var Plotly = (() => {
         var msRounded = Math.round(ms - msecTenths / 10);
         var dateStr, h, m, s, msec10, d;
         if (isWorldCalendar(calendar)) {
-          var dateJD = Math.floor(msRounded / ONEDAY) + EPOCHJD;
-          var timeMs = Math.floor(mod2(ms, ONEDAY));
+          var dateJD = Math.floor(msRounded / ONEDAY2) + EPOCHJD2;
+          var timeMs = Math.floor(mod2(ms, ONEDAY2));
           try {
             dateStr = Registry.getComponentMethod("calendars", "getCal")(calendar).fromJD(dateJD).formatDate("yyyy-mm-dd");
           } catch (e) {
@@ -18019,10 +18122,10 @@ var Plotly = (() => {
           } else {
             while (dateStr.length < 10) dateStr = "0" + dateStr;
           }
-          h = r < NINETYDAYS ? Math.floor(timeMs / ONEHOUR) : 0;
-          m = r < NINETYDAYS ? Math.floor(timeMs % ONEHOUR / ONEMIN) : 0;
-          s = r < THREEHOURS ? Math.floor(timeMs % ONEMIN / ONESEC) : 0;
-          msec10 = r < FIVEMIN ? timeMs % ONESEC * 10 + msecTenths : 0;
+          h = r < NINETYDAYS ? Math.floor(timeMs / ONEHOUR2) : 0;
+          m = r < NINETYDAYS ? Math.floor(timeMs % ONEHOUR2 / ONEMIN2) : 0;
+          s = r < THREEHOURS ? Math.floor(timeMs % ONEMIN2 / ONESEC2) : 0;
+          msec10 = r < FIVEMIN ? timeMs % ONESEC2 * 10 + msecTenths : 0;
         } else {
           d = new Date(msRounded);
           dateStr = utcFormat("%Y-%m-%d")(d);
@@ -18034,7 +18137,7 @@ var Plotly = (() => {
         return includeTime(dateStr, h, m, s, msec10);
       };
       exports.ms2DateTimeLocal = function(ms) {
-        if (!(ms >= MIN_MS + ONEDAY && ms <= MAX_MS - ONEDAY)) return BADNUM2;
+        if (!(ms >= MIN_MS + ONEDAY2 && ms <= MAX_MS - ONEDAY2)) return BADNUM2;
         var msecTenths = Math.floor(mod2(ms + 0.05, 1) * 10);
         var d = new Date(Math.round(ms - msecTenths / 10));
         var dateStr = timeFormat("%Y-%m-%d")(d);
@@ -18105,11 +18208,11 @@ var Plotly = (() => {
       }
       var MAXSECONDS = [59, 59.9, 59.99, 59.999, 59.9999];
       function formatTime(x, tr) {
-        var timePart = mod2(x + 0.05, ONEDAY);
-        var timeStr = lpad(Math.floor(timePart / ONEHOUR), 2) + ":" + lpad(mod2(Math.floor(timePart / ONEMIN), 60), 2);
+        var timePart = mod2(x + 0.05, ONEDAY2);
+        var timeStr = lpad(Math.floor(timePart / ONEHOUR2), 2) + ":" + lpad(mod2(Math.floor(timePart / ONEMIN2), 60), 2);
         if (tr !== "M") {
           if (!isNumeric2(tr)) tr = 0;
-          var sec = Math.min(mod2(x / ONESEC, 60), MAXSECONDS[tr]);
+          var sec = Math.min(mod2(x / ONESEC2, 60), MAXSECONDS[tr]);
           var secStr = (100 + sec).toFixed(tr).slice(1);
           if (tr > 0) {
             secStr = secStr.replace(/0+$/, "").replace(/[\.]$/, "");
@@ -18131,19 +18234,19 @@ var Plotly = (() => {
         }
         return modDateFormat(fmt, x, formatter, calendar);
       };
-      var THREEDAYS = 3 * ONEDAY;
+      var THREEDAYS = 3 * ONEDAY2;
       exports.incrementMonth = function(ms, dMonth, calendar) {
         calendar = isWorldCalendar(calendar) && calendar;
-        var timeMs = mod2(ms, ONEDAY);
+        var timeMs = mod2(ms, ONEDAY2);
         ms = Math.round(ms - timeMs);
         if (calendar) {
           try {
-            var dateJD = Math.round(ms / ONEDAY) + EPOCHJD;
+            var dateJD = Math.round(ms / ONEDAY2) + EPOCHJD2;
             var calInstance = Registry.getComponentMethod("calendars", "getCal")(calendar);
             var cDate = calInstance.fromJD(dateJD);
             if (dMonth % 12) calInstance.add(cDate, dMonth, "m");
             else calInstance.add(cDate, dMonth / 12, "y");
-            return (cDate.toJD() - EPOCHJD) * ONEDAY + timeMs;
+            return (cDate.toJD() - EPOCHJD2) * ONEDAY2 + timeMs;
           } catch (e) {
             Loggers.error("invalid ms " + ms + " in calendar " + calendar);
           }
@@ -18165,10 +18268,10 @@ var Plotly = (() => {
             blankCount++;
             continue;
           }
-          if (di % ONEDAY) continue;
+          if (di % ONEDAY2) continue;
           if (calInstance) {
             try {
-              d = calInstance.fromJD(di / ONEDAY + EPOCHJD);
+              d = calInstance.fromJD(di / ONEDAY2 + EPOCHJD2);
               if (d.day() === 1) {
                 if (d.month() === 1) exactYears++;
                 else exactMonths++;
@@ -18212,7 +18315,7 @@ var Plotly = (() => {
       var isNumeric2 = require_fast_isnumeric();
       var loggers = require_loggers();
       var identity2 = require_identity2();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var roundingError = 1e-9;
       exports.findBin = function(val, bins, linelow) {
         if (isNumeric2(bins.start)) {
@@ -18296,16 +18399,16 @@ var Plotly = (() => {
         }
         return arrayIn[low];
       };
-      exports.sort = function(array, sortFn) {
+      exports.sort = function(array2, sortFn) {
         var notOrdered = 0;
         var notReversed = 0;
-        for (var i = 1; i < array.length; i++) {
-          var pairOrder = sortFn(array[i], array[i - 1]);
+        for (var i = 1; i < array2.length; i++) {
+          var pairOrder = sortFn(array2[i], array2[i - 1]);
           if (pairOrder < 0) notOrdered = 1;
           else if (pairOrder > 0) notReversed = 1;
-          if (notOrdered && notReversed) return array.sort(sortFn);
+          if (notOrdered && notReversed) return array2.sort(sortFn);
         }
-        return notReversed ? array : array.reverse();
+        return notReversed ? array2 : array2.reverse();
       };
       exports.findIndexOfMin = function(arr, fn) {
         fn = fn || identity2;
@@ -18769,9 +18872,9 @@ var Plotly = (() => {
     "src/lib/clear_responsive.js"(exports, module) {
       "use strict";
       module.exports = function clearResponsive(gd) {
-        if (gd._responsiveChartHandler) {
-          window.removeEventListener("resize", gd._responsiveChartHandler);
-          delete gd._responsiveChartHandler;
+        if (gd._clearResponsive) {
+          gd._clearResponsive();
+          delete gd._clearResponsive;
         }
       };
     }
@@ -18905,12 +19008,12 @@ var Plotly = (() => {
   var require_filter_unique = __commonJS({
     "src/lib/filter_unique.js"(exports, module) {
       "use strict";
-      module.exports = function filterUnique(array) {
+      module.exports = function filterUnique(array2) {
         var seen = {};
         var out = [];
         var j = 0;
-        for (var i = 0; i < array.length; i++) {
-          var item = array[i];
+        for (var i = 0; i < array2.length; i++) {
+          var item = array2[i];
           if (seen[item] !== 1) {
             seen[item] = 1;
             out[j++] = item;
@@ -18977,14 +19080,14 @@ var Plotly = (() => {
   function cleanNumber(v) {
     if (typeof v === "string") v = v.replace(JUNK, "");
     if ((0, import_fast_isnumeric.default)(v)) return Number(v);
-    return import_numerical.BADNUM;
+    return BADNUM;
   }
-  var import_fast_isnumeric, import_numerical, JUNK, clean_number_default;
+  var import_fast_isnumeric, JUNK, clean_number_default;
   var init_clean_number = __esm({
     "src/lib/clean_number.ts"() {
       "use strict";
       import_fast_isnumeric = __toESM(require_fast_isnumeric());
-      import_numerical = __toESM(require_numerical());
+      init_numerical();
       JUNK = /^['"%,$#\s']+|[, ]|['"%,$#\s']+$/g;
       clean_number_default = cleanNumber;
     }
@@ -19026,11 +19129,12 @@ var Plotly = (() => {
       var utcFormat = require_d3_time_format().utcFormat;
       var d3Format = require_d3_format().format;
       var isNumeric2 = require_fast_isnumeric();
-      var numConstants = require_numerical();
+      var numConstants = (init_numerical(), __toCommonJS(numerical_exports));
       var MAX_SAFE = numConstants.FP_SAFE;
       var MIN_SAFE = -MAX_SAFE;
       var BADNUM2 = numConstants.BADNUM;
-      var lib = module.exports = {};
+      var lib = {};
+      module.exports = lib;
       lib.adjustFormat = function adjustFormat(formatStr) {
         if (!formatStr || /^\d[.]\df/.test(formatStr) || /[.]\d%/.test(formatStr)) return formatStr;
         if (formatStr === "0.f") return "~f";
@@ -19049,8 +19153,8 @@ var Plotly = (() => {
           lib.warn('encountered bad format: "' + key + '"');
         }
       };
-      lib.noFormat = function(value) {
-        return String(value);
+      lib.noFormat = function(value2) {
+        return String(value2);
       };
       lib.numberFormat = function(formatStr) {
         var fn;
@@ -19241,10 +19345,10 @@ var Plotly = (() => {
         pad = pad || 0;
         return a.left <= b.right + pad && b.left <= a.right + pad && a.top <= b.bottom + pad && b.top <= a.bottom + pad;
       };
-      lib.simpleMap = function(array, func, x1, x2, opts) {
-        var len = array.length;
+      lib.simpleMap = function(array2, func, x1, x2, opts) {
+        var len = array2.length;
         var out = new Array(len);
-        for (var i = 0; i < len; i++) out[i] = func(array[i], x1, x2, opts);
+        for (var i = 0; i < len; i++) out[i] = func(array2[i], x1, x2, opts);
         return out;
       };
       lib.randstr = function randstr(existing, bits, base, _recursion) {
@@ -19414,8 +19518,8 @@ var Plotly = (() => {
       lib.getTargetArray = function(trace, transformOpts) {
         var target = transformOpts.target;
         if (typeof target === "string" && target) {
-          var array = lib.nestedProperty(trace, target).get();
-          return lib.isArrayOrTypedArray(array) ? array : false;
+          var array2 = lib.nestedProperty(trace, target).get();
+          return lib.isArrayOrTypedArray(array2) ? array2 : false;
         } else if (lib.isArrayOrTypedArray(target)) {
           return target;
         }
@@ -19506,7 +19610,7 @@ var Plotly = (() => {
         if (enterFn) layer.call(enterFn);
         return layer;
       };
-      lib.objectFromPath = function(path, value) {
+      lib.objectFromPath = function(path, value2) {
         var keys = path.split(".");
         var tmpObj;
         var obj = tmpObj = {};
@@ -19519,14 +19623,14 @@ var Plotly = (() => {
             el = parts[2];
             tmpObj = tmpObj[key] = [];
             if (i === keys.length - 1) {
-              tmpObj[el] = value;
+              tmpObj[el] = value2;
             } else {
               tmpObj[el] = {};
             }
             tmpObj = tmpObj[el];
           } else {
             if (i === keys.length - 1) {
-              tmpObj[key] = value;
+              tmpObj[key] = value2;
             } else {
               tmpObj[key] = {};
             }
@@ -19537,8 +19641,8 @@ var Plotly = (() => {
       };
       var dottedPropertyRegex = /^([^\[\.]+)\.(.+)?/;
       var indexedPropertyRegex = /^([^\.]+)\[([0-9]+)\](\.)?(.+)?/;
-      function notValid(prop) {
-        return prop.slice(0, 2) === "__";
+      function notValid(obj, prop) {
+        return prop in obj && !Object.prototype.hasOwnProperty.call(obj, prop);
       }
       lib.expandObjectPaths = function(data) {
         var match, key, prop, datum, idx, dest, trailingPath;
@@ -19548,7 +19652,7 @@ var Plotly = (() => {
               if (match = key.match(dottedPropertyRegex)) {
                 datum = data[key];
                 prop = match[1];
-                if (notValid(prop)) continue;
+                if (notValid(data, prop)) continue;
                 delete data[key];
                 data[prop] = lib.extendDeepNoArrays(
                   data[prop] || {},
@@ -19557,7 +19661,7 @@ var Plotly = (() => {
               } else if (match = key.match(indexedPropertyRegex)) {
                 datum = data[key];
                 prop = match[1];
-                if (notValid(prop)) continue;
+                if (notValid(data, prop)) continue;
                 idx = parseInt(match[2]);
                 delete data[key];
                 data[prop] = data[prop] || [];
@@ -19566,11 +19670,11 @@ var Plotly = (() => {
                   dest = data[prop][idx] = data[prop][idx] || {};
                   lib.extendDeepNoArrays(dest, lib.objectFromPath(trailingPath, lib.expandObjectPaths(datum)));
                 } else {
-                  if (notValid(prop)) continue;
+                  if (notValid(data, prop)) continue;
                   data[prop][idx] = lib.expandObjectPaths(datum);
                 }
               } else {
-                if (notValid(key)) continue;
+                if (notValid(data, key)) continue;
                 data[key] = lib.expandObjectPaths(data[key]);
               }
             }
@@ -19578,18 +19682,18 @@ var Plotly = (() => {
         }
         return data;
       };
-      lib.numSeparate = function(value, separators, separatethousands) {
+      lib.numSeparate = function(value2, separators, separatethousands) {
         if (!separatethousands) separatethousands = false;
         if (typeof separators !== "string" || separators.length === 0) {
           throw new Error("Separator string required for formatting!");
         }
-        if (typeof value === "number") {
-          value = String(value);
+        if (typeof value2 === "number") {
+          value2 = String(value2);
         }
         var thousandsRe = /(\d+)(\d{3})/;
         var decimalSep = separators.charAt(0);
         var thouSep = separators.charAt(1);
-        var x = value.split(".");
+        var x = value2.split(".");
         var x1 = x[0];
         var x2 = x.length > 1 ? decimalSep + x[1] : "";
         if (thouSep && (x.length > 1 || x1.length > 4 || separatethousands)) {
@@ -19601,9 +19705,9 @@ var Plotly = (() => {
       };
       lib.TEMPLATE_STRING_REGEX = /%{([^\s%{}:]*)([:|\|][^}]*)?}/g;
       var SIMPLE_PROPERTY_REGEX = /^\w*$/;
-      lib.templateString = function(string, obj) {
+      lib.templateString = function(string2, obj) {
         var getterCache = {};
-        return string.replace(lib.TEMPLATE_STRING_REGEX, function(dummy, key) {
+        return string2.replace(lib.TEMPLATE_STRING_REGEX, function(dummy, key) {
           var v;
           if (SIMPLE_PROPERTY_REGEX.test(key)) {
             v = obj[key];
@@ -19657,64 +19761,64 @@ var Plotly = (() => {
             parsedOp = _match.op;
             parsedNumber = _match.number;
           }
-          let value = void 0;
+          let value2 = void 0;
           if (hasOther) {
             if (labels[key] === void 0) return "";
-            value = labels[key];
+            value2 = labels[key];
           } else {
             for (const obj of data) {
               if (!obj) continue;
               if (obj.hasOwnProperty(key)) {
-                value = obj[key];
+                value2 = obj[key];
                 break;
               }
               if (!SIMPLE_PROPERTY_REGEX.test(key)) {
-                value = lib.nestedProperty(obj, key).get(true);
+                value2 = lib.nestedProperty(obj, key).get(true);
               }
-              if (value !== void 0) break;
+              if (value2 !== void 0) break;
             }
           }
-          if (value === void 0) {
-            const { count, max, name } = opts;
+          if (value2 === void 0) {
+            const { count, max, name: name4 } = opts;
             const fallbackValue = fallback === false ? match : fallback;
             if (count < max) {
               lib.warn(
                 [
-                  `Variable '${key}' in ${name} could not be found!`,
+                  `Variable '${key}' in ${name4} could not be found!`,
                   "Please verify that the template is correct.",
                   `Using value: '${fallbackValue}'.`
                 ].join(" ")
               );
             }
-            if (count === max) lib.warn(`Too many '${name}' warnings - additional warnings will be suppressed.`);
+            if (count === max) lib.warn(`Too many '${name4}' warnings - additional warnings will be suppressed.`);
             opts.count++;
             return fallbackValue;
           }
-          if (parsedOp === "*") value *= parsedNumber;
-          if (parsedOp === "/") value /= parsedNumber;
+          if (parsedOp === "*") value2 *= parsedNumber;
+          if (parsedOp === "/") value2 /= parsedNumber;
           if (format) {
             var fmt;
             if (format[0] === ":") {
               fmt = locale ? locale.numberFormat : lib.numberFormat;
-              if (value !== "") {
-                value = fmt(format.replace(TEMPLATE_STRING_FORMAT_SEPARATOR, ""))(value);
+              if (value2 !== "") {
+                value2 = fmt(format.replace(TEMPLATE_STRING_FORMAT_SEPARATOR, ""))(value2);
               }
             }
             if (format[0] === "|") {
               fmt = locale ? locale.timeFormat : utcFormat;
-              var ms = lib.dateTime2ms(value);
-              value = lib.formatDate(ms, format.replace(TEMPLATE_STRING_FORMAT_SEPARATOR, ""), false, fmt);
+              var ms = lib.dateTime2ms(value2);
+              value2 = lib.formatDate(ms, format.replace(TEMPLATE_STRING_FORMAT_SEPARATOR, ""), false, fmt);
             }
           } else {
             var keyLabel = key + "Label";
-            if (labels.hasOwnProperty(keyLabel)) value = labels[keyLabel];
+            if (labels.hasOwnProperty(keyLabel)) value2 = labels[keyLabel];
           }
           if (hasOther) {
-            value = "(" + value + ")";
-            if (isSpaceOther || isSpaceOtherSpace) value = " " + value;
-            if (isOtherSpace || isSpaceOtherSpace) value = value + " ";
+            value2 = "(" + value2 + ")";
+            if (isSpaceOther || isSpaceOtherSpace) value2 = " " + value2;
+            if (isOtherSpace || isSpaceOtherSpace) value2 = value2 + " ";
           }
-          return value;
+          return value2;
         });
       }
       var char0 = 48;
@@ -19957,8 +20061,8 @@ var Plotly = (() => {
       function ProcessEmitWarning(warning) {
         if (console && console.warn) console.warn(warning);
       }
-      var NumberIsNaN = Number.isNaN || function NumberIsNaN2(value) {
-        return value !== value;
+      var NumberIsNaN = Number.isNaN || function NumberIsNaN2(value2) {
+        return value2 !== value2;
       };
       function EventEmitter() {
         EventEmitter.init.call(this);
@@ -20258,10 +20362,10 @@ var Plotly = (() => {
         }
         return ret;
       }
-      function once(emitter, name) {
+      function once(emitter, name4) {
         return new Promise(function(resolve, reject) {
           function errorListener(err) {
-            emitter.removeListener(name, resolver);
+            emitter.removeListener(name4, resolver);
             reject(err);
           }
           function resolver() {
@@ -20271,8 +20375,8 @@ var Plotly = (() => {
             resolve([].slice.call(arguments));
           }
           ;
-          eventTargetAgnosticAddListener(emitter, name, resolver, { once: true });
-          if (name !== "error") {
+          eventTargetAgnosticAddListener(emitter, name4, resolver, { once: true });
+          if (name4 !== "error") {
             addErrorHandlerIfEventEmitter(emitter, errorListener, { once: true });
           }
         });
@@ -20282,17 +20386,17 @@ var Plotly = (() => {
           eventTargetAgnosticAddListener(emitter, "error", handler, flags);
         }
       }
-      function eventTargetAgnosticAddListener(emitter, name, listener, flags) {
+      function eventTargetAgnosticAddListener(emitter, name4, listener, flags) {
         if (typeof emitter.on === "function") {
           if (flags.once) {
-            emitter.once(name, listener);
+            emitter.once(name4, listener);
           } else {
-            emitter.on(name, listener);
+            emitter.on(name4, listener);
           }
         } else if (typeof emitter.addEventListener === "function") {
-          emitter.addEventListener(name, function wrapListener(arg) {
+          emitter.addEventListener(name4, function wrapListener(arg) {
             if (flags.once) {
-              emitter.removeEventListener(name, wrapListener);
+              emitter.removeEventListener(name4, wrapListener);
             }
             listener(arg);
           });
@@ -20633,7 +20737,7 @@ var Plotly = (() => {
         return recurseIntoValObject(valObject, parts, 1);
       };
       function layoutHeadAttr(fullLayout, head) {
-        var i, key, _module, attributes2;
+        var i, key, _module, attributes3;
         var basePlotModules = fullLayout._basePlotModules;
         if (basePlotModules) {
           var out;
@@ -20651,9 +20755,9 @@ var Plotly = (() => {
         var modules = fullLayout._modules;
         if (modules) {
           for (i = 0; i < modules.length; i++) {
-            attributes2 = modules[i].layoutAttributes;
-            if (attributes2 && head in attributes2) {
-              return attributes2[head];
+            attributes3 = modules[i].layoutAttributes;
+            if (attributes3 && head in attributes3) {
+              return attributes3[head];
             }
           }
         }
@@ -20709,40 +20813,40 @@ var Plotly = (() => {
       function getTraceAttributes(type) {
         var _module, basePlotModule;
         _module = Registry.modules[type]._module, basePlotModule = _module.basePlotModule;
-        var attributes2 = {};
-        attributes2.type = null;
+        var attributes3 = {};
+        attributes3.type = null;
         var copyBaseAttributes = extendDeepAll({}, baseAttributes);
         var copyModuleAttributes = extendDeepAll({}, _module.attributes);
         exports.crawl(copyModuleAttributes, function(attr, attrName, attrs, level, fullAttrString) {
           nestedProperty(copyBaseAttributes, fullAttrString).set(void 0);
           if (attr === void 0) nestedProperty(copyModuleAttributes, fullAttrString).set(void 0);
         });
-        extendDeepAll(attributes2, copyBaseAttributes);
+        extendDeepAll(attributes3, copyBaseAttributes);
         if (Registry.traceIs(type, "noOpacity")) {
-          delete attributes2.opacity;
+          delete attributes3.opacity;
         }
         if (!Registry.traceIs(type, "showLegend")) {
-          delete attributes2.showlegend;
-          delete attributes2.legendgroup;
+          delete attributes3.showlegend;
+          delete attributes3.legendgroup;
         }
         if (Registry.traceIs(type, "noHover")) {
-          delete attributes2.hoverinfo;
-          delete attributes2.hoverlabel;
+          delete attributes3.hoverinfo;
+          delete attributes3.hoverlabel;
         }
         if (!_module.selectPoints) {
-          delete attributes2.selectedpoints;
+          delete attributes3.selectedpoints;
         }
-        extendDeepAll(attributes2, copyModuleAttributes);
+        extendDeepAll(attributes3, copyModuleAttributes);
         if (basePlotModule.attributes) {
-          extendDeepAll(attributes2, basePlotModule.attributes);
+          extendDeepAll(attributes3, basePlotModule.attributes);
         }
-        attributes2.type = type;
+        attributes3.type = type;
         var out = {
           meta: _module.meta || {},
           categories: _module.categories || {},
           animatable: Boolean(_module.animatable),
           type,
-          attributes: formatAttributes(attributes2)
+          attributes: formatAttributes(attributes3)
         };
         if (_module.layoutAttributes) {
           var layoutAttributes = {};
@@ -20877,8 +20981,8 @@ var Plotly = (() => {
         valType: "string",
         editType: "calc"
       };
-      exports.templatedArray = function(name, attrs) {
-        attrs._isLinkedToArray = name;
+      exports.templatedArray = function(name4, attrs) {
+        attrs._isLinkedToArray = name4;
         attrs.name = templateAttrs.name;
         attrs[TEMPLATEITEMNAME] = templateAttrs[TEMPLATEITEMNAME];
         return attrs;
@@ -20909,17 +21013,17 @@ var Plotly = (() => {
           // TODO: function to figure out what's left & what didn't work
         };
       };
-      exports.newContainer = function(container, name, baseName) {
+      exports.newContainer = function(container, name4, baseName) {
         var template = container._template;
-        var part = template && (template[name] || baseName && template[baseName]);
+        var part = template && (template[name4] || baseName && template[baseName]);
         if (!Lib.isPlainObject(part)) part = null;
-        var out = container[name] = { _template: part };
+        var out = container[name4] = { _template: part };
         return out;
       };
-      exports.arrayTemplater = function(container, name, inclusionAttr) {
+      exports.arrayTemplater = function(container, name4, inclusionAttr) {
         var template = container._template;
-        var defaultsTemplate = template && template[arrayDefaultKey(name)];
-        var templateItems = template && template[name];
+        var defaultsTemplate = template && template[arrayDefaultKey(name4)];
+        var templateItems = template && template[name4];
         if (!Array.isArray(templateItems) || !templateItems.length) {
           templateItems = [];
         }
@@ -20947,16 +21051,16 @@ var Plotly = (() => {
           var out = [];
           for (var i = 0; i < templateItems.length; i++) {
             var templateItem = templateItems[i];
-            var name2 = templateItem.name;
-            if (validItemName(name2) && !usedNames[name2]) {
+            var name5 = templateItem.name;
+            if (validItemName(name5) && !usedNames[name5]) {
               var outi = {
                 _template: templateItem,
-                name: name2,
-                _input: { _templateitemname: name2 }
+                name: name5,
+                _input: { _templateitemname: name5 }
               };
               outi[TEMPLATEITEMNAME] = templateItem[TEMPLATEITEMNAME];
               out.push(outi);
-              usedNames[name2] = 1;
+              usedNames[name5] = 1;
             }
           }
           return out;
@@ -20966,15 +21070,15 @@ var Plotly = (() => {
           defaultItems
         };
       };
-      function validItemName(name) {
-        return name && typeof name === "string";
+      function validItemName(name4) {
+        return name4 && typeof name4 === "string";
       }
-      function arrayDefaultKey(name) {
-        var lastChar = name.length - 1;
-        if (name.charAt(lastChar) !== "s") {
-          Lib.warn("bad argument to arrayDefaultKey: " + name);
+      function arrayDefaultKey(name4) {
+        var lastChar = name4.length - 1;
+        if (name4.charAt(lastChar) !== "s") {
+          Lib.warn("bad argument to arrayDefaultKey: " + name4);
         }
-        return name.slice(0, -1) + "defaults";
+        return name4.slice(0, -1) + "defaults";
       }
       exports.arrayDefaultKey = arrayDefaultKey;
       exports.arrayEditor = function(parentIn, containerStr, itemOut) {
@@ -20992,14 +21096,14 @@ var Plotly = (() => {
           }
         }
         resetUpdate();
-        function modifyBase(attr, value) {
-          update[attr] = value;
+        function modifyBase(attr, value2) {
+          update[attr] = value2;
         }
-        function modifyItem(attr, value) {
+        function modifyItem(attr, value2) {
           if (templateItemName) {
-            Lib.nestedProperty(update[itemStr], attr).set(value);
+            Lib.nestedProperty(update[itemStr], attr).set(value2);
           } else {
-            update[itemStr + "." + attr] = value;
+            update[itemStr + "." + attr] = value2;
           }
         }
         function getUpdateObj() {
@@ -21007,8 +21111,8 @@ var Plotly = (() => {
           resetUpdate();
           return updateOut;
         }
-        function applyUpdate(attr, value) {
-          if (attr) modifyItem(attr, value);
+        function applyUpdate(attr, value2) {
+          if (attr) modifyItem(attr, value2);
           var updateToApply = getUpdateObj();
           for (var key in updateToApply) {
             Lib.nestedProperty(parentIn, key).set(updateToApply[key]);
@@ -21024,70 +21128,78 @@ var Plotly = (() => {
     }
   });
 
-  // src/plots/cartesian/constants.js
-  var require_constants2 = __commonJS({
-    "src/plots/cartesian/constants.js"(exports, module) {
+  // src/plots/cartesian/constants.ts
+  var constants_exports2 = {};
+  __export(constants_exports2, {
+    AX_ID_PATTERN: () => AX_ID_PATTERN,
+    AX_NAME_PATTERN: () => AX_NAME_PATTERN,
+    DFLTRANGEX: () => DFLTRANGEX,
+    DFLTRANGEY: () => DFLTRANGEY,
+    DRAGGERSIZE: () => DRAGGERSIZE,
+    HOUR_PATTERN: () => HOUR_PATTERN,
+    MINDRAG: () => MINDRAG,
+    MINZOOM: () => MINZOOM,
+    REDRAWDELAY: () => REDRAWDELAY,
+    SUBPLOT_PATTERN: () => SUBPLOT_PATTERN,
+    WEEKDAY_PATTERN: () => WEEKDAY_PATTERN,
+    attrRegex: () => attrRegex,
+    clipOnAxisFalseQuery: () => clipOnAxisFalseQuery,
+    idRegex: () => idRegex,
+    layerValue2layerClass: () => layerValue2layerClass,
+    traceLayerClasses: () => traceLayerClasses,
+    xAxisMatch: () => xAxisMatch,
+    yAxisMatch: () => yAxisMatch,
+    zindexSeparator: () => zindexSeparator
+  });
+  var idRegex, attrRegex, xAxisMatch, yAxisMatch, AX_ID_PATTERN, AX_NAME_PATTERN, SUBPLOT_PATTERN, HOUR_PATTERN, WEEKDAY_PATTERN, MINDRAG, MINZOOM, DRAGGERSIZE, REDRAWDELAY, DFLTRANGEX, DFLTRANGEY, traceLayerClasses, clipOnAxisFalseQuery, layerValue2layerClass, zindexSeparator;
+  var init_constants2 = __esm({
+    "src/plots/cartesian/constants.ts"() {
       "use strict";
-      var counterRegex = (init_regex(), __toCommonJS(regex_exports)).counter;
-      module.exports = {
-        idRegex: {
-          x: counterRegex("x", "( domain)?"),
-          y: counterRegex("y", "( domain)?")
-        },
-        attrRegex: counterRegex("[xy]axis"),
-        // axis match regular expression
-        xAxisMatch: counterRegex("xaxis"),
-        yAxisMatch: counterRegex("yaxis"),
-        // pattern matching axis ids and names
-        // note that this is more permissive than counterRegex, as
-        // id2name, name2id, and cleanId accept "x1" etc
-        AX_ID_PATTERN: /^[xyz][0-9]*( domain)?$/,
-        AX_NAME_PATTERN: /^[xyz]axis[0-9]*$/,
-        // and for 2D subplots
-        SUBPLOT_PATTERN: /^x([0-9]*)y([0-9]*)$/,
-        HOUR_PATTERN: "hour",
-        WEEKDAY_PATTERN: "day of week",
-        // pixels to move mouse before you stop clamping to starting point
-        MINDRAG: 8,
-        // smallest dimension allowed for a zoombox
-        MINZOOM: 20,
-        // width of axis drag regions
-        DRAGGERSIZE: 20,
-        // delay before a redraw (relayout) after smooth panning and zooming
-        REDRAWDELAY: 50,
-        // last resort axis ranges for x and y axes if we have no data
-        DFLTRANGEX: [-1, 6],
-        DFLTRANGEY: [-1, 4],
-        // Layers to keep trace types in the right order
-        // N.B. each  'unique' plot method must have its own layer
-        traceLayerClasses: [
-          "imagelayer",
-          "heatmaplayer",
-          "contourcarpetlayer",
-          "contourlayer",
-          "funnellayer",
-          "waterfalllayer",
-          "barlayer",
-          "carpetlayer",
-          "violinlayer",
-          "boxlayer",
-          "ohlclayer",
-          "scattercarpetlayer",
-          "scatterlayer"
-        ],
-        clipOnAxisFalseQuery: [
-          ".scatterlayer",
-          ".barlayer",
-          ".funnellayer",
-          ".waterfalllayer"
-        ],
-        layerValue2layerClass: {
-          "above traces": "above",
-          "below traces": "below"
-        },
-        zindexSeparator: "z"
-        // used for zindex of cartesian subplots e.g. xy, xyz2, xyz3, etc.
+      init_regex();
+      idRegex = {
+        x: counter("x", "( domain)?"),
+        y: counter("y", "( domain)?")
       };
+      attrRegex = counter("[xy]axis");
+      xAxisMatch = counter("xaxis");
+      yAxisMatch = counter("yaxis");
+      AX_ID_PATTERN = /^[xyz][0-9]*( domain)?$/;
+      AX_NAME_PATTERN = /^[xyz]axis[0-9]*$/;
+      SUBPLOT_PATTERN = /^x([0-9]*)y([0-9]*)$/;
+      HOUR_PATTERN = "hour";
+      WEEKDAY_PATTERN = "day of week";
+      MINDRAG = 8;
+      MINZOOM = 20;
+      DRAGGERSIZE = 20;
+      REDRAWDELAY = 50;
+      DFLTRANGEX = [-1, 6];
+      DFLTRANGEY = [-1, 4];
+      traceLayerClasses = [
+        "imagelayer",
+        "heatmaplayer",
+        "contourcarpetlayer",
+        "contourlayer",
+        "funnellayer",
+        "waterfalllayer",
+        "barlayer",
+        "carpetlayer",
+        "violinlayer",
+        "boxlayer",
+        "ohlclayer",
+        "scattercarpetlayer",
+        "scatterlayer"
+      ];
+      clipOnAxisFalseQuery = [
+        ".scatterlayer",
+        ".barlayer",
+        ".funnellayer",
+        ".waterfalllayer"
+      ];
+      layerValue2layerClass = {
+        "above traces": "above",
+        "below traces": "below"
+      };
+      zindexSeparator = "z";
     }
   });
 
@@ -21096,18 +21208,18 @@ var Plotly = (() => {
     "src/plots/cartesian/axis_ids.js"(exports) {
       "use strict";
       var Registry = require_registry();
-      var constants2 = require_constants2();
+      var constants2 = (init_constants2(), __toCommonJS(constants_exports2));
       exports.id2name = function id2name(id) {
         if (typeof id !== "string" || !id.match(constants2.AX_ID_PATTERN)) return;
         var axNum = id.split(" ")[0].slice(1);
         if (axNum === "1") axNum = "";
         return id.charAt(0) + "axis" + axNum;
       };
-      exports.name2id = function name2id(name) {
-        if (!name.match(constants2.AX_NAME_PATTERN)) return;
-        var axNum = name.slice(5);
+      exports.name2id = function name2id(name4) {
+        if (!name4.match(constants2.AX_NAME_PATTERN)) return;
+        var axNum = name4.slice(5);
         if (axNum === "1") axNum = "";
-        return name.charAt(0) + axNum;
+        return name4.charAt(0) + axNum;
       };
       exports.cleanId = function cleanId(id, axLetter, domainId) {
         var domainTest = /( domain)$/.test(id);
@@ -21238,7 +21350,7 @@ var Plotly = (() => {
     "src/plots/get_data.js"(exports) {
       "use strict";
       var Registry = require_registry();
-      var SUBPLOT_PATTERN = require_constants2().SUBPLOT_PATTERN;
+      var SUBPLOT_PATTERN2 = (init_constants2(), __toCommonJS(constants_exports2)).SUBPLOT_PATTERN;
       exports.getSubplotCalcData = function(calcData, type, subplotId) {
         var basePlotModule = Registry.subplotsRegistry[type];
         if (!basePlotModule) return [];
@@ -21421,22 +21533,22 @@ var Plotly = (() => {
             }
           }
           binding = bindings[0];
-          var value = binding.value;
-          if (Array.isArray(value)) {
-            if (value.length === 1) {
-              value = value[0];
+          var value2 = binding.value;
+          if (Array.isArray(value2)) {
+            if (value2.length === 1) {
+              value2 = value2[0];
             } else {
               return false;
             }
           }
           if (bindingsByValue) {
-            bindingsByValue[value] = i;
+            bindingsByValue[value2] = i;
           }
         }
         return refBinding;
       };
       function bindingValueHasChanged(gd, binding, cache) {
-        var container, value, obj;
+        var container, value2, obj;
         var changed = false;
         if (binding.type === "data") {
           container = gd._fullData[binding.traces !== null ? binding.traces[0] : 0];
@@ -21445,17 +21557,17 @@ var Plotly = (() => {
         } else {
           return false;
         }
-        value = Lib.nestedProperty(container, binding.prop).get();
+        value2 = Lib.nestedProperty(container, binding.prop).get();
         obj = cache[binding.type] = cache[binding.type] || {};
         if (obj.hasOwnProperty(binding.prop)) {
-          if (obj[binding.prop] !== value) {
+          if (obj[binding.prop] !== value2) {
             changed = true;
           }
         }
-        obj[binding.prop] = value;
+        obj[binding.prop] = value2;
         return {
           changed,
-          value
+          value: value2
         };
       }
       exports.executeAPICommand = function(gd, method, args) {
@@ -21605,7 +21717,7 @@ var Plotly = (() => {
       var Template = require_plot_template();
       var Lib = require_lib();
       var Color2 = require_color();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var axisIDs = require_axis_ids();
       var clearOutline = require_handle_outline().clearOutline;
       var scatterAttrs = require_layout_attributes3();
@@ -22020,9 +22132,9 @@ var Plotly = (() => {
         }
         var modules = this._modules || [];
         for (i = 0; i < modules.length; i++) {
-          var name = modules[i].name;
-          if (name === category) return true;
-          var _module = Registry.modules[name];
+          var name4 = modules[i].name;
+          if (name4 === category) return true;
+          var _module = Registry.modules[name4];
           if (_module && _module.categories[category]) return true;
         }
         return false;
@@ -22117,7 +22229,7 @@ var Plotly = (() => {
           ax._counterAxes.sort(axisIDs.idSort);
           ax._subplotsWith.sort(Lib.subplotSort);
           ax._mainSubplot = findMainSubplot(ax, newFullLayout);
-          if (ax._counterAxes.length && (ax.spikemode && ax.spikemode.indexOf("across") !== -1 || ax.automargin && ax.mirror && ax.anchor !== "free" || Registry.getComponentMethod("rangeslider", "isVisible")(ax))) {
+          if (ax._counterAxes.length && (ax.automargin && ax.mirror && ax.anchor !== "free" || Registry.getComponentMethod("rangeslider", "isVisible")(ax))) {
             var min = 1;
             var max = 0;
             for (j = 0; j < ax._counterAxes.length; j++) {
@@ -22480,10 +22592,10 @@ var Plotly = (() => {
             newHeight = Math.round(factor * newHeight);
           }
         }
-        var minWidth = plots.layoutAttributes.width.min;
-        var minHeight = plots.layoutAttributes.height.min;
-        if (newWidth < minWidth) newWidth = minWidth;
-        if (newHeight < minHeight) newHeight = minHeight;
+        var minWidth3 = plots.layoutAttributes.width.min;
+        var minHeight3 = plots.layoutAttributes.height.min;
+        if (newWidth < minWidth3) newWidth = minWidth3;
+        if (newHeight < minHeight3) newHeight = minHeight3;
         var widthHasChanged = !layout.width && Math.abs(fullLayout.width - newWidth) > 1;
         var heightHasChanged = !layout.height && Math.abs(fullLayout.height - newHeight) > 1;
         if (heightHasChanged || widthHasChanged) {
@@ -22554,6 +22666,7 @@ var Plotly = (() => {
         }
         Lib.clearThrottle();
         Lib.clearResponsive(gd);
+        delete gd._fontLoadToken;
         delete gd.data;
         delete gd.layout;
         delete gd._fullData;
@@ -23433,7 +23546,7 @@ var Plotly = (() => {
       function sortAxisCategoriesByValue(axList, gd) {
         var affectedTraces = [];
         var i, j, k, l, o;
-        function zMapCategory(type2, ax2, value2) {
+        function zMapCategory(type2, ax2, value3) {
           var axLetter2 = ax2._id.charAt(0);
           if (type2 === "histogram2dcontour") {
             var counterAxLetter = ax2._counterAxes[0];
@@ -23442,8 +23555,8 @@ var Plotly = (() => {
             var yCategorical = axLetter2 === "y" || counterAxLetter === "y" && counterAx.type === "category";
             return function(o2, l2) {
               if (o2 === 0 || l2 === 0) return -1;
-              if (xCategorical && o2 === value2[l2].length - 1) return -1;
-              if (yCategorical && l2 === value2.length - 1) return -1;
+              if (xCategorical && o2 === value3[l2].length - 1) return -1;
+              if (yCategorical && l2 === value3.length - 1) return -1;
               return (axLetter2 === "y" ? l2 : o2) - 1;
             };
           } else {
@@ -23512,7 +23625,7 @@ var Plotly = (() => {
               var cd = gd.calcdata[traceIndex];
               for (k = 0; k < cd.length; k++) {
                 var cdi = cd[k];
-                var catIndex, value;
+                var catIndex, value2;
                 if (isSplom) {
                   var currentDimensionIndex = fullTrace._axesDim[ax._id];
                   if (!isX) {
@@ -23532,38 +23645,38 @@ var Plotly = (() => {
                   for (l = 0; l < cdi.t.x.length; l++) {
                     if (isX) {
                       catIndex = cdi.t.x[l];
-                      value = cdi.t.y[l];
+                      value2 = cdi.t.y[l];
                     } else {
                       catIndex = cdi.t.y[l];
-                      value = cdi.t.x[l];
+                      value2 = cdi.t.x[l];
                     }
-                    categoriesValue[catIndex][1].push(value);
+                    categoriesValue[catIndex][1].push(value2);
                   }
                   if (cdi.t && cdi.t._scene) {
                     delete cdi.t._scene.dirty;
                   }
                 } else if (cdi.hasOwnProperty("z")) {
-                  value = cdi.z;
-                  var mapping = zMapCategory(fullTrace.type, ax, value);
-                  for (l = 0; l < value.length; l++) {
-                    for (o = 0; o < value[l].length; o++) {
+                  value2 = cdi.z;
+                  var mapping = zMapCategory(fullTrace.type, ax, value2);
+                  for (l = 0; l < value2.length; l++) {
+                    for (o = 0; o < value2[l].length; o++) {
                       catIndex = mapping(o, l);
-                      if (catIndex + 1) categoriesValue[catIndex][1].push(value[l][o]);
+                      if (catIndex + 1) categoriesValue[catIndex][1].push(value2[l][o]);
                     }
                   }
                 } else {
                   catIndex = cdi.p;
                   if (catIndex === void 0) catIndex = cdi[axLetter];
                   if (isNaN(catIndex) || catIndex < 0) continue;
-                  value = cdi.s;
-                  if (value === void 0) value = cdi.v;
-                  if (value === void 0) value = isX ? cdi.y : cdi.x;
-                  if (!Array.isArray(value)) {
-                    if (value === void 0) value = [];
-                    else value = [value];
+                  value2 = cdi.s;
+                  if (value2 === void 0) value2 = cdi.v;
+                  if (value2 === void 0) value2 = isX ? cdi.y : cdi.x;
+                  if (!Array.isArray(value2)) {
+                    if (value2 === void 0) value2 = [];
+                    else value2 = [value2];
                   }
-                  for (l = 0; l < value.length; l++) {
-                    categoriesValue[catIndex][1].push(value[l]);
+                  for (l = 0; l < value2.length; l++) {
+                    categoriesValue[catIndex][1].push(value2[l]);
                   }
                 }
               }
@@ -23700,72 +23813,75 @@ var Plotly = (() => {
     }
   });
 
-  // src/constants/xmlns_namespaces.js
-  var require_xmlns_namespaces = __commonJS({
-    "src/constants/xmlns_namespaces.js"(exports) {
+  // src/constants/xmlns_namespaces.ts
+  var xmlns_namespaces_exports = {};
+  __export(xmlns_namespaces_exports, {
+    svg: () => svg,
+    svgAttrs: () => svgAttrs,
+    xlink: () => xlink,
+    xmlns: () => xmlns
+  });
+  var xmlns, svg, xlink, svgAttrs;
+  var init_xmlns_namespaces = __esm({
+    "src/constants/xmlns_namespaces.ts"() {
       "use strict";
-      exports.xmlns = "http://www.w3.org/2000/xmlns/";
-      exports.svg = "http://www.w3.org/2000/svg";
-      exports.xlink = "http://www.w3.org/1999/xlink";
-      exports.svgAttrs = {
-        xmlns: exports.svg,
-        "xmlns:xlink": exports.xlink
+      xmlns = "http://www.w3.org/2000/xmlns/";
+      svg = "http://www.w3.org/2000/svg";
+      xlink = "http://www.w3.org/1999/xlink";
+      svgAttrs = {
+        xmlns: svg,
+        "xmlns:xlink": xlink
       };
     }
   });
 
-  // src/constants/alignment.js
-  var require_alignment = __commonJS({
-    "src/constants/alignment.js"(exports, module) {
+  // src/constants/alignment.ts
+  var alignment_exports = {};
+  __export(alignment_exports, {
+    CAP_SHIFT: () => CAP_SHIFT,
+    FROM_BL: () => FROM_BL,
+    FROM_BR: () => FROM_BR,
+    FROM_TL: () => FROM_TL,
+    LINE_SPACING: () => LINE_SPACING,
+    MID_SHIFT: () => MID_SHIFT,
+    OPPOSITE_SIDE: () => OPPOSITE_SIDE
+  });
+  var FROM_BL, FROM_TL, FROM_BR, LINE_SPACING, CAP_SHIFT, MID_SHIFT, OPPOSITE_SIDE;
+  var init_alignment = __esm({
+    "src/constants/alignment.ts"() {
       "use strict";
-      module.exports = {
-        // from bottom left: this is the origin of our paper-reference
-        // positioning system
-        FROM_BL: {
-          left: 0,
-          center: 0.5,
-          right: 1,
-          bottom: 0,
-          middle: 0.5,
-          top: 1
-        },
-        // from top left: this is the screen pixel positioning origin
-        FROM_TL: {
-          left: 0,
-          center: 0.5,
-          right: 1,
-          bottom: 1,
-          middle: 0.5,
-          top: 0
-        },
-        // from bottom right: sometimes you just need the opposite of ^^
-        FROM_BR: {
-          left: 1,
-          center: 0.5,
-          right: 0,
-          bottom: 0,
-          middle: 0.5,
-          top: 1
-        },
-        // multiple of fontSize to get the vertical offset between lines
-        LINE_SPACING: 1.3,
-        // multiple of fontSize to shift from the baseline
-        // to the cap (captical letter) line
-        // (to use when we don't calculate this shift from Drawing.bBox)
-        // This is an approximation since in reality cap height can differ
-        // from font to font. However, according to Wikipedia
-        //   an "average" font might have a cap height of 70% of the em
-        // https://en.wikipedia.org/wiki/Em_(typography)#History
-        CAP_SHIFT: 0.7,
-        // half the cap height (distance between baseline and cap line)
-        // of an "average" font (for more info see above).
-        MID_SHIFT: 0.35,
-        OPPOSITE_SIDE: {
-          left: "right",
-          right: "left",
-          top: "bottom",
-          bottom: "top"
-        }
+      FROM_BL = {
+        left: 0,
+        center: 0.5,
+        right: 1,
+        bottom: 0,
+        middle: 0.5,
+        top: 1
+      };
+      FROM_TL = {
+        left: 0,
+        center: 0.5,
+        right: 1,
+        bottom: 1,
+        middle: 0.5,
+        top: 0
+      };
+      FROM_BR = {
+        left: 1,
+        center: 0.5,
+        right: 0,
+        bottom: 0,
+        middle: 0.5,
+        top: 1
+      };
+      LINE_SPACING = 1.3;
+      CAP_SHIFT = 0.7;
+      MID_SHIFT = 0.35;
+      OPPOSITE_SIDE = {
+        left: "right",
+        right: "left",
+        top: "bottom",
+        bottom: "top"
       };
     }
   });
@@ -23777,11 +23893,60 @@ var Plotly = (() => {
       var d3 = require_d3();
       var Lib = require_lib();
       var strTranslate = Lib.strTranslate;
-      var xmlnsNamespaces = require_xmlns_namespaces();
-      var LINE_SPACING = require_alignment().LINE_SPACING;
+      var xmlnsNamespaces = (init_xmlns_namespaces(), __toCommonJS(xmlns_namespaces_exports));
+      var LINE_SPACING2 = (init_alignment(), __toCommonJS(alignment_exports)).LINE_SPACING;
       var FIND_TEX = /([^$]*)([$]+[^$]*[$]+)([^$]*)/;
       var matchTex = (str) => str ? str.match(FIND_TEX) : null;
       exports.matchTex = matchTex;
+      var isPureTex = (str) => {
+        var tex = matchTex(str);
+        return !!tex && !tex[1] && !tex[3];
+      };
+      exports.isPureTex = isPureTex;
+      function positionMathGroup(_context, svgClass, mathjaxGroup, newSvg, textAnchor, fontSize, width0, height0) {
+        var g = newSvg.select("g");
+        var bb = g.node().getBoundingClientRect();
+        var w = bb.width;
+        var h = bb.height;
+        var w0 = width0 === void 0 ? w : width0;
+        var h0 = height0 === void 0 ? h : height0;
+        if (w > w0 || h > h0) {
+          newSvg.style("overflow", "hidden");
+          bb = newSvg.node().getBoundingClientRect();
+          w = bb.width;
+          h = bb.height;
+        }
+        var x = +_context.attr("x");
+        var y = +_context.attr("y");
+        var textHeight = fontSize || _context.node().getBoundingClientRect().height;
+        var dy = -textHeight / 4;
+        if (svgClass[0] === "y") {
+          mathjaxGroup.attr({
+            transform: "rotate(" + [-90, x, y] + ")" + strTranslate(-w / 2, dy - h / 2)
+          });
+        } else if (svgClass[0] === "l") {
+          y = dy - h / 2;
+        } else if (svgClass[0] === "a" && svgClass.indexOf("atitle") !== 0) {
+          x = 0;
+          y = dy;
+        } else {
+          x = x - w * (textAnchor === "middle" ? 0.5 : textAnchor === "end" ? 1 : 0);
+          y = y + dy - h / 2;
+        }
+        newSvg.attr({
+          x,
+          y
+        });
+      }
+      function sanitizeMathJaxLinks(newSvg) {
+        newSvg.selectAll("a").each(function() {
+          var a = d3.select(this);
+          ["href", "xlink:href"].forEach(function(attrName) {
+            var href = a.attr(attrName);
+            if (href) a.attr(attrName, sanitizeHref(href) || null);
+          });
+        });
+      }
       exports.convertToTspans = function(_context, gd, _callback) {
         var str = _context.text();
         var tex = !_context.attr("data-notex") && gd && gd._context.typesetMath && matchTex(str);
@@ -23835,6 +24000,7 @@ var Plotly = (() => {
                 "data-math": "Y"
               });
               mathjaxGroup.node().appendChild(newSvg.node());
+              sanitizeMathJaxLinks(newSvg);
               if (_glyphDefs && _glyphDefs.node()) {
                 newSvg.node().insertBefore(
                   _glyphDefs.node().cloneNode(true),
@@ -23855,42 +24021,31 @@ var Plotly = (() => {
               var fill = _context.node().style.fill || "black";
               var g = newSvg.select("g");
               g.attr({ fill, stroke: fill });
-              var bb = g.node().getBoundingClientRect();
-              var w = bb.width;
-              var h = bb.height;
-              if (w > w0 || h > h0) {
-                newSvg.style("overflow", "hidden");
-                bb = newSvg.node().getBoundingClientRect();
-                w = bb.width;
-                h = bb.height;
-              }
-              var x = +_context.attr("x");
-              var y = +_context.attr("y");
-              var textHeight = fontSize || _context.node().getBoundingClientRect().height;
-              var dy = -textHeight / 4;
-              if (svgClass[0] === "y") {
-                mathjaxGroup.attr({
-                  transform: "rotate(" + [-90, x, y] + ")" + strTranslate(-w / 2, dy - h / 2)
-                });
-              } else if (svgClass[0] === "l") {
-                y = dy - h / 2;
-              } else if (svgClass[0] === "a" && svgClass.indexOf("atitle") !== 0) {
-                x = 0;
-                y = dy;
-              } else {
-                x = x - w * (textAnchor === "middle" ? 0.5 : textAnchor === "end" ? 1 : 0);
-                y = y + dy - h / 2;
-              }
-              newSvg.attr({
-                x,
-                y
-              });
+              positionMathGroup(_context, svgClass, mathjaxGroup, newSvg, textAnchor, fontSize, w0, h0);
               if (_callback) _callback.call(_context, mathjaxGroup);
               resolve(mathjaxGroup);
             });
           }));
         } else showText();
         return _context;
+      };
+      exports.repositionMathGroup = function(_context) {
+        if (_context.empty()) return;
+        var svgClass = (_context.attr("class") ? _context.attr("class").split(" ")[0] : "text") + "-math";
+        var parent = d3.select(_context.node().parentNode);
+        var mathjaxGroup = parent.select("g." + svgClass + "-group");
+        var newSvg = mathjaxGroup.select("svg." + svgClass);
+        if (mathjaxGroup.empty() || newSvg.empty()) return;
+        var textAnchor = _context.attr("text-anchor");
+        var fontSize = parseInt(_context.node().style.fontSize, 10);
+        positionMathGroup(_context, svgClass, mathjaxGroup, newSvg, textAnchor, fontSize);
+      };
+      exports.getMathOrTextNode = function(textSel) {
+        var node = textSel.node();
+        if (!node) return null;
+        var svgClass = (textSel.attr("class") ? textSel.attr("class").split(" ")[0] : "text") + "-math";
+        var mathGroup = d3.select(node.parentNode).select("g." + svgClass + "-group");
+        return mathGroup.empty() ? node : mathGroup.node();
       };
       var LT_MATCH = /(<|&lt;|&#60;)/g;
       var GT_MATCH = /(>|&gt;|&#62;)/g;
@@ -24090,7 +24245,7 @@ var Plotly = (() => {
           var lineNode = document.createElementNS(xmlnsNamespaces.svg, "tspan");
           d3.select(lineNode).attr({
             class: "line",
-            dy: currentLine * LINE_SPACING + "em"
+            dy: currentLine * LINE_SPACING2 + "em"
           });
           containerNode.appendChild(lineNode);
           currentNode = lineNode;
@@ -24578,9 +24733,9 @@ var Plotly = (() => {
   var require_axis_format_attributes = __commonJS({
     "src/plots/cartesian/axis_format_attributes.js"(exports, module) {
       "use strict";
-      var docs = require_docs();
-      var FORMAT_LINK = docs.FORMAT_LINK;
-      var DATE_FORMAT_LINK = docs.DATE_FORMAT_LINK;
+      var docs = (init_docs(), __toCommonJS(docs_exports));
+      var FORMAT_LINK2 = docs.FORMAT_LINK;
+      var DATE_FORMAT_LINK2 = docs.DATE_FORMAT_LINK;
       function axisHoverFormat(x, noDates) {
         return {
           valType: "string",
@@ -24595,12 +24750,12 @@ var Plotly = (() => {
         return [
           "Sets the " + label + " formatting rule" + (x ? " for `" + x + "`" : ""),
           "using d3 formatting mini-languages",
-          "which are very similar to those in Python. For numbers, see: " + FORMAT_LINK + "."
+          "which are very similar to those in Python. For numbers, see: " + FORMAT_LINK2 + "."
         ].join(" ");
       }
       function descriptionWithDates(label, x) {
         return descriptionOnlyNumbers(label, x) + [
-          " And for dates see: " + DATE_FORMAT_LINK + ".",
+          " And for dates see: " + DATE_FORMAT_LINK2 + ".",
           "We add two items to d3's date formatter:",
           "*%h* for half of the year as a decimal number as well as",
           "*%{n}f* for fractional seconds",
@@ -24627,8 +24782,8 @@ var Plotly = (() => {
       var templatedArray = require_plot_template().templatedArray;
       var templateFormatStringDescription = require_template_attributes().templateFormatStringDescription;
       var descriptionWithDates = require_axis_format_attributes().descriptionWithDates;
-      var ONEDAY = require_numerical().ONEDAY;
-      var constants2 = require_constants2();
+      var ONEDAY2 = (init_numerical(), __toCommonJS(numerical_exports)).ONEDAY;
+      var constants2 = (init_constants2(), __toCommonJS(constants_exports2));
       var HOUR = constants2.HOUR_PATTERN;
       var DAY_OF_WEEK = constants2.WEEKDAY_PATTERN;
       var minorTickmode = {
@@ -24899,7 +25054,7 @@ var Plotly = (() => {
             valType: "number",
             editType: "calc",
             min: 0,
-            dflt: ONEDAY
+            dflt: ONEDAY2
           },
           /*
           gap: {
@@ -25266,6 +25421,33 @@ var Plotly = (() => {
           dflt: [0, 1],
           editType: "plot"
         },
+        domainpad: {
+          left: {
+            valType: "number",
+            min: 0,
+            dflt: 0,
+            editType: "plot"
+          },
+          right: {
+            valType: "number",
+            min: 0,
+            dflt: 0,
+            editType: "plot"
+          },
+          top: {
+            valType: "number",
+            min: 0,
+            dflt: 0,
+            editType: "plot"
+          },
+          bottom: {
+            valType: "number",
+            min: 0,
+            dflt: 0,
+            editType: "plot"
+          },
+          editType: "plot"
+        },
         position: {
           valType: "number",
           min: 0,
@@ -25407,10 +25589,13 @@ var Plotly = (() => {
             dflt: "rgba(0,0,0,0)"
           },
           // tick and title properties named and function exactly as in axes
+          // (except dtick: the colorbar axis is mocked as type *linear*, so the
+          // special *log*/*date* string forms documented on `dtick` - *L<f>*,
+          // *D1*, *D2*, *M<n>* - are silently discarded, see #7376)
           tickmode: axesAttrs.minor.tickmode,
           nticks: axesAttrs.nticks,
           tick0: axesAttrs.tick0,
-          dtick: axesAttrs.dtick,
+          dtick: extendFlat({}, axesAttrs.dtick, {}),
           tickvals: axesAttrs.tickvals,
           ticktext: axesAttrs.ticktext,
           ticks: extendFlat({}, axesAttrs.ticks, { dflt: "" }),
@@ -25648,14 +25833,14 @@ var Plotly = (() => {
       "use strict";
       var isNumeric2 = require_fast_isnumeric();
       var Lib = require_lib();
-      var constants2 = require_numerical();
-      var ONEDAY = constants2.ONEDAY;
-      var ONEWEEK = constants2.ONEWEEK;
+      var constants2 = (init_numerical(), __toCommonJS(numerical_exports));
+      var ONEDAY2 = constants2.ONEDAY;
+      var ONEWEEK2 = constants2.ONEWEEK;
       exports.dtick = function(dtick, axType) {
         var isLog = axType === "log";
         var isDate = axType === "date";
         var isCat = axType === "category";
-        var dtickDflt = isDate ? ONEDAY : 1;
+        var dtickDflt = isDate ? ONEDAY2 : 1;
         if (!dtick) return dtickDflt;
         if (isNumeric2(dtick)) {
           dtick = Number(dtick);
@@ -25686,7 +25871,7 @@ var Plotly = (() => {
         if (axType === "date") {
           return Lib.cleanDate(
             tick0,
-            Lib.dateTick0(calendar, dtick % ONEWEEK === 0 ? 1 : 0)
+            Lib.dateTick0(calendar, dtick % ONEWEEK2 === 0 ? 1 : 0)
           );
         }
         if (dtick === "D1" || dtick === "D2") {
@@ -25758,9 +25943,9 @@ var Plotly = (() => {
         var lAttr = isMinor ? layoutAttributes.minor : layoutAttributes;
         var prefix = isMinor ? "minor." : "";
         var tickLen = Lib.coerce2(cIn, cOut, lAttr, "ticklen", isMinor ? (containerOut.ticklen || 5) * 0.6 : void 0);
-        var tickWidth = Lib.coerce2(cIn, cOut, lAttr, "tickwidth", isMinor ? containerOut.tickwidth || 1 : void 0);
-        var tickColor = Lib.coerce2(cIn, cOut, lAttr, "tickcolor", (isMinor ? containerOut.tickcolor : void 0) || cOut.color);
-        var showTicks = coerce(prefix + "ticks", !isMinor && options.outerTicks || tickLen || tickWidth || tickColor ? "outside" : "");
+        var tickWidth2 = Lib.coerce2(cIn, cOut, lAttr, "tickwidth", isMinor ? containerOut.tickwidth || 1 : void 0);
+        var tickColor2 = Lib.coerce2(cIn, cOut, lAttr, "tickcolor", (isMinor ? containerOut.tickcolor : void 0) || cOut.color);
+        var showTicks = coerce(prefix + "ticks", !isMinor && options.outerTicks || tickLen || tickWidth2 || tickColor2 ? "outside" : "");
         if (!showTicks) {
           delete cOut.ticklen;
           delete cOut.tickwidth;
@@ -25796,12 +25981,12 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Template = require_plot_template();
       module.exports = function handleArrayContainerDefaults(parentObjIn, parentObjOut, opts) {
-        var name = opts.name;
+        var name4 = opts.name;
         var inclusionAttr = opts.inclusionAttr || "visible";
-        var previousContOut = parentObjOut[name];
-        var contIn = Lib.isArrayOrTypedArray(parentObjIn[name]) ? parentObjIn[name] : [];
-        var contOut = parentObjOut[name] = [];
-        var templater = Template.arrayTemplater(parentObjOut, name, inclusionAttr);
+        var previousContOut = parentObjOut[name4];
+        var contIn = Lib.isArrayOrTypedArray(parentObjIn[name4]) ? parentObjIn[name4] : [];
+        var contOut = parentObjOut[name4] = [];
+        var templater = Template.arrayTemplater(parentObjOut, name4, inclusionAttr);
         var i, itemOut;
         for (i = 0; i < contIn.length; i++) {
           var itemIn = contIn[i];
@@ -25939,12 +26124,12 @@ var Plotly = (() => {
       var handleTickMarkDefaults = require_tick_mark_defaults();
       var handleTickLabelDefaults = require_tick_label_defaults();
       var handlePrefixSuffixDefaults = require_prefix_suffix_defaults();
-      var attributes2 = require_attributes7();
+      var attributes3 = require_attributes7();
       module.exports = function colorbarDefaults(containerIn, containerOut, layout) {
         var colorbarOut = Template.newContainer(containerOut, "colorbar");
         var colorbarIn = containerIn.colorbar || {};
         function coerce(attr, dflt) {
-          return Lib.coerce(colorbarIn, colorbarOut, attributes2, attr, dflt);
+          return Lib.coerce(colorbarIn, colorbarOut, attributes3, attr, dflt);
         }
         var margin = layout.margin || { t: 0, b: 0, l: 0, r: 0 };
         var w = layout.width - margin.l - margin.r;
@@ -26569,7 +26754,7 @@ var Plotly = (() => {
         z: 0
       };
       var segment = /([astvzqmhlc])([^astvzqmhlc]*)/gi;
-      var number = /-?[0-9]*\.?[0-9]+(?:e[-+]?\d+)?/gi;
+      var number2 = /-?[0-9]*\.?[0-9]+(?:e[-+]?\d+)?/gi;
       function parse(path) {
         const data = [];
         path.replace(segment, (_, cmd, args) => {
@@ -26593,7 +26778,7 @@ var Plotly = (() => {
         return data;
       }
       function parseValues(args) {
-        const numbers = args.match(number);
+        const numbers = args.match(number2);
         return numbers ? numbers.map(Number) : [];
       }
       module.exports = parse;
@@ -26605,7 +26790,7 @@ var Plotly = (() => {
     "src/components/drawing/symbol_defs.js"(exports, module) {
       "use strict";
       var parseSvgPath = require_dist();
-      var round = (
+      var round2 = (
         // require('@plotly/d3').round;
         function(x, n) {
           return n ? Math.round(x * (n = Math.pow(10, n))) / n : Math.round(x);
@@ -26622,7 +26807,7 @@ var Plotly = (() => {
           n: 0,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             var circle = "M" + rs + ",0A" + rs + "," + rs + " 0 1,1 0,-" + rs + "A" + rs + "," + rs + " 0 0,1 " + rs + ",0Z";
             return standoff ? align(angle, standoff, circle) : circle;
           }
@@ -26631,7 +26816,7 @@ var Plotly = (() => {
           n: 1,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M" + rs + "," + rs + "H-" + rs + "V-" + rs + "H" + rs + "Z");
           }
         },
@@ -26639,7 +26824,7 @@ var Plotly = (() => {
           n: 2,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rd = round(r * 1.3, 2);
+            var rd = round2(r * 1.3, 2);
             return align(angle, standoff, "M" + rd + ",0L0," + rd + "L-" + rd + ",0L0,-" + rd + "Z");
           }
         },
@@ -26647,8 +26832,8 @@ var Plotly = (() => {
           n: 3,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rc = round(r * 0.4, 2);
-            var rc2 = round(r * 1.2, 2);
+            var rc = round2(r * 0.4, 2);
+            var rc2 = round2(r * 1.2, 2);
             return align(angle, standoff, "M" + rc2 + "," + rc + "H" + rc + "V" + rc2 + "H-" + rc + "V" + rc + "H-" + rc2 + "V-" + rc + "H-" + rc + "V-" + rc2 + "H" + rc + "V-" + rc + "H" + rc2 + "Z");
           }
         },
@@ -26656,21 +26841,21 @@ var Plotly = (() => {
           n: 4,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r * 0.8 / sqrt2, 2);
-            var ne = "l" + rx + "," + rx;
-            var se = "l" + rx + ",-" + rx;
-            var sw = "l-" + rx + ",-" + rx;
-            var nw = "l-" + rx + "," + rx;
-            return align(angle, standoff, "M0," + rx + ne + se + sw + se + sw + nw + sw + nw + ne + nw + ne + "Z");
+            var rx3 = round2(r * 0.8 / sqrt2, 2);
+            var ne = "l" + rx3 + "," + rx3;
+            var se = "l" + rx3 + ",-" + rx3;
+            var sw = "l-" + rx3 + ",-" + rx3;
+            var nw = "l-" + rx3 + "," + rx3;
+            return align(angle, standoff, "M0," + rx3 + ne + se + sw + se + sw + nw + sw + nw + ne + nw + ne + "Z");
           }
         },
         "triangle-up": {
           n: 5,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rt = round(r * 2 / sqrt3, 2);
-            var r2 = round(r / 2, 2);
-            var rs = round(r, 2);
+            var rt = round2(r * 2 / sqrt3, 2);
+            var r2 = round2(r / 2, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M-" + rt + "," + r2 + "H" + rt + "L0,-" + rs + "Z");
           }
         },
@@ -26678,9 +26863,9 @@ var Plotly = (() => {
           n: 6,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rt = round(r * 2 / sqrt3, 2);
-            var r2 = round(r / 2, 2);
-            var rs = round(r, 2);
+            var rt = round2(r * 2 / sqrt3, 2);
+            var r2 = round2(r / 2, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M-" + rt + ",-" + r2 + "H" + rt + "L0," + rs + "Z");
           }
         },
@@ -26688,9 +26873,9 @@ var Plotly = (() => {
           n: 7,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rt = round(r * 2 / sqrt3, 2);
-            var r2 = round(r / 2, 2);
-            var rs = round(r, 2);
+            var rt = round2(r * 2 / sqrt3, 2);
+            var r2 = round2(r / 2, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M" + r2 + ",-" + rt + "V" + rt + "L-" + rs + ",0Z");
           }
         },
@@ -26698,9 +26883,9 @@ var Plotly = (() => {
           n: 8,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rt = round(r * 2 / sqrt3, 2);
-            var r2 = round(r / 2, 2);
-            var rs = round(r, 2);
+            var rt = round2(r * 2 / sqrt3, 2);
+            var r2 = round2(r / 2, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M-" + r2 + ",-" + rt + "V" + rt + "L" + rs + ",0Z");
           }
         },
@@ -26708,8 +26893,8 @@ var Plotly = (() => {
           n: 9,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var r1 = round(r * 0.6, 2);
-            var r2 = round(r * 1.2, 2);
+            var r1 = round2(r * 0.6, 2);
+            var r2 = round2(r * 1.2, 2);
             return align(angle, standoff, "M-" + r2 + ",-" + r1 + "H" + r1 + "V" + r2 + "Z");
           }
         },
@@ -26717,8 +26902,8 @@ var Plotly = (() => {
           n: 10,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var r1 = round(r * 0.6, 2);
-            var r2 = round(r * 1.2, 2);
+            var r1 = round2(r * 0.6, 2);
+            var r2 = round2(r * 1.2, 2);
             return align(angle, standoff, "M" + r1 + ",-" + r2 + "V" + r1 + "H-" + r2 + "Z");
           }
         },
@@ -26726,8 +26911,8 @@ var Plotly = (() => {
           n: 11,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var r1 = round(r * 0.6, 2);
-            var r2 = round(r * 1.2, 2);
+            var r1 = round2(r * 0.6, 2);
+            var r2 = round2(r * 1.2, 2);
             return align(angle, standoff, "M" + r2 + "," + r1 + "H-" + r1 + "V-" + r2 + "Z");
           }
         },
@@ -26735,8 +26920,8 @@ var Plotly = (() => {
           n: 12,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var r1 = round(r * 0.6, 2);
-            var r2 = round(r * 1.2, 2);
+            var r1 = round2(r * 0.6, 2);
+            var r2 = round2(r * 1.2, 2);
             return align(angle, standoff, "M-" + r1 + "," + r2 + "V-" + r1 + "H" + r2 + "Z");
           }
         },
@@ -26744,11 +26929,11 @@ var Plotly = (() => {
           n: 13,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x1 = round(r * 0.951, 2);
-            var x2 = round(r * 0.588, 2);
-            var y0 = round(-r, 2);
-            var y1 = round(r * -0.309, 2);
-            var y2 = round(r * 0.809, 2);
+            var x1 = round2(r * 0.951, 2);
+            var x2 = round2(r * 0.588, 2);
+            var y0 = round2(-r, 2);
+            var y1 = round2(r * -0.309, 2);
+            var y2 = round2(r * 0.809, 2);
             return align(angle, standoff, "M" + x1 + "," + y1 + "L" + x2 + "," + y2 + "H-" + x2 + "L-" + x1 + "," + y1 + "L0," + y0 + "Z");
           }
         },
@@ -26756,9 +26941,9 @@ var Plotly = (() => {
           n: 14,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var y0 = round(r, 2);
-            var y1 = round(r / 2, 2);
-            var x = round(r * sqrt3 / 2, 2);
+            var y0 = round2(r, 2);
+            var y1 = round2(r / 2, 2);
+            var x = round2(r * sqrt3 / 2, 2);
             return align(angle, standoff, "M" + x + ",-" + y1 + "V" + y1 + "L0," + y0 + "L-" + x + "," + y1 + "V-" + y1 + "L0,-" + y0 + "Z");
           }
         },
@@ -26766,9 +26951,9 @@ var Plotly = (() => {
           n: 15,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x0 = round(r, 2);
-            var x1 = round(r / 2, 2);
-            var y = round(r * sqrt3 / 2, 2);
+            var x0 = round2(r, 2);
+            var x1 = round2(r / 2, 2);
+            var y = round2(r * sqrt3 / 2, 2);
             return align(angle, standoff, "M-" + x1 + "," + y + "H" + x1 + "L" + x0 + ",0L" + x1 + ",-" + y + "H-" + x1 + "L-" + x0 + ",0Z");
           }
         },
@@ -26776,8 +26961,8 @@ var Plotly = (() => {
           n: 16,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var a = round(r * 0.924, 2);
-            var b = round(r * 0.383, 2);
+            var a = round2(r * 0.924, 2);
+            var b = round2(r * 0.383, 2);
             return align(angle, standoff, "M-" + b + ",-" + a + "H" + b + "L" + a + ",-" + b + "V" + b + "L" + b + "," + a + "H-" + b + "L-" + a + "," + b + "V-" + b + "Z");
           }
         },
@@ -26786,15 +26971,15 @@ var Plotly = (() => {
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
             var rs = r * 1.4;
-            var x1 = round(rs * 0.225, 2);
-            var x2 = round(rs * 0.951, 2);
-            var x3 = round(rs * 0.363, 2);
-            var x4 = round(rs * 0.588, 2);
-            var y0 = round(-rs, 2);
-            var y1 = round(rs * -0.309, 2);
-            var y3 = round(rs * 0.118, 2);
-            var y4 = round(rs * 0.809, 2);
-            var y5 = round(rs * 0.382, 2);
+            var x1 = round2(rs * 0.225, 2);
+            var x2 = round2(rs * 0.951, 2);
+            var x3 = round2(rs * 0.363, 2);
+            var x4 = round2(rs * 0.588, 2);
+            var y0 = round2(-rs, 2);
+            var y1 = round2(rs * -0.309, 2);
+            var y3 = round2(rs * 0.118, 2);
+            var y4 = round2(rs * 0.809, 2);
+            var y5 = round2(rs * 0.382, 2);
             return align(angle, standoff, "M" + x1 + "," + y1 + "H" + x2 + "L" + x3 + "," + y3 + "L" + x4 + "," + y4 + "L0," + y5 + "L-" + x4 + "," + y4 + "L-" + x3 + "," + y3 + "L-" + x2 + "," + y1 + "H-" + x1 + "L0," + y0 + "Z");
           }
         },
@@ -26802,9 +26987,9 @@ var Plotly = (() => {
           n: 18,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var y = round(r * 0.66, 2);
-            var x1 = round(r * 0.38, 2);
-            var x2 = round(r * 0.76, 2);
+            var y = round2(r * 0.66, 2);
+            var x1 = round2(r * 0.38, 2);
+            var x2 = round2(r * 0.76, 2);
             return align(angle, standoff, "M-" + x2 + ",0l-" + x1 + ",-" + y + "h" + x2 + "l" + x1 + ",-" + y + "l" + x1 + "," + y + "h" + x2 + "l-" + x1 + "," + y + "l" + x1 + "," + y + "h-" + x2 + "l-" + x1 + "," + y + "l-" + x1 + ",-" + y + "h-" + x2 + "Z");
           }
         },
@@ -26812,10 +26997,10 @@ var Plotly = (() => {
           n: 19,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x = round(r * sqrt3 * 0.8, 2);
-            var y1 = round(r * 0.8, 2);
-            var y2 = round(r * 1.6, 2);
-            var rc = round(r * 4, 2);
+            var x = round2(r * sqrt3 * 0.8, 2);
+            var y1 = round2(r * 0.8, 2);
+            var y2 = round2(r * 1.6, 2);
+            var rc = round2(r * 4, 2);
             var aPart = "A " + rc + "," + rc + " 0 0 1 ";
             return align(angle, standoff, "M-" + x + "," + y1 + aPart + x + "," + y1 + aPart + "0,-" + y2 + aPart + "-" + x + "," + y1 + "Z");
           }
@@ -26824,10 +27009,10 @@ var Plotly = (() => {
           n: 20,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x = round(r * sqrt3 * 0.8, 2);
-            var y1 = round(r * 0.8, 2);
-            var y2 = round(r * 1.6, 2);
-            var rc = round(r * 4, 2);
+            var x = round2(r * sqrt3 * 0.8, 2);
+            var y1 = round2(r * 0.8, 2);
+            var y2 = round2(r * 1.6, 2);
+            var rc = round2(r * 4, 2);
             var aPart = "A " + rc + "," + rc + " 0 0 1 ";
             return align(angle, standoff, "M" + x + ",-" + y1 + aPart + "-" + x + ",-" + y1 + aPart + "0," + y2 + aPart + x + ",-" + y1 + "Z");
           }
@@ -26836,8 +27021,8 @@ var Plotly = (() => {
           n: 21,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rp = round(r * 1.1, 2);
-            var rc = round(r * 2, 2);
+            var rp = round2(r * 1.1, 2);
+            var rc = round2(r * 2, 2);
             var aPart = "A " + rc + "," + rc + " 0 0 1 ";
             return align(angle, standoff, "M-" + rp + ",-" + rp + aPart + "-" + rp + "," + rp + aPart + rp + "," + rp + aPart + rp + ",-" + rp + aPart + "-" + rp + ",-" + rp + "Z");
           }
@@ -26846,8 +27031,8 @@ var Plotly = (() => {
           n: 22,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rp = round(r * 1.4, 2);
-            var rc = round(r * 1.9, 2);
+            var rp = round2(r * 1.4, 2);
+            var rc = round2(r * 1.9, 2);
             var aPart = "A " + rc + "," + rc + " 0 0 1 ";
             return align(angle, standoff, "M-" + rp + ",0" + aPart + "0," + rp + aPart + rp + ",0" + aPart + "0,-" + rp + aPart + "-" + rp + ",0Z");
           }
@@ -26856,8 +27041,8 @@ var Plotly = (() => {
           n: 23,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x = round(r * 0.7, 2);
-            var y = round(r * 1.4, 2);
+            var x = round2(r * 0.7, 2);
+            var y = round2(r * 1.4, 2);
             return align(angle, standoff, "M0," + y + "L" + x + ",0L0,-" + y + "L-" + x + ",0Z");
           }
         },
@@ -26865,8 +27050,8 @@ var Plotly = (() => {
           n: 24,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x = round(r * 1.4, 2);
-            var y = round(r * 0.7, 2);
+            var x = round2(r * 1.4, 2);
+            var y = round2(r * 0.7, 2);
             return align(angle, standoff, "M0," + y + "L" + x + ",0L0,-" + y + "L-" + x + ",0Z");
           }
         },
@@ -26874,7 +27059,7 @@ var Plotly = (() => {
           n: 25,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M" + rs + "," + rs + "H-" + rs + "L" + rs + ",-" + rs + "H-" + rs + "Z");
           },
           noDot: true
@@ -26883,7 +27068,7 @@ var Plotly = (() => {
           n: 26,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M" + rs + "," + rs + "V-" + rs + "L-" + rs + "," + rs + "V-" + rs + "Z");
           },
           noDot: true
@@ -26892,7 +27077,7 @@ var Plotly = (() => {
           n: 27,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M0," + rs + "V-" + rs + "M" + rs + ",0H-" + rs + "M" + rs + ",0A" + rs + "," + rs + " 0 1,1 0,-" + rs + "A" + rs + "," + rs + " 0 0,1 " + rs + ",0Z");
           },
           needLine: true,
@@ -26902,8 +27087,8 @@ var Plotly = (() => {
           n: 28,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
-            var rc = round(r / sqrt2, 2);
+            var rs = round2(r, 2);
+            var rc = round2(r / sqrt2, 2);
             return align(angle, standoff, "M" + rc + "," + rc + "L-" + rc + ",-" + rc + "M" + rc + ",-" + rc + "L-" + rc + "," + rc + "M" + rs + ",0A" + rs + "," + rs + " 0 1,1 0,-" + rs + "A" + rs + "," + rs + " 0 0,1 " + rs + ",0Z");
           },
           needLine: true,
@@ -26913,7 +27098,7 @@ var Plotly = (() => {
           n: 29,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M0," + rs + "V-" + rs + "M" + rs + ",0H-" + rs + "M" + rs + "," + rs + "H-" + rs + "V-" + rs + "H" + rs + "Z");
           },
           needLine: true,
@@ -26923,7 +27108,7 @@ var Plotly = (() => {
           n: 30,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rs = round(r, 2);
+            var rs = round2(r, 2);
             return align(angle, standoff, "M" + rs + "," + rs + "L-" + rs + ",-" + rs + "M" + rs + ",-" + rs + "L-" + rs + "," + rs + "M" + rs + "," + rs + "H-" + rs + "V-" + rs + "H" + rs + "Z");
           },
           needLine: true,
@@ -26933,7 +27118,7 @@ var Plotly = (() => {
           n: 31,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rd = round(r * 1.3, 2);
+            var rd = round2(r * 1.3, 2);
             return align(angle, standoff, "M" + rd + ",0L0," + rd + "L-" + rd + ",0L0,-" + rd + "ZM0,-" + rd + "V" + rd + "M-" + rd + ",0H" + rd);
           },
           needLine: true,
@@ -26943,8 +27128,8 @@ var Plotly = (() => {
           n: 32,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rd = round(r * 1.3, 2);
-            var r2 = round(r * 0.65, 2);
+            var rd = round2(r * 1.3, 2);
+            var r2 = round2(r * 0.65, 2);
             return align(angle, standoff, "M" + rd + ",0L0," + rd + "L-" + rd + ",0L0,-" + rd + "ZM-" + r2 + ",-" + r2 + "L" + r2 + "," + r2 + "M-" + r2 + "," + r2 + "L" + r2 + ",-" + r2);
           },
           needLine: true,
@@ -26954,7 +27139,7 @@ var Plotly = (() => {
           n: 33,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rc = round(r * 1.4, 2);
+            var rc = round2(r * 1.4, 2);
             return align(angle, standoff, "M0," + rc + "V-" + rc + "M" + rc + ",0H-" + rc);
           },
           needLine: true,
@@ -26965,8 +27150,8 @@ var Plotly = (() => {
           n: 34,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            return align(angle, standoff, "M" + rx + "," + rx + "L-" + rx + ",-" + rx + "M" + rx + ",-" + rx + "L-" + rx + "," + rx);
+            var rx3 = round2(r, 2);
+            return align(angle, standoff, "M" + rx3 + "," + rx3 + "L-" + rx3 + ",-" + rx3 + "M" + rx3 + ",-" + rx3 + "L-" + rx3 + "," + rx3);
           },
           needLine: true,
           noDot: true,
@@ -26976,8 +27161,8 @@ var Plotly = (() => {
           n: 35,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rc = round(r * 1.2, 2);
-            var rs = round(r * 0.85, 2);
+            var rc = round2(r * 1.2, 2);
+            var rs = round2(r * 0.85, 2);
             return align(angle, standoff, "M0," + rc + "V-" + rc + "M" + rc + ",0H-" + rc + "M" + rs + "," + rs + "L-" + rs + ",-" + rs + "M" + rs + ",-" + rs + "L-" + rs + "," + rs);
           },
           needLine: true,
@@ -26988,8 +27173,8 @@ var Plotly = (() => {
           n: 36,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var r1 = round(r / 2, 2);
-            var r2 = round(r, 2);
+            var r1 = round2(r / 2, 2);
+            var r2 = round2(r, 2);
             return align(angle, standoff, "M" + r1 + "," + r2 + "V-" + r2 + "M" + (r1 - r2) + ",-" + r2 + "V" + r2 + "M" + r2 + "," + r1 + "H-" + r2 + "M-" + r2 + "," + (r1 - r2) + "H" + r2);
           },
           needLine: true,
@@ -26999,9 +27184,9 @@ var Plotly = (() => {
           n: 37,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x = round(r * 1.2, 2);
-            var y0 = round(r * 1.6, 2);
-            var y1 = round(r * 0.8, 2);
+            var x = round2(r * 1.2, 2);
+            var y0 = round2(r * 1.6, 2);
+            var y1 = round2(r * 0.8, 2);
             return align(angle, standoff, "M-" + x + "," + y1 + "L0,0M" + x + "," + y1 + "L0,0M0,-" + y0 + "L0,0");
           },
           needLine: true,
@@ -27012,9 +27197,9 @@ var Plotly = (() => {
           n: 38,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var x = round(r * 1.2, 2);
-            var y0 = round(r * 1.6, 2);
-            var y1 = round(r * 0.8, 2);
+            var x = round2(r * 1.2, 2);
+            var y0 = round2(r * 1.6, 2);
+            var y1 = round2(r * 0.8, 2);
             return align(angle, standoff, "M-" + x + ",-" + y1 + "L0,0M" + x + ",-" + y1 + "L0,0M0," + y0 + "L0,0");
           },
           needLine: true,
@@ -27025,9 +27210,9 @@ var Plotly = (() => {
           n: 39,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var y = round(r * 1.2, 2);
-            var x0 = round(r * 1.6, 2);
-            var x1 = round(r * 0.8, 2);
+            var y = round2(r * 1.2, 2);
+            var x0 = round2(r * 1.6, 2);
+            var x1 = round2(r * 0.8, 2);
             return align(angle, standoff, "M" + x1 + "," + y + "L0,0M" + x1 + ",-" + y + "L0,0M-" + x0 + ",0L0,0");
           },
           needLine: true,
@@ -27038,9 +27223,9 @@ var Plotly = (() => {
           n: 40,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var y = round(r * 1.2, 2);
-            var x0 = round(r * 1.6, 2);
-            var x1 = round(r * 0.8, 2);
+            var y = round2(r * 1.2, 2);
+            var x0 = round2(r * 1.6, 2);
+            var x1 = round2(r * 0.8, 2);
             return align(angle, standoff, "M-" + x1 + "," + y + "L0,0M-" + x1 + ",-" + y + "L0,0M" + x0 + ",0L0,0");
           },
           needLine: true,
@@ -27051,7 +27236,7 @@ var Plotly = (() => {
           n: 41,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rc = round(r * 1.4, 2);
+            var rc = round2(r * 1.4, 2);
             return align(angle, standoff, "M" + rc + ",0H-" + rc);
           },
           needLine: true,
@@ -27062,7 +27247,7 @@ var Plotly = (() => {
           n: 42,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rc = round(r * 1.4, 2);
+            var rc = round2(r * 1.4, 2);
             return align(angle, standoff, "M0," + rc + "V-" + rc);
           },
           needLine: true,
@@ -27073,8 +27258,8 @@ var Plotly = (() => {
           n: 43,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            return align(angle, standoff, "M" + rx + ",-" + rx + "L-" + rx + "," + rx);
+            var rx3 = round2(r, 2);
+            return align(angle, standoff, "M" + rx3 + ",-" + rx3 + "L-" + rx3 + "," + rx3);
           },
           needLine: true,
           noDot: true,
@@ -27084,8 +27269,8 @@ var Plotly = (() => {
           n: 44,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            return align(angle, standoff, "M" + rx + "," + rx + "L-" + rx + ",-" + rx);
+            var rx3 = round2(r, 2);
+            return align(angle, standoff, "M" + rx3 + "," + rx3 + "L-" + rx3 + ",-" + rx3);
           },
           needLine: true,
           noDot: true,
@@ -27095,9 +27280,9 @@ var Plotly = (() => {
           n: 45,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            var ry = round(r * 2, 2);
-            return align(angle, standoff, "M0,0L-" + rx + "," + ry + "H" + rx + "Z");
+            var rx3 = round2(r, 2);
+            var ry3 = round2(r * 2, 2);
+            return align(angle, standoff, "M0,0L-" + rx3 + "," + ry3 + "H" + rx3 + "Z");
           },
           backoff: 1,
           noDot: true
@@ -27106,9 +27291,9 @@ var Plotly = (() => {
           n: 46,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            var ry = round(r * 2, 2);
-            return align(angle, standoff, "M0,0L-" + rx + ",-" + ry + "H" + rx + "Z");
+            var rx3 = round2(r, 2);
+            var ry3 = round2(r * 2, 2);
+            return align(angle, standoff, "M0,0L-" + rx3 + ",-" + ry3 + "H" + rx3 + "Z");
           },
           noDot: true
         },
@@ -27116,9 +27301,9 @@ var Plotly = (() => {
           n: 47,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r * 2, 2);
-            var ry = round(r, 2);
-            return align(angle, standoff, "M0,0L" + rx + ",-" + ry + "V" + ry + "Z");
+            var rx3 = round2(r * 2, 2);
+            var ry3 = round2(r, 2);
+            return align(angle, standoff, "M0,0L" + rx3 + ",-" + ry3 + "V" + ry3 + "Z");
           },
           noDot: true
         },
@@ -27126,9 +27311,9 @@ var Plotly = (() => {
           n: 48,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r * 2, 2);
-            var ry = round(r, 2);
-            return align(angle, standoff, "M0,0L-" + rx + ",-" + ry + "V" + ry + "Z");
+            var rx3 = round2(r * 2, 2);
+            var ry3 = round2(r, 2);
+            return align(angle, standoff, "M0,0L-" + rx3 + ",-" + ry3 + "V" + ry3 + "Z");
           },
           noDot: true
         },
@@ -27136,9 +27321,9 @@ var Plotly = (() => {
           n: 49,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            var ry = round(r * 2, 2);
-            return align(angle, standoff, "M-" + rx + ",0H" + rx + "M0,0L-" + rx + "," + ry + "H" + rx + "Z");
+            var rx3 = round2(r, 2);
+            var ry3 = round2(r * 2, 2);
+            return align(angle, standoff, "M-" + rx3 + ",0H" + rx3 + "M0,0L-" + rx3 + "," + ry3 + "H" + rx3 + "Z");
           },
           backoff: 1,
           needLine: true,
@@ -27148,9 +27333,9 @@ var Plotly = (() => {
           n: 50,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r, 2);
-            var ry = round(r * 2, 2);
-            return align(angle, standoff, "M-" + rx + ",0H" + rx + "M0,0L-" + rx + ",-" + ry + "H" + rx + "Z");
+            var rx3 = round2(r, 2);
+            var ry3 = round2(r * 2, 2);
+            return align(angle, standoff, "M-" + rx3 + ",0H" + rx3 + "M0,0L-" + rx3 + ",-" + ry3 + "H" + rx3 + "Z");
           },
           needLine: true,
           noDot: true
@@ -27159,9 +27344,9 @@ var Plotly = (() => {
           n: 51,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r * 2, 2);
-            var ry = round(r, 2);
-            return align(angle, standoff, "M0,-" + ry + "V" + ry + "M0,0L" + rx + ",-" + ry + "V" + ry + "Z");
+            var rx3 = round2(r * 2, 2);
+            var ry3 = round2(r, 2);
+            return align(angle, standoff, "M0,-" + ry3 + "V" + ry3 + "M0,0L" + rx3 + ",-" + ry3 + "V" + ry3 + "Z");
           },
           needLine: true,
           noDot: true
@@ -27170,9 +27355,9 @@ var Plotly = (() => {
           n: 52,
           f: function(r, angle, standoff) {
             if (skipAngle(angle)) return emptyPath;
-            var rx = round(r * 2, 2);
-            var ry = round(r, 2);
-            return align(angle, standoff, "M0,-" + ry + "V" + ry + "M0,0L-" + rx + ",-" + ry + "V" + ry + "Z");
+            var rx3 = round2(r * 2, 2);
+            var ry3 = round2(r, 2);
+            return align(angle, standoff, "M0,-" + ry3 + "V" + ry3 + "M0,0L-" + rx3 + ",-" + ry3 + "V" + ry3 + "Z");
           },
           needLine: true,
           noDot: true
@@ -27299,14 +27484,15 @@ var Plotly = (() => {
       var Colorscale = require_colorscale();
       var strTranslate = Lib.strTranslate;
       var svgTextUtils = require_svg_text_utils();
-      var xmlnsNamespaces = require_xmlns_namespaces();
-      var alignment = require_alignment();
-      var LINE_SPACING = alignment.LINE_SPACING;
-      var DESELECTDIM = require_interactions().DESELECTDIM;
+      var xmlnsNamespaces = (init_xmlns_namespaces(), __toCommonJS(xmlns_namespaces_exports));
+      var alignment = (init_alignment(), __toCommonJS(alignment_exports));
+      var LINE_SPACING2 = alignment.LINE_SPACING;
+      var DESELECTDIM2 = (init_interactions(), __toCommonJS(interactions_exports)).DESELECTDIM;
       var subTypes = require_subtypes();
       var makeBubbleSizeFn = require_make_bubble_size_func();
       var appendArrayPointValue = require_helpers2().appendArrayPointValue;
-      var drawing = module.exports = {};
+      var drawing = {};
+      module.exports = drawing;
       drawing.font = function(s, font) {
         var variant = font.variant;
         var style = font.style;
@@ -28016,7 +28202,7 @@ var Plotly = (() => {
             if (d.selected) {
               return smoIsDefined ? smo : base;
             } else {
-              return usmoIsDefined ? usmo : DESELECTDIM * base;
+              return usmoIsDefined ? usmo : DESELECTDIM2 * base;
             }
           };
         }
@@ -28066,7 +28252,7 @@ var Plotly = (() => {
             return stc || base;
           } else {
             if (utc) return utc;
-            else return stc ? base : Color2.addOpacity(base, DESELECTDIM);
+            else return stc ? base : Color2.addOpacity(base, DESELECTDIM2);
           }
         };
         return out;
@@ -28128,7 +28314,7 @@ var Plotly = (() => {
         var v = textPosition.indexOf("top") !== -1 ? "top" : textPosition.indexOf("bottom") !== -1 ? "bottom" : "middle";
         var h = textPosition.indexOf("left") !== -1 ? "end" : textPosition.indexOf("right") !== -1 ? "start" : "middle";
         var r = markerRadius ? markerRadius / 0.8 + 1 : 0;
-        var numLines = (svgTextUtils.lineCount(s) - 1) * LINE_SPACING + 1;
+        var numLines = (svgTextUtils.lineCount(s) - 1) * LINE_SPACING2 + 1;
         var dx = TEXTOFFSETSIGN[h] * r;
         var dy = fontSize * 0.75 + TEXTOFFSETSIGN[v] * r + (TEXTOFFSETSIGN[v] - 1) * numLines * fontSize / 2;
         s.attr("text-anchor", h);
@@ -28635,8 +28821,8 @@ var Plotly = (() => {
       var Drawing = require_drawing();
       var Color2 = require_color();
       var svgTextUtils = require_svg_text_utils();
-      var interactConstants = require_interactions();
-      var OPPOSITE_SIDE = require_alignment().OPPOSITE_SIDE;
+      var interactConstants = (init_interactions(), __toCommonJS(interactions_exports));
+      var OPPOSITE_SIDE2 = (init_alignment(), __toCommonJS(alignment_exports)).OPPOSITE_SIDE;
       var numStripRE = / [XY][0-9]* /;
       var SUBTITLE_PADDING_MATHJAX_EM = 1.6;
       var SUBTITLE_PADDING_EM = 1.6;
@@ -28647,7 +28833,7 @@ var Plotly = (() => {
         var placeholder = options.placeholder;
         var traceIndex = options.traceIndex;
         var avoid = options.avoid || {};
-        var attributes2 = options.attributes;
+        var attributes3 = options.attributes;
         var transform = options.transform;
         var group = options.containerGroup;
         var opacity = 1;
@@ -28742,7 +28928,7 @@ var Plotly = (() => {
           if (transform) {
             transformVal = "";
             if (transform.rotate) {
-              transformVal += "rotate(" + [transform.rotate, attributes2.x, attributes2.y] + ")";
+              transformVal += "rotate(" + [transform.rotate, attributes3.x, attributes3.y] + ")";
             }
             if (transform.offset || hColorbarMoveTitle) {
               transformVal += strTranslate(0, (transform.offset || 0) - (hColorbarMoveTitle || 0));
@@ -28772,13 +28958,13 @@ var Plotly = (() => {
             textcase: fontTextcase,
             shadow: fontShadow,
             lineposition: fontLineposition
-          }).attr(attributes2).call(svgTextUtils.convertToTspans, gd, adjustSubtitlePosition);
+          }).attr(attributes3).call(svgTextUtils.convertToTspans, gd, adjustSubtitlePosition);
           if (subtitleEl2 && !subtitleEl2.empty()) {
             var titleElMathGroup = group.select("." + titleClass + "-math-group");
             var titleElBbox2 = titleEl.node().getBBox();
             var titleElMathBbox = titleElMathGroup.node() ? titleElMathGroup.node().getBBox() : void 0;
             var subtitleY2 = titleElMathBbox ? titleElMathBbox.y + titleElMathBbox.height + SUBTITLE_PADDING_MATHJAX_EM * subFontSize : titleElBbox2.y + titleElBbox2.height + SUBTITLE_PADDING_EM * subFontSize;
-            var subtitleAttributes = Lib.extendFlat({}, attributes2, {
+            var subtitleAttributes = Lib.extendFlat({}, attributes3, {
               y: subtitleY2
             });
             subtitleEl2.attr("transform", transformVal);
@@ -28801,7 +28987,7 @@ var Plotly = (() => {
           var titleGroup = d3.select(titleElIn.node().parentNode);
           if (avoid && avoid.selection && avoid.side && txt) {
             titleGroup.attr("transform", null);
-            var backside = OPPOSITE_SIDE[avoid.side];
+            var backside = OPPOSITE_SIDE2[avoid.side];
             var shiftSign = avoid.side === "left" || avoid.side === "top" ? -1 : 1;
             var pad = isNumeric2(avoid.pad) ? avoid.pad : 2;
             var titlebb = Drawing.bBox(titleGroup.node());
@@ -28872,7 +29058,7 @@ var Plotly = (() => {
           }).on("cancel", function() {
             this.text(this.attr("data-unformatted")).call(titleLayout);
           }).on("input", function(d) {
-            this.text(d || " ").call(svgTextUtils.positionText, attributes2.x, attributes2.y);
+            this.text(d || " ").call(svgTextUtils.positionText, attributes3.x, attributes3.y);
           });
           if (subtitleEnabled) {
             if (subtitleEnabled && !txt) {
@@ -28919,24 +29105,30 @@ var Plotly = (() => {
       var dateTime2ms = Lib.dateTime2ms;
       var ensureNumber = Lib.ensureNumber;
       var isArrayOrTypedArray = Lib.isArrayOrTypedArray;
-      var numConstants = require_numerical();
-      var FP_SAFE = numConstants.FP_SAFE;
+      var numConstants = (init_numerical(), __toCommonJS(numerical_exports));
+      var FP_SAFE2 = numConstants.FP_SAFE;
       var BADNUM2 = numConstants.BADNUM;
-      var LOG_CLIP = numConstants.LOG_CLIP;
-      var ONEWEEK = numConstants.ONEWEEK;
-      var ONEDAY = numConstants.ONEDAY;
-      var ONEHOUR = numConstants.ONEHOUR;
-      var ONEMIN = numConstants.ONEMIN;
-      var ONESEC = numConstants.ONESEC;
+      var LOG_CLIP2 = numConstants.LOG_CLIP;
+      var ONEWEEK2 = numConstants.ONEWEEK;
+      var ONEDAY2 = numConstants.ONEDAY;
+      var ONEHOUR2 = numConstants.ONEHOUR;
+      var ONEMIN2 = numConstants.ONEMIN;
+      var ONESEC2 = numConstants.ONESEC;
       var axisIds = require_axis_ids();
-      var constants2 = require_constants2();
-      var HOUR_PATTERN = constants2.HOUR_PATTERN;
-      var WEEKDAY_PATTERN = constants2.WEEKDAY_PATTERN;
+      var constants2 = (init_constants2(), __toCommonJS(constants_exports2));
+      var HOUR_PATTERN2 = constants2.HOUR_PATTERN;
+      var WEEKDAY_PATTERN2 = constants2.WEEKDAY_PATTERN;
       function fromLog(v) {
         return Math.pow(10, v);
       }
       function isValidCategory(v) {
         return v !== null && v !== void 0;
+      }
+      var MIN_PADDED_LENGTH = 2;
+      function padFactor(wanted, bandLength) {
+        if (wanted <= 0) return 0;
+        const room = Math.max(0, bandLength - MIN_PADDED_LENGTH);
+        return wanted > room ? room / wanted : 1;
       }
       module.exports = function setConvert(ax, fullLayout) {
         fullLayout = fullLayout || {};
@@ -28947,7 +29139,7 @@ var Plotly = (() => {
           else if (v <= 0 && clip && ax.range && ax.range.length === 2) {
             var r0 = ax.range[0];
             var r1 = ax.range[1];
-            return 0.5 * (r0 + r1 - 2 * LOG_CLIP * Math.abs(r0 - r1));
+            return 0.5 * (r0 + r1 - 2 * LOG_CLIP2 * Math.abs(r0 - r1));
           } else return BADNUM2;
         }
         function dt2ms(v, _, calendar, opts) {
@@ -29293,8 +29485,8 @@ var Plotly = (() => {
                   break;
                 }
               }
-              if (range[i] < -FP_SAFE) range[i] = -FP_SAFE;
-              else if (range[i] > FP_SAFE) range[i] = FP_SAFE;
+              if (range[i] < -FP_SAFE2) range[i] = -FP_SAFE2;
+              else if (range[i] > FP_SAFE2) range[i] = FP_SAFE2;
               if (range[0] === range[1]) {
                 var inc = Math.max(1, Math.abs(range[0] * 1e-6));
                 range[0] -= inc;
@@ -29308,6 +29500,7 @@ var Plotly = (() => {
           if (ax.overlaying) {
             var ax2 = axisIds.getFromId({ _fullLayout: fullLayout }, ax.overlaying);
             ax.domain = ax2.domain;
+            ax.domainpad = ax2.domainpad;
           }
           var rangeAttr = usePrivateRange && ax._r ? "_r" : "range";
           var calendar = ax.calendar;
@@ -29315,14 +29508,26 @@ var Plotly = (() => {
           var rl0 = ax.r2l(ax[rangeAttr][0], calendar);
           var rl1 = ax.r2l(ax[rangeAttr][1], calendar);
           var isY2 = axLetter === "y";
+          const bandLength = (isY2 ? gs.h : gs.w) * (ax.domain[1] - ax.domain[0]);
+          const pad = ax.domainpad;
+          let padStart = 0;
+          let padEnd = 0;
+          if (pad) {
+            padStart = (isY2 ? pad.top : pad.left) || 0;
+            padEnd = (isY2 ? pad.bottom : pad.right) || 0;
+            const fits = padFactor(padStart + padEnd, bandLength);
+            padStart *= fits;
+            padEnd *= fits;
+          }
+          ax._length = bandLength - padStart - padEnd;
+          ax._padStart = padStart;
+          ax._padEnd = padEnd;
           if (isY2) {
-            ax._offset = gs.t + (1 - ax.domain[1]) * gs.h;
-            ax._length = gs.h * (ax.domain[1] - ax.domain[0]);
+            ax._offset = gs.t + (1 - ax.domain[1]) * gs.h + padStart;
             ax._m = ax._length / (rl0 - rl1);
             ax._b = -ax._m * rl1;
           } else {
-            ax._offset = gs.l + ax.domain[0] * gs.w;
-            ax._length = gs.w * (ax.domain[1] - ax.domain[0]);
+            ax._offset = gs.l + ax.domain[0] * gs.w + padStart;
             ax._m = ax._length / (rl1 - rl0);
             ax._b = -ax._m * rl0;
           }
@@ -29391,7 +29596,7 @@ var Plotly = (() => {
                 b0 = bnds[0];
                 b1 = bnds[1];
                 switch (pattern) {
-                  case WEEKDAY_PATTERN:
+                  case WEEKDAY_PATTERN2:
                     vDate = new Date(v);
                     vb = vDate.getUTCDay();
                     if (b0 > b1) {
@@ -29399,7 +29604,7 @@ var Plotly = (() => {
                       if (vb < b0) vb += 7;
                     }
                     break;
-                  case HOUR_PATTERN:
+                  case HOUR_PATTERN2:
                     vDate = new Date(v);
                     var hours = vDate.getUTCHours();
                     var minutes = vDate.getUTCMinutes();
@@ -29433,30 +29638,31 @@ var Plotly = (() => {
           var rangebreaksOut = [];
           if (!ax.rangebreaks) return rangebreaksOut;
           var rangebreaksIn = ax.rangebreaks.slice().sort(function(a, b) {
-            if (a.pattern === WEEKDAY_PATTERN && b.pattern === HOUR_PATTERN) return -1;
-            if (b.pattern === WEEKDAY_PATTERN && a.pattern === HOUR_PATTERN) return 1;
+            if (a.pattern === WEEKDAY_PATTERN2 && b.pattern === HOUR_PATTERN2) return -1;
+            if (b.pattern === WEEKDAY_PATTERN2 && a.pattern === HOUR_PATTERN2) return 1;
             return 0;
           });
           var addBreak = function(min, max) {
             min = Lib.constrain(min, r0, r1);
             max = Lib.constrain(max, r0, r1);
             if (min === max) return;
-            var isNewBreak = true;
-            for (var j2 = 0; j2 < rangebreaksOut.length; j2++) {
-              var brkj = rangebreaksOut[j2];
+            let merged;
+            for (let j2 = 0; j2 < rangebreaksOut.length; j2++) {
+              const brkj = rangebreaksOut[j2];
               if (min < brkj.max && max >= brkj.min) {
-                if (min < brkj.min) {
-                  brkj.min = min;
+                if (merged) {
+                  merged.min = Math.min(merged.min, brkj.min);
+                  merged.max = Math.max(merged.max, brkj.max);
+                  rangebreaksOut.splice(j2, 1);
+                  j2--;
+                } else {
+                  merged = brkj;
+                  merged.min = Math.min(merged.min, min);
+                  merged.max = Math.max(merged.max, max);
                 }
-                if (max > brkj.max) {
-                  brkj.max = max;
-                }
-                isNewBreak = false;
               }
             }
-            if (isNewBreak) {
-              rangebreaksOut.push({ min, max });
-            }
+            if (!merged) rangebreaksOut.push({ min, max });
           };
           for (i = 0; i < rangebreaksIn.length; i++) {
             var brk = rangebreaksIn[i];
@@ -29474,15 +29680,15 @@ var Plotly = (() => {
                 var bndDelta;
                 var step;
                 switch (brk.pattern) {
-                  case WEEKDAY_PATTERN:
-                    step = ONEWEEK;
-                    bndDelta = ((b1 < b0 ? 7 : 0) + (b1 - b0)) * ONEDAY;
-                    t02 += b0 * ONEDAY - (t0Date.getUTCDay() * ONEDAY + t0Date.getUTCHours() * ONEHOUR + t0Date.getUTCMinutes() * ONEMIN + t0Date.getUTCSeconds() * ONESEC + t0Date.getUTCMilliseconds());
+                  case WEEKDAY_PATTERN2:
+                    step = ONEWEEK2;
+                    bndDelta = ((b1 < b0 ? 7 : 0) + (b1 - b0)) * ONEDAY2;
+                    t02 += b0 * ONEDAY2 - (t0Date.getUTCDay() * ONEDAY2 + t0Date.getUTCHours() * ONEHOUR2 + t0Date.getUTCMinutes() * ONEMIN2 + t0Date.getUTCSeconds() * ONESEC2 + t0Date.getUTCMilliseconds());
                     break;
-                  case HOUR_PATTERN:
-                    step = ONEDAY;
-                    bndDelta = ((b1 < b0 ? 24 : 0) + (b1 - b0)) * ONEHOUR;
-                    t02 += b0 * ONEHOUR - (t0Date.getUTCHours() * ONEHOUR + t0Date.getUTCMinutes() * ONEMIN + t0Date.getUTCSeconds() * ONESEC + t0Date.getUTCMilliseconds());
+                  case HOUR_PATTERN2:
+                    step = ONEDAY2;
+                    bndDelta = ((b1 < b0 ? 24 : 0) + (b1 - b0)) * ONEHOUR2;
+                    t02 += b0 * ONEHOUR2 - (t0Date.getUTCHours() * ONEHOUR2 + t0Date.getUTCMinutes() * ONEMIN2 + t0Date.getUTCSeconds() * ONESEC2 + t0Date.getUTCMilliseconds());
                     break;
                   default:
                     t02 = Math.min(bnds[0], bnds[1]);
@@ -29647,13 +29853,13 @@ var Plotly = (() => {
       "use strict";
       var isNumeric2 = require_fast_isnumeric();
       var Lib = require_lib();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var isArrayOrTypedArray = Lib.isArrayOrTypedArray;
       var isDateTime = Lib.isDateTime;
       var cleanNumber2 = Lib.cleanNumber;
-      var round = Math.round;
-      module.exports = function autoType(array, calendar, opts) {
-        var a = array;
+      var round2 = Math.round;
+      module.exports = function autoType(array2, calendar, opts) {
+        var a = array2;
         var noMultiCategory = opts.noMultiCategory;
         if (isArrayOrTypedArray(a) && !a.length) return "-";
         if (!noMultiCategory && multiCategory(a)) return "multicategory";
@@ -29691,7 +29897,7 @@ var Plotly = (() => {
         var nums = 0;
         var seen = {};
         for (var f = 0; f < len; f += inc) {
-          var i = round(f);
+          var i = round2(f);
           var ai = a[i];
           var stri = String(ai);
           if (seen[stri]) continue;
@@ -29711,7 +29917,7 @@ var Plotly = (() => {
         var cats = 0;
         var seen = {};
         for (var f = 0; f < len; f += inc) {
-          var i = round(f);
+          var i = round2(f);
           var ai = a[i];
           var stri = String(ai);
           if (seen[stri]) continue;
@@ -29736,7 +29942,7 @@ var Plotly = (() => {
       var d3 = require_d3();
       var isNumeric2 = require_fast_isnumeric();
       var Lib = require_lib();
-      var FP_SAFE = require_numerical().FP_SAFE;
+      var FP_SAFE2 = (init_numerical(), __toCommonJS(numerical_exports)).FP_SAFE;
       var Registry = require_registry();
       var Drawing = require_drawing();
       var axIds = require_axis_ids();
@@ -29890,7 +30096,7 @@ var Plotly = (() => {
           return pt.pad + (pt.extrapad ? extrappad : zero2);
         };
       }
-      var TEXTPAD = 3;
+      var TEXTPAD2 = 3;
       function padInsideLabelsOnAnchorAxis(fullLayout, ax, max) {
         var pad = 0;
         var isX = ax._id.charAt(0) === "x";
@@ -29919,8 +30125,8 @@ var Plotly = (() => {
                   var t = anchorAxis._vals[i];
                   var bb = t.bb;
                   if (bb) {
-                    var w = 2 * TEXTPAD + bb.width;
-                    var h = 2 * TEXTPAD + bb.height;
+                    var w = 2 * TEXTPAD2 + bb.width;
+                    var h = 2 * TEXTPAD2 + bb.height;
                     pad = Math.max(
                       pad,
                       isX ? Math.max(w * cosA, h * sinA) : Math.max(h * cosA, w * sinA)
@@ -30042,13 +30248,13 @@ var Plotly = (() => {
             for (i = 0; i < len; i++) {
               v = data[i];
               if (v < vmin && v > 0) vmin = v;
-              if (v > vmax && v < FP_SAFE) vmax = v;
+              if (v > vmax && v < FP_SAFE2) vmax = v;
             }
           } else {
             for (i = 0; i < len; i++) {
               v = data[i];
-              if (v < vmin && v > -FP_SAFE) vmin = v;
-              if (v > vmax && v < FP_SAFE) vmax = v;
+              if (v < vmin && v > -FP_SAFE2) vmin = v;
+              if (v > vmax && v < FP_SAFE2) vmax = v;
             }
           }
           data = [vmin, vmax];
@@ -30090,29 +30296,29 @@ var Plotly = (() => {
           opts
         };
       }
-      function collapseMinArray(array, newVal, newPad, opts) {
-        collapseArray(array, newVal, newPad, opts, lessOrEqual);
+      function collapseMinArray(array2, newVal, newPad, opts) {
+        collapseArray(array2, newVal, newPad, opts, lessOrEqual);
       }
-      function collapseMaxArray(array, newVal, newPad, opts) {
-        collapseArray(array, newVal, newPad, opts, greaterOrEqual);
+      function collapseMaxArray(array2, newVal, newPad, opts) {
+        collapseArray(array2, newVal, newPad, opts, greaterOrEqual);
       }
-      function collapseArray(array, newVal, newPad, opts, atLeastAsExtreme) {
+      function collapseArray(array2, newVal, newPad, opts, atLeastAsExtreme) {
         var tozero = opts.tozero;
         var extrapad = opts.extrapad;
         var includeThis = true;
-        for (var j = 0; j < array.length && includeThis; j++) {
-          var v = array[j];
+        for (var j = 0; j < array2.length && includeThis; j++) {
+          var v = array2[j];
           if (atLeastAsExtreme(v.val, newVal) && v.pad >= newPad && (v.extrapad || !extrapad)) {
             includeThis = false;
             break;
           } else if (atLeastAsExtreme(newVal, v.val) && v.pad <= newPad && (extrapad || !v.extrapad)) {
-            array.splice(j, 1);
+            array2.splice(j, 1);
             j--;
           }
         }
         if (includeThis) {
           var clipAtZero = tozero && newVal === 0;
-          array.push({
+          array2.push({
             val: newVal,
             pad: clipAtZero ? 0 : newPad,
             extrapad: clipAtZero ? false : extrapad
@@ -30120,7 +30326,7 @@ var Plotly = (() => {
         }
       }
       function goodNumber(v) {
-        return isNumeric2(v) && Math.abs(v) < FP_SAFE;
+        return isNumeric2(v) && Math.abs(v) < FP_SAFE2;
       }
       function lessOrEqual(v0, v1) {
         return v0 <= v1;
@@ -30200,26 +30406,26 @@ var Plotly = (() => {
       var Drawing = require_drawing();
       var axAttrs = require_layout_attributes4();
       var cleanTicks = require_clean_ticks();
-      var cartesianConstants = require_constants2();
-      var constants2 = require_numerical();
-      var ONEMAXYEAR = constants2.ONEMAXYEAR;
-      var ONEAVGYEAR = constants2.ONEAVGYEAR;
-      var ONEMINYEAR = constants2.ONEMINYEAR;
-      var ONEMAXQUARTER = constants2.ONEMAXQUARTER;
-      var ONEAVGQUARTER = constants2.ONEAVGQUARTER;
-      var ONEMINQUARTER = constants2.ONEMINQUARTER;
-      var ONEMAXMONTH = constants2.ONEMAXMONTH;
-      var ONEAVGMONTH = constants2.ONEAVGMONTH;
-      var ONEMINMONTH = constants2.ONEMINMONTH;
-      var ONEWEEK = constants2.ONEWEEK;
-      var ONEDAY = constants2.ONEDAY;
-      var HALFDAY = ONEDAY / 2;
-      var ONEHOUR = constants2.ONEHOUR;
-      var ONEMIN = constants2.ONEMIN;
-      var ONESEC = constants2.ONESEC;
-      var ONEMILLI = constants2.ONEMILLI;
-      var ONEMICROSEC = constants2.ONEMICROSEC;
-      var MINUS_SIGN = constants2.MINUS_SIGN;
+      var cartesianConstants = (init_constants2(), __toCommonJS(constants_exports2));
+      var constants2 = (init_numerical(), __toCommonJS(numerical_exports));
+      var ONEMAXYEAR2 = constants2.ONEMAXYEAR;
+      var ONEAVGYEAR2 = constants2.ONEAVGYEAR;
+      var ONEMINYEAR2 = constants2.ONEMINYEAR;
+      var ONEMAXQUARTER2 = constants2.ONEMAXQUARTER;
+      var ONEAVGQUARTER2 = constants2.ONEAVGQUARTER;
+      var ONEMINQUARTER2 = constants2.ONEMINQUARTER;
+      var ONEMAXMONTH2 = constants2.ONEMAXMONTH;
+      var ONEAVGMONTH2 = constants2.ONEAVGMONTH;
+      var ONEMINMONTH2 = constants2.ONEMINMONTH;
+      var ONEWEEK2 = constants2.ONEWEEK;
+      var ONEDAY2 = constants2.ONEDAY;
+      var HALFDAY = ONEDAY2 / 2;
+      var ONEHOUR2 = constants2.ONEHOUR;
+      var ONEMIN2 = constants2.ONEMIN;
+      var ONESEC2 = constants2.ONESEC;
+      var ONEMILLI2 = constants2.ONEMILLI;
+      var ONEMICROSEC2 = constants2.ONEMICROSEC;
+      var MINUS_SIGN2 = constants2.MINUS_SIGN;
       var BADNUM2 = constants2.BADNUM;
       var ZERO_PATH = { K: "zeroline" };
       var GRID_PATH = { K: "gridline", L: "path" };
@@ -30234,12 +30440,12 @@ var Plotly = (() => {
         top: ["t", "yt"],
         bottom: ["b", "yb"]
       };
-      var alignmentConstants = require_alignment();
-      var MID_SHIFT = alignmentConstants.MID_SHIFT;
-      var CAP_SHIFT = alignmentConstants.CAP_SHIFT;
-      var LINE_SPACING = alignmentConstants.LINE_SPACING;
-      var OPPOSITE_SIDE = alignmentConstants.OPPOSITE_SIDE;
-      var TEXTPAD = 3;
+      var alignmentConstants = (init_alignment(), __toCommonJS(alignment_exports));
+      var MID_SHIFT2 = alignmentConstants.MID_SHIFT;
+      var CAP_SHIFT2 = alignmentConstants.CAP_SHIFT;
+      var LINE_SPACING2 = alignmentConstants.LINE_SPACING;
+      var OPPOSITE_SIDE2 = alignmentConstants.OPPOSITE_SIDE;
+      var TEXTPAD2 = 3;
       var axes = module.exports = {};
       axes.setConvert = require_set_convert();
       var autoType = require_axis_autotype();
@@ -30580,9 +30786,9 @@ var Plotly = (() => {
         if (stats.exactDays > threshold) {
           var numMonths = Number(dtick.slice(1));
           if (stats.exactYears > threshold && numMonths % 12 === 0) {
-            binStart = axes.tickIncrement(binStart, "M6", "reverse") + ONEDAY * 1.5;
+            binStart = axes.tickIncrement(binStart, "M6", "reverse") + ONEDAY2 * 1.5;
           } else if (stats.exactMonths > threshold) {
-            binStart = axes.tickIncrement(binStart, "M1", "reverse") + ONEDAY * 15.5;
+            binStart = axes.tickIncrement(binStart, "M1", "reverse") + ONEDAY2 * 15.5;
           } else {
             binStart -= HALFDAY;
           }
@@ -30614,17 +30820,17 @@ var Plotly = (() => {
             var minorNum = numericMinor ? mockAx.dtick : +mockAx.dtick.substring(1);
             if (numericMajor && numericMinor) {
               if (!isMultiple(majorNum, minorNum)) {
-                if (majorNum === 2 * ONEWEEK && minorNum === 3 * ONEDAY) {
-                  mockAx.dtick = ONEWEEK;
-                } else if (majorNum === ONEWEEK && !(ax._input.minor || {}).nticks) {
-                  mockAx.dtick = ONEDAY;
+                if (majorNum === 2 * ONEWEEK2 && minorNum === 3 * ONEDAY2) {
+                  mockAx.dtick = ONEWEEK2;
+                } else if (majorNum === ONEWEEK2 && !(ax._input.minor || {}).nticks) {
+                  mockAx.dtick = ONEDAY2;
                 } else if (isClose(majorNum / minorNum, 2.5)) {
                   mockAx.dtick = majorNum / 2;
                 } else {
                   mockAx.dtick = majorNum;
                 }
-              } else if (majorNum === 2 * ONEWEEK && minorNum === 2 * ONEDAY) {
-                mockAx.dtick = ONEWEEK;
+              } else if (majorNum === 2 * ONEWEEK2 && minorNum === 2 * ONEDAY2) {
+                mockAx.dtick = ONEWEEK2;
               }
             } else if (String(ax.dtick).charAt(0) === "M") {
               if (numericMinor) {
@@ -30652,6 +30858,10 @@ var Plotly = (() => {
         }
         if (((_b = ax.minor) == null ? void 0 : _b._tick0Init) === void 0) {
           mockAx.tick0 = ax.tick0;
+        }
+        if (ax._useTicklabelIndex) {
+          autoTickRound(mockAx);
+          ax.minor._tickround = mockAx._tickround;
         }
       };
       function isMultiple(bigger, smaller) {
@@ -30708,26 +30918,26 @@ var Plotly = (() => {
           var noDtick = ax._dtickInit !== ax.dtick;
           if (!/%[fLQsSMX]/.test(tickformat)) {
             if (/%[HI]/.test(tickformat)) {
-              definedDelta = ONEHOUR;
-              if (noDtick && !isMDate && ax.dtick < ONEHOUR) ax.dtick = ONEHOUR;
+              definedDelta = ONEHOUR2;
+              if (noDtick && !isMDate && ax.dtick < ONEHOUR2) ax.dtick = ONEHOUR2;
             } else if (/%p/.test(tickformat)) {
               definedDelta = HALFDAY;
               if (noDtick && !isMDate && ax.dtick < HALFDAY) ax.dtick = HALFDAY;
             } else if (/%[Aadejuwx]/.test(tickformat)) {
-              definedDelta = ONEDAY;
-              if (noDtick && !isMDate && ax.dtick < ONEDAY) ax.dtick = ONEDAY;
+              definedDelta = ONEDAY2;
+              if (noDtick && !isMDate && ax.dtick < ONEDAY2) ax.dtick = ONEDAY2;
             } else if (/%[UVW]/.test(tickformat)) {
-              definedDelta = ONEWEEK;
-              if (noDtick && !isMDate && ax.dtick < ONEWEEK) ax.dtick = ONEWEEK;
+              definedDelta = ONEWEEK2;
+              if (noDtick && !isMDate && ax.dtick < ONEWEEK2) ax.dtick = ONEWEEK2;
             } else if (/%[Bbm]/.test(tickformat)) {
-              definedDelta = ONEAVGMONTH;
-              if (noDtick && (isMDate ? nMonths(ax.dtick) < 1 : ax.dtick < ONEMINMONTH)) ax.dtick = "M1";
+              definedDelta = ONEAVGMONTH2;
+              if (noDtick && (isMDate ? nMonths(ax.dtick) < 1 : ax.dtick < ONEMINMONTH2)) ax.dtick = "M1";
             } else if (/%[q]/.test(tickformat)) {
-              definedDelta = ONEAVGQUARTER;
-              if (noDtick && (isMDate ? nMonths(ax.dtick) < 3 : ax.dtick < ONEMINQUARTER)) ax.dtick = "M3";
+              definedDelta = ONEAVGQUARTER2;
+              if (noDtick && (isMDate ? nMonths(ax.dtick) < 3 : ax.dtick < ONEMINQUARTER2)) ax.dtick = "M3";
             } else if (/%[Yy]/.test(tickformat)) {
-              definedDelta = ONEAVGYEAR;
-              if (noDtick && (isMDate ? nMonths(ax.dtick) < 12 : ax.dtick < ONEMINYEAR)) ax.dtick = "M12";
+              definedDelta = ONEAVGYEAR2;
+              if (noDtick && (isMDate ? nMonths(ax.dtick) < 12 : ax.dtick < ONEMINYEAR2)) ax.dtick = "M12";
             }
           }
         }
@@ -30740,49 +30950,57 @@ var Plotly = (() => {
       function positionPeriodTicks(tickVals, ax, definedDelta) {
         for (var i = 0; i < tickVals.length; i++) {
           var v = tickVals[i].value;
-          var a = i;
-          var b = i + 1;
-          if (i < tickVals.length - 1) {
-            a = i;
-            b = i + 1;
-          } else if (i > 0) {
-            a = i - 1;
-            b = i;
+          var A2, B2;
+          if (tickVals[i].periodEndTick != null) {
+            A2 = tickVals[i].value;
+            B2 = tickVals[i].periodEndTick.value;
           } else {
-            a = i;
-            b = i;
+            var a = i;
+            var b = i + 1;
+            if (i < tickVals.length - 1) {
+              a = i;
+              b = i + 1;
+            } else if (i > 0) {
+              a = i - 1;
+              b = i;
+            } else {
+              a = i;
+              b = i;
+            }
+            A2 = tickVals[a].value;
+            B2 = tickVals[b].value;
           }
-          var A2 = tickVals[a].value;
-          var B2 = tickVals[b].value;
           var actualDelta = Math.abs(B2 - A2);
           var delta = definedDelta || actualDelta;
           var periodLength = 0;
-          if (delta >= ONEMINYEAR) {
-            if (actualDelta >= ONEMINYEAR && actualDelta <= ONEMAXYEAR) {
+          if (tickVals[i].periodEndTick != null) {
+            periodLength = actualDelta;
+          } else if (delta >= ONEMINYEAR2) {
+            if (actualDelta >= ONEMINYEAR2 && actualDelta <= ONEMAXYEAR2) {
               periodLength = actualDelta;
             } else {
-              periodLength = ONEAVGYEAR;
+              periodLength = ONEAVGYEAR2;
             }
-          } else if (definedDelta === ONEAVGQUARTER && delta >= ONEMINQUARTER) {
-            if (actualDelta >= ONEMINQUARTER && actualDelta <= ONEMAXQUARTER) {
+          } else if (definedDelta === ONEAVGQUARTER2 && delta >= ONEMINQUARTER2) {
+            if (actualDelta >= ONEMINQUARTER2 && actualDelta <= ONEMAXQUARTER2) {
               periodLength = actualDelta;
             } else {
-              periodLength = ONEAVGQUARTER;
+              periodLength = ONEAVGQUARTER2;
             }
-          } else if (delta >= ONEMINMONTH) {
-            if (actualDelta >= ONEMINMONTH && actualDelta <= ONEMAXMONTH) {
+          } else if (delta >= ONEMINMONTH2) {
+            if (actualDelta >= ONEMINMONTH2 && actualDelta <= ONEMAXMONTH2) {
               periodLength = actualDelta;
             } else {
-              periodLength = ONEAVGMONTH;
+              periodLength = ONEAVGMONTH2;
             }
-          } else if (definedDelta === ONEWEEK && delta >= ONEWEEK) {
-            periodLength = ONEWEEK;
-          } else if (delta >= ONEDAY) {
-            periodLength = ONEDAY;
+          } else if (definedDelta === ONEWEEK2 && delta >= ONEWEEK2) {
+            periodLength = ONEWEEK2;
+          } else if (delta >= ONEDAY2) {
+            periodLength = ONEDAY2;
           } else if (definedDelta === HALFDAY && delta >= HALFDAY) {
             periodLength = HALFDAY;
-          } else if (definedDelta === ONEHOUR && delta >= ONEHOUR) {
-            periodLength = ONEHOUR;
+          } else if (definedDelta === ONEHOUR2 && delta >= ONEHOUR2) {
+            periodLength = ONEHOUR2;
           }
           var inBetween;
           if (periodLength >= actualDelta) {
@@ -30801,7 +31019,7 @@ var Plotly = (() => {
             if (!periodLength) {
               tickVals[i].drop = true;
             }
-            if (inBetween && actualDelta > ONEWEEK) periodLength = actualDelta;
+            if (inBetween && actualDelta > ONEWEEK2) periodLength = actualDelta;
           }
           if (periodLength > 0 || // not instant
           i === 0) {
@@ -30816,6 +31034,7 @@ var Plotly = (() => {
         var isPeriod = ax.ticklabelmode === "period";
         var isReversed = ax.range[0] > ax.range[1];
         var ticklabelIndex = !ax.ticklabelindex || Lib.isArrayOrTypedArray(ax.ticklabelindex) ? ax.ticklabelindex : [ax.ticklabelindex];
+        ax._useTicklabelIndex = ticklabelIndex != null && ticklabelIndex !== 0;
         var rng = Lib.simpleMap(ax.range, ax.r2l, void 0, void 0, opts);
         var axrev = rng[1] < rng[0];
         var minRange = Math.min(rng[0], rng[1]);
@@ -30827,7 +31046,12 @@ var Plotly = (() => {
         var minorTickVals = [];
         var allTicklabelVals = [];
         var hasMinor = ax.minor && (ax.minor.ticks || ax.minor.showgrid);
-        var calcMinor = hasMinor || ticklabelIndex;
+        var calcMinor = hasMinor || ax._useTicklabelIndex;
+        let helperSteps = 0;
+        if (isPeriod) {
+          const maxLabelIndex = ax._useTicklabelIndex ? Math.max(0, ...Array.from(ticklabelIndex, Math.abs)) : 0;
+          helperSteps = Math.min(maxLabelIndex + 1, Math.floor(maxTicks / 2));
+        }
         for (var major = 1; major >= (calcMinor ? 0 : 1); major--) {
           var isMinor = !major;
           if (major) {
@@ -30861,8 +31085,10 @@ var Plotly = (() => {
           var exRng = expandRange(rng);
           var startTick = exRng[0];
           var endTick = exRng[1];
-          var numDtick = isNumeric2(mockAx.dtick);
-          var isDLog = type === "log" && !(numDtick || mockAx.dtick.charAt(0) === "L");
+          const visibleEndTick = endTick;
+          var dtick = mockAx.dtick;
+          const numDtick = isNumeric2(dtick);
+          const isDLog = type === "log" && !(numDtick || dtick.charAt(0) === "L");
           var x0 = axes.tickFirst(mockAx, opts);
           if (major) {
             ax._tmin = x0;
@@ -30881,7 +31107,7 @@ var Plotly = (() => {
             } else {
               if (type === "date") {
                 if (typeof ax.dtick === "string" && ax.dtick.charAt(0) === "M") {
-                  _dTick = ONEAVGMONTH * ax.dtick.substring(1);
+                  _dTick = ONEAVGMONTH2 * ax.dtick.substring(1);
                 }
               } else {
                 _dTick = ax._roughDTick;
@@ -30889,7 +31115,6 @@ var Plotly = (() => {
             }
             majorId = Math.round((ax.r2l(x) - ax.r2l(ax.tick0)) / _dTick) - 1;
           }
-          var dtick = mockAx.dtick;
           var tick0l = type === "linear" ? mockAx.r2l(mockAx.tick0) : void 0;
           if (mockAx.rangebreaks && mockAx._tick0Init !== mockAx.tick0) {
             x = moveOutsideBreak(x, ax);
@@ -30897,9 +31122,18 @@ var Plotly = (() => {
               x = axes.tickIncrement(x, dtick, !axrev, calendar);
             }
           }
-          if ((major || ticklabelIndex) && isPeriod) {
-            x = axes.tickIncrement(x, dtick, !axrev, calendar);
-            if (major) majorId--;
+          if (major && helperSteps) {
+            for (let k2 = 0; k2 < helperSteps; k2++) {
+              x = axes.tickIncrement(x, dtick, !axrev, calendar);
+              if (ax._useTicklabelIndex) endTick = axes.tickIncrement(endTick, dtick, axrev, calendar);
+            }
+            majorId -= helperSteps;
+          } else if (isMinor && helperSteps && ax._useTicklabelIndex && tickVals.length) {
+            const firstMajor = tickVals[0].value;
+            while (axrev ? x < firstMajor : x > firstMajor) {
+              x = axes.tickIncrement(x, dtick, !axrev, calendar);
+            }
+            endTick = tickVals[tickVals.length - 1].value;
           }
           for (; axrev ? x >= endTick : x <= endTick; x = axes.tickIncrement(
             x,
@@ -30914,9 +31148,12 @@ var Plotly = (() => {
                 if (mockAx.maskBreaks(x) === BADNUM2 && moveOutsideBreak(x, mockAx) >= maxRange) break;
               }
             }
-            if (tickVals.length > maxTicks || x === prevX) break;
+            if (tickVals.length > maxTicks + 2 * helperSteps || x === prevX) break;
             prevX = x;
             var obj = { value: snapToGrid(x, tick0l, dtick) };
+            if (axrev ? x > startTick || x < visibleEndTick : x < startTick || x > visibleEndTick) {
+              obj.noTick = true;
+            }
             if (major) {
               if (x === x0) obj.first = true;
               if (isDLog && x !== (x | 0)) {
@@ -30932,72 +31169,80 @@ var Plotly = (() => {
             }
           }
         }
-        if (!minorTickVals || minorTickVals.length < 3) {
-          ticklabelIndex = false;
-        } else {
-          var diff = (minorTickVals[2].value - minorTickVals[1].value) * (isReversed ? -1 : 1);
-          if (!periodCompatibleWithTickformat(diff, ax.tickformat)) {
-            ticklabelIndex = false;
-            minorTickVals = minorTickVals.slice(1);
+        function findOverlappingTick(minorTick, majorTicks) {
+          const majorTick = majorTicks.find((majorTick2) => majorTick2.value === minorTick.value);
+          if (majorTick != null) {
+            return majorTick;
+          }
+          const epsilon3 = 1e7;
+          for (let i2 = 0; i2 < majorTicks.length; i2++) {
+            if (epsilon3 + majorTicks[i2].value === epsilon3 + minorTick.value) {
+              return majorTicks[i2];
+            }
+          }
+          return null;
+        }
+        ;
+        if (ax._useTicklabelIndex) {
+          const visibleMinorTicks = minorTickVals.filter((minorTick) => !minorTick.noTick);
+          if (visibleMinorTicks.length < 2) {
+            ax._useTicklabelIndex = false;
+          } else {
+            const diff = (visibleMinorTicks[1].value - visibleMinorTicks[0].value) * (isReversed ? -1 : 1);
+            if (!periodCompatibleWithTickformat(diff, ax.tickformat)) {
+              ax._useTicklabelIndex = false;
+            }
           }
         }
-        if (!ticklabelIndex) {
+        if (!ax._useTicklabelIndex) {
           allTicklabelVals = tickVals;
         } else {
-          var allTickVals = tickVals.concat(minorTickVals);
-          if (isPeriod && tickVals.length) {
-            allTickVals = allTickVals.slice(1);
-          }
-          allTickVals = allTickVals.sort(function(a, b) {
-            return a.value - b.value;
-          }).filter(function(tick, index, self2) {
-            return index === 0 || tick.value !== self2[index - 1].value;
+          const filteredMinors = minorTickVals.filter((minor) => findOverlappingTick(minor, tickVals) == null);
+          const labelTickValsAscending = tickVals.concat(filteredMinors).sort((a, b) => a.value - b.value);
+          const addTicklabel = (ticks, index) => {
+            const tickToLabel = ticks[index];
+            const periodEndTick = isPeriod ? ticks[index + 1] : void 0;
+            if (tickToLabel.noTick && !(periodEndTick && !periodEndTick.noTick)) return;
+            allTicklabelVals.push(tickToLabel);
+            if (periodEndTick) tickToLabel.periodEndTick = periodEndTick;
+          };
+          tickVals.forEach(function(majorTick) {
+            if (!majorTick.skipLabel) {
+              ticklabelIndex.forEach((labelIndex) => {
+                if (labelIndex < 0) {
+                  const smallerTicks = labelTickValsAscending.filter((minorTick) => minorTick.value <= majorTick.value);
+                  const absLabelIndex = Math.abs(labelIndex);
+                  const labeledTickIndex = smallerTicks.length - absLabelIndex - 1;
+                  if (absLabelIndex < smallerTicks.length) {
+                    addTicklabel(smallerTicks, labeledTickIndex);
+                  }
+                } else {
+                  const largerTicks = labelTickValsAscending.filter((minorTick) => minorTick.value >= majorTick.value);
+                  if (labelIndex < largerTicks.length) {
+                    addTicklabel(largerTicks, labelIndex);
+                  }
+                }
+              });
+              majorTick.skipLabel = true;
+            }
           });
-          var majorTickIndices = allTickVals.map(function(item, index) {
-            return item.minor === void 0 && !item.skipLabel ? index : null;
-          }).filter(function(index) {
-            return index !== null;
-          });
-          majorTickIndices.forEach(function(majorIdx) {
-            ticklabelIndex.map(function(nextLabelIdx) {
-              var minorIdx = majorIdx + nextLabelIdx;
-              if (minorIdx >= 0 && minorIdx < allTickVals.length) {
-                Lib.pushUnique(allTicklabelVals, allTickVals[minorIdx]);
-              }
-            });
-          });
-          tickVals.forEach(function(tick) {
-            tick.skipLabel = allTicklabelVals.indexOf(tick) === -1;
-          });
+          allTicklabelVals.forEach((t4) => t4.skipLabel = false);
         }
         if (hasMinor) {
-          var canOverlap = ax.minor.ticks === "inside" && ax.ticks === "outside" || ax.minor.ticks === "outside" && ax.ticks === "inside";
-          if (!canOverlap) {
-            var majorValues = tickVals.map(function(d) {
-              return d.value;
-            });
+          var allowedToOverlap = ax.minor.ticks === "inside" && ax.ticks === "outside" || ax.minor.ticks === "outside" && ax.ticks === "inside";
+          if (!allowedToOverlap) {
             var list = [];
             for (var k = 0; k < minorTickVals.length; k++) {
-              var T = minorTickVals[k];
-              var v = T.value;
-              if (majorValues.indexOf(v) !== -1) {
-                continue;
+              if (findOverlappingTick(minorTickVals[k], tickVals) == null) {
+                list.push(minorTickVals[k]);
               }
-              var found = false;
-              for (var q = 0; !found && q < tickVals.length; q++) {
-                if (
-                  // add 10e6 to eliminate problematic digits
-                  1e7 + tickVals[q].value === 1e7 + v
-                ) {
-                  found = true;
-                }
-              }
-              if (!found) list.push(T);
             }
             minorTickVals = list;
           }
         }
-        if (isPeriod) positionPeriodTicks(allTicklabelVals, ax, ax._definedDelta);
+        if (isPeriod) {
+          positionPeriodTicks(allTicklabelVals, ax, ax._definedDelta);
+        }
         var i;
         if (ax.rangebreaks) {
           var flip = ax._id.charAt(0) === "y";
@@ -31060,11 +31305,12 @@ var Plotly = (() => {
           var _minor = tickVals[i].minor;
           var _value = tickVals[i].value;
           if (_minor) {
-            if (ticklabelIndex && allTicklabelVals.indexOf(tickVals[i]) !== -1) {
+            if (ax._useTicklabelIndex && allTicklabelVals.indexOf(tickVals[i]) !== -1) {
               t = setTickLabel(ax, tickVals[i]);
             } else {
-              t = { x: _value };
+              t = { x: _value, text: "" };
             }
+            t.noTick = tickVals[i].noTick;
             t.minor = true;
             minorTicks.push(t);
           } else {
@@ -31073,17 +31319,12 @@ var Plotly = (() => {
             if (tickVals[i].skipLabel) {
               hideLabel(t);
             }
+            t.noTick = tickVals[i].noTick;
             ticksOut.push(t);
           }
         }
-        if (isPeriod && ticklabelIndex && minorTicks.length) {
-          minorTicks[0].noTick = true;
-        }
-        ticksOut = ticksOut.concat(minorTicks);
         ax._inCalcTicks = false;
-        if (isPeriod && ticksOut.length) {
-          ticksOut[0].noTick = true;
-        }
+        ticksOut = ticksOut.concat(minorTicks);
         return ticksOut;
       };
       function filterRangeBreaks(ax, ticksOut) {
@@ -31156,7 +31397,7 @@ var Plotly = (() => {
           for (var i = 0; i < vals.length; i++) {
             var vali = tickVal2l(vals[i]);
             if (vali > tickMin && vali < tickMax) {
-              var obj = axes.tickText(ax, vali, false, String(text[i]), {
+              const obj = axes.tickText(ax, vali, false, text[i] !== void 0, {
                 first: i === firstIdx,
                 last: i === lastIdx
               });
@@ -31189,15 +31430,15 @@ var Plotly = (() => {
         if (ax.type === "date") {
           ax.tick0 = Lib.dateTick0(ax.calendar, 0);
           var roughX2 = 2 * roughDTick;
-          if (roughX2 > ONEAVGYEAR) {
-            roughDTick /= ONEAVGYEAR;
+          if (roughX2 > ONEAVGYEAR2) {
+            roughDTick /= ONEAVGYEAR2;
             base = getBase(10);
             ax.dtick = "M" + 12 * roundDTick(roughDTick, base, roundBase10);
-          } else if (roughX2 > ONEAVGMONTH) {
-            roughDTick /= ONEAVGMONTH;
+          } else if (roughX2 > ONEAVGMONTH2) {
+            roughDTick /= ONEAVGMONTH2;
             ax.dtick = "M" + roundDTick(roughDTick, 1, roundBase24);
-          } else if (roughX2 > ONEDAY) {
-            ax.dtick = roundDTick(roughDTick, ONEDAY, ax._hasDayOfWeekBreaks ? [1, 2, 7, 14] : roundDays);
+          } else if (roughX2 > ONEDAY2) {
+            ax.dtick = roundDTick(roughDTick, ONEDAY2, ax._hasDayOfWeekBreaks ? [1, 2, 7, 14] : roundDays);
             if (!isMinor) {
               var tickformat = axes.getTickFormat(ax);
               var isPeriod = ax.ticklabelmode === "period";
@@ -31209,12 +31450,12 @@ var Plotly = (() => {
               }
               if (isPeriod) ax._dowTick0 = ax.tick0;
             }
-          } else if (roughX2 > ONEHOUR) {
-            ax.dtick = roundDTick(roughDTick, ONEHOUR, roundBase24);
-          } else if (roughX2 > ONEMIN) {
-            ax.dtick = roundDTick(roughDTick, ONEMIN, roundBase60);
-          } else if (roughX2 > ONESEC) {
-            ax.dtick = roundDTick(roughDTick, ONESEC, roundBase60);
+          } else if (roughX2 > ONEHOUR2) {
+            ax.dtick = roundDTick(roughDTick, ONEHOUR2, roundBase24);
+          } else if (roughX2 > ONEMIN2) {
+            ax.dtick = roundDTick(roughDTick, ONEMIN2, roundBase60);
+          } else if (roughX2 > ONESEC2) {
+            ax.dtick = roundDTick(roughDTick, ONESEC2, roundBase60);
           } else {
             base = getBase(10);
             ax.dtick = roundDTick(roughDTick, base, roundBase10);
@@ -31270,9 +31511,9 @@ var Plotly = (() => {
           if (String(dtick).charAt(0) === "M") {
             if (tick0len > 10 || tick0str.slice(5) !== "01-01") ax._tickround = "d";
             else ax._tickround = +dtick.slice(1) % 12 === 0 ? "y" : "m";
-          } else if (dtick >= ONEDAY && tick0len <= 10 || dtick >= ONEDAY * 15) ax._tickround = "d";
-          else if (dtick >= ONEMIN && tick0len <= 16 || dtick >= ONEHOUR) ax._tickround = "M";
-          else if (dtick >= ONESEC && tick0len <= 19 || dtick >= ONEMIN) ax._tickround = "S";
+          } else if (dtick >= ONEDAY2 && tick0len <= 10 || dtick >= ONEDAY2 * 15) ax._tickround = "d";
+          else if (dtick >= ONEMIN2 && tick0len <= 16 || dtick >= ONEHOUR2) ax._tickround = "M";
+          else if (dtick >= ONESEC2 && tick0len <= 19 || dtick >= ONEMIN2) ax._tickround = "S";
           else {
             var tick1len = ax.l2r(tick0ms + dtick).replace(/^-/, "").length;
             ax._tickround = Math.max(tick0len, tick1len) - 20;
@@ -31422,7 +31663,7 @@ var Plotly = (() => {
         var logOffScale = ax.type === "log" && val <= 0;
         var tx = axes.tickText(ax, ax.c2l(logOffScale ? -val : val), "hover").text;
         if (logOffScale) {
-          return val === 0 ? "0" : MINUS_SIGN + tx;
+          return val === 0 ? "0" : MINUS_SIGN2 + tx;
         }
         return tx;
       };
@@ -31445,7 +31686,7 @@ var Plotly = (() => {
         };
       }
       function formatDate(ax, out, hover, extraPrecision) {
-        var tr = ax._tickround;
+        var tr = ax._useTicklabelIndex ? ax.minor._tickround : ax._tickround;
         var fmt = hover && ax.hoverformat || axes.getTickFormat(ax);
         extraPrecision = !fmt && extraPrecision;
         if (extraPrecision) {
@@ -31515,10 +31756,10 @@ var Plotly = (() => {
             out.text = parts[0];
             if (absP > 0) out.text += "x10";
             if (out.text === "1x10") out.text = "10";
-            if (p !== 0 && p !== 1) out.text += "<sup>" + (p > 0 ? "" : MINUS_SIGN) + absP + "</sup>";
+            if (p !== 0 && p !== 1) out.text += "<sup>" + (p > 0 ? "" : MINUS_SIGN2) + absP + "</sup>";
             out.fontSize *= 1.25;
           } else if ((exponentFormat === "e" || exponentFormat === "E") && absP > 2) {
-            out.text = parts[0] + exponentFormat + (p > 0 ? "+" : MINUS_SIGN) + absP;
+            out.text = parts[0] + exponentFormat + (p > 0 ? "+" : MINUS_SIGN2) + absP;
           } else {
             out.text = numFormat(Math.pow(10, x), ax, "", "fakehover");
             if (dtick === "D1" && ax._id.charAt(0) === "y") {
@@ -31595,7 +31836,7 @@ var Plotly = (() => {
                   "\u03C0"
                 ].join("");
               }
-              if (isNeg) out.text = MINUS_SIGN + out.text;
+              if (isNeg) out.text = MINUS_SIGN2 + out.text;
             }
           }
         } else {
@@ -31617,11 +31858,11 @@ var Plotly = (() => {
           return e;
         }
         var precision = findPrecision(num);
-        var number = num * precision;
-        var gcd = Math.abs(findGCD(number, precision));
+        var number2 = num * precision;
+        var gcd = Math.abs(findGCD(number2, precision));
         return [
           // numerator
-          Math.round(number / gcd),
+          Math.round(number2 / gcd),
           // denominator
           Math.round(precision / gcd)
         ];
@@ -31662,7 +31903,7 @@ var Plotly = (() => {
           exponent = ah._tickexponent;
           if (ax.hoverformat) tickformat = ax.hoverformat;
         }
-        if (tickformat) return ax._numFormat(tickformat)(v).replace(/-/g, MINUS_SIGN);
+        if (tickformat) return ax._numFormat(tickformat)(v).replace(/-/g, MINUS_SIGN2);
         if (exponentFormat === "none") exponent = 0;
         v = Math.abs(v);
         const e = Math.pow(10, -tickRound) / 2;
@@ -31687,7 +31928,7 @@ var Plotly = (() => {
         if (exponent && exponentFormat !== "hide") {
           if (shouldSwitchSIToPowerFormat(exponent, exponentFormat)) exponentFormat = "power";
           var signedExponent;
-          if (exponent < 0) signedExponent = MINUS_SIGN + -exponent;
+          if (exponent < 0) signedExponent = MINUS_SIGN2 + -exponent;
           else if (exponentFormat !== "power") signedExponent = "+" + exponent;
           else signedExponent = String(exponent);
           if (exponentFormat === "e" || exponentFormat === "E") {
@@ -31700,13 +31941,13 @@ var Plotly = (() => {
             v += exponentFormat === "SI extended" ? SIPREFIXES_EXTENDED[exponent / 3 + 10] : SIPREFIXES[exponent / 3 + 5];
           }
         }
-        if (isNeg) return MINUS_SIGN + v;
+        if (isNeg) return MINUS_SIGN2 + v;
         return v;
       }
       axes.getTickFormat = function(ax) {
         var i;
         function convertToMs(dtick) {
-          return typeof dtick !== "string" ? dtick : Number(dtick.replace("M", "")) * ONEAVGMONTH;
+          return typeof dtick !== "string" ? dtick : Number(dtick.replace("M", "")) * ONEAVGMONTH2;
         }
         function compareLogTicks(left, right) {
           var priority = ["L", "D"];
@@ -32054,7 +32295,7 @@ var Plotly = (() => {
           var pad = { x: 2, y: 10 }[axLetter];
           seq.push(function() {
             var bboxKey = { x: "height", y: "width" }[axLetter];
-            var standoff = getLabelLevelBbox()[bboxKey] + pad + (ax._tickAngles[axId + "tick"] ? ax.tickfont.size * LINE_SPACING : 0);
+            var standoff = getLabelLevelBbox()[bboxKey] + pad + (ax._tickAngles[axId + "tick"] ? ax.tickfont.size * LINE_SPACING2 : 0);
             return axes.drawLabels(gd, ax, {
               vals: getSecondaryLabelVals(ax, vals),
               layer: mainAxLayer,
@@ -32087,7 +32328,7 @@ var Plotly = (() => {
         }
         seq.push(function() {
           var s = ax.side.charAt(0);
-          var sMirror = OPPOSITE_SIDE[ax.side].charAt(0);
+          var sMirror = OPPOSITE_SIDE2[ax.side].charAt(0);
           var pos = axes.getPxPosition(gd, ax);
           var outsideTickLen = outsideTicks ? ax.ticklen : 0;
           var llbbox;
@@ -32367,18 +32608,18 @@ var Plotly = (() => {
         if (!isAligned && !isInside) return [0, 0];
         var side = ax.side;
         var u = isAligned ? (ax.tickwidth || 0) / 2 : 0;
-        var v = TEXTPAD;
+        var v = TEXTPAD2;
         var fontSize = ax.tickfont ? ax.tickfont.size : 12;
         if (isBottom || isTop) {
-          u += fontSize * CAP_SHIFT;
+          u += fontSize * CAP_SHIFT2;
           v += (ax.linewidth || 0) / 2;
         }
         if (isLeft || isRight) {
           u += (ax.linewidth || 0) / 2;
-          v += TEXTPAD;
+          v += TEXTPAD2;
         }
         if (isInside && side === "top") {
-          v -= fontSize * (1 - CAP_SHIFT);
+          v -= fontSize * (1 - CAP_SHIFT2);
         }
         if (isLeft || isTop) u = -u;
         if (side === "bottom" || side === "right") v = -v;
@@ -32448,17 +32689,17 @@ var Plotly = (() => {
           ff = endSide ? 1 : -0.2;
           if (Math.abs(tickangle) === 90) {
             if (insideTickLabels) {
-              ff += MID_SHIFT;
+              ff += MID_SHIFT2;
             } else {
               if (tickangle === -90 && side === "bottom") {
-                ff = CAP_SHIFT;
+                ff = CAP_SHIFT2;
               } else if (tickangle === 90 && side === "top") {
-                ff = MID_SHIFT;
+                ff = MID_SHIFT2;
               } else {
                 ff = 0.5;
               }
             }
-            xQ = MID_SHIFT / 2 * (tickangle / 90);
+            xQ = MID_SHIFT2 / 2 * (tickangle / 90);
           }
           out.xFn = function(d) {
             return d.dx + x0 + xQ * d.fontSize;
@@ -32488,7 +32729,7 @@ var Plotly = (() => {
           ff = 0;
           if (!insideTickLabels && Math.abs(tickangle) === 90) {
             if (tickangle === -90 && side === "left" || tickangle === 90 && side === "right") {
-              ff = CAP_SHIFT;
+              ff = CAP_SHIFT2;
             } else {
               ff = 0.5;
             }
@@ -32497,7 +32738,7 @@ var Plotly = (() => {
             var ang = isNumeric2(tickangle) ? +tickangle : 0;
             if (ang !== 0) {
               var rA = Lib.deg2rad(ang);
-              xQ = Math.abs(Math.sin(rA)) * CAP_SHIFT * flipIt;
+              xQ = Math.abs(Math.sin(rA)) * CAP_SHIFT2 * flipIt;
               ff = 0;
             }
           }
@@ -32505,7 +32746,7 @@ var Plotly = (() => {
             return d.dx + shift - (x0 + d.fontSize * ff) * flipIt + xQ * d.fontSize;
           };
           out.yFn = function(d) {
-            return d.dy + y0 + d.fontSize * MID_SHIFT;
+            return d.dy + y0 + d.fontSize * MID_SHIFT2;
           };
           out.anchorFn = function(d, a) {
             if (isNumeric2(a) && Math.abs(a) === 90) {
@@ -32671,7 +32912,7 @@ var Plotly = (() => {
             var anchor = labelFns.anchorFn(d, angle);
             var transform = opts.transFn.call(thisLabel.node(), d) + (isNumeric2(angle) && +angle !== 0 ? " rotate(" + angle + "," + labelFns.xFn(d) + "," + (labelFns.yFn(d) - d.fontSize / 2) + ")" : "");
             var nLines = svgTextUtils.lineCount(thisLabel);
-            var lineHeight = LINE_SPACING * d.fontSize;
+            var lineHeight = LINE_SPACING2 * d.fontSize;
             var anchorHeight = labelFns.heightFn(d, isNumeric2(angle) ? +angle : 0, (nLines - 1) * lineHeight);
             if (anchorHeight) {
               transform += strTranslate(0, anchorHeight);
@@ -32874,7 +33115,7 @@ var Plotly = (() => {
               var isRight = has("right");
               var isBottom = has("bottom");
               var isAligned = tickson !== "boundaries" && (isBottom || isLeft || isTop || isRight);
-              var pad = !isAligned ? 0 : (ax.tickwidth || 0) + 2 * TEXTPAD;
+              var pad = !isAligned ? 0 : (ax.tickwidth || 0) + 2 * TEXTPAD2;
               for (i = 0; i < lbbArray.length - 1; i++) {
                 if (Lib.bBoxIntersect(lbbArray[i], lbbArray[i + 1], pad)) {
                   autoangle = newAngle;
@@ -32937,7 +33178,7 @@ var Plotly = (() => {
           if (anchorAx.insiderange) {
             var BBs = computeTickLabelBoundingBoxes();
             var move = ax._id.charAt(0) === "y" ? BBs.labelsMaxW : BBs.labelsMaxH;
-            move += 2 * TEXTPAD;
+            move += 2 * TEXTPAD2;
             if (ax.ticklabelposition === "inside") {
               move += ax.ticklen || 0;
             }
@@ -33026,9 +33267,9 @@ var Plotly = (() => {
         var fontSize = ax.title.font.size;
         var extraLines = (ax.title.text.match(svgTextUtils.BR_TAG_ALL) || []).length;
         if (ax.title.hasOwnProperty("standoff")) {
-          return fontSize * (CAP_SHIFT + extraLines * LINE_SPACING);
+          return fontSize * (CAP_SHIFT2 + extraLines * LINE_SPACING2);
         } else {
-          return extraLines ? fontSize * (extraLines + 1) * LINE_SPACING : fontSize;
+          return extraLines ? fontSize * (extraLines + 1) * LINE_SPACING2 : fontSize;
         }
       }
       function drawTitle(gd, ax) {
@@ -33040,9 +33281,9 @@ var Plotly = (() => {
         var extraLines = (ax.title.text.match(svgTextUtils.BR_TAG_ALL) || []).length;
         if (ax.title.hasOwnProperty("standoff")) {
           if (ax.side === "bottom" || ax.side === "right") {
-            titleStandoff = ax._depth + ax.title.standoff + fontSize * CAP_SHIFT;
+            titleStandoff = ax._depth + ax.title.standoff + fontSize * CAP_SHIFT2;
           } else if (ax.side === "top" || ax.side === "left") {
-            titleStandoff = ax._depth + ax.title.standoff + fontSize * (MID_SHIFT + extraLines * LINE_SPACING);
+            titleStandoff = ax._depth + ax.title.standoff + fontSize * (MID_SHIFT2 + extraLines * LINE_SPACING2);
           }
         } else {
           var isInside = insideTicklabelposition(ax);
@@ -33245,6 +33486,7 @@ var Plotly = (() => {
         var noSwapAttrs = [
           "anchor",
           "domain",
+          "domainpad",
           "overlaying",
           "position",
           "side",
@@ -33350,7 +33592,7 @@ var Plotly = (() => {
         return ax.autoshift ? axShifts[ax.overlaying][ax.side] : ax.shift || 0;
       }
       function periodCompatibleWithTickformat(period, tickformat) {
-        return /%f/.test(tickformat) ? period >= ONEMICROSEC : /%L/.test(tickformat) ? period >= ONEMILLI : /%[SX]/.test(tickformat) ? period >= ONESEC : /%M/.test(tickformat) ? period >= ONEMIN : /%[HI]/.test(tickformat) ? period >= ONEHOUR : /%p/.test(tickformat) ? period >= HALFDAY : /%[Aadejuwx]/.test(tickformat) ? period >= ONEDAY : /%[UVW]/.test(tickformat) ? period >= ONEWEEK : /%[Bbm]/.test(tickformat) ? period >= ONEMINMONTH : /%[q]/.test(tickformat) ? period >= ONEMINQUARTER : /%[Yy]/.test(tickformat) ? period >= ONEMINYEAR : true;
+        return /%f/.test(tickformat) ? period >= ONEMICROSEC2 : /%L/.test(tickformat) ? period >= ONEMILLI2 : /%[SX]/.test(tickformat) ? period >= ONESEC2 : /%M/.test(tickformat) ? period >= ONEMIN2 : /%[HI]/.test(tickformat) ? period >= ONEHOUR2 : /%p/.test(tickformat) ? period >= HALFDAY : /%[Aadejuwx]/.test(tickformat) ? period >= ONEDAY2 : /%[UVW]/.test(tickformat) ? period >= ONEWEEK2 : /%[Bbm]/.test(tickformat) ? period >= ONEMINMONTH2 : /%[q]/.test(tickformat) ? period >= ONEMINQUARTER2 : /%[Yy]/.test(tickformat) ? period >= ONEMINYEAR2 : true;
       }
     }
   });
@@ -33519,7 +33761,7 @@ var Plotly = (() => {
       var Events = require_events2();
       var throttle = require_throttle();
       var getGraphDiv = require_dom().getGraphDiv;
-      var hoverConstants = require_constants();
+      var hoverConstants = (init_constants(), __toCommonJS(constants_exports));
       var unhover = module.exports = {};
       unhover.wrapped = function(gd, evt, subplot) {
         var _a;
@@ -33569,7 +33811,7 @@ var Plotly = (() => {
       var hasHover = require_has_hover();
       var supportsPassive = require_has_passive_events();
       var removeElement = require_lib().removeElement;
-      var constants2 = require_constants2();
+      var constants2 = (init_constants2(), __toCommonJS(constants_exports2));
       var dragElement = module.exports = {};
       dragElement.align = require_align();
       dragElement.getCursor = require_cursor();
@@ -33780,12 +34022,44 @@ var Plotly = (() => {
     }
   });
 
+  // src/components/legend/constants.ts
+  var constants_exports3 = {};
+  __export(constants_exports3, {
+    dfltFillHeight: () => dfltFillHeight,
+    itemGap: () => itemGap,
+    itemHeightPad: () => itemHeightPad,
+    itemMinHeight: () => itemMinHeight,
+    scrollBarColor: () => scrollBarColor,
+    scrollBarEnterAttrs: () => scrollBarEnterAttrs,
+    scrollBarMargin: () => scrollBarMargin,
+    scrollBarMinHeight: () => scrollBarMinHeight,
+    scrollBarWidth: () => scrollBarWidth,
+    titlePad: () => titlePad
+  });
+  var scrollBarWidth, scrollBarMinHeight, scrollBarColor, scrollBarMargin, scrollBarEnterAttrs, titlePad, itemGap, dfltFillHeight, itemMinHeight, itemHeightPad;
+  var init_constants3 = __esm({
+    "src/components/legend/constants.ts"() {
+      "use strict";
+      scrollBarWidth = 6;
+      scrollBarMinHeight = 20;
+      scrollBarColor = "#808BA4";
+      scrollBarMargin = 4;
+      scrollBarEnterAttrs = { rx: 20, ry: 3, width: 0, height: 0 };
+      titlePad = 2;
+      itemGap = 5;
+      dfltFillHeight = 6;
+      itemMinHeight = 16;
+      itemHeightPad = 3;
+    }
+  });
+
   // src/components/legend/attributes.js
   var require_attributes9 = __commonJS({
     "src/components/legend/attributes.js"(exports, module) {
       "use strict";
       var fontAttrs = require_font_attributes();
       var colorAttrs = require_attributes3();
+      var { dfltFillHeight: dfltFillHeight2 } = (init_constants3(), __toCommonJS(constants_exports3));
       module.exports = {
         // not really a 'subplot' attribute container,
         // but this is the flag we use to denote attributes that
@@ -33867,6 +34141,12 @@ var Plotly = (() => {
           valType: "number",
           min: 30,
           dflt: 30,
+          editType: "legend"
+        },
+        itemheight: {
+          valType: "number",
+          min: dfltFillHeight2,
+          dflt: dfltFillHeight2,
           editType: "legend"
         },
         itemclick: {
@@ -33991,14 +34271,14 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Template = require_plot_template();
       var plotsAttrs = require_attributes2();
-      var attributes2 = require_attributes9();
+      var attributes3 = require_attributes9();
       var basePlotLayoutAttributes = require_layout_attributes2();
       var helpers = require_helpers3();
       function groupDefaults(legendId, layoutIn, layoutOut, fullData, legendCount) {
         var containerIn = layoutIn[legendId] || {};
         var containerOut = Template.newContainer(layoutOut, legendId);
         function coerce(attr, dflt) {
-          return Lib.coerce(containerIn, containerOut, attributes2, attr, dflt);
+          return Lib.coerce(containerIn, containerOut, attributes3, attr, dflt);
         }
         var itemFont = Lib.coerceFont(coerce, "font", layoutOut.font);
         coerce("bgcolor", layoutOut.paper_bgcolor);
@@ -34146,6 +34426,7 @@ var Plotly = (() => {
         coerce("indentation");
         coerce("itemsizing");
         coerce("itemwidth");
+        coerce("itemheight");
         coerce("itemclick");
         coerce("itemdoubleclick");
         const groupClick = coerce("groupclick");
@@ -34239,7 +34520,7 @@ var Plotly = (() => {
         var dataIndices = [];
         var carrs = [];
         var carrIdx = [];
-        function insertDataUpdate(traceIndex, value) {
+        function insertDataUpdate(traceIndex, value2) {
           var attrIndex = dataIndices.indexOf(traceIndex);
           var valueArray = dataUpdate.visible;
           if (!valueArray) {
@@ -34249,15 +34530,15 @@ var Plotly = (() => {
             dataIndices.push(traceIndex);
             attrIndex = dataIndices.length - 1;
           }
-          valueArray[attrIndex] = value;
+          valueArray[attrIndex] = value2;
           return attrIndex;
         }
         var updatedShapes = (fullLayout.shapes || []).map(function(d2) {
           return d2._input;
         });
         var shapesUpdated = false;
-        function insertShapesUpdate(shapeIndex, value) {
-          updatedShapes[shapeIndex].visible = value;
+        function insertShapesUpdate(shapeIndex, value2) {
+          updatedShapes[shapeIndex].visible = value2;
           shapesUpdated = true;
         }
         function setVisibility(fullTrace2, visibility) {
@@ -34466,24 +34747,6 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/legend/constants.js
-  var require_constants3 = __commonJS({
-    "src/components/legend/constants.js"(exports, module) {
-      "use strict";
-      module.exports = {
-        scrollBarWidth: 6,
-        scrollBarMinHeight: 20,
-        scrollBarColor: "#808BA4",
-        scrollBarMargin: 4,
-        scrollBarEnterAttrs: { rx: 20, ry: 3, width: 0, height: 0 },
-        // number of px between legend title and (left) side of legend (always in x direction and from inner border)
-        titlePad: 2,
-        // number of px between each legend item (x and/or y direction)
-        itemGap: 5
-      };
-    }
-  });
-
   // src/components/legend/get_legend_data.js
   var require_get_legend_data = __commonJS({
     "src/components/legend/get_legend_data.js"(exports, module) {
@@ -34653,10 +34916,10 @@ var Plotly = (() => {
         var vRounded = format(v.toPrecision(10));
         return Lib.numSeparate(vRounded, separators);
       };
-      exports.getFirstFilled = function getFirstFilled(array, indices) {
-        if (!Lib.isArrayOrTypedArray(array)) return;
+      exports.getFirstFilled = function getFirstFilled(array2, indices) {
+        if (!Lib.isArrayOrTypedArray(array2)) return;
         for (var i = 0; i < indices.length; i++) {
-          var v = array[indices[i]];
+          var v = array2[indices[i]];
           if (v || v === 0 || v === "") return v;
         }
       };
@@ -34717,7 +34980,7 @@ var Plotly = (() => {
       var subTypes = require_subtypes();
       var stylePie = require_style_one();
       var pieCastOption = require_helpers4().castOption;
-      var constants2 = require_constants3();
+      var constants2 = (init_constants3(), __toCommonJS(constants_exports3));
       var CST_MARKER_SIZE = 12;
       var CST_LINE_WIDTH = 5;
       var CST_MARKER_LINE_WIDTH = 2;
@@ -34728,6 +34991,7 @@ var Plotly = (() => {
         if (!legend) legend = fullLayout.legend;
         var constantItemSizing = legend.itemsizing === "constant";
         var itemWidth = legend.itemwidth;
+        var itemHeight = legend.itemheight;
         var centerPos = (itemWidth + constants2.itemGap * 2) / 2;
         var centerTransform = strTranslate(centerPos, 0);
         var boundLineWidth = function(mlw, cont, max, cst) {
@@ -34805,7 +35069,9 @@ var Plotly = (() => {
           var fill = this3.select(".legendfill").selectAll("path").data(showFill || showGradientFill ? [d] : []);
           fill.enter().append("path").classed("js-fill", true);
           fill.exit().remove();
-          fill.attr("d", pathStart + "h" + itemWidth + "v6h-" + itemWidth + "z").call(fillStyle);
+          fill.attr("d", pathStart + "h" + itemWidth + "v" + itemHeight + "h-" + itemWidth + "z").call(fillStyle);
+          const fillShiftY = showFill || showGradientFill ? (constants2.dfltFillHeight - itemHeight) / 2 : 0;
+          this3.selectAll("g.legendfill, g.legendlines, g.legendsymbols").attr("transform", fillShiftY ? strTranslate(0, fillShiftY) : null);
           if (showLine || showGradientLine) {
             var lw = boundLineWidth(void 0, trace.line, MAX_LINE_WIDTH, CST_LINE_WIDTH);
             tMod = Lib.minExtend(trace, { line: { width: lw } });
@@ -34840,9 +35106,9 @@ var Plotly = (() => {
             }
             return valToBound;
           }
-          function pickFirst(array) {
-            if (d0._distinct && d0.index && array[d0.index]) return array[d0.index];
-            return array[0];
+          function pickFirst(array2) {
+            if (d0._distinct && d0.index && array2[d0.index]) return array2[d0.index];
+            return array2[0];
           }
           if (showMarker || showText || showLine) {
             var dEdit = {};
@@ -34965,14 +35231,18 @@ var Plotly = (() => {
             var fillColor = mcc || d0.mc || marker.color;
             var markerPattern = marker.pattern;
             var pAttr = Drawing.getPatternAttr;
-            var patternShape = markerPattern && (pAttr(markerPattern.shape, 0, "") || pAttr(markerPattern.path, 0, ""));
+            let patternIndex = 0;
+            if (legend._inHover && d0._distinct && d0.index != null) {
+              patternIndex = d0.index;
+            }
+            const patternShape = markerPattern && (pAttr(markerPattern.shape, patternIndex, "") || pAttr(markerPattern.path, patternIndex, ""));
             if (patternShape) {
-              var patternBGColor = pAttr(markerPattern.bgcolor, 0, null);
-              var patternFGColor = pAttr(markerPattern.fgcolor, 0, null);
+              const patternBGColor = pAttr(markerPattern.bgcolor, patternIndex, null);
+              const patternFGColor = pAttr(markerPattern.fgcolor, patternIndex, null);
               var patternFGOpacity = markerPattern.fgopacity;
-              var patternSize = dimAttr(markerPattern.size, 8, 10);
-              var patternSolidity = dimAttr(markerPattern.solidity, 0.5, 1);
-              var patternID = "legend-" + trace.uid;
+              const patternSize = legend._inHover ? dimAttr(pAttr(markerPattern.size, patternIndex, 8), 8, 10) : dimAttr(markerPattern.size, 8, 10);
+              const patternSolidity = legend._inHover ? dimAttr(pAttr(markerPattern.solidity, patternIndex, 0.5), 0.5, 1) : dimAttr(markerPattern.solidity, 0.5, 1);
+              const patternID = legend._inHover ? `hover-${trace.uid}-${patternIndex}` : `legend-${trace.uid}`;
               p.call(
                 Drawing.pattern,
                 "legend",
@@ -35240,11 +35510,11 @@ var Plotly = (() => {
       var svgTextUtils = require_svg_text_utils();
       var handleItemClick = require_handle_click().handleItemClick;
       var handleTitleClick = require_handle_click().handleTitleClick;
-      var constants2 = require_constants3();
-      var alignmentConstants = require_alignment();
-      var LINE_SPACING = alignmentConstants.LINE_SPACING;
-      var FROM_TL = alignmentConstants.FROM_TL;
-      var FROM_BR = alignmentConstants.FROM_BR;
+      var constants2 = (init_constants3(), __toCommonJS(constants_exports3));
+      var alignmentConstants = (init_alignment(), __toCommonJS(alignment_exports));
+      var LINE_SPACING2 = alignmentConstants.LINE_SPACING;
+      var FROM_TL2 = alignmentConstants.FROM_TL;
+      var FROM_BR2 = alignmentConstants.FROM_BR;
       var getLegendData = require_get_legend_data();
       var style = require_style();
       var helpers = require_helpers3();
@@ -35275,7 +35545,7 @@ var Plotly = (() => {
       function horizontalAlignTitle(titleEl, legendObj, bw) {
         if (legendObj.title.side !== "top center" && legendObj.title.side !== "top right") return;
         var font = legendObj.title.font;
-        var lineHeight = font.size * LINE_SPACING;
+        var lineHeight = font.size * LINE_SPACING2;
         var titleOffset = 0;
         var textNode = titleEl.node();
         var width = Drawing.bBox(textNode).width;
@@ -35434,14 +35704,14 @@ var Plotly = (() => {
             if (!inHover) {
               var lx, ly;
               if (isPaperX) {
-                lx = gs.l + gs.w * legendObj.x - FROM_TL[getXanchor(legendObj)] * legendObj._width;
+                lx = gs.l + gs.w * legendObj.x - FROM_TL2[getXanchor(legendObj)] * legendObj._width;
               } else {
-                lx = fullLayout.width * legendObj.x - FROM_TL[getXanchor(legendObj)] * legendObj._width;
+                lx = fullLayout.width * legendObj.x - FROM_TL2[getXanchor(legendObj)] * legendObj._width;
               }
               if (isPaperY) {
-                ly = gs.t + gs.h * (1 - legendObj.y) - FROM_TL[getYanchor(legendObj)] * legendObj._effHeight;
+                ly = gs.t + gs.h * (1 - legendObj.y) - FROM_TL2[getYanchor(legendObj)] * legendObj._effHeight;
               } else {
-                ly = fullLayout.height * (1 - legendObj.y) - FROM_TL[getYanchor(legendObj)] * legendObj._effHeight;
+                ly = fullLayout.height * (1 - legendObj.y) - FROM_TL2[getYanchor(legendObj)] * legendObj._effHeight;
               }
               var expMargin = expandMargin(gd, legendId, lx, ly);
               if (expMargin) return;
@@ -35670,27 +35940,27 @@ var Plotly = (() => {
         var isPieLike = Registry.traceIs(trace, "pie-like");
         var isEditable = !legendObj._inHover && gd._context.edits.legendText && !isPieLike;
         var maxNameLength = legendObj._maxNameLength;
-        var name, font;
+        var name4, font;
         if (legendItem.groupTitle) {
-          name = legendItem.groupTitle.text;
+          name4 = legendItem.groupTitle.text;
           font = legendItem.groupTitle.font;
         } else {
           font = legendObj.font;
           if (!legendObj.entries) {
-            name = isPieLike ? legendItem.label : trace.name;
+            name4 = isPieLike ? legendItem.label : trace.name;
             if (trace._meta) {
-              name = Lib.templateString(name, trace._meta);
+              name4 = Lib.templateString(name4, trace._meta);
             }
           } else {
-            name = legendItem.text;
+            name4 = legendItem.text;
           }
         }
         var textEl = Lib.ensureSingle(g, "text", legendId + "text");
-        textEl.attr("text-anchor", "start").call(Drawing.font, font).text(isEditable ? ensureLength(name, maxNameLength) : name);
+        textEl.attr("text-anchor", "start").call(Drawing.font, font).text(isEditable ? ensureLength(name4, maxNameLength) : name4);
         var textGap = legendObj.indentation + legendObj.itemwidth + constants2.itemGap * 2;
         svgTextUtils.positionText(textEl, textGap, 0);
         if (isEditable) {
-          textEl.call(svgTextUtils.makeEditable, { gd, text: name }).call(textLayout, g, gd, legendObj).on("edit", function(newName) {
+          textEl.call(svgTextUtils.makeEditable, { gd, text: name4 }).call(textLayout, g, gd, legendObj).on("edit", function(newName) {
             this.text(ensureLength(newName, maxNameLength)).call(textLayout, g, gd, legendObj);
             var update = {};
             update.name = newName;
@@ -35794,7 +36064,7 @@ var Plotly = (() => {
         });
       }
       function textLayout(s, g, gd, legendObj, aTitle) {
-        if (legendObj._inHover) s.attr("data-notex", true);
+        if (legendObj._inHover) s.attr("data-notex", svgTextUtils.isPureTex(s.text()) ? null : true);
         svgTextUtils.convertToTspans(s, gd, function() {
           computeTextDimensions(g, gd, legendObj, aTitle);
         });
@@ -35824,7 +36094,7 @@ var Plotly = (() => {
         } else {
           font = legendObj.font;
         }
-        var lineHeight = font.size * LINE_SPACING;
+        var lineHeight = font.size * LINE_SPACING2;
         var height, width;
         if (mathjaxNode) {
           var mathjaxBB = Drawing.bBox(mathjaxNode);
@@ -35869,7 +36139,8 @@ var Plotly = (() => {
           legendObj._titleHeight = height;
         } else {
           legendItem.lineHeight = lineHeight;
-          legendItem.height = Math.max(height, 16) + 3;
+          const fillItemHeight = constants2.itemMinHeight + legendObj.itemheight - constants2.dfltFillHeight;
+          legendItem.height = Math.max(height, constants2.itemMinHeight, fillItemHeight) + constants2.itemHeightPad;
           legendItem.width = width;
         }
       }
@@ -35899,9 +36170,9 @@ var Plotly = (() => {
         var isFraction = legendObj.entrywidthmode === "fraction";
         var bw = legendObj.borderwidth;
         var bw2 = 2 * bw;
-        var itemGap = constants2.itemGap;
-        var textGap = legendObj.indentation + legendObj.itemwidth + itemGap * 2;
-        var endPad = 2 * (bw + itemGap);
+        var itemGap2 = constants2.itemGap;
+        var textGap = legendObj.indentation + legendObj.itemwidth + itemGap2 * 2;
+        var endPad = 2 * (bw + itemGap2);
         var yanchor = getYanchor(legendObj);
         var isBelowPlotArea = legendObj.y < 0 || legendObj.y === 0 && yanchor === "top";
         var isAbovePlotArea = legendObj.y > 1 || legendObj.y === 1 && yanchor === "bottom";
@@ -35913,6 +36184,10 @@ var Plotly = (() => {
         maxheight || (maxheight = useFullLayoutHeight ? 0.5 : 1);
         const heightToBeScaled = useFullLayoutHeight ? fullLayout.height : gs.h;
         legendObj._maxHeight = Math.max(maxheight > 1 ? maxheight : maxheight * heightToBeScaled, 30);
+        if (yref === "container") {
+          const roomHeight = getContainerRoom(legendObj.y, yanchor) * fullLayout.height;
+          legendObj._maxHeight = Math.max(Math.min(legendObj._maxHeight, roomHeight), 30);
+        }
         var toggleRectWidth = 0;
         legendObj._width = 0;
         legendObj._height = 0;
@@ -35923,13 +36198,13 @@ var Plotly = (() => {
             Drawing.setTranslate(
               this,
               bw + titleSize[0],
-              bw + titleSize[1] + legendObj._height + h / 2 + itemGap
+              bw + titleSize[1] + legendObj._height + h / 2 + itemGap2
             );
             legendObj._height += h;
             legendObj._width = Math.max(legendObj._width, d[0].width);
           });
           toggleRectWidth = textGap + legendObj._width;
-          legendObj._width += itemGap + textGap + bw2;
+          legendObj._width += itemGap2 + textGap + bw2;
           legendObj._height += endPad;
           if (isGrouped) {
             groups.each(function(d, i) {
@@ -35947,6 +36222,10 @@ var Plotly = (() => {
             isLeftOfPlotArea ? isBeyondPlotAreaY && xanchor === "left" ? gs.l + gs.w : hw : isRightOfPlotArea ? isBeyondPlotAreaY && xanchor === "right" ? gs.r + gs.w : hw : gs.w,
             2 * textGap
           );
+          if (legendObj.xref === "container") {
+            const roomWidth = getContainerRoom(legendObj.x, xanchor) * fullLayout.width;
+            legendObj._maxWidth = Math.max(roomWidth, 2 * textGap);
+          }
           var maxItemWidth = 0;
           var combinedItemWidth = 0;
           traces.each(function(d) {
@@ -35969,13 +36248,13 @@ var Plotly = (() => {
                 Drawing.setTranslate(
                   this,
                   titleSize[0],
-                  titleSize[1] + bw + itemGap + h / 2 + offsetY2
+                  titleSize[1] + bw + itemGap2 + h / 2 + offsetY2
                 );
                 offsetY2 += h;
                 maxWidthInGroup = Math.max(maxWidthInGroup, w);
                 legendGroupWidths[d[0].trace.legendgroup] = maxWidthInGroup;
               });
-              var next = maxWidthInGroup + itemGap;
+              var next = maxWidthInGroup + itemGap2;
               if (
                 // not on the first column already
                 groupOffsetX > 0 && // goes beyound limit
@@ -35995,7 +36274,7 @@ var Plotly = (() => {
             legendObj._height = groupOffsetY + maxGroupHeightInRow + endPad;
           } else {
             var nTraces = traces.size();
-            var oneRowLegend = combinedItemWidth + bw2 + (nTraces - 1) * itemGap < legendObj._maxWidth;
+            var oneRowLegend = combinedItemWidth + bw2 + (nTraces - 1) * itemGap2 < legendObj._maxWidth;
             var maxItemHeightInRow = 0;
             var offsetX = 0;
             var offsetY = 0;
@@ -36005,9 +36284,9 @@ var Plotly = (() => {
               var w = getTraceWidth(d, legendObj, textGap, isGrouped);
               var next = oneRowLegend ? w : maxItemWidth;
               if (!isFraction) {
-                next += itemGap;
+                next += itemGap2;
               }
-              if (next + bw + offsetX - itemGap >= legendObj._maxWidth) {
+              if (next + bw + offsetX - itemGap2 >= legendObj._maxWidth) {
                 maxRowWidth = Math.max(maxRowWidth, rowWidth);
                 offsetX = 0;
                 offsetY += maxItemHeightInRow;
@@ -36017,9 +36296,9 @@ var Plotly = (() => {
               Drawing.setTranslate(
                 this,
                 titleSize[0] + bw + offsetX,
-                titleSize[1] + bw + offsetY + h / 2 + itemGap
+                titleSize[1] + bw + offsetY + h / 2 + itemGap2
               );
-              rowWidth = offsetX + w + itemGap;
+              rowWidth = offsetX + w + itemGap2;
               offsetX += next;
               maxItemHeightInRow = Math.max(maxItemHeightInRow, h);
             });
@@ -36057,10 +36336,17 @@ var Plotly = (() => {
           }
           var w = isEditable ? textGap : toggleRectWidth || traceWidth;
           if (!isVertical && !isFraction) {
-            w += itemGap / 2;
+            w += itemGap2 / 2;
           }
           Drawing.setRect(traceToggle, 0, -h / 2, w, h);
         });
+        if (legendObj._inHover) {
+          const textRight = legendObj._width - bw2 - itemGap2 - titleSize[0];
+          traces.each(function(d) {
+            if (d[0].textAlign !== "right") return;
+            d3.select(this).select("." + legendId + "text").attr("text-anchor", "end").call(svgTextUtils.positionText, textRight);
+          });
+        }
         var titleEl = scrollBox.select("." + legendId + "titletext");
         if (titleEl.node()) {
           horizontalAlignTitle(titleEl, legendObj, bw);
@@ -36098,10 +36384,10 @@ var Plotly = (() => {
           return Plots.autoMargin(gd, legendId, {
             x: legendObj.x,
             y: legendObj.y,
-            l: legendObj._width * FROM_TL[xanchor],
-            r: legendObj._width * FROM_BR[xanchor],
-            b: legendObj._effHeight * FROM_BR[yanchor],
-            t: legendObj._effHeight * FROM_TL[yanchor]
+            l: legendObj._width * FROM_TL2[xanchor],
+            r: legendObj._width * FROM_BR2[xanchor],
+            b: legendObj._effHeight * FROM_BR2[yanchor],
+            t: legendObj._effHeight * FROM_TL2[yanchor]
           });
         } else if (isPaperX) {
           gd._fullLayout._reservedMargin[legendId][sideY] = possibleReservedMargins[sideY];
@@ -36120,6 +36406,18 @@ var Plotly = (() => {
       }
       function getYanchor(legendObj) {
         return Lib.isBottomAnchor(legendObj) ? "bottom" : Lib.isMiddleAnchor(legendObj) ? "middle" : "top";
+      }
+      function getContainerRoom(pos, anchor) {
+        switch (anchor) {
+          case "left":
+          case "bottom":
+            return 1 - pos;
+          case "right":
+          case "top":
+            return pos;
+          default:
+            return 2 * Math.min(pos, 1 - pos);
+        }
       }
     }
   });
@@ -36141,19 +36439,19 @@ var Plotly = (() => {
       var Color2 = require_color();
       var dragElement = require_dragelement();
       var Axes = require_axes();
-      var zindexSeparator = require_constants2().zindexSeparator;
+      var zindexSeparator2 = (init_constants2(), __toCommonJS(constants_exports2)).zindexSeparator;
       var Registry = require_registry();
       var helpers = require_helpers2();
-      var constants2 = require_constants();
+      var constants2 = (init_constants(), __toCommonJS(constants_exports));
       var legendSupplyDefaults = require_defaults3();
       var legendDraw = require_draw();
-      var YANGLE = constants2.YANGLE;
-      var YA_RADIANS = Math.PI * YANGLE / 180;
+      var YANGLE2 = constants2.YANGLE;
+      var YA_RADIANS = Math.PI * YANGLE2 / 180;
       var YFACTOR = 1 / Math.sin(YA_RADIANS);
       var YSHIFTX = Math.cos(YA_RADIANS);
       var YSHIFTY = Math.sin(YA_RADIANS);
-      var HOVERARROWSIZE = constants2.HOVERARROWSIZE;
-      var HOVERTEXTPAD = constants2.HOVERTEXTPAD;
+      var HOVERARROWSIZE2 = constants2.HOVERARROWSIZE;
+      var HOVERTEXTPAD2 = constants2.HOVERTEXTPAD;
       var multipleHoverPoints = {
         box: true,
         ohlc: true,
@@ -36264,32 +36562,51 @@ var Plotly = (() => {
           outerContainer: opts.outerContainer || opts.container
         });
         var hoverLabel = hoverText.hoverLabels;
-        var tooltipSpacing = 5;
-        var lastBottomY = 0;
-        var anchor = 0;
-        hoverLabel.sort(function(a, b) {
-          return a.y0 - b.y0;
-        }).each(function(d, i) {
-          var topY = d.y0 - d.by / 2;
-          if (topY - tooltipSpacing < lastBottomY) {
-            d.offset = lastBottomY - topY + tooltipSpacing;
-          } else {
-            d.offset = 0;
-          }
-          lastBottomY = topY + d.by + d.offset;
-          if (i === opts.anchorIndex || 0) anchor = d.offset;
-        }).each(function(d) {
-          d.offset -= anchor;
-        });
+        function fixVerticalOverlap() {
+          var tooltipSpacing = 5;
+          var lastBottomY = 0;
+          var anchor = 0;
+          hoverLabel.sort(function(a, b) {
+            return a.y0 - b.y0;
+          }).each(function(d, i) {
+            var topY = d.y0 - d.by / 2;
+            if (topY - tooltipSpacing < lastBottomY) {
+              d.offset = lastBottomY - topY + tooltipSpacing;
+            } else {
+              d.offset = 0;
+            }
+            lastBottomY = topY + d.by + d.offset;
+            if (i === opts.anchorIndex || 0) anchor = d.offset;
+          }).each(function(d) {
+            d.offset -= anchor;
+          });
+        }
         var scaleX = gd._fullLayout._invScaleX;
         var scaleY = gd._fullLayout._invScaleY;
+        fixVerticalOverlap();
         alignHoverText(hoverLabel, rotateLabels, scaleX, scaleY);
+        if (hoverText.mathjaxPromise) {
+          hoverText.mathjaxPromise.then(function() {
+            fixVerticalOverlap();
+            alignHoverText(hoverLabel, rotateLabels, scaleX, scaleY);
+            hoverLabel.each(function() {
+              var g = d3.select(this);
+              svgTextUtils.repositionMathGroup(g.select("text.nums"));
+              svgTextUtils.repositionMathGroup(g.select("text.name"));
+            });
+          });
+        }
         return multiHover ? hoverLabel : hoverLabel.node();
       };
+      function canSpikeToNonHoveredPoint(xa, ya) {
+        return Boolean(
+          (xa == null ? void 0 : xa.showspikes) && xa.spikesnap !== "hovered data" || (ya == null ? void 0 : ya.showspikes) && ya.spikesnap !== "hovered data"
+        );
+      }
       function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
         if (!subplot) subplot = "xy";
         if (typeof subplot === "string") {
-          subplot = subplot.split(zindexSeparator)[0];
+          subplot = subplot.split(zindexSeparator2)[0];
         }
         var subplots = Array.isArray(subplot) ? subplot : [subplot];
         var spId;
@@ -36298,6 +36615,7 @@ var Plotly = (() => {
         var plots = fullLayout._plots || [];
         var plotinfo = plots[subplot];
         var hasCartesian = fullLayout._has("cartesian");
+        var hasTernary = fullLayout._has("ternary");
         var hovermode = evt.hovermode || fullLayout.hovermode;
         var hovermodeHasX = (hovermode || "").charAt(0) === "x";
         var hovermodeHasY = (hovermode || "").charAt(0) === "y";
@@ -36360,6 +36678,7 @@ var Plotly = (() => {
           hLinePoint: null,
           vLinePoint: null
         };
+        const ternarySpikePoints = {};
         var hasOneHorizontalTrace = false;
         if (Array.isArray(evt)) {
           hovermode = "array";
@@ -36556,42 +36875,56 @@ var Plotly = (() => {
               hoverData.splice(0, closedataPreviousLength);
               distance = hoverData[0].distance;
             }
-            if (hasCartesian && spikedistance !== 0) {
-              if (hoverData.length === 0) {
-                pointData.distance = spikedistance;
-                pointData.index = false;
-                var closestPoints = trace._module.hoverPoints(pointData, xval, yval, "closest", {
-                  hoverLayer: fullLayout._hoverlayer
-                });
-                if (closestPoints) {
-                  closestPoints = closestPoints.filter(function(point) {
-                    return point.spikeDistance <= spikedistance;
-                  });
+            if (Registry.traceIs(trace, "ternary") && spikedistance !== 0) {
+              const ternary = pointData.subplot;
+              const needsClosestPoint = ["aaxis", "baxis", "caxis"].some((name4) => ternary[name4].showspikes && ternary[name4].spikesnap !== "hovered data");
+              if (needsClosestPoint) {
+                let spikePoint = newPoints == null ? void 0 : newPoints[0];
+                if (!Number.isFinite(spikePoint == null ? void 0 : spikePoint.spikeDistance)) {
+                  const spikeData = Lib.extendFlat({}, pointData, { distance: spikedistance, index: false });
+                  const closestPoints2 = trace._module.hoverPoints(spikeData, xval, yval, "closest");
+                  spikePoint = closestPoints2 && closestPoints2[0];
                 }
-                if (closestPoints && closestPoints.length) {
-                  var tmpPoint;
-                  var closestVPoints = closestPoints.filter(function(point) {
-                    return point.xa.showspikes && point.xa.spikesnap !== "hovered data";
-                  });
-                  if (closestVPoints.length) {
-                    var closestVPt = closestVPoints[0];
-                    if (isNumeric2(closestVPt.x0) && isNumeric2(closestVPt.y0)) {
-                      tmpPoint = fillSpikePoint(closestVPt);
-                      if (!spikePoints.vLinePoint || spikePoints.vLinePoint.spikeDistance > tmpPoint.spikeDistance) {
-                        spikePoints.vLinePoint = tmpPoint;
-                      }
+                const previousSpikePoint = ternarySpikePoints[subplotId];
+                if (spikePoint && spikePoint.index !== void 0 && spikePoint.index !== false && spikePoint.spikeDistance <= spikedistance && (!previousSpikePoint || spikePoint.spikeDistance < previousSpikePoint.spikeDistance)) {
+                  ternarySpikePoints[subplotId] = spikePoint;
+                }
+              }
+            }
+            if (hasCartesian && hoverData.length === 0 && spikedistance !== 0 && canSpikeToNonHoveredPoint(pointData.xa, pointData.ya)) {
+              pointData.distance = spikedistance;
+              pointData.index = false;
+              var closestPoints = trace._module.hoverPoints(pointData, xval, yval, "closest", {
+                hoverLayer: fullLayout._hoverlayer
+              });
+              if (closestPoints) {
+                closestPoints = closestPoints.filter(function(point) {
+                  return point.spikeDistance <= spikedistance;
+                });
+              }
+              if (closestPoints == null ? void 0 : closestPoints.length) {
+                var tmpPoint;
+                var closestVPoints = closestPoints.filter(function(point) {
+                  return point.xa.showspikes && point.xa.spikesnap !== "hovered data";
+                });
+                if (closestVPoints.length) {
+                  var closestVPt = closestVPoints[0];
+                  if (isNumeric2(closestVPt.x0) && isNumeric2(closestVPt.y0)) {
+                    tmpPoint = fillSpikePoint(closestVPt);
+                    if (!spikePoints.vLinePoint || spikePoints.vLinePoint.spikeDistance > tmpPoint.spikeDistance) {
+                      spikePoints.vLinePoint = tmpPoint;
                     }
                   }
-                  var closestHPoints = closestPoints.filter(function(point) {
-                    return point.ya.showspikes && point.ya.spikesnap !== "hovered data";
-                  });
-                  if (closestHPoints.length) {
-                    var closestHPt = closestHPoints[0];
-                    if (isNumeric2(closestHPt.x0) && isNumeric2(closestHPt.y0)) {
-                      tmpPoint = fillSpikePoint(closestHPt);
-                      if (!spikePoints.hLinePoint || spikePoints.hLinePoint.spikeDistance > tmpPoint.spikeDistance) {
-                        spikePoints.hLinePoint = tmpPoint;
-                      }
+                }
+                var closestHPoints = closestPoints.filter(function(point) {
+                  return point.ya.showspikes && point.ya.spikesnap !== "hovered data";
+                });
+                if (closestHPoints.length) {
+                  var closestHPt = closestHPoints[0];
+                  if (isNumeric2(closestHPt.x0) && isNumeric2(closestHPt.y0)) {
+                    tmpPoint = fillSpikePoint(closestHPt);
+                    if (!spikePoints.hLinePoint || spikePoints.hLinePoint.spikeDistance > tmpPoint.spikeDistance) {
+                      spikePoints.hLinePoint = tmpPoint;
                     }
                   }
                 }
@@ -36600,6 +36933,18 @@ var Plotly = (() => {
           }
         }
         findHoverPoints();
+        function updateTernarySpikelines() {
+          fullLayout._hoverlayer.selectAll(".ternary-spikes").remove();
+          if (spikedistance === 0) return;
+          for (let i2 = 0; i2 < subplots.length; i2++) {
+            const id2 = subplots[i2];
+            const ternary = fullLayout[id2] && fullLayout[id2]._subplot;
+            if (ternary && ternary.drawSpikelines) {
+              const point = hoverData.find((d) => d.trace.subplot === id2 && d.index !== void 0 && d.index !== false && d.spikeDistance <= spikedistance);
+              ternary.drawSpikelines(point, ternarySpikePoints[id2], xvalArray && xvalArray[i2], yvalArray && yvalArray[i2]);
+            }
+          }
+        }
         function selectClosestPoint(pointsData, spikedistance2, spikeOnWinning2) {
           var resultPoint = null;
           var minDistance = Infinity;
@@ -36655,6 +37000,18 @@ var Plotly = (() => {
         };
         sortHoverData();
         var axLetter = hovermode.charAt(0);
+        const isCategoryAxis = (ax) => ax && ["category", "multicategory"].includes(ax.type);
+        const axArray = axLetter === "x" ? xaArray : yaArray;
+        const valArray = axLetter === "x" ? xvalArray : yvalArray;
+        if (helpers.isXYhover(_mode) && valArray) {
+          const filteredHoverData = hoverData.filter((point) => {
+            const ax = point[axLetter + "a"];
+            const i2 = axArray.indexOf(ax);
+            if (!isCategoryAxis(ax) || i2 === -1) return true;
+            return point[axLetter + "LabelVal"] === Math.round(valArray[i2]);
+          });
+          if (filteredHoverData.length) hoverData = filteredHoverData;
+        }
         var spikeOnWinning = (axLetter === "x" || axLetter === "y") && hoverData[0] && cartesianScatterPoints[hoverData[0].trace.type];
         if (hasCartesian && spikedistance !== 0) {
           if (hoverData.length !== 0) {
@@ -36689,6 +37046,7 @@ var Plotly = (() => {
             emitHover([]);
             gd._hoverAnywhereActive = true;
           }
+          if (hasTernary) updateTernarySpikelines();
           return result;
         }
         if (hasCartesian) {
@@ -36696,6 +37054,7 @@ var Plotly = (() => {
             createSpikelines(gd, spikePoints, spikelineOpts);
           }
         }
+        if (hasTernary) updateTernarySpikelines();
         if (helpers.isXYhover(_mode) && hoverData[0].length !== 0 && hoverData[0].trace.type !== "splom") {
           var winningPoint = hoverData[0];
           if (multipleHoverPoints[winningPoint.trace.type]) {
@@ -36730,6 +37089,17 @@ var Plotly = (() => {
           }
           for (k = hoverData.length - 1; k > initLen - 1; k--) {
             insert(hoverData[k]);
+          }
+          var winAx = winningPoint[axLetter + "a"];
+          if (winAx && (winAx.type === "category" || winAx.type === "multicategory")) {
+            var winCat = winningPoint[axLetter + "LabelVal"];
+            finalPoints = finalPoints.filter(function(point) {
+              var pointAx = point[axLetter + "a"];
+              if (!pointAx || pointAx.type !== "category" && pointAx.type !== "multicategory") {
+                return true;
+              }
+              return point[axLetter + "LabelVal"] === winCat;
+            });
           }
           hoverData = finalPoints;
           sortHoverData();
@@ -36785,6 +37155,18 @@ var Plotly = (() => {
         if (!helpers.isUnifiedHover(hovermode)) {
           hoverAvoidOverlaps(hoverLabels, rotateLabels, fullLayout, hoverText.commonLabelBoundingBox);
           alignHoverText(hoverLabels, rotateLabels, fullLayout._invScaleX, fullLayout._invScaleY);
+          if (hoverText.mathjaxPromise) {
+            hoverText.mathjaxPromise.then(function() {
+              if (gd._hoverdata !== newhoverdata) return;
+              hoverAvoidOverlaps(hoverLabels, rotateLabels, fullLayout, hoverText.commonLabelBoundingBox);
+              alignHoverText(hoverLabels, rotateLabels, fullLayout._invScaleX, fullLayout._invScaleY);
+              hoverLabels.each(function() {
+                var g = d3.select(this);
+                svgTextUtils.repositionMathGroup(g.select("text.nums"));
+                svgTextUtils.repositionMathGroup(g.select("text.name"));
+              });
+            });
+          }
         }
         if (eventTarget && eventTarget.tagName) {
           var hasClickToShow = Registry.getComponentMethod("annotations", "hasClickToShow")(gd, newhoverdata);
@@ -36818,6 +37200,9 @@ var Plotly = (() => {
         return [d.trace.index, d.index, d.x0, d.y0, d.name, d.attr, d.xa ? d.xa._id : "", d.ya ? d.ya._id : ""].join(",");
       }
       var EXTRA_STRING_REGEX = /<extra>([\s\S]*)<\/extra>/;
+      function getHoverTextBBox(gd, textSel) {
+        return getBoundingClientRect(gd, svgTextUtils.getMathOrTextNode(textSel));
+      }
       function createHoverText(hoverData, opts) {
         var gd = opts.gd;
         var fullLayout = gd._fullLayout;
@@ -36828,6 +37213,7 @@ var Plotly = (() => {
         var outerContainer = opts.outerContainer;
         var commonLabelOpts = opts.commonLabelOpts || {};
         if (hoverData.length === 0) return [[]];
+        var mathjaxPromises = [];
         var fontFamily = opts.fontFamily || constants2.HOVERFONT;
         var fontSize = opts.fontSize || constants2.HOVERFONTSIZE;
         var fontWeight = opts.fontWeight || fullLayout.font.weight;
@@ -36883,9 +37269,7 @@ var Plotly = (() => {
           var lpath = Lib.ensureSingle(label, "path", "", function(s) {
             s.style({ "stroke-width": "1px" });
           });
-          var ltext = Lib.ensureSingle(label, "text", "", function(s) {
-            s.attr("data-notex", 1);
-          });
+          var ltext = Lib.ensureSingle(label, "text", "");
           var commonBgColor = commonLabelOpts.bgcolor || Color2.defaultLine;
           var commonStroke = commonLabelOpts.bordercolor || Color2.contrast(commonBgColor);
           var contrastColor = Color2.contrast(commonBgColor);
@@ -36905,100 +37289,122 @@ var Plotly = (() => {
             fill: commonBgColor,
             stroke: commonStroke
           });
-          ltext.text(t02).call(Drawing.font, commonLabelFont).call(svgTextUtils.positionText, 0, 0).call(svgTextUtils.convertToTspans, gd);
-          label.attr("transform", "");
-          var tbb2 = getBoundingClientRect(gd, ltext.node());
-          var lx2, ly2;
-          if (hovermode === "x") {
-            var topsign = xa.side === "top" ? "-" : "";
-            ltext.attr("text-anchor", "middle").call(
-              svgTextUtils.positionText,
-              0,
-              xa.side === "top" ? outerTop - tbb2.bottom - HOVERARROWSIZE - HOVERTEXTPAD : outerTop - tbb2.top + HOVERARROWSIZE + HOVERTEXTPAD
-            );
-            lx2 = xa._offset + (c0.x0 + c0.x1) / 2;
-            ly2 = ya._offset + (xa.side === "top" ? 0 : ya._length);
-            var halfWidth = tbb2.width / 2 + HOVERTEXTPAD;
-            var tooltipMidX = lx2;
-            if (lx2 < halfWidth) {
-              tooltipMidX = halfWidth;
-            } else if (lx2 > fullLayout.width - halfWidth) {
-              tooltipMidX = fullLayout.width - halfWidth;
-            }
-            lpath.attr(
-              "d",
-              "M" + (lx2 - tooltipMidX) + ",0L" + (lx2 - tooltipMidX + HOVERARROWSIZE) + "," + topsign + HOVERARROWSIZE + "H" + halfWidth + "v" + topsign + (HOVERTEXTPAD * 2 + tbb2.height) + "H" + -halfWidth + "V" + topsign + HOVERARROWSIZE + "H" + (lx2 - tooltipMidX - HOVERARROWSIZE) + "Z"
-            );
-            lx2 = tooltipMidX;
-            commonLabelRect.minX = lx2 - halfWidth;
-            commonLabelRect.maxX = lx2 + halfWidth;
-            if (xa.side === "top") {
-              commonLabelRect.minY = ly2 - (HOVERTEXTPAD * 2 + tbb2.height);
-              commonLabelRect.maxY = ly2 - HOVERTEXTPAD;
-            } else {
-              commonLabelRect.minY = ly2 + HOVERTEXTPAD;
-              commonLabelRect.maxY = ly2 + (HOVERTEXTPAD * 2 + tbb2.height);
-            }
-          } else {
-            var anchor;
-            var sgn;
-            var leftsign;
-            if (ya.side === "right") {
-              anchor = "start";
-              sgn = 1;
-              leftsign = "";
-              lx2 = xa._offset + xa._length;
-            } else {
-              anchor = "end";
-              sgn = -1;
-              leftsign = "-";
-              lx2 = xa._offset;
-            }
-            ly2 = ya._offset + (c0.y0 + c0.y1) / 2;
-            ltext.attr("text-anchor", anchor);
-            lpath.attr(
-              "d",
-              "M0,0L" + leftsign + HOVERARROWSIZE + "," + HOVERARROWSIZE + "V" + (HOVERTEXTPAD + tbb2.height / 2) + "h" + leftsign + (HOVERTEXTPAD * 2 + tbb2.width) + "V-" + (HOVERTEXTPAD + tbb2.height / 2) + "H" + leftsign + HOVERARROWSIZE + "V-" + HOVERARROWSIZE + "Z"
-            );
-            commonLabelRect.minY = ly2 - (HOVERTEXTPAD + tbb2.height / 2);
-            commonLabelRect.maxY = ly2 + (HOVERTEXTPAD + tbb2.height / 2);
-            if (ya.side === "right") {
-              commonLabelRect.minX = lx2 + HOVERARROWSIZE;
-              commonLabelRect.maxX = lx2 + HOVERARROWSIZE + (HOVERTEXTPAD * 2 + tbb2.width);
-            } else {
-              commonLabelRect.minX = lx2 - HOVERARROWSIZE - (HOVERTEXTPAD * 2 + tbb2.width);
-              commonLabelRect.maxX = lx2 - HOVERARROWSIZE;
-            }
-            var halfHeight = tbb2.height / 2;
-            var lty = outerTop - tbb2.top - halfHeight;
-            var clipId = "clip" + fullLayout._uid + "commonlabel" + ya._id;
-            var clipPath;
-            if (lx2 < tbb2.width + 2 * HOVERTEXTPAD + HOVERARROWSIZE) {
-              clipPath = "M-" + (HOVERARROWSIZE + HOVERTEXTPAD) + "-" + halfHeight + "h-" + (tbb2.width - HOVERTEXTPAD) + "V" + halfHeight + "h" + (tbb2.width - HOVERTEXTPAD) + "Z";
-              var ltx = tbb2.width - lx2 + HOVERTEXTPAD;
-              svgTextUtils.positionText(ltext, ltx, lty);
-              if (anchor === "end") {
-                ltext.selectAll("tspan").each(function() {
-                  var s = d3.select(this);
-                  var dummy = Drawing.tester.append("text").text(s.text()).call(Drawing.font, commonLabelFont);
-                  var dummyBB = getBoundingClientRect(gd, dummy.node());
-                  if (Math.round(dummyBB.width) < Math.round(tbb2.width)) {
-                    s.attr("x", ltx - dummyBB.width);
+          var commonLabelTex = svgTextUtils.isPureTex(String(t02));
+          var onCommonLabelReady;
+          if (commonLabelTex) {
+            mathjaxPromises.push(
+              new Promise(function(resolve) {
+                onCommonLabelReady = function() {
+                  if (!ltext.node().parentNode) {
+                    resolve();
+                    return;
                   }
-                  dummy.remove();
-                });
+                  positionCommonLabel();
+                  svgTextUtils.repositionMathGroup(ltext);
+                  resolve();
+                };
+              })
+            );
+          }
+          ltext.text(t02).call(Drawing.font, commonLabelFont).attr("data-notex", commonLabelTex ? null : 1).call(svgTextUtils.positionText, 0, 0).call(svgTextUtils.convertToTspans, gd, onCommonLabelReady);
+          positionCommonLabel();
+          function positionCommonLabel() {
+            label.attr("transform", "");
+            svgTextUtils.positionText(ltext, 0, 0);
+            svgTextUtils.repositionMathGroup(ltext);
+            var tbb2 = getHoverTextBBox(gd, ltext);
+            var lx2, ly2;
+            if (hovermode === "x") {
+              var topsign = xa.side === "top" ? "-" : "";
+              ltext.attr("text-anchor", "middle").call(
+                svgTextUtils.positionText,
+                0,
+                xa.side === "top" ? outerTop - tbb2.bottom - HOVERARROWSIZE2 - HOVERTEXTPAD2 : outerTop - tbb2.top + HOVERARROWSIZE2 + HOVERTEXTPAD2
+              );
+              lx2 = xa._offset + (c0.x0 + c0.x1) / 2;
+              ly2 = ya._offset + (xa.side === "top" ? 0 : ya._length);
+              var halfWidth = tbb2.width / 2 + HOVERTEXTPAD2;
+              var tooltipMidX = lx2;
+              if (lx2 < halfWidth) {
+                tooltipMidX = halfWidth;
+              } else if (lx2 > fullLayout.width - halfWidth) {
+                tooltipMidX = fullLayout.width - halfWidth;
+              }
+              lpath.attr(
+                "d",
+                "M" + (lx2 - tooltipMidX) + ",0L" + (lx2 - tooltipMidX + HOVERARROWSIZE2) + "," + topsign + HOVERARROWSIZE2 + "H" + halfWidth + "v" + topsign + (HOVERTEXTPAD2 * 2 + tbb2.height) + "H" + -halfWidth + "V" + topsign + HOVERARROWSIZE2 + "H" + (lx2 - tooltipMidX - HOVERARROWSIZE2) + "Z"
+              );
+              lx2 = tooltipMidX;
+              commonLabelRect.minX = lx2 - halfWidth;
+              commonLabelRect.maxX = lx2 + halfWidth;
+              if (xa.side === "top") {
+                commonLabelRect.minY = ly2 - (HOVERTEXTPAD2 * 2 + tbb2.height);
+                commonLabelRect.maxY = ly2 - HOVERTEXTPAD2;
+              } else {
+                commonLabelRect.minY = ly2 + HOVERTEXTPAD2;
+                commonLabelRect.maxY = ly2 + (HOVERTEXTPAD2 * 2 + tbb2.height);
               }
             } else {
-              svgTextUtils.positionText(ltext, sgn * (HOVERTEXTPAD + HOVERARROWSIZE), lty);
-              clipPath = null;
+              var anchor;
+              var sgn;
+              var leftsign;
+              if (ya.side === "right") {
+                anchor = "start";
+                sgn = 1;
+                leftsign = "";
+                lx2 = xa._offset + xa._length;
+              } else {
+                anchor = "end";
+                sgn = -1;
+                leftsign = "-";
+                lx2 = xa._offset;
+              }
+              ly2 = ya._offset + (c0.y0 + c0.y1) / 2;
+              ltext.attr("text-anchor", anchor);
+              lpath.attr(
+                "d",
+                "M0,0L" + leftsign + HOVERARROWSIZE2 + "," + HOVERARROWSIZE2 + "V" + (HOVERTEXTPAD2 + tbb2.height / 2) + "h" + leftsign + (HOVERTEXTPAD2 * 2 + tbb2.width) + "V-" + (HOVERTEXTPAD2 + tbb2.height / 2) + "H" + leftsign + HOVERARROWSIZE2 + "V-" + HOVERARROWSIZE2 + "Z"
+              );
+              commonLabelRect.minY = ly2 - (HOVERTEXTPAD2 + tbb2.height / 2);
+              commonLabelRect.maxY = ly2 + (HOVERTEXTPAD2 + tbb2.height / 2);
+              if (ya.side === "right") {
+                commonLabelRect.minX = lx2 + HOVERARROWSIZE2;
+                commonLabelRect.maxX = lx2 + HOVERARROWSIZE2 + (HOVERTEXTPAD2 * 2 + tbb2.width);
+              } else {
+                commonLabelRect.minX = lx2 - HOVERARROWSIZE2 - (HOVERTEXTPAD2 * 2 + tbb2.width);
+                commonLabelRect.maxX = lx2 - HOVERARROWSIZE2;
+              }
+              var halfHeight = tbb2.height / 2;
+              var lty = outerTop - tbb2.top - halfHeight;
+              var clipId = "clip" + fullLayout._uid + "commonlabel" + ya._id;
+              var clipPath;
+              if (lx2 < tbb2.width + 2 * HOVERTEXTPAD2 + HOVERARROWSIZE2) {
+                clipPath = "M-" + (HOVERARROWSIZE2 + HOVERTEXTPAD2) + "-" + halfHeight + "h-" + (tbb2.width - HOVERTEXTPAD2) + "V" + halfHeight + "h" + (tbb2.width - HOVERTEXTPAD2) + "Z";
+                var ltx = tbb2.width - lx2 + HOVERTEXTPAD2;
+                svgTextUtils.positionText(ltext, ltx, lty);
+                if (anchor === "end") {
+                  ltext.selectAll("tspan").each(function() {
+                    var s = d3.select(this);
+                    var dummy = Drawing.tester.append("text").text(s.text()).call(Drawing.font, commonLabelFont);
+                    var dummyBB = getBoundingClientRect(gd, dummy.node());
+                    if (Math.round(dummyBB.width) < Math.round(tbb2.width)) {
+                      s.attr("x", ltx - dummyBB.width);
+                    }
+                    dummy.remove();
+                  });
+                }
+              } else {
+                svgTextUtils.positionText(ltext, sgn * (HOVERTEXTPAD2 + HOVERARROWSIZE2), lty);
+                clipPath = null;
+              }
+              var textClip = fullLayout._topclips.selectAll("#" + clipId).data(clipPath ? [0] : []);
+              textClip.enter().append("clipPath").attr("id", clipId).append("path");
+              textClip.exit().remove();
+              textClip.select("path").attr("d", clipPath);
+              Drawing.setClipUrl(ltext, clipPath ? clipId : null, gd);
             }
-            var textClip = fullLayout._topclips.selectAll("#" + clipId).data(clipPath ? [0] : []);
-            textClip.enter().append("clipPath").attr("id", clipId).append("path");
-            textClip.exit().remove();
-            textClip.select("path").attr("d", clipPath);
-            Drawing.setClipUrl(ltext, clipPath ? clipId : null, gd);
+            label.attr("transform", strTranslate(lx2, ly2));
           }
-          label.attr("transform", strTranslate(lx2, ly2));
         });
         if (helpers.isUnifiedHover(hovermode)) {
           container.selectAll("g.hovertext").remove();
@@ -37038,10 +37444,10 @@ var Plotly = (() => {
             if (pt.hoverinfo === "none") continue;
             var texts = getHoverLabelText(pt, true, hovermode, fullLayout, t02);
             var text = texts[0];
-            var name = texts[1];
-            pt.name = name;
-            if (name !== "") {
-              pt.text = name + " : " + text;
+            var name4 = texts[1];
+            pt.name = name4;
+            if (name4 !== "") {
+              pt.text = name4 + " : " + text;
             } else {
               pt.text = text;
             }
@@ -37076,8 +37482,8 @@ var Plotly = (() => {
           legendDraw(gd, mockLegend);
           var legendContainer = container.select("g.legend");
           var tbb = getBoundingClientRect(gd, legendContainer.node());
-          var tWidth = tbb.width + 2 * HOVERTEXTPAD;
-          var tHeight = tbb.height + 2 * HOVERTEXTPAD;
+          var tWidth = tbb.width + 2 * HOVERTEXTPAD2;
+          var tHeight = tbb.height + 2 * HOVERTEXTPAD2;
           var winningPoint = groupedHoverData[0];
           var avgX = (winningPoint.x0 + winningPoint.x1) / 2;
           var avgY = (winningPoint.y0 + winningPoint.y1) / 2;
@@ -37085,8 +37491,8 @@ var Plotly = (() => {
           var lyBottom, lyTop;
           if (axLetter === "y") {
             if (pointWon) {
-              lyTop = avgY - HOVERTEXTPAD;
-              lyBottom = avgY + HOVERTEXTPAD;
+              lyTop = avgY - HOVERTEXTPAD2;
+              lyBottom = avgY + HOVERTEXTPAD2;
             } else {
               lyTop = Math.min.apply(
                 null,
@@ -37111,8 +37517,8 @@ var Plotly = (() => {
           var lxRight, lxLeft;
           if (axLetter === "x") {
             if (pointWon) {
-              lxRight = avgX + HOVERTEXTPAD;
-              lxLeft = avgX - HOVERTEXTPAD;
+              lxRight = avgX + HOVERTEXTPAD2;
+              lxLeft = avgX - HOVERTEXTPAD2;
             } else {
               lxRight = Math.max.apply(
                 null,
@@ -37154,7 +37560,7 @@ var Plotly = (() => {
               lx = 0;
             }
           }
-          lx += HOVERTEXTPAD;
+          lx += HOVERTEXTPAD2;
           if (lyBottom + tHeight < outerHeight && lyBottom >= 0) {
             ly = lyBottom;
           } else if (lyTop + tHeight < outerHeight && lyTop >= 0) {
@@ -37168,7 +37574,7 @@ var Plotly = (() => {
               ly = 0;
             }
           }
-          ly += HOVERTEXTPAD;
+          ly += HOVERTEXTPAD2;
           legendContainer.attr("transform", strTranslate(lx - 1, ly - 1));
           return legendContainer;
         }
@@ -37204,7 +37610,24 @@ var Plotly = (() => {
           var contrastColor = d.borderColor || Color2.contrast(numsColor);
           var texts2 = getHoverLabelText(d, showCommonLabel, hovermode, fullLayout, t02, g);
           var text2 = texts2[0];
-          var name2 = texts2[1];
+          var name5 = texts2[1];
+          var hasName = !!(name5 && name5 !== text2);
+          var numsTex = svgTextUtils.isPureTex(text2);
+          var nameTex = hasName && svgTextUtils.isPureTex(name5);
+          var pendingLabelParts = (numsTex ? 1 : 0) + (nameTex ? 1 : 0);
+          var onLabelPartReady;
+          if (pendingLabelParts) {
+            mathjaxPromises.push(
+              new Promise(function(resolve) {
+                onLabelPartReady = function() {
+                  if (--pendingLabelParts === 0) {
+                    if (g.node().parentNode) finalizePosition();
+                    resolve();
+                  }
+                };
+              })
+            );
+          }
           var tx = g.select("text.nums").call(Drawing.font, {
             family: d.fontFamily || fontFamily,
             size: d.fontSize || fontSize,
@@ -37215,11 +37638,9 @@ var Plotly = (() => {
             textcase: d.fontTextcase || fontTextcase,
             lineposition: d.fontLineposition || fontLineposition,
             shadow: d.fontShadow || fontShadow
-          }).text(text2).attr("data-notex", 1).call(svgTextUtils.positionText, 0, 0).call(svgTextUtils.convertToTspans, gd);
+          }).text(text2).attr("data-notex", numsTex ? null : 1).call(svgTextUtils.positionText, 0, 0).call(svgTextUtils.convertToTspans, gd, numsTex ? onLabelPartReady : void 0);
           var tx2 = g.select("text.name");
-          var tx2width = 0;
-          var tx2height = 0;
-          if (name2 && name2 !== text2) {
+          if (hasName) {
             tx2.call(Drawing.font, {
               family: d.fontFamily || fontFamily,
               size: d.fontSize || fontSize,
@@ -37230,85 +37651,100 @@ var Plotly = (() => {
               textcase: d.fontTextcase || fontTextcase,
               lineposition: d.fontLineposition || fontLineposition,
               shadow: d.fontShadow || fontShadow
-            }).text(name2).attr("data-notex", 1).call(svgTextUtils.positionText, 0, 0).call(svgTextUtils.convertToTspans, gd);
-            var t2bb = getBoundingClientRect(gd, tx2.node());
-            tx2width = t2bb.width + 2 * HOVERTEXTPAD;
-            tx2height = t2bb.height + 2 * HOVERTEXTPAD;
+            }).text(name5).attr("data-notex", nameTex ? null : 1).call(svgTextUtils.positionText, 0, 0).call(svgTextUtils.convertToTspans, gd, nameTex ? onLabelPartReady : void 0);
           } else {
             tx2.remove();
             g.select("rect").remove();
           }
-          g.select("path").style({
-            fill: numsColor,
-            stroke: contrastColor
-          });
-          var htx = d.xa._offset + (d.x0 + d.x1) / 2;
-          var hty = d.ya._offset + (d.y0 + d.y1) / 2;
-          var dx = Math.abs(d.x1 - d.x0);
-          var dy = Math.abs(d.y1 - d.y0);
-          var tbb2 = getBoundingClientRect(gd, tx.node());
-          var tbbWidth = tbb2.width / fullLayout._invScaleX;
-          var tbbHeight = tbb2.height / fullLayout._invScaleY;
-          d.ty0 = (outerTop - tbb2.top) / fullLayout._invScaleY;
-          d.bx = tbbWidth + 2 * HOVERTEXTPAD;
-          d.by = Math.max(tbbHeight + 2 * HOVERTEXTPAD, tx2height);
-          d.anchor = "start";
-          d.txwidth = tbbWidth;
-          d.tx2width = tx2width;
-          d.offset = 0;
-          var txTotalWidth = (tbbWidth + HOVERARROWSIZE + HOVERTEXTPAD + tx2width) * fullLayout._invScaleX;
-          var anchorStartOK, anchorEndOK;
-          if (rotateLabels) {
-            d.pos = htx;
-            anchorStartOK = hty + dy / 2 + txTotalWidth <= outerHeight;
-            anchorEndOK = hty - dy / 2 - txTotalWidth >= 0;
-            if ((d.idealAlign === "top" || !anchorStartOK) && anchorEndOK) {
-              hty -= dy / 2;
-              d.anchor = "end";
-            } else if (anchorStartOK) {
-              hty += dy / 2;
-              d.anchor = "start";
-            } else {
-              d.anchor = "middle";
+          finalizePosition();
+          function finalizePosition() {
+            g.attr("transform", "");
+            tx.call(svgTextUtils.positionText, 0, 0);
+            svgTextUtils.repositionMathGroup(tx);
+            if (hasName) {
+              tx2.call(svgTextUtils.positionText, 0, 0);
+              svgTextUtils.repositionMathGroup(tx2);
             }
-            d.crossPos = hty;
-          } else {
-            d.pos = hty;
-            anchorStartOK = htx + dx / 2 + txTotalWidth <= outerWidth;
-            anchorEndOK = htx - dx / 2 - txTotalWidth >= 0;
-            if ((d.idealAlign === "left" || !anchorStartOK) && anchorEndOK) {
-              htx -= dx / 2;
-              d.anchor = "end";
-            } else if (anchorStartOK) {
-              htx += dx / 2;
-              d.anchor = "start";
-            } else {
-              d.anchor = "middle";
-              var txHalfWidth = txTotalWidth / 2;
-              var overflowR = htx + txHalfWidth - outerWidth;
-              var overflowL = htx - txHalfWidth;
-              if (overflowR > 0) htx -= overflowR;
-              if (overflowL < 0) htx += -overflowL;
+            g.select("path").style({
+              fill: numsColor,
+              stroke: contrastColor
+            });
+            var htx = d.xa._offset + (d.x0 + d.x1) / 2;
+            var hty = d.ya._offset + (d.y0 + d.y1) / 2;
+            var dx = Math.abs(d.x1 - d.x0);
+            var dy = Math.abs(d.y1 - d.y0);
+            var tx2width = 0;
+            var tx2height = 0;
+            if (hasName) {
+              var t2bb = getHoverTextBBox(gd, tx2);
+              tx2width = t2bb.width + 2 * HOVERTEXTPAD2;
+              tx2height = t2bb.height + 2 * HOVERTEXTPAD2;
             }
-            d.crossPos = htx;
+            var tbb2 = getHoverTextBBox(gd, tx);
+            var tbbWidth = tbb2.width / fullLayout._invScaleX;
+            var tbbHeight = tbb2.height / fullLayout._invScaleY;
+            d.ty0 = (outerTop - tbb2.top) / fullLayout._invScaleY;
+            d.bx = tbbWidth + 2 * HOVERTEXTPAD2;
+            d.by = Math.max(tbbHeight + 2 * HOVERTEXTPAD2, tx2height);
+            d.anchor = "start";
+            d.txwidth = tbbWidth;
+            d.tx2width = tx2width;
+            d.offset = 0;
+            var txTotalWidth = (tbbWidth + HOVERARROWSIZE2 + HOVERTEXTPAD2 + tx2width) * fullLayout._invScaleX;
+            var anchorStartOK, anchorEndOK;
+            if (rotateLabels) {
+              d.pos = htx;
+              anchorStartOK = hty + dy / 2 + txTotalWidth <= outerHeight;
+              anchorEndOK = hty - dy / 2 - txTotalWidth >= 0;
+              if ((d.idealAlign === "top" || !anchorStartOK) && anchorEndOK) {
+                hty -= dy / 2;
+                d.anchor = "end";
+              } else if (anchorStartOK) {
+                hty += dy / 2;
+                d.anchor = "start";
+              } else {
+                d.anchor = "middle";
+              }
+              d.crossPos = hty;
+            } else {
+              d.pos = hty;
+              anchorStartOK = htx + dx / 2 + txTotalWidth <= outerWidth;
+              anchorEndOK = htx - dx / 2 - txTotalWidth >= 0;
+              if ((d.idealAlign === "left" || !anchorStartOK) && anchorEndOK) {
+                htx -= dx / 2;
+                d.anchor = "end";
+              } else if (anchorStartOK) {
+                htx += dx / 2;
+                d.anchor = "start";
+              } else {
+                d.anchor = "middle";
+                var txHalfWidth = txTotalWidth / 2;
+                var overflowR = htx + txHalfWidth - outerWidth;
+                var overflowL = htx - txHalfWidth;
+                if (overflowR > 0) htx -= overflowR;
+                if (overflowL < 0) htx += -overflowL;
+              }
+              d.crossPos = htx;
+            }
+            tx.attr("text-anchor", d.anchor);
+            if (tx2width) tx2.attr("text-anchor", d.anchor);
+            g.attr("transform", strTranslate(htx, hty) + (rotateLabels ? strRotate(YANGLE2) : ""));
           }
-          tx.attr("text-anchor", d.anchor);
-          if (tx2width) tx2.attr("text-anchor", d.anchor);
-          g.attr("transform", strTranslate(htx, hty) + (rotateLabels ? strRotate(YANGLE) : ""));
         });
         return {
           hoverLabels,
-          commonLabelBoundingBox: commonLabelRect
+          commonLabelBoundingBox: commonLabelRect,
+          mathjaxPromise: mathjaxPromises.length ? Promise.all(mathjaxPromises) : null
         };
       }
       function getHoverLabelText(d, showCommonLabel, hovermode, fullLayout, t02, g) {
         var _a, _b;
-        var name = "";
+        var name4 = "";
         var text = "";
         if (d.nameOverride !== void 0) d.name = d.nameOverride;
         if (d.name) {
           if (d.trace._meta) d.name = Lib.templateString(d.name, d.trace._meta);
-          name = plainText(d.name, d.nameLength);
+          name4 = plainText(d.name, d.nameLength);
         }
         var h0 = hovermode.charAt(0);
         var h1 = h0 === "x" ? "y" : "x";
@@ -37331,8 +37767,8 @@ var Plotly = (() => {
         }
         if (d.extraText !== void 0) text += (text ? "<br>" : "") + d.extraText;
         if (g && text === "" && !d.hovertemplate) {
-          if (name === "") g.remove();
-          text = name;
+          if (name4 === "") g.remove();
+          text = name4;
         }
         if ((_b = (_a = d.trace) == null ? void 0 : _a.hoverlabel) == null ? void 0 : _b.split) d.hovertemplate = "";
         const { hovertemplate = false } = d;
@@ -37350,11 +37786,11 @@ var Plotly = (() => {
             template: hovertemplate
           });
           text = text.replace(EXTRA_STRING_REGEX, (_, extra) => {
-            name = plainText(extra, d.nameLength);
+            name4 = plainText(extra, d.nameLength);
             return "";
           });
         }
-        return [text, name];
+        return [text, name4];
       }
       function hoverAvoidOverlaps(hoverLabels, rotateLabels, fullLayout, commonLabelBoundingBox) {
         var axKey = rotateLabels ? "xa" : "ya";
@@ -37395,10 +37831,10 @@ var Plotly = (() => {
               labelMax = labelMin + (axIsX ? pY(d.by) : pX(d.bx));
             } else {
               if (axIsX) {
-                labelMin = d.crossPos + pY(HOVERARROWSIZE + offsets.y) - pY(d.by / 2 - HOVERARROWSIZE);
+                labelMin = d.crossPos + pY(HOVERARROWSIZE2 + offsets.y) - pY(d.by / 2 - HOVERARROWSIZE2);
                 labelMax = labelMin + pY(d.by);
               } else {
-                var startX = pX(horzSign * HOVERARROWSIZE + offsets.x);
+                var startX = pX(horzSign * HOVERARROWSIZE2 + offsets.x);
                 var endX = startX + pX(horzSign * d.bx);
                 labelMin = d.crossPos + Math.min(startX, endX);
                 labelMax = d.crossPos + Math.max(startX, endX);
@@ -37539,12 +37975,12 @@ var Plotly = (() => {
       }
       function getTextShiftX(hoverLabel) {
         var alignShift = { start: 1, end: -1, middle: 0 }[hoverLabel.anchor];
-        var textShiftX = alignShift * (HOVERARROWSIZE + HOVERTEXTPAD);
-        var text2ShiftX = textShiftX + alignShift * (hoverLabel.txwidth + HOVERTEXTPAD);
+        var textShiftX = alignShift * (HOVERARROWSIZE2 + HOVERTEXTPAD2);
+        var text2ShiftX = textShiftX + alignShift * (hoverLabel.txwidth + HOVERTEXTPAD2);
         var isMiddle = hoverLabel.anchor === "middle";
         if (isMiddle) {
           textShiftX -= hoverLabel.tx2width / 2;
-          text2ShiftX += hoverLabel.txwidth / 2 + HOVERTEXTPAD;
+          text2ShiftX += hoverLabel.txwidth / 2 + HOVERTEXTPAD2;
         }
         return {
           alignShift,
@@ -37575,29 +38011,29 @@ var Plotly = (() => {
           if (isMiddle) {
             pathStr = "M-" + pX(d.bx / 2 + d.tx2width / 2) + "," + pY(offsetY - d.by / 2) + "h" + pX(d.bx) + "v" + pY(d.by) + "h-" + pX(d.bx) + "Z";
           } else if (showArrow) {
-            pathStr = "M0,0L" + pX(horzSign * HOVERARROWSIZE + offsetX) + "," + pY(HOVERARROWSIZE + offsetY) + "v" + pY(d.by / 2 - HOVERARROWSIZE) + "h" + pX(horzSign * d.bx) + "v-" + pY(d.by) + "H" + pX(horzSign * HOVERARROWSIZE + offsetX) + "V" + pY(offsetY - HOVERARROWSIZE) + "Z";
+            pathStr = "M0,0L" + pX(horzSign * HOVERARROWSIZE2 + offsetX) + "," + pY(HOVERARROWSIZE2 + offsetY) + "v" + pY(d.by / 2 - HOVERARROWSIZE2) + "h" + pX(horzSign * d.bx) + "v-" + pY(d.by) + "H" + pX(horzSign * HOVERARROWSIZE2 + offsetX) + "V" + pY(offsetY - HOVERARROWSIZE2) + "Z";
           } else {
-            pathStr = "M" + pX(horzSign * HOVERARROWSIZE + offsetX) + "," + pY(offsetY - d.by / 2) + "h" + pX(horzSign * d.bx) + "v" + pY(d.by) + "h" + pX(-horzSign * d.bx) + "Z";
+            pathStr = "M" + pX(horzSign * HOVERARROWSIZE2 + offsetX) + "," + pY(offsetY - d.by / 2) + "h" + pX(horzSign * d.bx) + "v" + pY(d.by) + "h" + pX(-horzSign * d.bx) + "Z";
           }
           g.select("path").attr("d", pathStr);
           var posX = offsetX + shiftX.textShiftX;
-          var posY = offsetY + d.ty0 - d.by / 2 + HOVERTEXTPAD;
+          var posY = offsetY + d.ty0 - d.by / 2 + HOVERTEXTPAD2;
           var textAlign = d.textAlign || "auto";
           if (textAlign !== "auto") {
             if (textAlign === "left" && anchor !== "start") {
               tx.attr("text-anchor", "start");
-              posX = isMiddle ? -d.bx / 2 - d.tx2width / 2 + HOVERTEXTPAD : -d.bx - HOVERTEXTPAD;
+              posX = isMiddle ? -d.bx / 2 - d.tx2width / 2 + HOVERTEXTPAD2 : -d.bx - HOVERTEXTPAD2;
             } else if (textAlign === "right" && anchor !== "end") {
               tx.attr("text-anchor", "end");
-              posX = isMiddle ? d.bx / 2 - d.tx2width / 2 - HOVERTEXTPAD : d.bx + HOVERTEXTPAD;
+              posX = isMiddle ? d.bx / 2 - d.tx2width / 2 - HOVERTEXTPAD2 : d.bx + HOVERTEXTPAD2;
             }
           }
           tx.call(svgTextUtils.positionText, pX(posX), pY(posY));
           if (d.tx2width) {
             g.select("text.name").call(
               svgTextUtils.positionText,
-              pX(shiftX.text2ShiftX + shiftX.alignShift * HOVERTEXTPAD + offsetX),
-              pY(offsetY + d.ty0 - d.by / 2 + HOVERTEXTPAD)
+              pX(shiftX.text2ShiftX + shiftX.alignShift * HOVERTEXTPAD2 + offsetX),
+              pY(offsetY + d.ty0 - d.by / 2 + HOVERTEXTPAD2)
             );
             g.select("rect").call(
               Drawing.setRect,
@@ -37679,6 +38115,30 @@ var Plotly = (() => {
         }
         return d;
       }
+      function getAcrossSpikeSpan(gd, ax, gs) {
+        const isY = ax._id.charAt(0) === "y";
+        let start = Infinity;
+        let end = -Infinity;
+        for (const counterId of ax._counterAxes || []) {
+          const counterAx = Axes.getFromId(gd, counterId);
+          if (!counterAx) continue;
+          const padStart = counterAx._padStart || 0;
+          const padEnd = counterAx._padEnd || 0;
+          if (isY) {
+            start = Math.min(start, gs.l + counterAx.domain[0] * gs.w + padStart);
+            end = Math.max(end, gs.l + counterAx.domain[1] * gs.w - padEnd);
+          } else {
+            start = Math.min(start, gs.t + (1 - counterAx.domain[1]) * gs.h + padStart);
+            end = Math.max(end, gs.t + (1 - counterAx.domain[0]) * gs.h - padEnd);
+          }
+        }
+        if (ax.anchor === "free") {
+          const position = isY ? gs.l + ax.position * gs.w : gs.t + (1 - ax.position) * gs.h;
+          start = Math.min(start, position);
+          end = Math.max(end, position);
+        }
+        return [start, end];
+      }
       function createSpikelines(gd, closestPoints, opts) {
         var container = opts.container;
         var fullLayout = opts.fullLayout;
@@ -37715,14 +38175,9 @@ var Plotly = (() => {
               xEndSpike = hLinePointX;
             }
             if (yMode.indexOf("across") !== -1) {
-              var xAcross0 = ya._counterDomainMin;
-              var xAcross1 = ya._counterDomainMax;
-              if (ya.anchor === "free") {
-                xAcross0 = Math.min(xAcross0, ya.position);
-                xAcross1 = Math.max(xAcross1, ya.position);
-              }
-              xBase = gs.l + xAcross0 * gs.w;
-              xEndSpike = gs.l + xAcross1 * gs.w;
+              const xSpan = getAcrossSpikeSpan(gd, ya, gs);
+              xBase = xSpan[0];
+              xEndSpike = xSpan[1];
             }
             container.insert("line", ":first-child").attr({
               x1: xBase,
@@ -37776,14 +38231,9 @@ var Plotly = (() => {
               yEndSpike = vLinePointY;
             }
             if (xMode.indexOf("across") !== -1) {
-              var yAcross0 = xa._counterDomainMin;
-              var yAcross1 = xa._counterDomainMax;
-              if (xa.anchor === "free") {
-                yAcross0 = Math.min(yAcross0, xa.position);
-                yAcross1 = Math.max(yAcross1, xa.position);
-              }
-              yBase = gs.t + (1 - yAcross1) * gs.h;
-              yEndSpike = gs.t + (1 - yAcross0) * gs.h;
+              const ySpan = getAcrossSpikeSpan(gd, xa, gs);
+              yBase = ySpan[0];
+              yEndSpike = ySpan[1];
             }
             container.insert("line", ":first-child").attr({
               x1: vLinePointX,
@@ -37972,11 +38422,11 @@ var Plotly = (() => {
     "src/components/fx/defaults.js"(exports, module) {
       "use strict";
       var Lib = require_lib();
-      var attributes2 = require_attributes();
+      var attributes3 = require_attributes();
       var handleHoverLabelDefaults = require_hoverlabel_defaults();
       module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var opts = Lib.extendFlat({}, layout.hoverlabel);
         if (traceOut.hovertemplate) opts.namelength = -1;
@@ -38131,7 +38581,7 @@ var Plotly = (() => {
       module.exports = {
         moduleType: "component",
         name: "fx",
-        constants: require_constants(),
+        constants: (init_constants(), __toCommonJS(constants_exports)),
         schema: {
           layout: layoutAttributes
         },
@@ -38415,21 +38865,30 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/shapes/draw_newshape/constants.js
-  var require_constants4 = __commonJS({
-    "src/components/shapes/draw_newshape/constants.js"(exports, module) {
+  // src/components/shapes/draw_newshape/constants.ts
+  var constants_exports4 = {};
+  __export(constants_exports4, {
+    CIRCLE_SIDES: () => CIRCLE_SIDES,
+    SQRT2: () => SQRT2,
+    cos45: () => cos45,
+    i000: () => i000,
+    i090: () => i090,
+    i180: () => i180,
+    i270: () => i270,
+    sin45: () => sin45
+  });
+  var CIRCLE_SIDES, i000, i090, i180, i270, cos45, sin45, SQRT2;
+  var init_constants4 = __esm({
+    "src/components/shapes/draw_newshape/constants.ts"() {
       "use strict";
-      var CIRCLE_SIDES = 32;
-      module.exports = {
-        CIRCLE_SIDES,
-        i000: 0,
-        i090: CIRCLE_SIDES / 4,
-        i180: CIRCLE_SIDES / 2,
-        i270: CIRCLE_SIDES / 4 * 3,
-        cos45: Math.cos(Math.PI / 4),
-        sin45: Math.sin(Math.PI / 4),
-        SQRT2: Math.sqrt(2)
-      };
+      CIRCLE_SIDES = 32;
+      i000 = 0;
+      i090 = CIRCLE_SIDES / 4;
+      i180 = CIRCLE_SIDES / 2;
+      i270 = CIRCLE_SIDES / 4 * 3;
+      cos45 = Math.cos(Math.PI / 4);
+      sin45 = Math.sin(Math.PI / 4);
+      SQRT2 = Math.sqrt(2);
     }
   });
 
@@ -38484,9 +38943,9 @@ var Plotly = (() => {
     "src/components/shapes/draw_newshape/helpers.js"(exports) {
       "use strict";
       var parseSvgPath = require_dist();
-      var constants2 = require_constants4();
-      var CIRCLE_SIDES = constants2.CIRCLE_SIDES;
-      var SQRT2 = constants2.SQRT2;
+      var constants2 = (init_constants4(), __toCommonJS(constants_exports4));
+      var CIRCLE_SIDES2 = constants2.CIRCLE_SIDES;
+      var SQRT22 = constants2.SQRT2;
       var cartesianHelpers = require_helpers6();
       var p2r = cartesianHelpers.p2r;
       var r2p = cartesianHelpers.r2p;
@@ -38587,20 +39046,20 @@ var Plotly = (() => {
               break;
             case "A":
               w = "L";
-              var rx = +cmd[i][1];
-              var ry = +cmd[i][2];
+              var rx3 = +cmd[i][1];
+              var ry3 = +cmd[i][2];
               if (!+cmd[i][4]) {
-                rx = -rx;
-                ry = -ry;
+                rx3 = -rx3;
+                ry3 = -ry3;
               }
-              var cenX = x - rx;
+              var cenX = x - rx3;
               var cenY = y;
-              for (k = 1; k <= CIRCLE_SIDES / 2; k++) {
-                var t = 2 * Math.PI * k / CIRCLE_SIDES;
+              for (k = 1; k <= CIRCLE_SIDES2 / 2; k++) {
+                var t = 2 * Math.PI * k / CIRCLE_SIDES2;
                 newPos.push([
                   w,
-                  cenX + rx * Math.cos(t),
-                  cenY + ry * Math.sin(t)
+                  cenX + rx3 * Math.cos(t),
+                  cenY + ry3 * Math.sin(t)
                 ]);
               }
               break;
@@ -38686,8 +39145,8 @@ var Plotly = (() => {
       };
       exports.pointsOnEllipse = function(cell) {
         var len = cell.length;
-        if (len !== CIRCLE_SIDES + 1) return false;
-        len = CIRCLE_SIDES;
+        if (len !== CIRCLE_SIDES2 + 1) return false;
+        len = CIRCLE_SIDES2;
         for (var i = 0; i < len; i++) {
           var k = (len * 2 - i) % len;
           var k2 = (len / 2 + k) % len;
@@ -38709,16 +39168,16 @@ var Plotly = (() => {
         });
         var cx = (pos.x1 + pos.x0) / 2;
         var cy = (pos.y1 + pos.y0) / 2;
-        var rx = (pos.x1 - pos.x0) / 2;
-        var ry = (pos.y1 - pos.y0) / 2;
-        if (!rx) rx = ry = ry / SQRT2;
-        if (!ry) ry = rx = rx / SQRT2;
+        var rx3 = (pos.x1 - pos.x0) / 2;
+        var ry3 = (pos.y1 - pos.y0) / 2;
+        if (!rx3) rx3 = ry3 = ry3 / SQRT22;
+        if (!ry3) ry3 = rx3 = rx3 / SQRT22;
         var cell = [];
-        for (var i = 0; i < CIRCLE_SIDES; i++) {
-          var t = i * 2 * Math.PI / CIRCLE_SIDES;
+        for (var i = 0; i < CIRCLE_SIDES2; i++) {
+          var t = i * 2 * Math.PI / CIRCLE_SIDES2;
           cell.push([
-            cx + rx * Math.cos(t),
-            cy + ry * Math.sin(t)
+            cx + rx3 * Math.cos(t),
+            cy + ry3 * Math.sin(t)
           ]);
         }
         return cell;
@@ -38734,7 +39193,7 @@ var Plotly = (() => {
         y0 -= dy;
         var cx = (x0 + x1) / 2;
         var cy = (y0 + y1) / 2;
-        var scale = SQRT2;
+        var scale = SQRT22;
         dx *= scale;
         dy *= scale;
         return {
@@ -38769,13 +39228,13 @@ var Plotly = (() => {
       var dragHelpers = require_helpers5();
       var drawMode = dragHelpers.drawMode;
       var openMode = dragHelpers.openMode;
-      var constants2 = require_constants4();
-      var i000 = constants2.i000;
-      var i090 = constants2.i090;
-      var i180 = constants2.i180;
-      var i270 = constants2.i270;
-      var cos45 = constants2.cos45;
-      var sin45 = constants2.sin45;
+      var constants2 = (init_constants4(), __toCommonJS(constants_exports4));
+      var i0002 = constants2.i000;
+      var i0902 = constants2.i090;
+      var i1802 = constants2.i180;
+      var i2702 = constants2.i270;
+      var cos452 = constants2.cos45;
+      var sin452 = constants2.sin45;
       var cartesianHelpers = require_helpers6();
       var p2r = cartesianHelpers.p2r;
       var r2p = cartesianHelpers.r2p;
@@ -38919,14 +39378,14 @@ var Plotly = (() => {
           newShape.y1 = cell[1][2];
         } else if (cell && dragmode === "drawcircle") {
           newShape.type = "circle";
-          var xA = cell[i000][1];
-          var xB = cell[i090][1];
-          var xC = cell[i180][1];
-          var xD = cell[i270][1];
-          var yA = cell[i000][2];
-          var yB = cell[i090][2];
-          var yC = cell[i180][2];
-          var yD = cell[i270][2];
+          var xA = cell[i0002][1];
+          var xB = cell[i0902][1];
+          var xC = cell[i1802][1];
+          var xD = cell[i2702][1];
+          var yA = cell[i0002][2];
+          var yB = cell[i0902][2];
+          var yC = cell[i1802][2];
+          var yD = cell[i2702][2];
           var xDateOrLog = plotinfo.xaxis && (plotinfo.xaxis.type === "date" || plotinfo.xaxis.type === "log");
           var yDateOrLog = plotinfo.yaxis && (plotinfo.yaxis.type === "date" || plotinfo.yaxis.type === "log");
           if (xDateOrLog) {
@@ -38943,13 +39402,13 @@ var Plotly = (() => {
           }
           var x0 = (xB + xD) / 2;
           var y0 = (yA + yC) / 2;
-          var rx = (xD - xB + xC - xA) / 2;
-          var ry = (yD - yB + yC - yA) / 2;
+          var rx3 = (xD - xB + xC - xA) / 2;
+          var ry3 = (yD - yB + yC - yA) / 2;
           var pos = ellipseOver({
             x0,
             y0,
-            x1: x0 + rx * cos45,
-            y1: y0 + ry * sin45
+            x1: x0 + rx3 * cos452,
+            y1: y0 + ry3 * sin452
           });
           if (xDateOrLog) {
             pos.x0 = p2r(plotinfo.xaxis, pos.x0);
@@ -39077,56 +39536,56 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/shapes/constants.js
-  var require_constants5 = __commonJS({
-    "src/components/shapes/constants.js"(exports, module) {
+  // src/components/shapes/constants.ts
+  var constants_exports5 = {};
+  __export(constants_exports5, {
+    numParams: () => numParams,
+    paramIsX: () => paramIsX,
+    paramIsY: () => paramIsY,
+    paramRE: () => paramRE,
+    segmentRE: () => segmentRE
+  });
+  var segmentRE, paramRE, paramIsX, paramIsY, numParams;
+  var init_constants5 = __esm({
+    "src/components/shapes/constants.ts"() {
       "use strict";
-      module.exports = {
-        segmentRE: /[MLHVQCTSZ][^MLHVQCTSZ]*/g,
-        paramRE: /[^\s,]+/g,
-        // which numbers in each path segment are x (or y) values
-        // drawn is which param is a drawn point, as opposed to a
-        // control point (which doesn't count toward autorange.
-        // TODO: this means curved paths could extend beyond the
-        // autorange bounds. This is a bit tricky to get right
-        // unless we revert to bounding boxes, but perhaps there's
-        // a calculation we could do...)
-        paramIsX: {
-          M: { 0: true, drawn: 0 },
-          L: { 0: true, drawn: 0 },
-          H: { 0: true, drawn: 0 },
-          V: {},
-          Q: { 0: true, 2: true, drawn: 2 },
-          C: { 0: true, 2: true, 4: true, drawn: 4 },
-          T: { 0: true, drawn: 0 },
-          S: { 0: true, 2: true, drawn: 2 },
-          // A: {0: true, 5: true},
-          Z: {}
-        },
-        paramIsY: {
-          M: { 1: true, drawn: 1 },
-          L: { 1: true, drawn: 1 },
-          H: {},
-          V: { 0: true, drawn: 0 },
-          Q: { 1: true, 3: true, drawn: 3 },
-          C: { 1: true, 3: true, 5: true, drawn: 5 },
-          T: { 1: true, drawn: 1 },
-          S: { 1: true, 3: true, drawn: 3 },
-          // A: {1: true, 6: true},
-          Z: {}
-        },
-        numParams: {
-          M: 2,
-          L: 2,
-          H: 1,
-          V: 1,
-          Q: 4,
-          C: 6,
-          T: 2,
-          S: 4,
-          // A: 7,
-          Z: 0
-        }
+      segmentRE = /[MLHVQCTSZ][^MLHVQCTSZ]*/g;
+      paramRE = /[^\s,]+/g;
+      paramIsX = {
+        M: { 0: true, drawn: 0 },
+        L: { 0: true, drawn: 0 },
+        H: { 0: true, drawn: 0 },
+        V: {},
+        Q: { 0: true, 2: true, drawn: 2 },
+        C: { 0: true, 2: true, 4: true, drawn: 4 },
+        T: { 0: true, drawn: 0 },
+        S: { 0: true, 2: true, drawn: 2 },
+        // A: {0: true, 5: true},
+        Z: {}
+      };
+      paramIsY = {
+        M: { 1: true, drawn: 1 },
+        L: { 1: true, drawn: 1 },
+        H: {},
+        V: { 0: true, drawn: 0 },
+        Q: { 1: true, 3: true, drawn: 3 },
+        C: { 1: true, 3: true, 5: true, drawn: 5 },
+        T: { 1: true, drawn: 1 },
+        S: { 1: true, 3: true, drawn: 3 },
+        // A: {1: true, 6: true},
+        Z: {}
+      };
+      numParams = {
+        M: 2,
+        L: 2,
+        H: 1,
+        V: 1,
+        Q: 4,
+        C: 6,
+        T: 2,
+        S: 4,
+        // A: 7,
+        Z: 0
       };
     }
   });
@@ -39135,7 +39594,7 @@ var Plotly = (() => {
   var require_helpers8 = __commonJS({
     "src/components/shapes/helpers.js"(exports) {
       "use strict";
-      var constants2 = require_constants5();
+      var constants2 = (init_constants5(), __toCommonJS(constants_exports5));
       var Lib = require_lib();
       var Axes = require_axes();
       exports.rangeToShapePosition = function(ax) {
@@ -39386,11 +39845,11 @@ var Plotly = (() => {
         if (shapeType === "rect") return "M" + x0 + "," + y0 + "H" + x1 + "V" + y1 + "H" + x0 + "Z";
         var cx = (x0 + x1) / 2;
         var cy = (y0 + y1) / 2;
-        var rx = Math.abs(cx - x0);
-        var ry = Math.abs(cy - y0);
-        var rArc = "A" + rx + "," + ry;
-        var rightPt = cx + rx + "," + cy;
-        var topPt = cx + "," + (cy - ry);
+        var rx3 = Math.abs(cx - x0);
+        var ry3 = Math.abs(cy - y0);
+        var rArc = "A" + rx3 + "," + ry3;
+        var rightPt = cx + rx3 + "," + cy;
+        var topPt = cx + "," + (cy - ry3);
         return "M" + rightPt + rArc + " 0 1,1 " + topPt + rArc + " 0 0,1 " + rightPt + "Z";
       };
       function convertPath(options, x2p, y2p) {
@@ -39458,7 +39917,7 @@ var Plotly = (() => {
       var helpers = require_helpers8();
       var getPathString = helpers.getPathString;
       var shapeLabelTexttemplateVars = require_label_texttemplate();
-      var FROM_TL = require_alignment().FROM_TL;
+      var FROM_TL2 = (init_alignment(), __toCommonJS(alignment_exports)).FROM_TL;
       module.exports = function drawLabel(gd, index, options, shapeGroup) {
         shapeGroup.selectAll(".shape-label").remove();
         if (!(options.label.text || options.label.texttemplate)) return;
@@ -39679,7 +40138,7 @@ var Plotly = (() => {
             texty = texty + paddingY;
           }
         }
-        var shiftFraction = FROM_TL[yanchor];
+        var shiftFraction = FROM_TL2[yanchor];
         var baselineAdjust = shapeOptions.label.font.size;
         var textHeight = textBB.height;
         var xshift = (textHeight * shiftFraction - baselineAdjust) * sinA;
@@ -39701,11 +40160,11 @@ var Plotly = (() => {
       var selectMode = dragHelpers.selectMode;
       var Registry = require_registry();
       var Color2 = require_color();
-      var constants2 = require_constants4();
-      var i000 = constants2.i000;
-      var i090 = constants2.i090;
-      var i180 = constants2.i180;
-      var i270 = constants2.i270;
+      var constants2 = (init_constants4(), __toCommonJS(constants_exports4));
+      var i0002 = constants2.i000;
+      var i0902 = constants2.i090;
+      var i1802 = constants2.i180;
+      var i2702 = constants2.i270;
       var handleOutline = require_handle_outline();
       var clearOutlineControllers = handleOutline.clearOutlineControllers;
       var helpers = require_helpers7();
@@ -39857,7 +40316,7 @@ var Plotly = (() => {
             var len = cell.length;
             for (var j = 0; j < len; j++) {
               if (cell[j][0] === "Z") continue;
-              if (onEllipse && j !== i000 && j !== i090 && j !== i180 && j !== i270) {
+              if (onEllipse && j !== i0002 && j !== i0902 && j !== i1802 && j !== i2702) {
                 continue;
               }
               var rectSelection = onRect && dragOptions.isActiveSelection;
@@ -40005,7 +40464,7 @@ var Plotly = (() => {
       var dragElement = require_dragelement();
       var Fx = require_fx();
       var setCursor = require_setcursor();
-      var constants2 = require_constants5();
+      var constants2 = (init_constants5(), __toCommonJS(constants_exports5));
       var helpers = require_helpers8();
       var getPathString = helpers.getPathString;
       module.exports = {
@@ -40647,7 +41106,8 @@ var Plotly = (() => {
       var confirmCloudDialog = require_dialog();
       var Lib = require_lib();
       var _ = Lib._;
-      var modeBarButtons = module.exports = {};
+      var modeBarButtons = {};
+      module.exports = modeBarButtons;
       modeBarButtons.toImage = {
         name: "toImage",
         title: function(gd) {
@@ -41363,7 +41823,7 @@ var Plotly = (() => {
   });
 
   // src/components/modebar/constants.js
-  var require_constants6 = __commonJS({
+  var require_constants = __commonJS({
     "src/components/modebar/constants.js"(exports, module) {
       "use strict";
       var modeBarButtons = require_buttons();
@@ -41386,9 +41846,9 @@ var Plotly = (() => {
       var foreButtons = [];
       var addToForeButtons = function(b) {
         if (backButtons.indexOf(b._cat || b.name) !== -1) return;
-        var name = b.name;
+        var name4 = b.name;
         var _cat = (b._cat || b.name).toLowerCase();
-        if (foreButtons.indexOf(name) === -1) foreButtons.push(name);
+        if (foreButtons.indexOf(name4) === -1) foreButtons.push(name4);
         if (foreButtons.indexOf(_cat) === -1) foreButtons.push(_cat);
       };
       buttonList.forEach(function(k) {
@@ -41408,12 +41868,12 @@ var Plotly = (() => {
   __export(attributes_exports, {
     default: () => attributes_default
   });
-  var import_constants, attributes, attributes_default;
+  var import_constants, attributes2, attributes_default;
   var init_attributes = __esm({
     "src/components/modebar/attributes.ts"() {
       "use strict";
-      import_constants = __toESM(require_constants6());
-      attributes = {
+      import_constants = __toESM(require_constants());
+      attributes2 = {
         editType: "modebar",
         orientation: {
           valType: "enumerated",
@@ -41471,7 +41931,7 @@ var Plotly = (() => {
           ].join(" ")
         }
       };
-      attributes_default = attributes;
+      attributes_default = attributes2;
     }
   });
 
@@ -41482,12 +41942,12 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Color2 = require_color();
       var Template = require_plot_template();
-      var attributes2 = (init_attributes(), __toCommonJS(attributes_exports)).default;
+      var attributes3 = (init_attributes(), __toCommonJS(attributes_exports)).default;
       module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
         var containerIn = layoutIn.modebar || {};
         var containerOut = Template.newContainer(layoutOut, "modebar");
         function coerce(attr, dflt) {
-          return Lib.coerce(containerIn, containerOut, attributes2, attr, dflt);
+          return Lib.coerce(containerIn, containerOut, attributes3, attr, dflt);
         }
         coerce("orientation");
         coerce("bgcolor", Color2.addOpacity(layoutOut.paper_bgcolor, 0.5));
@@ -41748,7 +42208,7 @@ var Plotly = (() => {
       var isUnifiedHover = require_helpers2().isUnifiedHover;
       var createModeBar = require_modebar();
       var modeBarButtons = require_buttons();
-      var DRAW_MODES = require_constants6().DRAW_MODES;
+      var DRAW_MODES = require_constants().DRAW_MODES;
       var extendDeep = require_lib().extendDeep;
       module.exports = function manageModeBar(gd) {
         var fullLayout = gd._fullLayout;
@@ -41789,13 +42249,13 @@ var Plotly = (() => {
         var fullLayout = gd._fullLayout;
         var fullData = gd._fullData;
         var context = gd._context;
-        function match(name, B2) {
+        function match(name4, B2) {
           if (typeof B2 === "string") {
-            if (B2.toLowerCase() === name.toLowerCase()) return true;
+            if (B2.toLowerCase() === name4.toLowerCase()) return true;
           } else {
             var v0 = B2.name;
             var v1 = B2._cat || B2.name;
-            if (v0 === name || v1 === name.toLowerCase()) return true;
+            if (v0 === name4 || v1 === name4.toLowerCase()) return true;
           }
           return false;
         }
@@ -41836,8 +42296,8 @@ var Plotly = (() => {
           if (!newGroup.length) return;
           var out = [];
           for (var i2 = 0; i2 < newGroup.length; i2++) {
-            var name = newGroup[i2];
-            var B2 = modeBarButtons[name];
+            var name4 = newGroup[i2];
+            var B2 = modeBarButtons[name4];
             var v0 = B2.name.toLowerCase();
             var v1 = (B2._cat || B2.name).toLowerCase();
             var found = false;
@@ -41849,7 +42309,7 @@ var Plotly = (() => {
               }
             }
             if (found) continue;
-            out.push(modeBarButtons[name]);
+            out.push(modeBarButtons[name4]);
           }
           groups.push(out);
         }
@@ -42040,10 +42500,10 @@ var Plotly = (() => {
   var require_scale_zoom = __commonJS({
     "src/plots/cartesian/scale_zoom.js"(exports, module) {
       "use strict";
-      var FROM_BL = require_alignment().FROM_BL;
+      var FROM_BL2 = (init_alignment(), __toCommonJS(alignment_exports)).FROM_BL;
       module.exports = function scaleZoom(ax, factor, centerFraction) {
         if (centerFraction === void 0) {
-          centerFraction = FROM_BL[ax.constraintoward || "center"];
+          centerFraction = FROM_BL2[ax.constraintoward || "center"];
         }
         var rangeLinear = [ax.r2l(ax.range[0]), ax.r2l(ax.range[1])];
         var center = rangeLinear[0] + (rangeLinear[1] - rangeLinear[0]) * centerFraction;
@@ -42066,8 +42526,8 @@ var Plotly = (() => {
       var layoutAttributes = require_layout_attributes4();
       var scaleZoom = require_scale_zoom();
       var setConvert = require_set_convert();
-      var ALMOST_EQUAL = require_numerical().ALMOST_EQUAL;
-      var FROM_BL = require_alignment().FROM_BL;
+      var ALMOST_EQUAL2 = (init_numerical(), __toCommonJS(numerical_exports)).ALMOST_EQUAL;
+      var FROM_BL2 = (init_alignment(), __toCommonJS(alignment_exports)).FROM_BL;
       exports.handleDefaults = function(layoutIn, layoutOut, opts) {
         var axIds = opts.axIds;
         var axHasImage = opts.axHasImage;
@@ -42138,12 +42598,16 @@ var Plotly = (() => {
         var hasDayOfWeekBreaks = false;
         function setAttrVal() {
           val = axOut[attr];
+          if (attr === "range") {
+            hasRange = !!(val && axIn.range && axIn.range.length === 2 && axIn.range[0] !== null && axIn.range[1] !== null);
+          }
           if (attr === "rangebreaks") {
             hasDayOfWeekBreaks = axOut._hasDayOfWeekBreaks;
           }
         }
         for (i = 0; i < matchGroups.length; i++) {
           group = matchGroups[i];
+          hasRange = false;
           for (var j = 0; j < matchAttrs.length; j++) {
             attr = matchAttrs[j];
             val = null;
@@ -42165,9 +42629,6 @@ var Plotly = (() => {
               if (val === null && attr in axIn) {
                 setAttrVal();
               }
-            }
-            if (attr === "range" && val && axIn.range && axIn.range.length === 2 && axIn.range[0] !== null && axIn.range[1] !== null) {
-              hasRange = true;
             }
             if (attr === "autorange" && val === null && hasRange) {
               val = false;
@@ -42394,7 +42855,7 @@ var Plotly = (() => {
             maxScale = Math.max(maxScale, normScale);
             if (ax.constrain === "domain") hasAnyDomainConstraint = true;
           }
-          if (minScale > ALMOST_EQUAL * maxScale && !hasAnyDomainConstraint) continue;
+          if (minScale > ALMOST_EQUAL2 * maxScale && !hasAnyDomainConstraint) continue;
           for (j = 0; j < axisIDs.length; j++) {
             axisID = axisIDs[j];
             normScale = normScales[axisID];
@@ -42429,7 +42890,7 @@ var Plotly = (() => {
                   var outerMax = rangeCenter + halfRange * factor * 1.0001;
                   var getPadMin = autorange.makePadFn(fullLayout, ax, 0);
                   var getPadMax = autorange.makePadFn(fullLayout, ax, 1);
-                  updateDomain(ax, factor);
+                  updateDomain(ax, factor, fullLayout);
                   var m = Math.abs(ax._m);
                   var extremes = autorange.concatExtremes(gd, ax);
                   var minArray = extremes.min;
@@ -42454,7 +42915,7 @@ var Plotly = (() => {
                   rangeMax = ax.l2r(rangeMax);
                   ax.range = ax._input.range = rl0 < rl1 ? [rangeMin, rangeMax] : [rangeMax, rangeMin];
                 }
-                updateDomain(ax, factor);
+                updateDomain(ax, factor, fullLayout);
               }
             }
           }
@@ -42485,13 +42946,26 @@ var Plotly = (() => {
           }
         }
       };
-      function updateDomain(ax, factor) {
+      function domainPadFraction(ax, fullLayout) {
+        const pad = ax.domainpad;
+        if (!pad) return 0;
+        const gs = fullLayout._size;
+        return ax._id.charAt(0) === "y" ? ((pad.top || 0) + (pad.bottom || 0)) / gs.h : ((pad.left || 0) + (pad.right || 0)) / gs.w;
+      }
+      function updateDomain(ax, factor, fullLayout) {
         var inputDomain = ax._inputDomain;
-        var centerFraction = FROM_BL[ax.constraintoward];
+        var centerFraction = FROM_BL2[ax.constraintoward];
         var center = inputDomain[0] + (inputDomain[1] - inputDomain[0]) * centerFraction;
+        let divisor = factor;
+        const padFraction = domainPadFraction(ax, fullLayout);
+        if (padFraction > 0) {
+          const inputSpan = inputDomain[1] - inputDomain[0];
+          const drawnSpan = inputSpan - padFraction;
+          if (drawnSpan > 0) divisor = inputSpan / (drawnSpan / factor + padFraction);
+        }
         ax.domain = ax._input.domain = [
-          center + (inputDomain[0] - center) / factor,
-          center + (inputDomain[1] - center) / factor
+          center + (inputDomain[0] - center) / divisor,
+          center + (inputDomain[1] - center) / divisor
         ];
         ax.setScale();
       }
@@ -42513,7 +42987,7 @@ var Plotly = (() => {
       var Titles = require_titles();
       var ModeBar = require_modebar2();
       var Axes = require_axes();
-      var alignmentConstants = require_alignment();
+      var alignmentConstants = (init_alignment(), __toCommonJS(alignment_exports));
       var axisConstraints = require_constraints();
       var enforceAxisConstraints = axisConstraints.enforce;
       var cleanAxisConstraints = axisConstraints.clean;
@@ -42521,7 +42995,7 @@ var Plotly = (() => {
       var SVG_TEXT_ANCHOR_START = "start";
       var SVG_TEXT_ANCHOR_MIDDLE = "middle";
       var SVG_TEXT_ANCHOR_END = "end";
-      var zindexSeparator = require_constants2().zindexSeparator;
+      var zindexSeparator2 = (init_constants2(), __toCommonJS(constants_exports2)).zindexSeparator;
       exports.layoutStyles = function(gd) {
         return Lib.syncOrAsync([Plots.doAutoMargin, lsInner], gd);
       };
@@ -42592,7 +43066,7 @@ var Plotly = (() => {
             var xDomain = plotinfo.xaxis.domain;
             var yDomain = plotinfo.yaxis.domain;
             var plotgroup = plotinfo.plotgroup;
-            if (overlappingDomain(xDomain, yDomain, lowerDomains) && subplot.indexOf(zindexSeparator) === -1) {
+            if (overlappingDomain(xDomain, yDomain, lowerDomains) && subplot.indexOf(zindexSeparator2) === -1) {
               var pgNode = plotgroup.node();
               var plotgroupBg = plotinfo.bg = Lib.ensureSingle(plotgroup, "rect", "bg");
               pgNode.insertBefore(plotgroupBg.node(), pgNode.childNodes[0]);
@@ -44444,7 +44918,7 @@ var Plotly = (() => {
     "src/lib/polygon.js"(exports, module) {
       "use strict";
       var dot = require_matrix().dot;
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var polygon = module.exports = {};
       polygon.tester = function tester(ptsIn) {
         var pts = ptsIn.slice();
@@ -44595,20 +45069,22 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/selections/constants.js
-  var require_constants7 = __commonJS({
-    "src/components/selections/constants.js"(exports, module) {
+  // src/components/selections/constants.ts
+  var constants_exports6 = {};
+  __export(constants_exports6, {
+    BENDPX: () => BENDPX,
+    MINSELECT: () => MINSELECT,
+    SELECTDELAY: () => SELECTDELAY,
+    SELECTID: () => SELECTID
+  });
+  var BENDPX, MINSELECT, SELECTDELAY, SELECTID;
+  var init_constants6 = __esm({
+    "src/components/selections/constants.ts"() {
       "use strict";
-      module.exports = {
-        // max pixels off straight before a lasso select line counts as bent
-        BENDPX: 1.5,
-        // smallest dimension allowed for a select box
-        MINSELECT: 12,
-        // throttling limit (ms) for selectPoints calls
-        SELECTDELAY: 100,
-        // cache ID suffix for throttle
-        SELECTID: "-select"
-      };
+      BENDPX = 1.5;
+      MINSELECT = 12;
+      SELECTDELAY = 100;
+      SELECTID = "-select";
     }
   });
 
@@ -44630,7 +45106,7 @@ var Plotly = (() => {
       var openMode = dragHelpers.openMode;
       var selectMode = dragHelpers.selectMode;
       var shapeHelpers = require_helpers8();
-      var shapeConstants = require_constants5();
+      var shapeConstants = (init_constants5(), __toCommonJS(constants_exports5));
       var displayOutlines = require_display_outlines();
       var clearOutline = require_handle_outline().clearOutline;
       var newShapeHelpers = require_helpers7();
@@ -44646,8 +45122,8 @@ var Plotly = (() => {
       var getFromId = require_axis_ids().getFromId;
       var clearGlCanvases = require_clear_gl_canvases();
       var redrawReglTraces = require_subroutines().redrawReglTraces;
-      var constants2 = require_constants7();
-      var MINSELECT = constants2.MINSELECT;
+      var constants2 = (init_constants6(), __toCommonJS(constants_exports6));
+      var MINSELECT2 = constants2.MINSELECT;
       var filteredPolygon = libPolygon.filter;
       var polygonTester = libPolygon.tester;
       var helpers = require_helpers6();
@@ -44769,9 +45245,9 @@ var Plotly = (() => {
             if (isSelectMode) {
               var q = fullLayout.selectdirection;
               if (q === "any") {
-                if (dy < Math.min(dx * 0.6, MINSELECT)) {
+                if (dy < Math.min(dx * 0.6, MINSELECT2)) {
                   direction = "h";
-                } else if (dx < Math.min(dy * 0.6, MINSELECT)) {
+                } else if (dx < Math.min(dy * 0.6, MINSELECT2)) {
                   direction = "v";
                 } else {
                   direction = "d";
@@ -44826,7 +45302,7 @@ var Plotly = (() => {
               currentPolygon.xmax = isLineOrEllipse ? x1 : Math.max(x0, x1);
               currentPolygon.ymin = Math.min(start, end);
               currentPolygon.ymax = Math.max(start, end);
-              corners.attr("d", "M" + currentPolygon.xmin + "," + (y0 - MINSELECT) + "h-4v" + 2 * MINSELECT + "h4ZM" + (currentPolygon.xmax - 1) + "," + (y0 - MINSELECT) + "h4v" + 2 * MINSELECT + "h-4Z");
+              corners.attr("d", "M" + currentPolygon.xmin + "," + (y0 - MINSELECT2) + "h-4v" + 2 * MINSELECT2 + "h4ZM" + (currentPolygon.xmax - 1) + "," + (y0 - MINSELECT2) + "h4v" + 2 * MINSELECT2 + "h-4Z");
             } else if (direction === "v") {
               currentPolygon = isLineOrEllipse ? handleEllipse(isEllipse, [start, y1], [end, y1]) : (
                 // using y1 instead of y0 allows adjusting the line while drawing
@@ -44836,7 +45312,7 @@ var Plotly = (() => {
               currentPolygon.xmax = Math.max(start, end);
               currentPolygon.ymin = isLineOrEllipse ? y1 : Math.min(y0, y1);
               currentPolygon.ymax = isLineOrEllipse ? y1 : Math.max(y0, y1);
-              corners.attr("d", "M" + (x0 - MINSELECT) + "," + currentPolygon.ymin + "v-4h" + 2 * MINSELECT + "v4ZM" + (x0 - MINSELECT) + "," + (currentPolygon.ymax - 1) + "v4h" + 2 * MINSELECT + "v-4Z");
+              corners.attr("d", "M" + (x0 - MINSELECT2) + "," + currentPolygon.ymin + "v-4h" + 2 * MINSELECT2 + "v4ZM" + (x0 - MINSELECT2) + "," + (currentPolygon.ymax - 1) + "v4h" + 2 * MINSELECT2 + "v-4Z");
             } else if (direction === "d") {
               currentPolygon = isLineOrEllipse ? handleEllipse(isEllipse, [x0, y0], [x1, y1]) : [[x0, y0], [x0, y1], [x1, y1], [x1, y0]];
               currentPolygon.xmin = Math.min(x0, x1);
@@ -45824,48 +46300,28 @@ var Plotly = (() => {
     }
   });
 
-  // src/constants/axis_placeable_objects.js
-  var require_axis_placeable_objects = __commonJS({
-    "src/constants/axis_placeable_objects.js"(exports, module) {
+  // src/constants/axis_placeable_objects.ts
+  var axis_placeable_objects_exports = {};
+  __export(axis_placeable_objects_exports, {
+    axisRefDescription: () => axisRefDescription
+  });
+  function axisRefDescription(axisname, lower, upper) {
+    return [
+      `If set to a ${axisname} axis id (e.g. *${axisname}* or *${axisname}2*),`,
+      `the \`${axisname}\` position refers to a ${axisname} coordinate.`,
+      `If set to *paper*, the \`${axisname}\` position refers to the distance from the`,
+      `${lower} of the plotting area in normalized coordinates where *0* (*1*) corresponds`,
+      `to the ${lower} (${upper}). If set to a ${axisname} axis ID followed by *domain*`,
+      `(separated by a space), the position behaves like for *paper*, but refers to the`,
+      `distance in fractions of the domain length from the ${lower} of the domain of that`,
+      `axis: e.g., *${axisname}2 domain* refers to the domain of the second ${axisname}`,
+      `axis and a ${axisname} position of 0.5 refers to the point between the ${lower}`,
+      `and the ${upper} of the domain of the second ${axisname} axis.`
+    ].join(" ");
+  }
+  var init_axis_placeable_objects = __esm({
+    "src/constants/axis_placeable_objects.ts"() {
       "use strict";
-      module.exports = {
-        axisRefDescription: function(axisname, lower, upper) {
-          return [
-            "If set to a",
-            axisname,
-            "axis id (e.g. *" + axisname + "* or",
-            "*" + axisname + "2*), the `" + axisname + "` position refers to a",
-            axisname,
-            "coordinate. If set to *paper*, the `" + axisname + "`",
-            "position refers to the distance from the",
-            lower,
-            "of the plotting",
-            "area in normalized coordinates where *0* (*1*) corresponds to the",
-            lower,
-            "(" + upper + "). If set to a",
-            axisname,
-            "axis ID followed by",
-            "*domain* (separated by a space), the position behaves like for",
-            "*paper*, but refers to the distance in fractions of the domain",
-            "length from the",
-            lower,
-            "of the domain of that axis: e.g.,",
-            "*" + axisname + "2 domain* refers to the domain of the second",
-            axisname,
-            "axis and a",
-            axisname,
-            "position of 0.5 refers to the",
-            "point between the",
-            lower,
-            "and the",
-            upper,
-            "of the domain of the",
-            "second",
-            axisname,
-            "axis."
-          ].join(" ");
-        }
-      };
     }
   });
 
@@ -45875,9 +46331,9 @@ var Plotly = (() => {
       "use strict";
       var ARROWPATHS = require_arrow_paths();
       var fontAttrs = require_font_attributes();
-      var cartesianConstants = require_constants2();
+      var cartesianConstants = (init_constants2(), __toCommonJS(constants_exports2));
       var templatedArray = require_plot_template().templatedArray;
-      var axisPlaceableObjs = require_axis_placeable_objects();
+      var axisPlaceableObjs = (init_axis_placeable_objects(), __toCommonJS(axis_placeable_objects_exports));
       module.exports = templatedArray("annotation", {
         visible: {
           valType: "boolean",
@@ -46124,22 +46580,24 @@ var Plotly = (() => {
     }
   });
 
-  // src/traces/scatter/constants.js
-  var require_constants8 = __commonJS({
-    "src/traces/scatter/constants.js"(exports, module) {
+  // src/traces/scatter/constants.ts
+  var constants_exports7 = {};
+  __export(constants_exports7, {
+    PTS_LINESONLY: () => PTS_LINESONLY,
+    eventDataKeys: () => eventDataKeys,
+    maxScreensAway: () => maxScreensAway,
+    minTolerance: () => minTolerance,
+    toleranceGrowth: () => toleranceGrowth
+  });
+  var PTS_LINESONLY, minTolerance, toleranceGrowth, maxScreensAway, eventDataKeys;
+  var init_constants7 = __esm({
+    "src/traces/scatter/constants.ts"() {
       "use strict";
-      module.exports = {
-        PTS_LINESONLY: 20,
-        // fixed parameters of clustering and clipping algorithms
-        // fraction of clustering tolerance "so close we don't even consider it a new point"
-        minTolerance: 0.2,
-        // how fast does clustering tolerance increase as you get away from the visible region
-        toleranceGrowth: 10,
-        // number of viewport sizes away from the visible region
-        // at which we clip all lines to the perimeter
-        maxScreensAway: 20,
-        eventDataKeys: []
-      };
+      PTS_LINESONLY = 20;
+      minTolerance = 0.2;
+      toleranceGrowth = 10;
+      maxScreensAway = 20;
+      eventDataKeys = [];
     }
   });
 
@@ -46168,7 +46626,7 @@ var Plotly = (() => {
       var dash = require_attributes4().dash;
       var pattern = require_attributes4().pattern;
       var Drawing = require_drawing();
-      var constants2 = require_constants8();
+      var constants2 = (init_constants7(), __toCommonJS(constants_exports7));
       var extendFlat = require_extend().extendFlat;
       var makeFillcolorAttr = require_fillcolor_attribute();
       function axisPeriod(axis) {
@@ -46577,7 +47035,7 @@ var Plotly = (() => {
       var extendFlat = require_extend().extendFlat;
       var overrideAll = require_edit_types().overrideAll;
       var templatedArray = require_plot_template().templatedArray;
-      var axisPlaceableObjs = require_axis_placeable_objects();
+      var axisPlaceableObjs = (init_axis_placeable_objects(), __toCommonJS(axis_placeable_objects_exports));
       module.exports = overrideAll(templatedArray("selection", {
         type: {
           valType: "enumerated",
@@ -46629,7 +47087,7 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Axes = require_axes();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var attributes2 = require_attributes12();
+      var attributes3 = require_attributes12();
       var helpers = require_helpers8();
       module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
         handleArrayContainerDefaults(layoutIn, layoutOut, {
@@ -46649,7 +47107,7 @@ var Plotly = (() => {
       };
       function handleSelectionDefaults(selectionIn, selectionOut, fullLayout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(selectionIn, selectionOut, attributes2, attr, dflt);
+          return Lib.coerce(selectionIn, selectionOut, attributes3, attr, dflt);
         }
         var path = coerce("path");
         var dfltType = path ? "path" : "rect";
@@ -46724,22 +47182,22 @@ var Plotly = (() => {
       var axisIds = require_axis_ids();
       module.exports = function makeIncludeComponents(containerArrayName) {
         return function includeComponents(layoutIn, layoutOut) {
-          var array = layoutIn[containerArrayName];
-          if (!Array.isArray(array)) return;
+          var array2 = layoutIn[containerArrayName];
+          if (!Array.isArray(array2)) return;
           var Cartesian = Registry.subplotsRegistry.cartesian;
-          var idRegex = Cartesian.idRegex;
+          var idRegex2 = Cartesian.idRegex;
           var subplots = layoutOut._subplots;
           var xaList = subplots.xaxis;
           var yaList = subplots.yaxis;
           var cartesianList = subplots.cartesian;
           var hasCartesian = layoutOut._has("cartesian");
-          for (var i = 0; i < array.length; i++) {
-            var itemi = array[i];
+          for (var i = 0; i < array2.length; i++) {
+            var itemi = array2[i];
             if (!Lib.isPlainObject(itemi)) continue;
             var xref = axisIds.cleanId(itemi.xref, "x", false);
             var yref = axisIds.cleanId(itemi.yref, "y", false);
-            var hasXref = idRegex.x.test(xref);
-            var hasYref = idRegex.y.test(yref);
+            var hasXref = idRegex2.x.test(xref);
+            var hasYref = idRegex2.y.test(yref);
             if (hasXref || hasYref) {
               if (!hasCartesian) Lib.pushUnique(layoutOut._basePlotModules, Cartesian);
               var newAxis = false;
@@ -46805,7 +47263,7 @@ var Plotly = (() => {
       var helpers = require_helpers5();
       var selectingOrDrawing = helpers.selectingOrDrawing;
       var freeMode = helpers.freeMode;
-      var FROM_TL = require_alignment().FROM_TL;
+      var FROM_TL2 = (init_alignment(), __toCommonJS(alignment_exports)).FROM_TL;
       var clearGlCanvases = require_clear_gl_canvases();
       var redrawReglTraces = require_subroutines().redrawReglTraces;
       var Plots = require_plots();
@@ -46814,9 +47272,9 @@ var Plotly = (() => {
       var clearOutline = require_selections().clearOutline;
       var selectOnClick = require_selections().selectOnClick;
       var scaleZoom = require_scale_zoom();
-      var constants2 = require_constants2();
-      var MINDRAG = constants2.MINDRAG;
-      var MINZOOM = constants2.MINZOOM;
+      var constants2 = (init_constants2(), __toCommonJS(constants_exports2));
+      var MINDRAG2 = constants2.MINDRAG;
+      var MINZOOM2 = constants2.MINZOOM;
       var SHOWZOOMOUTTIP = true;
       function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         var zoomlayer = gd._fullLayout._zoomlayer;
@@ -47037,7 +47495,7 @@ var Plotly = (() => {
             corners.attr("d", "M0,0Z");
           }
           if (links.isSubplotConstrained) {
-            if (dx > MINZOOM || dy > MINZOOM) {
+            if (dx > MINZOOM2 || dy > MINZOOM2) {
               zoomMode = "xy";
               if (dx / pw > dy / ph) {
                 dy = dx * ph / pw;
@@ -47053,7 +47511,7 @@ var Plotly = (() => {
               noZoom();
             }
           } else if (matches.isSubplotConstrained) {
-            if (dx > MINZOOM || dy > MINZOOM) {
+            if (dx > MINZOOM2 || dy > MINZOOM2) {
               zoomMode = "xy";
               var r0 = Math.min(box.l / pw, (ph - box.b) / ph);
               var r1 = Math.max(box.r / pw, (ph - box.t) / ph);
@@ -47065,8 +47523,8 @@ var Plotly = (() => {
             } else {
               noZoom();
             }
-          } else if (!yActive || dy < Math.min(Math.max(dx * 0.6, MINDRAG), MINZOOM)) {
-            if (dx < MINDRAG || !xActive) {
+          } else if (!yActive || dy < Math.min(Math.max(dx * 0.6, MINDRAG2), MINZOOM2)) {
+            if (dx < MINDRAG2 || !xActive) {
               noZoom();
             } else {
               box.t = 0;
@@ -47074,7 +47532,7 @@ var Plotly = (() => {
               zoomMode = "x";
               corners.attr("d", xCorners(box, y0));
             }
-          } else if (!xActive || dx < Math.min(dy * 0.6, MINZOOM)) {
+          } else if (!xActive || dx < Math.min(dy * 0.6, MINZOOM2)) {
             box.l = 0;
             box.r = pw;
             zoomMode = "y";
@@ -47111,7 +47569,7 @@ var Plotly = (() => {
         }
         var scrollViewBox = [0, 0, pw, ph];
         var redrawTimer = null;
-        var REDRAWDELAY = constants2.REDRAWDELAY;
+        var REDRAWDELAY2 = constants2.REDRAWDELAY;
         var mainplot = plotinfo.mainplot ? gd._fullLayout._plots[plotinfo.mainplot] : plotinfo;
         function zoomWheel(e) {
           if (!gd._context._scrollZoom.cartesian && !gd._fullLayout._enablescrollzoom) {
@@ -47132,37 +47590,37 @@ var Plotly = (() => {
             return;
           }
           gd._fullLayout._replotting = true;
-          var zoom = Math.exp(-Math.min(Math.max(wheelDelta, -20), 20) / 200);
+          var zoom2 = Math.exp(-Math.min(Math.max(wheelDelta, -20), 20) / 200);
           var gbb = mainplot.draglayer.select(".nsewdrag").node().getBoundingClientRect();
           var xfrac = (e.clientX - gbb.left) / gbb.width;
           var yfrac = (gbb.bottom - e.clientY) / gbb.height;
           var i;
-          function zoomWheelOneAxis(ax, centerFraction, zoom2) {
+          function zoomWheelOneAxis(ax, centerFraction, zoom3) {
             if (ax.fixedrange) return;
             var axRange = Lib.simpleMap(ax.range, ax.r2l);
             var v0 = axRange[0] + (axRange[1] - axRange[0]) * centerFraction;
             function doZoom(v) {
-              return ax.l2r(v0 + (v - v0) * zoom2);
+              return ax.l2r(v0 + (v - v0) * zoom3);
             }
             ax.range = axRange.map(doZoom);
           }
           if (editX) {
             if (!ew) xfrac = 0.5;
             for (i = 0; i < xaxes.length; i++) {
-              zoomWheelOneAxis(xaxes[i], xfrac, zoom);
+              zoomWheelOneAxis(xaxes[i], xfrac, zoom2);
             }
             updateMatchedAxRange("x");
-            scrollViewBox[2] *= zoom;
-            scrollViewBox[0] += scrollViewBox[2] * xfrac * (1 / zoom - 1);
+            scrollViewBox[2] *= zoom2;
+            scrollViewBox[0] += scrollViewBox[2] * xfrac * (1 / zoom2 - 1);
           }
           if (editY) {
             if (!ns) yfrac = 0.5;
             for (i = 0; i < yaxes.length; i++) {
-              zoomWheelOneAxis(yaxes[i], yfrac, zoom);
+              zoomWheelOneAxis(yaxes[i], yfrac, zoom2);
             }
             updateMatchedAxRange("y");
-            scrollViewBox[3] *= zoom;
-            scrollViewBox[1] += scrollViewBox[3] * (1 - yfrac) * (1 / zoom - 1);
+            scrollViewBox[3] *= zoom2;
+            scrollViewBox[1] += scrollViewBox[3] * (1 - yfrac) * (1 / zoom2 - 1);
           }
           updateSubplots(scrollViewBox);
           ticksAndAnnotations();
@@ -47171,7 +47629,7 @@ var Plotly = (() => {
             if (!gd._fullLayout) return;
             scrollViewBox = [0, 0, pw, ph];
             dragTail();
-          }, REDRAWDELAY);
+          }, REDRAWDELAY2);
           e.preventDefault();
           return;
         }
@@ -47519,7 +47977,7 @@ var Plotly = (() => {
           return 0;
         }
         function getShift(ax, scaleFactor, from) {
-          return ax._length * (1 - scaleFactor) * FROM_TL[from || ax.constraintoward || "middle"];
+          return ax._length * (1 - scaleFactor) * FROM_TL2[from || ax.constraintoward || "middle"];
         }
         return dragger;
       }
@@ -47650,13 +48108,13 @@ var Plotly = (() => {
         }
       }
       function xCorners(box, y0) {
-        return "M" + (box.l - 0.5) + "," + (y0 - MINZOOM - 0.5) + "h-3v" + (2 * MINZOOM + 1) + "h3ZM" + (box.r + 0.5) + "," + (y0 - MINZOOM - 0.5) + "h3v" + (2 * MINZOOM + 1) + "h-3Z";
+        return "M" + (box.l - 0.5) + "," + (y0 - MINZOOM2 - 0.5) + "h-3v" + (2 * MINZOOM2 + 1) + "h3ZM" + (box.r + 0.5) + "," + (y0 - MINZOOM2 - 0.5) + "h3v" + (2 * MINZOOM2 + 1) + "h-3Z";
       }
       function yCorners(box, x0) {
-        return "M" + (x0 - MINZOOM - 0.5) + "," + (box.t - 0.5) + "v-3h" + (2 * MINZOOM + 1) + "v3ZM" + (x0 - MINZOOM - 0.5) + "," + (box.b + 0.5) + "v3h" + (2 * MINZOOM + 1) + "v-3Z";
+        return "M" + (x0 - MINZOOM2 - 0.5) + "," + (box.t - 0.5) + "v-3h" + (2 * MINZOOM2 + 1) + "v3ZM" + (x0 - MINZOOM2 - 0.5) + "," + (box.b + 0.5) + "v3h" + (2 * MINZOOM2 + 1) + "v-3Z";
       }
       function xyCorners(box) {
-        var clen = Math.floor(Math.min(box.b - box.t, box.r - box.l, MINZOOM) / 2);
+        var clen = Math.floor(Math.min(box.b - box.t, box.r - box.l, MINZOOM2) / 2);
         return "M" + (box.l - 3.5) + "," + (box.t - 0.5 + clen) + "h3v" + -clen + "h" + clen + "v-3h-" + (clen + 3) + "ZM" + (box.r + 3.5) + "," + (box.t - 0.5 + clen) + "h-3v" + -clen + "h" + -clen + "v-3h" + (clen + 3) + "ZM" + (box.r + 3.5) + "," + (box.b + 0.5 - clen) + "h-3v" + clen + "h" + -clen + "v3h" + (clen + 3) + "ZM" + (box.l - 3.5) + "," + (box.b + 0.5 - clen) + "h3v" + clen + "h" + clen + "v3h-" + (clen + 3) + "Z";
       }
       function calcLinks(gd, groups, xaHash, yaHash, exclude) {
@@ -47767,7 +48225,7 @@ var Plotly = (() => {
       var dragElement = require_dragelement();
       var setCursor = require_setcursor();
       var makeDragBox = require_dragbox().makeDragBox;
-      var DRAGGERSIZE = require_constants2().DRAGGERSIZE;
+      var DRAGGERSIZE2 = (init_constants2(), __toCommonJS(constants_exports2)).DRAGGERSIZE;
       exports.initInteractions = function initInteractions(gd) {
         var fullLayout = gd._fullLayout;
         if (gd._context.staticPlot) {
@@ -47817,10 +48275,10 @@ var Plotly = (() => {
               makeDragBox(
                 gd,
                 plotinfo,
-                xa._offset - DRAGGERSIZE,
-                ya._offset - DRAGGERSIZE,
-                DRAGGERSIZE,
-                DRAGGERSIZE,
+                xa._offset - DRAGGERSIZE2,
+                ya._offset - DRAGGERSIZE2,
+                DRAGGERSIZE2,
+                DRAGGERSIZE2,
                 "n",
                 "w"
               );
@@ -47828,19 +48286,19 @@ var Plotly = (() => {
                 gd,
                 plotinfo,
                 xa._offset + xa._length,
-                ya._offset - DRAGGERSIZE,
-                DRAGGERSIZE,
-                DRAGGERSIZE,
+                ya._offset - DRAGGERSIZE2,
+                DRAGGERSIZE2,
+                DRAGGERSIZE2,
                 "n",
                 "e"
               );
               makeDragBox(
                 gd,
                 plotinfo,
-                xa._offset - DRAGGERSIZE,
+                xa._offset - DRAGGERSIZE2,
                 ya._offset + ya._length,
-                DRAGGERSIZE,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
+                DRAGGERSIZE2,
                 "s",
                 "w"
               );
@@ -47849,8 +48307,8 @@ var Plotly = (() => {
                 plotinfo,
                 xa._offset + xa._length,
                 ya._offset + ya._length,
-                DRAGGERSIZE,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
+                DRAGGERSIZE2,
                 "s",
                 "e"
               );
@@ -47859,14 +48317,14 @@ var Plotly = (() => {
           if (gd._context.showAxisDragHandles) {
             if (subplot === xa._mainSubplot) {
               var y0 = xa._mainLinePosition;
-              if (xa.side === "top") y0 -= DRAGGERSIZE;
+              if (xa.side === "top") y0 -= DRAGGERSIZE2;
               makeDragBox(
                 gd,
                 plotinfo,
                 xa._offset + xa._length * 0.1,
                 y0,
                 xa._length * 0.8,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
                 "",
                 "ew"
               );
@@ -47876,7 +48334,7 @@ var Plotly = (() => {
                 xa._offset,
                 y0,
                 xa._length * 0.1,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
                 "",
                 "w"
               );
@@ -47886,20 +48344,20 @@ var Plotly = (() => {
                 xa._offset + xa._length * 0.9,
                 y0,
                 xa._length * 0.1,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
                 "",
                 "e"
               );
             }
             if (subplot === ya._mainSubplot) {
               var x0 = ya._mainLinePosition;
-              if (ya.side !== "right") x0 -= DRAGGERSIZE;
+              if (ya.side !== "right") x0 -= DRAGGERSIZE2;
               makeDragBox(
                 gd,
                 plotinfo,
                 x0,
                 ya._offset + ya._length * 0.1,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
                 ya._length * 0.8,
                 "ns",
                 ""
@@ -47909,7 +48367,7 @@ var Plotly = (() => {
                 plotinfo,
                 x0,
                 ya._offset + ya._length * 0.9,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
                 ya._length * 0.1,
                 "s",
                 ""
@@ -47919,7 +48377,7 @@ var Plotly = (() => {
                 plotinfo,
                 x0,
                 ya._offset,
-                DRAGGERSIZE,
+                DRAGGERSIZE2,
                 ya._length * 0.1,
                 "n",
                 ""
@@ -48314,15 +48772,15 @@ var Plotly = (() => {
         delete dirContainer.showlegend;
         return (typeof dirName === "string" || typeof dirName === "number") && String(dirName);
       }
-      function commonPrefix(name1, name2, show1, show2) {
+      function commonPrefix(name1, name22, show1, show2) {
         if (show1 && !show2) return name1;
-        if (show2 && !show1) return name2;
-        if (!name1.trim()) return name2;
-        if (!name2.trim()) return name1;
-        var minLen = Math.min(name1.length, name2.length);
+        if (show2 && !show1) return name22;
+        if (!name1.trim()) return name22;
+        if (!name22.trim()) return name1;
+        var minLen = Math.min(name1.length, name22.length);
         var i;
         for (i = 0; i < minLen; i++) {
-          if (name1.charAt(i) !== name2.charAt(i)) break;
+          if (name1.charAt(i) !== name22.charAt(i)) break;
         }
         var out = name1.slice(0, i);
         return out.trim();
@@ -48487,14 +48945,14 @@ var Plotly = (() => {
       var Drawing = require_drawing();
       var Color2 = require_color();
       var initInteractions = require_graph_interact().initInteractions;
-      var xmlnsNamespaces = require_xmlns_namespaces();
+      var xmlnsNamespaces = (init_xmlns_namespaces(), __toCommonJS(xmlns_namespaces_exports));
       var clearOutline = require_selections().clearOutline;
       var dfltConfig = require_plot_config().dfltConfig;
       var manageArrays = require_manage_arrays();
       var helpers = require_helpers9();
       var subroutines = require_subroutines();
       var editTypes = require_edit_types();
-      var AX_NAME_PATTERN = require_constants2().AX_NAME_PATTERN;
+      var AX_NAME_PATTERN2 = (init_constants2(), __toCommonJS(constants_exports2)).AX_NAME_PATTERN;
       var numericNameWarningCount = 0;
       var numericNameWarningCountLimit = 5;
       function _doPlot(gd, data, layout, config) {
@@ -48552,15 +49010,32 @@ var Plotly = (() => {
           gd.calcdata[i][0].trace = gd._fullData[i];
         }
         if (gd._context.responsive) {
-          if (!gd._responsiveChartHandler) {
-            gd._responsiveChartHandler = function() {
+          if (!gd._clearResponsive) {
+            const resizeIfShown = () => {
               if (!Lib.isHidden(gd)) Plots.resize(gd);
             };
-            window.addEventListener("resize", gd._responsiveChartHandler);
+            if (gd._context.fillFrame || typeof ResizeObserver === "undefined") {
+              window.addEventListener("resize", resizeIfShown);
+              gd._clearResponsive = () => window.removeEventListener("resize", resizeIfShown);
+            } else {
+              let previousWidth = gd.offsetWidth;
+              let previousHeight = gd.offsetHeight;
+              const observer = new ResizeObserver(() => {
+                const width = gd.offsetWidth;
+                const height = gd.offsetHeight;
+                const changed = Math.abs(width - previousWidth) > 1 || Math.abs(height - previousHeight) > 1;
+                previousWidth = width;
+                previousHeight = height;
+                if (changed && width && height) resizeIfShown();
+              });
+              observer.observe(gd);
+              gd._clearResponsive = () => observer.disconnect();
+            }
           }
         } else {
           Lib.clearResponsive(gd);
         }
+        const unloadedFaces = document.fonts ? [...document.fonts].filter((face) => face.status !== "loaded") : [];
         var oldMargins = Lib.extendFlat({}, fullLayout._size);
         var drawFrameworkCalls = 0;
         function drawFramework() {
@@ -48650,7 +49125,7 @@ var Plotly = (() => {
         }
         function marginPushersAgain() {
           if (!Plots.didMarginChange(oldMargins, fullLayout._size)) return;
-          return Lib.syncOrAsync([marginPushers, subroutines.layoutStyles], gd);
+          return marginPushers();
         }
         function positionAndAutorange() {
           if (!recalc) {
@@ -48706,8 +49181,23 @@ var Plotly = (() => {
         var plotDone = Lib.syncOrAsync(seq, gd);
         if (!plotDone || !plotDone.then) plotDone = Promise.resolve();
         return plotDone.then(function() {
+          redrawAfterFontLoads(gd, unloadedFaces);
           emitAfterPlot(gd);
           return gd;
+        });
+      }
+      function redrawAfterFontLoads(gd, unloadedFaces) {
+        return __async(this, null, function* () {
+          const faces = unloadedFaces.filter((face) => ["loaded", "loading"].includes(face.status));
+          if (!faces.length) return;
+          const token = {};
+          gd._fontLoadToken = token;
+          yield Promise.all(faces.map((face) => face.loaded.catch(() => {
+          })));
+          if (gd._fontLoadToken !== token) return;
+          delete gd._fontLoadToken;
+          Drawing.savedBBoxes = {};
+          exports._doPlot(gd);
         });
       }
       function emitAfterPlot(gd) {
@@ -48877,7 +49367,7 @@ var Plotly = (() => {
         }
       }
       function checkAddTracesArgs(gd, traces, newIndices) {
-        var i, value;
+        var i, value2;
         if (!Array.isArray(gd.data)) {
           throw new Error("gd.data must be an array.");
         }
@@ -48888,8 +49378,8 @@ var Plotly = (() => {
           traces = [traces];
         }
         for (i = 0; i < traces.length; i++) {
-          value = traces[i];
-          if (typeof value !== "object" || Array.isArray(value) || value === null) {
+          value2 = traces[i];
+          if (typeof value2 !== "object" || Array.isArray(value2) || value2 === null) {
             throw new Error("all values in traces array must be non-array objects");
           }
         }
@@ -49698,12 +50188,16 @@ var Plotly = (() => {
               doextra(ptrunk + ".range", null);
             }
             nestedProperty(fullLayout, ptrunk + "._inputRange").set(null);
-          } else if (pleaf.match(AX_NAME_PATTERN)) {
+          } else if (pleaf.match(AX_NAME_PATTERN2)) {
             var fullProp = nestedProperty(fullLayout, ai).get();
             var newType = (vi || {}).type;
             if (!newType || newType === "-") newType = "linear";
             Registry.getComponentMethod("annotations", "convertCoords")(gd, fullProp, newType, doextra);
             Registry.getComponentMethod("images", "convertCoords")(gd, fullProp, newType, doextra);
+            if (!ptrunk && fullProp && vi && (vi.range !== void 0 || vi.autorange !== void 0)) {
+              recordAlteredAxis(`${pleaf}.range`);
+              fullProp._inputRange = null;
+            }
           }
           var containerArrayMatch = manageArrays.containerArrayMatch(ai);
           if (containerArrayMatch) {
@@ -50055,10 +50549,10 @@ var Plotly = (() => {
             configChanged = !helpers.collectionsAreEqual(oldConfig, gd._context);
           }
           if (configChanged) {
-            const eventListeners = gd._ev.eventNames().map((name2) => [name2, gd._ev.listeners(name2)]);
+            const eventListeners = gd._ev.eventNames().map((name5) => [name5, gd._ev.listeners(name5)]);
             plotDone = exports.newPlot(gd, data, layout, config).then(() => {
-              for (const [name2, callbacks] of eventListeners) {
-                callbacks.forEach((cb) => gd.on(name2, cb));
+              for (const [name5, callbacks] of eventListeners) {
+                callbacks.forEach((cb) => gd.on(name5, cb));
               }
               return exports.react(gd, data, layout, config);
             });
@@ -50081,10 +50575,10 @@ var Plotly = (() => {
               gd.calcdata = void 0;
               var allNames = Object.getOwnPropertyNames(newFullLayout);
               for (var q = 0; q < allNames.length; q++) {
-                var name = allNames[q];
-                var start = name.substring(0, 5);
+                var name4 = allNames[q];
+                var start = name4.substring(0, 5);
                 if (start === "xaxis" || start === "yaxis") {
-                  var emptyCategories = newFullLayout[name]._emptyCategories;
+                  var emptyCategories = newFullLayout[name4]._emptyCategories;
                   if (emptyCategories) emptyCategories();
                 }
               }
@@ -50216,6 +50710,14 @@ var Plotly = (() => {
             } else if (newDomain[0] !== oldDomain[0] || newDomain[1] !== oldDomain[1]) {
               newFullLayout[key]._inputDomain = null;
             }
+          }
+          const newRange = newFullLayout[key].range;
+          const oldRange = oldFullLayout[key].range;
+          const oldInputRange = oldFullLayout[key]._inputRange;
+          if (oldInputRange && newRange && oldRange) {
+            const isInputRange = newRange[0] === oldInputRange[0] && newRange[1] === oldInputRange[1];
+            const isOldRange = newRange[0] === oldRange[0] && newRange[1] === oldRange[1];
+            if (!isInputRange && !isOldRange) newFullLayout[key]._inputRange = null;
           }
         }
         var diffOpts = {
@@ -50616,13 +51118,13 @@ var Plotly = (() => {
         for (i = frameList.length - 1; i >= 0; i--) {
           if (!Lib.isPlainObject(frameList[i])) continue;
           var lookupName = frameList[i].name;
-          var name = (_frameHash[lookupName] || _frameHashLocal[lookupName] || {}).name;
+          var name4 = (_frameHash[lookupName] || _frameHashLocal[lookupName] || {}).name;
           var newName = frameList[i].name;
-          var collisionPresent = _frameHash[name] || _frameHashLocal[name];
-          if (name && newName && typeof newName === "number" && collisionPresent && numericNameWarningCount < numericNameWarningCountLimit) {
+          var collisionPresent = _frameHash[name4] || _frameHashLocal[name4];
+          if (name4 && newName && typeof newName === "number" && collisionPresent && numericNameWarningCount < numericNameWarningCountLimit) {
             numericNameWarningCount++;
             Lib.warn(
-              'addFrames: overwriting frame "' + (_frameHash[name] || _frameHashLocal[name]).name + '" with a frame whose name of type "number" also equates to "' + name + '". This is valid but may potentially lead to unexpected behavior since all plotly.js frame names are stored internally as strings.'
+              'addFrames: overwriting frame "' + (_frameHash[name4] || _frameHashLocal[name4]).name + '" with a frame whose name of type "number" also equates to "' + name4 + '". This is valid but may potentially lead to unexpected behavior since all plotly.js frame names are stored internally as strings.'
             );
             if (numericNameWarningCount === numericNameWarningCountLimit) {
               Lib.warn(
@@ -50822,8 +51324,8 @@ var Plotly = (() => {
           Registry.getComponentMethod("colorbar", "draw")(gd);
         };
       };
-      exports.encodeSVG = function(svg) {
-        return "data:image/svg+xml," + encodeURIComponent(svg);
+      exports.encodeSVG = function(svg2) {
+        return "data:image/svg+xml," + encodeURIComponent(svg2);
       };
       exports.encodeJSON = function(json) {
         return "data:application/json," + encodeURIComponent(json);
@@ -50887,7 +51389,7 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Drawing = require_drawing();
       var Color2 = require_color();
-      var xmlnsNamespaces = require_xmlns_namespaces();
+      var xmlnsNamespaces = (init_xmlns_namespaces(), __toCommonJS(xmlns_namespaces_exports));
       var DOUBLEQUOTE_REGEX = /"/g;
       var DUMMY_SUB = "TOBESTRIPPED";
       var DUMMY_REGEX = new RegExp(`("${DUMMY_SUB})|(${DUMMY_SUB}")|(&quot;${DUMMY_SUB})|(${DUMMY_SUB}&quot;)`, "g");
@@ -50912,12 +51414,12 @@ var Plotly = (() => {
       }
       module.exports = function toSVG(gd, format, scale) {
         var fullLayout = gd._fullLayout;
-        var svg = fullLayout._paper;
+        var svg2 = fullLayout._paper;
         var toppaper = fullLayout._toppaper;
         var width = fullLayout.width;
         var height = fullLayout.height;
         var i;
-        svg.insert("rect", ":first-child").call(Drawing.setRect, 0, 0, width, height).call(Color2.fill, fullLayout.paper_bgcolor);
+        svg2.insert("rect", ":first-child").call(Drawing.setRect, 0, 0, width, height).call(Color2.fill, fullLayout.paper_bgcolor);
         var basePlotModules = fullLayout._basePlotModules || [];
         for (i = 0; i < basePlotModules.length; i++) {
           var _module = basePlotModules[i];
@@ -50928,14 +51430,14 @@ var Plotly = (() => {
           var topGroups = Array.prototype.slice.call(nodes);
           for (i = 0; i < topGroups.length; i++) {
             var topGroup = topGroups[i];
-            if (topGroup.childNodes.length) svg.node().appendChild(topGroup);
+            if (topGroup.childNodes.length) svg2.node().appendChild(topGroup);
           }
         }
         if (fullLayout._draggers) {
           fullLayout._draggers.remove();
         }
-        svg.node().style.background = "";
-        svg.selectAll("text").attr({ "data-unformatted": null, "data-math": null }).each(function() {
+        svg2.node().style.background = "";
+        svg2.selectAll("text").attr({ "data-unformatted": null, "data-math": null }).each(function() {
           var txt = d3.select(this);
           if (this.style.visibility === "hidden" || this.style.display === "none") {
             txt.remove();
@@ -50960,7 +51462,7 @@ var Plotly = (() => {
             txt.style("font-variant", void 0);
           }
         });
-        svg.selectAll(".gradient_filled,.pattern_filled").each(function() {
+        svg2.selectAll(".gradient_filled,.pattern_filled").each(function() {
           var pt = d3.select(this);
           var fill = this.style.fill;
           if (fill && fill.indexOf("url(") !== -1) {
@@ -50972,14 +51474,14 @@ var Plotly = (() => {
           }
         });
         if (format === "pdf" || format === "eps") {
-          svg.selectAll("#MathJax_SVG_glyphs path").attr("stroke-width", 0);
+          svg2.selectAll("#MathJax_SVG_glyphs path").attr("stroke-width", 0);
         }
         if (format === "svg" && scale) {
-          svg.attr("width", scale * width);
-          svg.attr("height", scale * height);
-          svg.attr("viewBox", "0 0 " + width + " " + height);
+          svg2.attr("width", scale * width);
+          svg2.attr("height", scale * height);
+          svg2.attr("viewBox", "0 0 " + width + " " + height);
         }
-        var s = new window.XMLSerializer().serializeToString(svg.node());
+        var s = new window.XMLSerializer().serializeToString(svg2.node());
         s = htmlEntityDecode(s);
         s = xmlEntityEncode(s);
         s = s.replace(DUMMY_REGEX, "'");
@@ -50999,7 +51501,7 @@ var Plotly = (() => {
         var ev = opts.emitter || new EventEmitter();
         var promise = new Promise(function(resolve, reject) {
           var Image2 = window.Image;
-          var svg = opts.svg;
+          var svg2 = opts.svg;
           var format = opts.format || "png";
           var canvas = opts.canvas;
           var scale = opts.scale || 1;
@@ -51011,9 +51513,9 @@ var Plotly = (() => {
           var img = new Image2();
           var svgBlob, url;
           if (format === "svg" || Lib.isSafari()) {
-            url = helpers.encodeSVG(svg);
+            url = helpers.encodeSVG(svg2);
           } else {
-            svgBlob = helpers.createBlob(svg, "svg");
+            svgBlob = helpers.createBlob(svg2, "svg");
             url = helpers.createObjectURL(svgBlob);
           }
           canvas.width = w1;
@@ -51081,34 +51583,7 @@ var Plotly = (() => {
       var toSVG = require_tosvg();
       var svgToImg = require_svgtoimg();
       var version = require_version().version;
-      var attrs = {
-        format: {
-          valType: "enumerated",
-          values: ["png", "jpeg", "webp", "svg", "full-json"],
-          dflt: "png"
-        },
-        width: {
-          valType: "number",
-          min: 1
-        },
-        height: {
-          valType: "number",
-          min: 1
-        },
-        scale: {
-          valType: "number",
-          min: 0,
-          dflt: 1
-        },
-        setBackground: {
-          valType: "any",
-          dflt: false
-        },
-        imageDataOnly: {
-          valType: "boolean",
-          dflt: false
-        }
-      };
+      var attrs = (init_to_image_attributes(), __toCommonJS(to_image_attributes_exports)).default;
       function toImage(gd, opts) {
         opts = opts || {};
         var data;
@@ -51174,7 +51649,7 @@ var Plotly = (() => {
         }
         function convert() {
           return new Promise(function(resolve, reject) {
-            var svg = toSVG(clonedGd, format, scale);
+            var svg2 = toSVG(clonedGd, format, scale);
             var width2 = clonedGd._fullLayout.width;
             var height2 = clonedGd._fullLayout.height;
             function cleanup() {
@@ -51195,9 +51670,9 @@ var Plotly = (() => {
             cleanup();
             if (format === "svg") {
               if (imageDataOnly) {
-                return resolve(svg);
+                return resolve(svg2);
               } else {
-                return resolve(helpers.encodeSVG(svg));
+                return resolve(helpers.encodeSVG(svg2));
               }
             }
             var canvas = document.createElement("canvas");
@@ -51208,7 +51683,7 @@ var Plotly = (() => {
               height: height2,
               scale,
               canvas,
-              svg,
+              svg: svg2,
               // ask svgToImg to return a Promise
               //  rather than EventEmitter
               //  leave EventEmitter for backward
@@ -51496,9 +51971,9 @@ var Plotly = (() => {
         var parts = splitKey(key);
         return schema[parts.keyMinusId];
       }
-      var idRegex = Lib.counterRegex("([a-z]+)");
+      var idRegex2 = Lib.counterRegex("([a-z]+)");
       function splitKey(key) {
-        var idMatch = key.match(idRegex);
+        var idMatch = key.match(idRegex2);
         return {
           keyMinusId: idMatch && idMatch[1],
           id: idMatch && idMatch[2]
@@ -51527,7 +52002,7 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var helpers = require_helpers10();
-      function fileSaver(url, name, format) {
+      function fileSaver(url, name4, format) {
         var saveLink = document.createElement("a");
         var canUseSaveLink = "download" in saveLink;
         var promise = new Promise(function(resolve, reject) {
@@ -51537,18 +52012,18 @@ var Plotly = (() => {
             blob = helpers.createBlob(url, format);
             objectUrl = helpers.createObjectURL(blob);
             saveLink.href = objectUrl;
-            saveLink.download = name;
+            saveLink.download = name4;
             document.body.appendChild(saveLink);
             saveLink.click();
             document.body.removeChild(saveLink);
             helpers.revokeObjectURL(objectUrl);
             blob = null;
-            return resolve(name);
+            return resolve(name4);
           }
           if (Lib.isSafari()) {
             var prefix = format === "svg" ? "," : ";base64,";
             helpers.octetStream(prefix + encodeURIComponent(url));
-            return resolve(name);
+            return resolve(name4);
           }
           reject(new Error("download error"));
         });
@@ -51599,8 +52074,8 @@ var Plotly = (() => {
           promise.then(function(result) {
             if (_gd) _gd._snapshotInProgress = false;
             return fileSaver(result, filename, opts.format);
-          }).then(function(name) {
-            resolve(name);
+          }).then(function(name4) {
+            resolve(name4);
           }).catch(function(err) {
             if (_gd) _gd._snapshotInProgress = false;
             reject(err);
@@ -51741,9 +52216,9 @@ var Plotly = (() => {
             for (var i = 0; i < child.length; i++) {
               var item = child[i];
               if (isPlainObject(item)) {
-                var name = item.name;
-                if (name) {
-                  if (!usedNames[name]) {
+                var name4 = item.name;
+                if (name4) {
+                  if (!usedNames[name4]) {
                     walkStyleKeys(
                       item,
                       templateOut,
@@ -51752,7 +52227,7 @@ var Plotly = (() => {
                       getNextPath(child, namedIndex, nextBasePath)
                     );
                     namedIndex++;
-                    usedNames[name] = 1;
+                    usedNames[name4] = 1;
                   }
                 } else if (!dfltDone) {
                   var dfltKey = Template.arrayDefaultKey(key);
@@ -52027,10 +52502,10 @@ var Plotly = (() => {
     "src/traces/scatter/period_defaults.js"(exports, module) {
       "use strict";
       var dateTick0 = require_lib().dateTick0;
-      var numConstants = require_numerical();
-      var ONEWEEK = numConstants.ONEWEEK;
+      var numConstants = (init_numerical(), __toCommonJS(numerical_exports));
+      var ONEWEEK2 = numConstants.ONEWEEK;
       function getPeriod0Dflt(period, calendar) {
-        if (period % ONEWEEK === 0) {
+        if (period % ONEWEEK2 === 0) {
           return dateTick0(calendar, 1);
         }
         return dateTick0(calendar, 0);
@@ -52294,8 +52769,8 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var Registry = require_registry();
-      var attributes2 = require_attributes11();
-      var constants2 = require_constants8();
+      var attributes3 = require_attributes11();
+      var constants2 = (init_constants7(), __toCommonJS(constants_exports7));
       var subTypes = require_subtypes();
       var handleXYDefaults = require_xy_defaults();
       var handlePeriodDefaults = require_period_defaults();
@@ -52308,7 +52783,7 @@ var Plotly = (() => {
       var coercePattern = require_lib().coercePattern;
       module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var len = handleXYDefaults(traceIn, traceOut, layout, coerce);
         if (!len) traceOut.visible = false;
@@ -52416,12 +52891,12 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var handleGroupingDefaults = require_grouping_defaults();
-      var attributes2 = require_attributes11();
+      var attributes3 = require_attributes11();
       module.exports = function crossTraceDefaults(fullData, fullLayout) {
         var traceIn, traceOut, i;
         var scattermode = fullLayout.scattermode;
         function coerce(attr) {
-          return Lib.coerce(traceOut._input, traceOut, attributes2, attr);
+          return Lib.coerce(traceOut._input, traceOut, attributes3, attr);
         }
         if (fullLayout.scattermode === "group") {
           for (i = 0; i < fullData.length; i++) {
@@ -52478,8 +52953,8 @@ var Plotly = (() => {
       var Lib = require_lib();
       var dateTime2ms = Lib.dateTime2ms;
       var incrementMonth = Lib.incrementMonth;
-      var constants2 = require_numerical();
-      var ONEAVGMONTH = constants2.ONEAVGMONTH;
+      var constants2 = (init_numerical(), __toCommonJS(numerical_exports));
+      var ONEAVGMONTH2 = constants2.ONEAVGMONTH;
       module.exports = function alignPeriod(trace, ax, axLetter, vals) {
         if (ax.type !== "date") return { vals };
         var alignment = trace[axLetter + "periodalignment"];
@@ -52508,7 +52983,7 @@ var Plotly = (() => {
           var v = vals[i];
           var nEstimated, startTime, endTime;
           if (mPeriod) {
-            nEstimated = Math.round((v - base) / (mPeriod * ONEAVGMONTH));
+            nEstimated = Math.round((v - base) / (mPeriod * ONEAVGMONTH2));
             endTime = incrementMonth(base, mPeriod * nEstimated, calendar);
             while (endTime > v) {
               endTime = incrementMonth(endTime, -mPeriod, calendar);
@@ -52644,7 +53119,7 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Axes = require_axes();
       var alignPeriod = require_align_period();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var subTypes = require_subtypes();
       var calcColorscale = require_colorscale_calc();
       var arraysToCalcdata = require_arrays_to_calcdata();
@@ -52893,37 +53368,36 @@ var Plotly = (() => {
         this.binWidth = this.minDiff;
         this.bins = {};
       }
-      Sieve.prototype.put = function put(position, group, value) {
-        var label = this.getLabel(position, group, value);
+      Sieve.prototype.put = function put(position, group, value2) {
+        var label = this.getLabel(position, group, value2);
         var oldValue = this.bins[label] || 0;
-        this.bins[label] = oldValue + value;
+        this.bins[label] = oldValue + value2;
         return oldValue;
       };
-      Sieve.prototype.get = function get(position, group, value) {
-        var label = this.getLabel(position, group, value);
+      Sieve.prototype.get = function get(position, group, value2) {
+        var label = this.getLabel(position, group, value2);
         return this.bins[label] || 0;
       };
-      Sieve.prototype.getLabel = function getLabel(position, group, value) {
-        var prefix = value < 0 && this.sepNegVal ? "v" : "^";
+      Sieve.prototype.getLabel = function getLabel(position, group, value2) {
+        var prefix = value2 < 0 && this.sepNegVal ? "v" : "^";
         var label = this.overlapNoMerge ? position : Math.round(position / this.binWidth);
         return prefix + label + "g" + group;
       };
     }
   });
 
-  // src/traces/bar/constants.js
-  var require_constants9 = __commonJS({
-    "src/traces/bar/constants.js"(exports, module) {
+  // src/traces/bar/constants.ts
+  var constants_exports8 = {};
+  __export(constants_exports8, {
+    TEXTPAD: () => TEXTPAD,
+    eventDataKeys: () => eventDataKeys2
+  });
+  var TEXTPAD, eventDataKeys2;
+  var init_constants8 = __esm({
+    "src/traces/bar/constants.ts"() {
       "use strict";
-      module.exports = {
-        // padding in pixels around text
-        TEXTPAD: 3,
-        // 'value' and 'label' are not really necessary for bar traces,
-        // but they were made available to `texttemplate` (maybe by accident)
-        // via tokens `%{value}` and `%{label}` starting in 1.50.0,
-        // so let's include them in the event data also.
-        eventDataKeys: ["value", "label"]
-      };
+      TEXTPAD = 3;
+      eventDataKeys2 = ["value", "label"];
     }
   });
 
@@ -52933,13 +53407,13 @@ var Plotly = (() => {
       "use strict";
       var isNumeric2 = require_fast_isnumeric();
       var { isArrayOrTypedArray } = require_lib();
-      var { BADNUM: BADNUM2 } = require_numerical();
+      var { BADNUM: BADNUM2 } = (init_numerical(), __toCommonJS(numerical_exports));
       var Registry = require_registry();
       var Axes = require_axes();
       var { getAxisGroup } = require_constraints();
       var Sieve = require_sieve();
-      var { TEXTPAD } = require_constants9();
-      var { LINE_SPACING } = require_alignment();
+      var { TEXTPAD: TEXTPAD2 } = (init_constants8(), __toCommonJS(constants_exports8));
+      var { LINE_SPACING: LINE_SPACING2 } = (init_alignment(), __toCommonJS(alignment_exports));
       var { BR_TAG_ALL } = require_svg_text_utils();
       function crossTraceCalc(gd, plotinfo) {
         var xa = plotinfo.xaxis;
@@ -53373,14 +53847,14 @@ var Plotly = (() => {
           for (j = 0; j < calcTrace.length; j++) {
             bar = calcTrace[j];
             if (bar.s !== BADNUM2) {
-              var value;
+              var value2;
               if (isFunnel) {
-                value = bar.s;
+                value2 = bar.s;
               } else {
-                value = bar.s + bar.b;
+                value2 = bar.s + bar.b;
               }
-              var base = sieve.put(bar.p, offsetIndex, value);
-              var top = base + value;
+              var base = sieve.put(bar.p, offsetIndex, value2);
+              var top = base + value2;
               bar.b = base;
               bar[sLetter] = top;
               if (!opts.norm) {
@@ -53497,7 +53971,7 @@ var Plotly = (() => {
           } else {
             nLines = isArrayOrTypedArray(trace.text) ? Math.max(...trace.text.map((t) => countLines(t))) : countLines(trace.text);
           }
-          const padAmount = trace.outsidetextfont.size * LINE_SPACING * nLines + TEXTPAD;
+          const padAmount = trace.outsidetextfont.size * LINE_SPACING2 * nLines + TEXTPAD2;
           return {
             // ppadplus corresponds to the negative-direction bars and
             // ppadminus corresponds to the positive-direction bars (for some reason)
@@ -53536,7 +54010,7 @@ var Plotly = (() => {
           }
         }
         var roundFactor = 1e4 / (pMax - pMin);
-        var round = extents.round = function(p2) {
+        var round2 = extents.round = function(p2) {
           return String(Math.round(roundFactor * (p2 - pMin)));
         };
         var sMinByPos = {};
@@ -53555,7 +54029,7 @@ var Plotly = (() => {
             var p0 = di[pLetter] - di.w / 2;
             if (isNumeric2(p0)) {
               var p1 = di[pLetter] + di.w / 2;
-              var pVal = round(di.p);
+              var pVal = round2(di.p);
               if (extents[pVal]) {
                 extents[pVal] = [Math.min(p0, extents[pVal][0]), Math.max(p1, extents[pVal][1])];
               } else {
@@ -53757,15 +54231,15 @@ var Plotly = (() => {
     "src/traces/scatter/line_points.js"(exports, module) {
       "use strict";
       var Drawing = require_drawing();
-      var numConstants = require_numerical();
+      var numConstants = (init_numerical(), __toCommonJS(numerical_exports));
       var BADNUM2 = numConstants.BADNUM;
-      var LOG_CLIP = numConstants.LOG_CLIP;
-      var LOG_CLIP_PLUS = LOG_CLIP + 0.5;
-      var LOG_CLIP_MINUS = LOG_CLIP - 0.5;
+      var LOG_CLIP2 = numConstants.LOG_CLIP;
+      var LOG_CLIP_PLUS = LOG_CLIP2 + 0.5;
+      var LOG_CLIP_MINUS = LOG_CLIP2 - 0.5;
       var Lib = require_lib();
       var segmentsIntersect = Lib.segmentsIntersect;
       var constrain = Lib.constrain;
-      var constants2 = require_constants8();
+      var constants2 = (init_constants7(), __toCommonJS(constants_exports7));
       module.exports = function linePoints(d, opts) {
         var trace = opts.trace || {};
         var xa = opts.xaxis;
@@ -53782,7 +54256,7 @@ var Plotly = (() => {
         var linear2 = shape === "linear";
         var fill = trace.fill && trace.fill !== "none";
         var segments = [];
-        var minTolerance = constants2.minTolerance;
+        var minTolerance2 = constants2.minTolerance;
         var len = d.length;
         var pts = new Array(len);
         var pti = 0;
@@ -53844,11 +54318,11 @@ var Plotly = (() => {
           var dy = pt1[1] - pt2[1];
           return Math.sqrt(dx * dx + dy * dy);
         }
-        var maxScreensAway = constants2.maxScreensAway;
-        var xEdge0 = -xLen * maxScreensAway;
-        var xEdge1 = xLen * (1 + maxScreensAway);
-        var yEdge0 = -yLen * maxScreensAway;
-        var yEdge1 = yLen * (1 + maxScreensAway);
+        var maxScreensAway2 = constants2.maxScreensAway;
+        var xEdge0 = -xLen * maxScreensAway2;
+        var xEdge1 = xLen * (1 + maxScreensAway2);
+        var yEdge0 = -yLen * maxScreensAway2;
+        var yEdge1 = yLen * (1 + maxScreensAway2);
         var edges = [
           [xEdge0, yEdge0, xEdge1, yEdge0],
           [xEdge1, yEdge0, xEdge1, yEdge1],
@@ -54028,7 +54502,7 @@ var Plotly = (() => {
             }
             var nextPt = getPt(i + 1);
             clusterRefDist = ptDist(clusterHighPt, clusterStartPt);
-            if (!(fill && (pti === 0 || pti === len - 1)) && clusterRefDist < getTolerance(clusterHighPt, nextPt) * minTolerance) continue;
+            if (!(fill && (pti === 0 || pti === len - 1)) && clusterRefDist < getTolerance(clusterHighPt, nextPt) * minTolerance2) continue;
             clusterUnitVector = [
               (clusterHighPt[0] - clusterStartPt[0]) / clusterRefDist,
               (clusterHighPt[1] - clusterStartPt[1]) / clusterRefDist
@@ -55083,9 +55557,9 @@ var Plotly = (() => {
         var orderDefault;
         if (isValidArray) orderDefault = "array";
         var order = coerce("categoryorder", orderDefault);
-        var array;
+        var array2;
         if (order === "array") {
-          array = coerce("categoryarray");
+          array2 = coerce("categoryarray");
         }
         if (!isValidArray && order === "array") {
           order = containerOut.categoryorder = "trace";
@@ -55093,13 +55567,13 @@ var Plotly = (() => {
         if (order === "trace") {
           containerOut._initialCategories = [];
         } else if (order === "array") {
-          containerOut._initialCategories = array.slice();
+          containerOut._initialCategories = array2.slice();
         } else {
-          array = findCategories(containerOut, opts).sort();
+          array2 = findCategories(containerOut, opts).sort();
           if (order === "category ascending") {
-            containerOut._initialCategories = array;
+            containerOut._initialCategories = array2;
           } else if (order === "category descending") {
-            containerOut._initialCategories = array.reverse();
+            containerOut._initialCategories = array2.reverse();
           }
         }
       };
@@ -55187,8 +55661,8 @@ var Plotly = (() => {
       var handleLineGridDefaults = require_line_grid_defaults();
       var handleRangeDefaults = require_range_defaults();
       var setConvert = require_set_convert();
-      var DAY_OF_WEEK = require_constants2().WEEKDAY_PATTERN;
-      var HOUR = require_constants2().HOUR_PATTERN;
+      var DAY_OF_WEEK = (init_constants2(), __toCommonJS(constants_exports2)).WEEKDAY_PATTERN;
+      var HOUR = (init_constants2(), __toCommonJS(constants_exports2)).HOUR_PATTERN;
       module.exports = function handleAxisDefaults(containerIn, containerOut, coerce, options, layoutOut) {
         var letter = options.letter;
         var font = options.font || {};
@@ -55493,6 +55967,13 @@ var Plotly = (() => {
           var domain = coerce("domain", dfltDomain);
           if (domain[0] > domain[1] - 1 / 4096) containerOut.domain = dfltDomain;
           Lib.noneOrAll(containerIn.domain, containerOut.domain, dfltDomain);
+          if (letter === "x") {
+            coerce("domainpad.left");
+            coerce("domainpad.right");
+          } else {
+            coerce("domainpad.top");
+            coerce("domainpad.bottom");
+          }
           if (containerOut.tickmode === "sync") {
             containerOut.tickmode = "auto";
           }
@@ -55521,7 +56002,7 @@ var Plotly = (() => {
       var axisIds = require_axis_ids();
       var id2name = axisIds.id2name;
       var name2id = axisIds.name2id;
-      var AX_ID_PATTERN = require_constants2().AX_ID_PATTERN;
+      var AX_ID_PATTERN2 = (init_constants2(), __toCommonJS(constants_exports2)).AX_ID_PATTERN;
       var Registry = require_registry();
       var traceIs = Registry.traceIs;
       var getComponentMethod = Registry.getComponentMethod;
@@ -55650,7 +56131,7 @@ var Plotly = (() => {
         var missingMatchedAxisIds = [];
         function addMissingMatchedAxis() {
           var matchesIn = axLayoutIn.matches;
-          if (AX_ID_PATTERN.test(matchesIn) && allAxisIds.indexOf(matchesIn) === -1) {
+          if (AX_ID_PATTERN2.test(matchesIn) && allAxisIds.indexOf(matchesIn) === -1) {
             missingMatchedAxisIdsLookup[matchesIn] = axLayoutIn.type;
             missingMatchedAxisIds = Object.keys(missingMatchedAxisIdsLookup);
           }
@@ -55946,15 +56427,15 @@ var Plotly = (() => {
       var Drawing = require_drawing();
       var getModuleCalcData = require_get_data().getModuleCalcData;
       var axisIds = require_axis_ids();
-      var constants2 = require_constants2();
-      var xmlnsNamespaces = require_xmlns_namespaces();
+      var constants2 = (init_constants2(), __toCommonJS(constants_exports2));
+      var xmlnsNamespaces = (init_xmlns_namespaces(), __toCommonJS(xmlns_namespaces_exports));
       var ensureSingle = Lib.ensureSingle;
       function ensureSingleAndAddDatum(parent, nodeType, className) {
         return Lib.ensureSingle(parent, nodeType, className, function(s) {
           s.datum(className);
         });
       }
-      var zindexSeparator = constants2.zindexSeparator;
+      var zindexSeparator2 = constants2.zindexSeparator;
       exports.name = "cartesian";
       exports.attr = ["xaxis", "yaxis"];
       exports.idRoot = ["x", "y"];
@@ -56043,8 +56524,8 @@ var Plotly = (() => {
             var subplotInfo = fullLayout._plots[subplot];
             if (z > 0) {
               var idWithZ = subplotInfo.id;
-              if (idWithZ.indexOf(zindexSeparator) !== -1) continue;
-              idWithZ += zindexSeparator + (z + 1);
+              if (idWithZ.indexOf(zindexSeparator2) !== -1) continue;
+              idWithZ += zindexSeparator2 + (z + 1);
               subplotInfo = Lib.extendFlat({}, subplotInfo, {
                 id: idWithZ,
                 plot: fullLayout._cartesianlayer.selectAll(".subplot").select("." + idWithZ)
@@ -56071,7 +56552,7 @@ var Plotly = (() => {
         }
       };
       function plotOne(gd, plotinfo, cdSubplot, transitionOpts, makeOnCompleteCallback) {
-        var traceLayerClasses = constants2.traceLayerClasses;
+        var traceLayerClasses2 = constants2.traceLayerClasses;
         var fullLayout = gd._fullLayout;
         var zindices = fullLayout._zindices;
         var modules = fullLayout._modules;
@@ -56082,10 +56563,10 @@ var Plotly = (() => {
           var zorder = zindices[z];
           for (var i = 0; i < modules.length; i++) {
             _module = modules[i];
-            var name = _module.name;
-            var categories = Registry.modules[name].categories;
+            var name4 = _module.name;
+            var categories = Registry.modules[name4].categories;
             if (categories.svg) {
-              var classBaseName = _module.layerName || name + "layer";
+              var classBaseName = _module.layerName || name4 + "layer";
               var className = classBaseName + (z ? Number(z) + 1 : "");
               var plotMethod = _module.plot;
               cdModuleAndOthers = getModuleCalcData(cdSubplot, plotMethod, zorder);
@@ -56093,7 +56574,7 @@ var Plotly = (() => {
               cdSubplot = cdModuleAndOthers[1];
               if (cdModule.length) {
                 layerData.push({
-                  i: traceLayerClasses.indexOf(classBaseName),
+                  i: traceLayerClasses2.indexOf(classBaseName),
                   zindex: z,
                   className,
                   plotMethod,
@@ -56187,7 +56668,7 @@ var Plotly = (() => {
         } else if (oldSubplotList.cartesian) {
           for (i = 0; i < oldSubplotList.cartesian.length; i++) {
             var oldSubplotId = oldSubplotList.cartesian[i];
-            if (oldSubplotId.indexOf(zindexSeparator) !== -1) continue;
+            if (oldSubplotId.indexOf(zindexSeparator2) !== -1) continue;
             if (!newPlots[oldSubplotId]) {
               var selector = "." + oldSubplotId + ",." + oldSubplotId + "-x,." + oldSubplotId + "-y";
               oldFullLayout._cartesianlayer.selectAll(selector).remove();
@@ -56221,7 +56702,7 @@ var Plotly = (() => {
           var newSubplotData = [];
           for (i = 0; i < len; i++) {
             newSubplotData[i] = initialSubplotData[i].slice();
-            newSubplotData[i][0] += zindexSeparator + (z + 1);
+            newSubplotData[i][0] += zindexSeparator2 + (z + 1);
           }
           subplotData = subplotData.concat(newSubplotData);
         }
@@ -56233,7 +56714,7 @@ var Plotly = (() => {
         subplotLayers.exit().call(purgeSubplotLayers, fullLayout);
         subplotLayers.each(function(d) {
           var id = d[0];
-          var posZ = id.indexOf(zindexSeparator);
+          var posZ = id.indexOf(zindexSeparator2);
           var hasZ = posZ !== -1;
           var idWithoutZ = hasZ ? id.slice(0, posZ) : id;
           var plotinfo = fullLayout._plots[id];
@@ -56302,7 +56783,7 @@ var Plotly = (() => {
           var d = [];
           for (var z = 1; z <= numZ; z++) {
             var zStr = "";
-            if (z > 1) zStr += zindexSeparator + z;
+            if (z > 1) zStr += zindexSeparator2 + z;
             d.push(id + zStr);
             for (j = 0; j < plotinfo.overlays.length; j++) {
               d.push(plotinfo.overlays[j].id + zStr);
@@ -56322,7 +56803,7 @@ var Plotly = (() => {
         var fullLayout = gd._fullLayout;
         var plotgroup = plotinfo.plotgroup;
         var id = plotinfo.id;
-        var posZ = id.indexOf(zindexSeparator);
+        var posZ = id.indexOf(zindexSeparator2);
         var hasZ = posZ !== -1;
         var xLayer = constants2.layerValue2layerClass[plotinfo.xaxis.layer];
         var yLayer = constants2.layerValue2layerClass[plotinfo.yaxis.layer];
@@ -57302,7 +57783,7 @@ var Plotly = (() => {
       var Axes = require_axes();
       var handleArrayContainerDefaults = require_array_container_defaults();
       var handleAnnotationCommonDefaults = require_common_defaults();
-      var attributes2 = require_attributes10();
+      var attributes3 = require_attributes10();
       module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
         handleArrayContainerDefaults(layoutIn, layoutOut, {
           name: "annotations",
@@ -57311,7 +57792,7 @@ var Plotly = (() => {
       };
       function handleAnnotationDefaults(annIn, annOut, fullLayout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(annIn, annOut, attributes2, attr, dflt);
+          return Lib.coerce(annIn, annOut, attributes3, attr, dflt);
         }
         var visible = coerce("visible");
         var clickToShow = coerce("clicktoshow");
@@ -57562,7 +58043,7 @@ var Plotly = (() => {
       var Axes = require_axes();
       var handleArrayContainerDefaults = require_array_container_defaults();
       var handleAnnotationCommonDefaults = require_common_defaults();
-      var attributes2 = require_attributes14();
+      var attributes3 = require_attributes14();
       module.exports = function handleDefaults(sceneLayoutIn, sceneLayoutOut, opts) {
         handleArrayContainerDefaults(sceneLayoutIn, sceneLayoutOut, {
           name: "annotations",
@@ -57572,7 +58053,7 @@ var Plotly = (() => {
       };
       function handleAnnotationDefaults(annIn, annOut, sceneLayout, opts) {
         function coerce(attr, dflt) {
-          return Lib.coerce(annIn, annOut, attributes2, attr, dflt);
+          return Lib.coerce(annIn, annOut, attributes3, attr, dflt);
         }
         function coercePosition(axLetter) {
           var axName = axLetter + "axis";
@@ -57743,11 +58224,11 @@ var Plotly = (() => {
       function includeGL3D(layoutIn, layoutOut) {
         var GL3D = Registry.subplotsRegistry.gl3d;
         if (!GL3D) return;
-        var attrRegex = GL3D.attrRegex;
+        var attrRegex2 = GL3D.attrRegex;
         var keys = Object.keys(layoutIn);
         for (var i = 0; i < keys.length; i++) {
           var k = keys[i];
-          if (attrRegex.test(k) && (layoutIn[k].annotations || []).length) {
+          if (attrRegex2.test(k) && (layoutIn[k].annotations || []).length) {
             Lib.pushUnique(layoutOut._basePlotModules, GL3D);
             Lib.pushUnique(layoutOut._subplots.gl3d, k);
           }
@@ -57760,13 +58241,13 @@ var Plotly = (() => {
   var require_attributes15 = __commonJS({
     "src/components/shapes/attributes.js"(exports, module) {
       "use strict";
-      var cartesianConstants = require_constants2();
+      var cartesianConstants = (init_constants2(), __toCommonJS(constants_exports2));
       var fontAttrs = require_font_attributes();
       var scatterLineAttrs = require_attributes11().line;
       var dash = require_attributes4().dash;
       var extendFlat = require_extend().extendFlat;
       var templatedArray = require_plot_template().templatedArray;
-      var axisPlaceableObjs = require_axis_placeable_objects();
+      var axisPlaceableObjs = (init_axis_placeable_objects(), __toCommonJS(axis_placeable_objects_exports));
       var basePlotAttributes = require_attributes2();
       var annAttrs = require_attributes10();
       var { shapeTexttemplateAttrs, templatefallbackAttrs } = require_template_attributes();
@@ -57981,7 +58462,7 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Axes = require_axes();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var attributes2 = require_attributes15();
+      var attributes3 = require_attributes15();
       var helpers = require_helpers8();
       module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
         handleArrayContainerDefaults(layoutIn, layoutOut, {
@@ -57994,7 +58475,7 @@ var Plotly = (() => {
       }
       function handleShapeDefaults(shapeIn, shapeOut, fullLayout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(shapeIn, shapeOut, attributes2, attr, dflt);
+          return Lib.coerce(shapeIn, shapeOut, attributes3, attr, dflt);
         }
         shapeOut._isShape = true;
         var visible = coerce("visible");
@@ -58206,7 +58687,7 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var Axes = require_axes();
-      var constants2 = require_constants5();
+      var constants2 = (init_constants5(), __toCommonJS(constants_exports5));
       var helpers = require_helpers8();
       module.exports = function calcAutorange(gd) {
         var fullLayout = gd._fullLayout;
@@ -58377,9 +58858,9 @@ var Plotly = (() => {
   var require_attributes16 = __commonJS({
     "src/components/images/attributes.js"(exports, module) {
       "use strict";
-      var cartesianConstants = require_constants2();
+      var cartesianConstants = (init_constants2(), __toCommonJS(constants_exports2));
       var templatedArray = require_plot_template().templatedArray;
-      var axisPlaceableObjs = require_axis_placeable_objects();
+      var axisPlaceableObjs = (init_axis_placeable_objects(), __toCommonJS(axis_placeable_objects_exports));
       module.exports = templatedArray("image", {
         visible: {
           valType: "boolean",
@@ -58471,18 +58952,18 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Axes = require_axes();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var attributes2 = require_attributes16();
-      var name = "images";
+      var attributes3 = require_attributes16();
+      var name4 = "images";
       module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
         var opts = {
-          name,
+          name: name4,
           handleItemDefaults: imageDefaults
         };
         handleArrayContainerDefaults(layoutIn, layoutOut, opts);
       };
       function imageDefaults(imageIn, imageOut, fullLayout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(imageIn, imageOut, attributes2, attr, dflt);
+          return Lib.coerce(imageIn, imageOut, attributes3, attr, dflt);
         }
         var source = coerce("source");
         var visible = coerce("visible", !!source);
@@ -58518,7 +58999,7 @@ var Plotly = (() => {
       var Drawing = require_drawing();
       var Axes = require_axes();
       var axisIds = require_axis_ids();
-      var xmlnsNamespaces = require_xmlns_namespaces();
+      var xmlnsNamespaces = (init_xmlns_namespaces(), __toCommonJS(xmlns_namespaces_exports));
       module.exports = function draw(gd) {
         var fullLayout = gd._fullLayout;
         var imageDataAbove = [];
@@ -58760,60 +59241,72 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/updatemenus/constants.js
-  var require_constants10 = __commonJS({
-    "src/components/updatemenus/constants.js"(exports, module) {
+  // src/components/updatemenus/constants.ts
+  var constants_exports9 = {};
+  __export(constants_exports9, {
+    activeColor: () => activeColor,
+    arrowOffsetX: () => arrowOffsetX,
+    arrowPadX: () => arrowPadX,
+    arrowSymbol: () => arrowSymbol,
+    autoMarginIdRoot: () => autoMarginIdRoot,
+    blankHeaderOpts: () => blankHeaderOpts,
+    buttonClassName: () => buttonClassName,
+    containerClassName: () => containerClassName,
+    dropdownButtonClassName: () => dropdownButtonClassName,
+    dropdownButtonGroupClassName: () => dropdownButtonGroupClassName,
+    gapButton: () => gapButton,
+    gapButtonHeader: () => gapButtonHeader,
+    headerArrowClassName: () => headerArrowClassName,
+    headerClassName: () => headerClassName,
+    headerGroupClassName: () => headerGroupClassName,
+    hoverColor: () => hoverColor,
+    itemRectClassName: () => itemRectClassName,
+    itemTextClassName: () => itemTextClassName,
+    menuIndexAttrName: () => menuIndexAttrName,
+    minHeight: () => minHeight,
+    minWidth: () => minWidth,
+    name: () => name,
+    rx: () => rx,
+    ry: () => ry,
+    textOffsetX: () => textOffsetX,
+    textOffsetY: () => textOffsetY,
+    textPadX: () => textPadX
+  });
+  var name, containerClassName, headerGroupClassName, headerClassName, headerArrowClassName, dropdownButtonGroupClassName, dropdownButtonClassName, buttonClassName, itemRectClassName, itemTextClassName, menuIndexAttrName, autoMarginIdRoot, blankHeaderOpts, minWidth, minHeight, textPadX, arrowPadX, rx, ry, textOffsetX, textOffsetY, arrowOffsetX, gapButtonHeader, gapButton, activeColor, hoverColor, arrowSymbol;
+  var init_constants9 = __esm({
+    "src/components/updatemenus/constants.ts"() {
       "use strict";
-      module.exports = {
-        // layout attribute name
-        name: "updatemenus",
-        // class names
-        containerClassName: "updatemenu-container",
-        headerGroupClassName: "updatemenu-header-group",
-        headerClassName: "updatemenu-header",
-        headerArrowClassName: "updatemenu-header-arrow",
-        dropdownButtonGroupClassName: "updatemenu-dropdown-button-group",
-        dropdownButtonClassName: "updatemenu-dropdown-button",
-        buttonClassName: "updatemenu-button",
-        itemRectClassName: "updatemenu-item-rect",
-        itemTextClassName: "updatemenu-item-text",
-        // DOM attribute name in button group keeping track
-        // of active update menu
-        menuIndexAttrName: "updatemenu-active-index",
-        // id root pass to Plots.autoMargin
-        autoMarginIdRoot: "updatemenu-",
-        // options when 'active: -1'
-        blankHeaderOpts: { label: "  " },
-        // min item width / height
-        minWidth: 30,
-        minHeight: 30,
-        // padding around item text
-        textPadX: 24,
-        arrowPadX: 16,
-        // item rect radii
-        rx: 2,
-        ry: 2,
-        // item  text x offset off left edge
-        textOffsetX: 12,
-        // item  text y offset (w.r.t. middle)
-        textOffsetY: 3,
-        // arrow offset off right edge
-        arrowOffsetX: 4,
-        // gap between header and buttons
-        gapButtonHeader: 5,
-        // gap between between buttons
-        gapButton: 2,
-        // color given to active buttons
-        activeColor: "#F4FAFF",
-        // color given to hovered buttons
-        hoverColor: "#F4FAFF",
-        // symbol for menu open arrow
-        arrowSymbol: {
-          left: "\u25C4",
-          right: "\u25BA",
-          up: "\u25B2",
-          down: "\u25BC"
-        }
+      name = "updatemenus";
+      containerClassName = "updatemenu-container";
+      headerGroupClassName = "updatemenu-header-group";
+      headerClassName = "updatemenu-header";
+      headerArrowClassName = "updatemenu-header-arrow";
+      dropdownButtonGroupClassName = "updatemenu-dropdown-button-group";
+      dropdownButtonClassName = "updatemenu-dropdown-button";
+      buttonClassName = "updatemenu-button";
+      itemRectClassName = "updatemenu-item-rect";
+      itemTextClassName = "updatemenu-item-text";
+      menuIndexAttrName = "updatemenu-active-index";
+      autoMarginIdRoot = "updatemenu-";
+      blankHeaderOpts = { label: "  " };
+      minWidth = 30;
+      minHeight = 30;
+      textPadX = 24;
+      arrowPadX = 16;
+      rx = 2;
+      ry = 2;
+      textOffsetX = 12;
+      textOffsetY = 3;
+      arrowOffsetX = 4;
+      gapButtonHeader = 5;
+      gapButton = 2;
+      activeColor = "#F4FAFF";
+      hoverColor = "#F4FAFF";
+      arrowSymbol = {
+        left: "\u25C4",
+        right: "\u25BA",
+        up: "\u25B2",
+        down: "\u25BC"
       };
     }
   });
@@ -58936,20 +59429,20 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var attributes2 = require_attributes17();
-      var constants2 = require_constants10();
-      var name = constants2.name;
-      var buttonAttrs = attributes2.buttons;
+      var attributes3 = require_attributes17();
+      var constants2 = (init_constants9(), __toCommonJS(constants_exports9));
+      var name4 = constants2.name;
+      var buttonAttrs = attributes3.buttons;
       module.exports = function updateMenusDefaults(layoutIn, layoutOut) {
         var opts = {
-          name,
+          name: name4,
           handleItemDefaults: menuDefaults
         };
         handleArrayContainerDefaults(layoutIn, layoutOut, opts);
       };
       function menuDefaults(menuIn, menuOut, layoutOut) {
         function coerce(attr, dflt) {
-          return Lib.coerce(menuIn, menuOut, attributes2, attr, dflt);
+          return Lib.coerce(menuIn, menuOut, attributes3, attr, dflt);
         }
         var buttons = handleArrayContainerDefaults(menuIn, menuOut, {
           name: "buttons",
@@ -59299,8 +59792,8 @@ var Plotly = (() => {
       var Lib = require_lib();
       var svgTextUtils = require_svg_text_utils();
       var arrayEditor = require_plot_template().arrayEditor;
-      var LINE_SPACING = require_alignment().LINE_SPACING;
-      var constants2 = require_constants10();
+      var LINE_SPACING2 = (init_alignment(), __toCommonJS(alignment_exports)).LINE_SPACING;
+      var constants2 = (init_constants9(), __toCommonJS(constants_exports9));
       var ScrollBox = require_scrollbox();
       module.exports = function draw(gd) {
         var fullLayout = gd._fullLayout;
@@ -59595,7 +60088,7 @@ var Plotly = (() => {
           var text = button.select("." + constants2.itemTextClassName);
           var tWidth = text.node() && Drawing.bBox(text.node()).width;
           var wEff = Math.max(tWidth + constants2.textPadX, constants2.minWidth);
-          var tHeight = menuOpts.font.size * LINE_SPACING;
+          var tHeight = menuOpts.font.size * LINE_SPACING2;
           var tLines = svgTextUtils.lineCount(text);
           var hEff = Math.max(tHeight * tLines, constants2.minHeight) + constants2.textOffsetY;
           hEff = Math.ceil(hEff);
@@ -59688,7 +60181,7 @@ var Plotly = (() => {
           width: overrideOpts.width || (isVertical ? dims.width1 : dims.widths[index]),
           height: finalHeight
         });
-        var tHeight = menuOpts.font.size * LINE_SPACING;
+        var tHeight = menuOpts.font.size * LINE_SPACING2;
         var tLines = svgTextUtils.lineCount(text);
         var spanOffset = (tLines - 1) * tHeight / 2;
         svgTextUtils.positionText(
@@ -59713,7 +60206,7 @@ var Plotly = (() => {
   var require_updatemenus = __commonJS({
     "src/components/updatemenus/index.js"(exports, module) {
       "use strict";
-      var constants2 = require_constants10();
+      var constants2 = (init_constants9(), __toCommonJS(constants_exports9));
       module.exports = {
         moduleType: "component",
         name: constants2.name,
@@ -59724,74 +60217,108 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/sliders/constants.js
-  var require_constants11 = __commonJS({
-    "src/components/sliders/constants.js"(exports, module) {
+  // src/components/sliders/constants.ts
+  var constants_exports10 = {};
+  __export(constants_exports10, {
+    arrowOffsetX: () => arrowOffsetX2,
+    autoMarginIdRoot: () => autoMarginIdRoot2,
+    containerClassName: () => containerClassName2,
+    currentValueClass: () => currentValueClass,
+    currentValueInset: () => currentValueInset,
+    currentValuePadding: () => currentValuePadding,
+    gripBgActiveColor: () => gripBgActiveColor,
+    gripBgColor: () => gripBgColor,
+    gripBorder: () => gripBorder,
+    gripBorderColor: () => gripBorderColor,
+    gripBorderWidth: () => gripBorderWidth,
+    gripHeight: () => gripHeight,
+    gripRadius: () => gripRadius,
+    gripRectClass: () => gripRectClass,
+    gripWidth: () => gripWidth,
+    groupClassName: () => groupClassName,
+    inputAreaClass: () => inputAreaClass,
+    inputProxyClass: () => inputProxyClass,
+    labelClass: () => labelClass,
+    labelGroupClass: () => labelGroupClass,
+    labelOffset: () => labelOffset,
+    labelPadding: () => labelPadding,
+    labelsClass: () => labelsClass,
+    menuIndexAttrName: () => menuIndexAttrName2,
+    minHeight: () => minHeight2,
+    minWidth: () => minWidth2,
+    minorTickColor: () => minorTickColor,
+    minorTickLength: () => minorTickLength,
+    minorTickOffset: () => minorTickOffset,
+    name: () => name2,
+    railBgColor: () => railBgColor,
+    railBorder: () => railBorder,
+    railBorderColor: () => railBorderColor,
+    railBorderWidth: () => railBorderWidth,
+    railHeight: () => railHeight,
+    railInset: () => railInset,
+    railRadius: () => railRadius,
+    railRectClass: () => railRectClass,
+    railTouchRectClass: () => railTouchRectClass,
+    railWidth: () => railWidth,
+    stepInset: () => stepInset,
+    textPadX: () => textPadX2,
+    tickColor: () => tickColor,
+    tickLength: () => tickLength,
+    tickOffset: () => tickOffset,
+    tickRectClass: () => tickRectClass,
+    tickWidth: () => tickWidth
+  });
+  var name2, containerClassName2, groupClassName, inputAreaClass, railRectClass, railTouchRectClass, gripRectClass, tickRectClass, inputProxyClass, labelsClass, labelGroupClass, labelClass, currentValueClass, railHeight, menuIndexAttrName2, autoMarginIdRoot2, minWidth2, minHeight2, textPadX2, arrowOffsetX2, railRadius, railWidth, railBorder, railBorderWidth, railBorderColor, railBgColor, railInset, stepInset, gripRadius, gripWidth, gripHeight, gripBorder, gripBorderWidth, gripBorderColor, gripBgColor, gripBgActiveColor, labelPadding, labelOffset, tickWidth, tickColor, tickOffset, tickLength, minorTickOffset, minorTickColor, minorTickLength, currentValuePadding, currentValueInset;
+  var init_constants10 = __esm({
+    "src/components/sliders/constants.ts"() {
       "use strict";
-      module.exports = {
-        // layout attribute name
-        name: "sliders",
-        // class names
-        containerClassName: "slider-container",
-        groupClassName: "slider-group",
-        inputAreaClass: "slider-input-area",
-        railRectClass: "slider-rail-rect",
-        railTouchRectClass: "slider-rail-touch-rect",
-        gripRectClass: "slider-grip-rect",
-        tickRectClass: "slider-tick-rect",
-        inputProxyClass: "slider-input-proxy",
-        labelsClass: "slider-labels",
-        labelGroupClass: "slider-label-group",
-        labelClass: "slider-label",
-        currentValueClass: "slider-current-value",
-        railHeight: 5,
-        // DOM attribute name in button group keeping track
-        // of active update menu
-        menuIndexAttrName: "slider-active-index",
-        // id root pass to Plots.autoMargin
-        autoMarginIdRoot: "slider-",
-        // min item width / height
-        minWidth: 30,
-        minHeight: 30,
-        // padding around item text
-        textPadX: 40,
-        // arrow offset off right edge
-        arrowOffsetX: 4,
-        railRadius: 2,
-        railWidth: 5,
-        railBorder: 4,
-        railBorderWidth: 1,
-        railBorderColor: "#bec8d9",
-        railBgColor: "#f8fafc",
-        // The distance of the rail from the edge of the touchable area
-        // Slightly less than the step inset because of the curved edges
-        // of the rail
-        railInset: 8,
-        // The distance from the extremal tick marks to the edge of the
-        // touchable area. This is basically the same as the grip radius,
-        // but for other styles it wouldn't really need to be.
-        stepInset: 10,
-        gripRadius: 10,
-        gripWidth: 20,
-        gripHeight: 20,
-        gripBorder: 20,
-        gripBorderWidth: 1,
-        gripBorderColor: "#bec8d9",
-        gripBgColor: "#f6f8fa",
-        gripBgActiveColor: "#dbdde0",
-        labelPadding: 8,
-        labelOffset: 0,
-        tickWidth: 1,
-        tickColor: "#333",
-        tickOffset: 25,
-        tickLength: 7,
-        minorTickOffset: 25,
-        minorTickColor: "#333",
-        minorTickLength: 4,
-        // Extra space below the current value label:
-        currentValuePadding: 8,
-        currentValueInset: 0
-      };
+      name2 = "sliders";
+      containerClassName2 = "slider-container";
+      groupClassName = "slider-group";
+      inputAreaClass = "slider-input-area";
+      railRectClass = "slider-rail-rect";
+      railTouchRectClass = "slider-rail-touch-rect";
+      gripRectClass = "slider-grip-rect";
+      tickRectClass = "slider-tick-rect";
+      inputProxyClass = "slider-input-proxy";
+      labelsClass = "slider-labels";
+      labelGroupClass = "slider-label-group";
+      labelClass = "slider-label";
+      currentValueClass = "slider-current-value";
+      railHeight = 5;
+      menuIndexAttrName2 = "slider-active-index";
+      autoMarginIdRoot2 = "slider-";
+      minWidth2 = 30;
+      minHeight2 = 30;
+      textPadX2 = 40;
+      arrowOffsetX2 = 4;
+      railRadius = 2;
+      railWidth = 5;
+      railBorder = 4;
+      railBorderWidth = 1;
+      railBorderColor = "#bec8d9";
+      railBgColor = "#f8fafc";
+      railInset = 8;
+      stepInset = 10;
+      gripRadius = 10;
+      gripWidth = 20;
+      gripHeight = 20;
+      gripBorder = 20;
+      gripBorderWidth = 1;
+      gripBorderColor = "#bec8d9";
+      gripBgColor = "#f6f8fa";
+      gripBgActiveColor = "#dbdde0";
+      labelPadding = 8;
+      labelOffset = 0;
+      tickWidth = 1;
+      tickColor = "#333";
+      tickOffset = 25;
+      tickLength = 7;
+      minorTickOffset = 25;
+      minorTickColor = "#333";
+      minorTickLength = 4;
+      currentValuePadding = 8;
+      currentValueInset = 0;
     }
   });
 
@@ -59805,7 +60332,7 @@ var Plotly = (() => {
       var overrideAll = require_edit_types().overrideAll;
       var animationAttrs = require_animation_attributes();
       var templatedArray = require_plot_template().templatedArray;
-      var constants2 = require_constants11();
+      var constants2 = (init_constants10(), __toCommonJS(constants_exports10));
       var stepsAttrs = templatedArray("step", {
         visible: {
           valType: "boolean",
@@ -59961,19 +60488,19 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var attributes2 = require_attributes18();
-      var constants2 = require_constants11();
-      var name = constants2.name;
-      var stepAttrs = attributes2.steps;
+      var attributes3 = require_attributes18();
+      var constants2 = (init_constants10(), __toCommonJS(constants_exports10));
+      var name4 = constants2.name;
+      var stepAttrs = attributes3.steps;
       module.exports = function slidersDefaults(layoutIn, layoutOut) {
         handleArrayContainerDefaults(layoutIn, layoutOut, {
-          name,
+          name: name4,
           handleItemDefaults: sliderDefaults
         });
       };
       function sliderDefaults(sliderIn, sliderOut, layoutOut) {
         function coerce(attr, dflt) {
-          return Lib.coerce(sliderIn, sliderOut, attributes2, attr, dflt);
+          return Lib.coerce(sliderIn, sliderOut, attributes3, attr, dflt);
         }
         var steps = handleArrayContainerDefaults(sliderIn, sliderOut, {
           name: "steps",
@@ -60053,11 +60580,11 @@ var Plotly = (() => {
       var strTranslate = Lib.strTranslate;
       var svgTextUtils = require_svg_text_utils();
       var arrayEditor = require_plot_template().arrayEditor;
-      var constants2 = require_constants11();
-      var alignmentConstants = require_alignment();
-      var LINE_SPACING = alignmentConstants.LINE_SPACING;
-      var FROM_TL = alignmentConstants.FROM_TL;
-      var FROM_BR = alignmentConstants.FROM_BR;
+      var constants2 = (init_constants10(), __toCommonJS(constants_exports10));
+      var alignmentConstants = (init_alignment(), __toCommonJS(alignment_exports));
+      var LINE_SPACING2 = alignmentConstants.LINE_SPACING;
+      var FROM_TL2 = alignmentConstants.FROM_TL;
+      var FROM_BR2 = alignmentConstants.FROM_BR;
       module.exports = function draw(gd) {
         var staticPlot = gd._context.staticPlot;
         var fullLayout = gd._fullLayout;
@@ -60189,18 +60716,18 @@ var Plotly = (() => {
         dims.ly = Math.round(dims.ly);
         var marginOpts = {
           y: sliderOpts.y,
-          b: dims.height * FROM_BR[yanchor],
-          t: dims.height * FROM_TL[yanchor]
+          b: dims.height * FROM_BR2[yanchor],
+          t: dims.height * FROM_TL2[yanchor]
         };
         if (sliderOpts.lenmode === "fraction") {
           marginOpts.l = 0;
-          marginOpts.xl = sliderOpts.x - sliderOpts.len * FROM_TL[xanchor];
+          marginOpts.xl = sliderOpts.x - sliderOpts.len * FROM_TL2[xanchor];
           marginOpts.r = 0;
-          marginOpts.xr = sliderOpts.x + sliderOpts.len * FROM_BR[xanchor];
+          marginOpts.xr = sliderOpts.x + sliderOpts.len * FROM_BR2[xanchor];
         } else {
           marginOpts.x = sliderOpts.x;
-          marginOpts.l = dims.outerLength * FROM_TL[xanchor];
-          marginOpts.r = dims.outerLength * FROM_BR[xanchor];
+          marginOpts.l = dims.outerLength * FROM_TL2[xanchor];
+          marginOpts.r = dims.outerLength * FROM_BR2[xanchor];
         }
         Plots.autoMargin(gd, autoMarginId(sliderOpts), marginOpts);
       }
@@ -60251,7 +60778,7 @@ var Plotly = (() => {
         }
         text.call(Drawing.font, sliderOpts.currentvalue.font).text(str).call(svgTextUtils.convertToTspans, sliderOpts._gd);
         var lines = svgTextUtils.lineCount(text);
-        var y0 = (dims.currentValueMaxLines + 1 - lines) * sliderOpts.currentvalue.font.size * LINE_SPACING;
+        var y0 = (dims.currentValueMaxLines + 1 - lines) * sliderOpts.currentvalue.font.size * LINE_SPACING2;
         svgTextUtils.positionText(text, x0, y0);
         return text;
       }
@@ -60293,7 +60820,7 @@ var Plotly = (() => {
             normalizedValueToPosition(sliderOpts, d.fraction),
             constants2.tickOffset + sliderOpts.ticklen + // position is the baseline of the top line of text only, even
             // if the label spans multiple lines
-            sliderOpts.font.size * LINE_SPACING + constants2.labelOffset + dims.currentValueTotalHeight
+            sliderOpts.font.size * LINE_SPACING2 + constants2.labelOffset + dims.currentValueTotalHeight
           );
         });
       }
@@ -60470,7 +60997,7 @@ var Plotly = (() => {
   var require_sliders = __commonJS({
     "src/components/sliders/index.js"(exports, module) {
       "use strict";
-      var constants2 = require_constants11();
+      var constants2 = (init_constants10(), __toCommonJS(constants_exports10));
       module.exports = {
         moduleType: "component",
         name: constants2.name,
@@ -60563,41 +61090,66 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/rangeslider/constants.js
-  var require_constants12 = __commonJS({
-    "src/components/rangeslider/constants.js"(exports, module) {
+  // src/components/rangeslider/constants.ts
+  var constants_exports11 = {};
+  __export(constants_exports11, {
+    bgClassName: () => bgClassName,
+    containerClassName: () => containerClassName3,
+    extraPad: () => extraPad,
+    grabAreaCursor: () => grabAreaCursor,
+    grabAreaFill: () => grabAreaFill,
+    grabAreaMaxClassName: () => grabAreaMaxClassName,
+    grabAreaMinClassName: () => grabAreaMinClassName,
+    grabAreaWidth: () => grabAreaWidth,
+    grabberMaxClassName: () => grabberMaxClassName,
+    grabberMinClassName: () => grabberMinClassName,
+    handleMaxClassName: () => handleMaxClassName,
+    handleMinClassName: () => handleMinClassName,
+    handleRadius: () => handleRadius,
+    handleStrokeWidth: () => handleStrokeWidth,
+    handleWidth: () => handleWidth,
+    maskColor: () => maskColor,
+    maskMaxClassName: () => maskMaxClassName,
+    maskMaxOppAxisClassName: () => maskMaxOppAxisClassName,
+    maskMinClassName: () => maskMinClassName,
+    maskMinOppAxisClassName: () => maskMinOppAxisClassName,
+    maskOppAxisColor: () => maskOppAxisColor,
+    name: () => name3,
+    rangePlotClassName: () => rangePlotClassName,
+    slideBoxClassName: () => slideBoxClassName,
+    slideBoxCursor: () => slideBoxCursor,
+    slideBoxFill: () => slideBoxFill
+  });
+  var name3, containerClassName3, bgClassName, rangePlotClassName, maskMinClassName, maskMaxClassName, slideBoxClassName, grabberMinClassName, grabAreaMinClassName, handleMinClassName, grabberMaxClassName, grabAreaMaxClassName, handleMaxClassName, maskMinOppAxisClassName, maskMaxOppAxisClassName, maskColor, maskOppAxisColor, slideBoxFill, slideBoxCursor, grabAreaFill, grabAreaCursor, grabAreaWidth, handleWidth, handleRadius, handleStrokeWidth, extraPad;
+  var init_constants11 = __esm({
+    "src/components/rangeslider/constants.ts"() {
       "use strict";
-      module.exports = {
-        // attribute container name
-        name: "rangeslider",
-        // class names
-        containerClassName: "rangeslider-container",
-        bgClassName: "rangeslider-bg",
-        rangePlotClassName: "rangeslider-rangeplot",
-        maskMinClassName: "rangeslider-mask-min",
-        maskMaxClassName: "rangeslider-mask-max",
-        slideBoxClassName: "rangeslider-slidebox",
-        grabberMinClassName: "rangeslider-grabber-min",
-        grabAreaMinClassName: "rangeslider-grabarea-min",
-        handleMinClassName: "rangeslider-handle-min",
-        grabberMaxClassName: "rangeslider-grabber-max",
-        grabAreaMaxClassName: "rangeslider-grabarea-max",
-        handleMaxClassName: "rangeslider-handle-max",
-        maskMinOppAxisClassName: "rangeslider-mask-min-opp-axis",
-        maskMaxOppAxisClassName: "rangeslider-mask-max-opp-axis",
-        // style constants
-        maskColor: "rgba(0,0,0,0.4)",
-        maskOppAxisColor: "rgba(0,0,0,0.2)",
-        slideBoxFill: "transparent",
-        slideBoxCursor: "ew-resize",
-        grabAreaFill: "transparent",
-        grabAreaCursor: "col-resize",
-        grabAreaWidth: 10,
-        handleWidth: 4,
-        handleRadius: 1,
-        handleStrokeWidth: 1,
-        extraPad: 15
-      };
+      name3 = "rangeslider";
+      containerClassName3 = "rangeslider-container";
+      bgClassName = "rangeslider-bg";
+      rangePlotClassName = "rangeslider-rangeplot";
+      maskMinClassName = "rangeslider-mask-min";
+      maskMaxClassName = "rangeslider-mask-max";
+      slideBoxClassName = "rangeslider-slidebox";
+      grabberMinClassName = "rangeslider-grabber-min";
+      grabAreaMinClassName = "rangeslider-grabarea-min";
+      handleMinClassName = "rangeslider-handle-min";
+      grabberMaxClassName = "rangeslider-grabber-max";
+      grabAreaMaxClassName = "rangeslider-grabarea-max";
+      handleMaxClassName = "rangeslider-handle-max";
+      maskMinOppAxisClassName = "rangeslider-mask-min-opp-axis";
+      maskMaxOppAxisClassName = "rangeslider-mask-max-opp-axis";
+      maskColor = "rgba(0,0,0,0.4)";
+      maskOppAxisColor = "rgba(0,0,0,0.2)";
+      slideBoxFill = "transparent";
+      slideBoxCursor = "ew-resize";
+      grabAreaFill = "transparent";
+      grabAreaCursor = "col-resize";
+      grabAreaWidth = 10;
+      handleWidth = 4;
+      handleRadius = 1;
+      handleStrokeWidth = 1;
+      extraPad = 15;
     }
   });
 
@@ -60607,11 +61159,11 @@ var Plotly = (() => {
       "use strict";
       var axisIDs = require_axis_ids();
       var svgTextUtils = require_svg_text_utils();
-      var constants2 = require_constants12();
-      var LINE_SPACING = require_alignment().LINE_SPACING;
-      var name = constants2.name;
+      var constants2 = (init_constants11(), __toCommonJS(constants_exports11));
+      var LINE_SPACING2 = (init_alignment(), __toCommonJS(alignment_exports)).LINE_SPACING;
+      var name4 = constants2.name;
       function isVisible(ax) {
-        var rangeSlider = ax && ax[name];
+        var rangeSlider = ax && ax[name4];
         return rangeSlider && rangeSlider.visible;
       }
       exports.isVisible = isVisible;
@@ -60623,8 +61175,8 @@ var Plotly = (() => {
           var ax = axes[i];
           if (isVisible(ax)) {
             rangeSliderData.push(ax);
-            var opts = ax[name];
-            opts._id = name + ax._id;
+            var opts = ax[name4];
+            opts._id = name4 + ax._id;
             opts._height = (fullLayout.height - margin.b - margin.t) * opts.thickness;
             opts._offsetShift = Math.floor(opts.borderwidth / 2);
           }
@@ -60633,7 +61185,7 @@ var Plotly = (() => {
       };
       exports.autoMarginOpts = function(gd, ax) {
         var fullLayout = gd._fullLayout;
-        var opts = ax[name];
+        var opts = ax[name4];
         var axLetter = ax._id.charAt(0);
         var bottomDepth = 0;
         var titleHeight = 0;
@@ -60642,7 +61194,7 @@ var Plotly = (() => {
           if (ax.title.text !== fullLayout._dfltTitle[axLetter]) {
             titleHeight = 1.5 * ax.title.font.size + 10 + opts._offsetShift;
             var extraLines = (ax.title.text.match(svgTextUtils.BR_TAG_ALL) || []).length;
-            titleHeight += extraLines * ax.title.font.size * LINE_SPACING;
+            titleHeight += extraLines * ax.title.font.size * LINE_SPACING2;
           }
         }
         return {
@@ -60665,7 +61217,7 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Template = require_plot_template();
       var axisIds = require_axis_ids();
-      var attributes2 = require_attributes19();
+      var attributes3 = require_attributes19();
       var oppAxisAttrs = require_oppaxis_attributes();
       module.exports = function handleDefaults(layoutIn, layoutOut, axName) {
         var axIn = layoutIn[axName];
@@ -60677,7 +61229,7 @@ var Plotly = (() => {
         var containerIn = axIn.rangeslider;
         var containerOut = Template.newContainer(axOut, "rangeslider");
         function coerce(attr, dflt) {
-          return Lib.coerce(containerIn, containerOut, attributes2, attr, dflt);
+          return Lib.coerce(containerIn, containerOut, attributes3, attr, dflt);
         }
         var rangeContainerIn, rangeContainerOut;
         function coerceRange(attr, dflt) {
@@ -60725,7 +61277,7 @@ var Plotly = (() => {
       "use strict";
       var listAxes = require_axis_ids().list;
       var getAutoRange = require_autorange().getAutoRange;
-      var constants2 = require_constants12();
+      var constants2 = (init_constants11(), __toCommonJS(constants_exports11));
       module.exports = function calcAutorange(gd) {
         var axes = listAxes(gd, "x", true);
         for (var i = 0; i < axes.length; i++) {
@@ -60756,7 +61308,7 @@ var Plotly = (() => {
       var axisIDs = require_axis_ids();
       var dragElement = require_dragelement();
       var setCursor = require_setcursor();
-      var constants2 = require_constants12();
+      var constants2 = (init_constants11(), __toCommonJS(constants_exports11));
       module.exports = function(gd) {
         var fullLayout = gd._fullLayout;
         var rangeSliderData = fullLayout._rangeSliderData;
@@ -60798,9 +61350,8 @@ var Plotly = (() => {
           }
           axisOpts.cleanRange("rangeslider.range");
           var gs = fullLayout._size;
-          var domain = axisOpts.domain;
-          opts2._width = gs.w * (domain[1] - domain[0]);
-          var x = Math.round(gs.l + gs.w * domain[0]);
+          opts2._width = axisOpts._length;
+          const x = Math.round(axisOpts._offset);
           var y = Math.round(
             gs.t + gs.h * (1 - axisOpts._counterDomainMin) + (axisOpts.side === "bottom" ? axisOpts._depth : 0) + opts2._offsetShift + constants2.extraPad
           );
@@ -61320,22 +61871,26 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/rangeselector/constants.js
-  var require_constants13 = __commonJS({
-    "src/components/rangeselector/constants.js"(exports, module) {
+  // src/components/rangeselector/constants.ts
+  var constants_exports12 = {};
+  __export(constants_exports12, {
+    darkAmount: () => darkAmount,
+    lightAmount: () => lightAmount,
+    minButtonWidth: () => minButtonWidth,
+    rx: () => rx2,
+    ry: () => ry2,
+    yPad: () => yPad
+  });
+  var yPad, minButtonWidth, rx2, ry2, lightAmount, darkAmount;
+  var init_constants12 = __esm({
+    "src/components/rangeselector/constants.ts"() {
       "use strict";
-      module.exports = {
-        // 'y' position pad above counter axis domain
-        yPad: 0.02,
-        // minimum button width (regardless of text size)
-        minButtonWidth: 30,
-        // buttons rect radii
-        rx: 3,
-        ry: 3,
-        // light fraction used to compute the 'activecolor' default
-        lightAmount: 25,
-        darkAmount: 10
-      };
+      yPad = 0.02;
+      minButtonWidth = 30;
+      rx2 = 3;
+      ry2 = 3;
+      lightAmount = 25;
+      darkAmount = 10;
     }
   });
 
@@ -61347,13 +61902,13 @@ var Plotly = (() => {
       var Color2 = require_color();
       var Template = require_plot_template();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var attributes2 = require_attributes20();
-      var constants2 = require_constants13();
+      var attributes3 = require_attributes20();
+      var constants2 = (init_constants12(), __toCommonJS(constants_exports12));
       module.exports = function handleDefaults(containerIn, containerOut, layout, counterAxes, calendar) {
         var selectorIn = containerIn.rangeselector || {};
         var selectorOut = Template.newContainer(containerOut, "rangeselector");
         function coerce(attr, dflt) {
-          return Lib.coerce(selectorIn, selectorOut, attributes2, attr, dflt);
+          return Lib.coerce(selectorIn, selectorOut, attributes3, attr, dflt);
         }
         var buttons = handleArrayContainerDefaults(selectorIn, selectorOut, {
           name: "buttons",
@@ -61378,7 +61933,7 @@ var Plotly = (() => {
       function buttonDefaults(buttonIn, buttonOut, selectorOut, opts) {
         var calendar = opts.calendar;
         function coerce(attr, dflt) {
-          return Lib.coerce(buttonIn, buttonOut, attributes2.buttons, attr, dflt);
+          return Lib.coerce(buttonIn, buttonOut, attributes3.buttons, attr, dflt);
         }
         var visible = coerce("visible");
         if (visible) {
@@ -61461,11 +62016,11 @@ var Plotly = (() => {
       var strTranslate = Lib.strTranslate;
       var svgTextUtils = require_svg_text_utils();
       var axisIds = require_axis_ids();
-      var alignmentConstants = require_alignment();
-      var LINE_SPACING = alignmentConstants.LINE_SPACING;
-      var FROM_TL = alignmentConstants.FROM_TL;
-      var FROM_BR = alignmentConstants.FROM_BR;
-      var constants2 = require_constants13();
+      var alignmentConstants = (init_alignment(), __toCommonJS(alignment_exports));
+      var LINE_SPACING2 = alignmentConstants.LINE_SPACING;
+      var FROM_TL2 = alignmentConstants.FROM_TL;
+      var FROM_BR2 = alignmentConstants.FROM_BR;
+      var constants2 = (init_constants12(), __toCommonJS(constants_exports12));
       var getUpdateObject = require_get_update_object();
       module.exports = function draw(gd) {
         var fullLayout = gd._fullLayout;
@@ -61563,7 +62118,7 @@ var Plotly = (() => {
         buttons.each(function() {
           var button = d3.select(this);
           var text = button.select(".selector-text");
-          var tHeight = opts.font.size * LINE_SPACING;
+          var tHeight = opts.font.size * LINE_SPACING2;
           var hEff = Math.max(tHeight * svgTextUtils.lineCount(text), 16) + 3;
           height = Math.max(height, hEff);
         });
@@ -61572,7 +62127,7 @@ var Plotly = (() => {
           var rect = button.select(".selector-rect");
           var text = button.select(".selector-text");
           var tWidth = text.node() && Drawing.bBox(text.node()).width;
-          var tHeight = opts.font.size * LINE_SPACING;
+          var tHeight = opts.font.size * LINE_SPACING2;
           var tLines = svgTextUtils.lineCount(text);
           var wEff = Math.max(tWidth + 10, constants2.minButtonWidth);
           button.attr("transform", strTranslate(borderWidth + width, borderWidth));
@@ -61617,10 +62172,10 @@ var Plotly = (() => {
         Plots.autoMargin(gd, axName + "-range-selector", {
           x: opts.x,
           y: opts.y,
-          l: width * FROM_TL[xanchor],
-          r: width * FROM_BR[xanchor],
-          b: height * FROM_BR[yanchor],
-          t: height * FROM_TL[yanchor]
+          l: width * FROM_TL2[xanchor],
+          r: width * FROM_BR2[xanchor],
+          b: height * FROM_BR2[yanchor],
+          t: height * FROM_TL2[yanchor]
         });
         selector.attr("transform", strTranslate(lx, ly));
       }
@@ -61718,7 +62273,7 @@ var Plotly = (() => {
       var Lib = require_lib();
       var counterRegex = (init_regex(), __toCommonJS(regex_exports)).counter;
       var domainAttrs = require_domain().attributes;
-      var cartesianIdRegex = require_constants2().idRegex;
+      var cartesianIdRegex = (init_constants2(), __toCommonJS(constants_exports2)).idRegex;
       var Template = require_plot_template();
       var gridAttrs = {
         rows: {
@@ -62089,13 +62644,13 @@ var Plotly = (() => {
       var Registry = require_registry();
       var Lib = require_lib();
       var Template = require_plot_template();
-      var attributes2 = require_attributes21();
+      var attributes3 = require_attributes21();
       module.exports = function(traceIn, traceOut, defaultColor, opts) {
         var objName = "error_" + opts.axis;
         var containerOut = Template.newContainer(traceOut, objName);
         var containerIn = traceIn[objName] || {};
         function coerce(attr, dflt) {
-          return Lib.coerce(containerIn, containerOut, attributes2, attr, dflt);
+          return Lib.coerce(containerIn, containerOut, attributes3, attr, dflt);
         }
         var hasErrorBars = containerIn.array !== void 0 || containerIn.value !== void 0 || containerIn.type === "sqrt";
         var visible = coerce("visible", hasErrorBars);
@@ -62143,16 +62698,16 @@ var Plotly = (() => {
         var type = opts.type;
         var symmetric = opts.symmetric;
         if (type === "data") {
-          var array = opts.array || [];
+          var array2 = opts.array || [];
           if (symmetric) {
             return function computeError(dataPt, index) {
-              var val = +array[index];
+              var val = +array2[index];
               return [val, val];
             };
           } else {
             var arrayminus = opts.arrayminus || [];
             return function computeError(dataPt, index) {
-              var val = +array[index];
+              var val = +array2[index];
               var valMinus = +arrayminus[index];
               if (!isNaN(val) || !isNaN(valMinus)) {
                 return [valMinus || 0, val || 0];
@@ -62178,15 +62733,15 @@ var Plotly = (() => {
           }
         }
       };
-      function makeComputeErrorValue(type, value) {
+      function makeComputeErrorValue(type, value2) {
         if (type === "percent") {
           return function(dataPt) {
-            return Math.abs(dataPt * value / 100);
+            return Math.abs(dataPt * value2 / 100);
           };
         }
         if (type === "constant") {
           return function() {
-            return Math.abs(value);
+            return Math.abs(value2);
           };
         }
         if (type === "sqrt") {
@@ -62378,18 +62933,18 @@ var Plotly = (() => {
       "use strict";
       var Lib = require_lib();
       var overrideAll = require_edit_types().overrideAll;
-      var attributes2 = require_attributes21();
+      var attributes3 = require_attributes21();
       var xyAttrs = {
-        error_x: Lib.extendFlat({}, attributes2),
-        error_y: Lib.extendFlat({}, attributes2)
+        error_x: Lib.extendFlat({}, attributes3),
+        error_y: Lib.extendFlat({}, attributes3)
       };
       delete xyAttrs.error_x.copy_zstyle;
       delete xyAttrs.error_y.copy_zstyle;
       delete xyAttrs.error_y.copy_ystyle;
       var xyzAttrs = {
-        error_x: Lib.extendFlat({}, attributes2),
-        error_y: Lib.extendFlat({}, attributes2),
-        error_z: Lib.extendFlat({}, attributes2)
+        error_x: Lib.extendFlat({}, attributes3),
+        error_y: Lib.extendFlat({}, attributes3),
+        error_z: Lib.extendFlat({}, attributes3)
       };
       delete xyzAttrs.error_x.copy_ystyle;
       delete xyzAttrs.error_y.copy_ystyle;
@@ -62427,25 +62982,28 @@ var Plotly = (() => {
     }
   });
 
-  // src/components/colorbar/constants.js
-  var require_constants14 = __commonJS({
-    "src/components/colorbar/constants.js"(exports, module) {
+  // src/components/colorbar/constants.ts
+  var constants_exports13 = {};
+  __export(constants_exports13, {
+    cn: () => cn
+  });
+  var cn;
+  var init_constants13 = __esm({
+    "src/components/colorbar/constants.ts"() {
       "use strict";
-      module.exports = {
-        cn: {
-          colorbar: "colorbar",
-          cbbg: "cbbg",
-          cbfill: "cbfill",
-          cbfills: "cbfills",
-          cbline: "cbline",
-          cblines: "cblines",
-          cbaxis: "cbaxis",
-          cbtitleunshift: "cbtitleunshift",
-          cbtitle: "cbtitle",
-          cboutline: "cboutline",
-          crisp: "crisp",
-          jsPlaceholder: "js-placeholder"
-        }
+      cn = {
+        colorbar: "colorbar",
+        cbbg: "cbbg",
+        cbfill: "cbfill",
+        cbfills: "cbfills",
+        cbline: "cbline",
+        cblines: "cblines",
+        cbaxis: "cbaxis",
+        cbtitleunshift: "cbtitleunshift",
+        cbtitle: "cbtitle",
+        cboutline: "cboutline",
+        crisp: "crisp",
+        jsPlaceholder: "js-placeholder"
       };
     }
   });
@@ -62471,31 +63029,31 @@ var Plotly = (() => {
       var handleAxisDefaults = require_axis_defaults();
       var handleAxisPositionDefaults = require_position_defaults();
       var axisLayoutAttrs = require_layout_attributes4();
-      var alignmentConstants = require_alignment();
-      var LINE_SPACING = alignmentConstants.LINE_SPACING;
-      var FROM_TL = alignmentConstants.FROM_TL;
-      var FROM_BR = alignmentConstants.FROM_BR;
-      var cn = require_constants14().cn;
+      var alignmentConstants = (init_alignment(), __toCommonJS(alignment_exports));
+      var LINE_SPACING2 = alignmentConstants.LINE_SPACING;
+      var FROM_TL2 = alignmentConstants.FROM_TL;
+      var FROM_BR2 = alignmentConstants.FROM_BR;
+      var cn2 = (init_constants13(), __toCommonJS(constants_exports13)).cn;
       function draw(gd) {
         var fullLayout = gd._fullLayout;
-        var colorBars = fullLayout._infolayer.selectAll("g." + cn.colorbar).data(makeColorBarData(gd), function(opts) {
+        var colorBars = fullLayout._infolayer.selectAll("g." + cn2.colorbar).data(makeColorBarData(gd), function(opts) {
           return opts._id;
         });
         colorBars.enter().append("g").attr("class", function(opts) {
           return opts._id;
-        }).classed(cn.colorbar, true);
+        }).classed(cn2.colorbar, true);
         colorBars.each(function(opts) {
           var g = d3.select(this);
-          Lib.ensureSingle(g, "rect", cn.cbbg);
-          Lib.ensureSingle(g, "g", cn.cbfills);
-          Lib.ensureSingle(g, "g", cn.cblines);
-          Lib.ensureSingle(g, "g", cn.cbaxis, function(s) {
-            s.classed(cn.crisp, true);
+          Lib.ensureSingle(g, "rect", cn2.cbbg);
+          Lib.ensureSingle(g, "g", cn2.cbfills);
+          Lib.ensureSingle(g, "g", cn2.cblines);
+          Lib.ensureSingle(g, "g", cn2.cbaxis, function(s) {
+            s.classed(cn2.crisp, true);
           });
-          Lib.ensureSingle(g, "g", cn.cbtitleunshift, function(s) {
-            s.append("g").classed(cn.cbtitle, true);
+          Lib.ensureSingle(g, "g", cn2.cbtitleunshift, function(s) {
+            s.append("g").classed(cn2.cbtitle, true);
           });
-          Lib.ensureSingle(g, "rect", cn.cboutline);
+          Lib.ensureSingle(g, "rect", cn2.cboutline);
           var done = drawColorBar(g, opts, gd);
           if (done && done.then) (gd._promises || []).push(done);
           if (gd._context.edits.colorbarPosition) {
@@ -62678,10 +63236,10 @@ var Plotly = (() => {
         ax.domain = insetDomainEnd(insetDomainStart([vFrac, vFrac + lenFrac], padFrac), padFrac);
         ax.setScale();
         g.attr("transform", strTranslate(Math.round(gs.l), Math.round(gs.t)));
-        var titleCont = g.select("." + cn.cbtitleunshift).attr("transform", strTranslate(-Math.round(gs.l), -Math.round(gs.t)));
+        var titleCont = g.select("." + cn2.cbtitleunshift).attr("transform", strTranslate(-Math.round(gs.l), -Math.round(gs.t)));
         var ticklabelposition = ax.ticklabelposition;
         var titleFontSize = ax.title.font.size;
-        var axLayer = g.select("." + cn.cbaxis);
+        var axLayer = g.select("." + cn2.cbaxis);
         var titleEl;
         var titleHeight = 0;
         var titleWidth = 0;
@@ -62692,7 +63250,7 @@ var Plotly = (() => {
             traceIndex: opts._traceIndex,
             _meta: opts._meta,
             placeholder: fullLayout._dfltTitle.colorbar,
-            containerGroup: g.select("." + cn.cbtitle)
+            containerGroup: g.select("." + cn2.cbtitle)
           };
           var otherClass = titleClass.charAt(0) === "h" ? titleClass.slice(1) : "h" + titleClass;
           g.selectAll("." + otherClass + ",." + otherClass + "-math-group").remove();
@@ -62733,7 +63291,7 @@ var Plotly = (() => {
               }
               if (titleSide === "top") {
                 var nlines = title.text.split("<br>").length;
-                y = gs.t + posH * pos + 10 - thickPx - LINE_SPACING * titleFontSize * nlines;
+                y = gs.t + posH * pos + 10 - thickPx - LINE_SPACING2 * titleFontSize * nlines;
               }
             }
             drawTitle((isVertical ? (
@@ -62756,13 +63314,13 @@ var Plotly = (() => {
         }
         function drawAxis() {
           if (!isVertical && !topOrBottom || isVertical && topOrBottom) {
-            var titleGroup = g.select("." + cn.cbtitle);
+            var titleGroup = g.select("." + cn2.cbtitle);
             var titleText = titleGroup.select("text");
             var titleTrans = [-outlinewidth / 2, outlinewidth / 2];
             var mathJaxNode = titleGroup.select(".h" + ax._id + "title-math-group").node();
             var lineSize = 15.6;
             if (titleText.node()) {
-              lineSize = parseInt(titleText.node().style.fontSize, 10) * LINE_SPACING;
+              lineSize = parseInt(titleText.node().style.fontSize, 10) * LINE_SPACING2;
             }
             var bb;
             if (mathJaxNode) {
@@ -62772,7 +63330,7 @@ var Plotly = (() => {
               if (titleHeight > lineSize) {
                 titleTrans[1] -= (titleHeight - lineSize) / 2;
               }
-            } else if (titleText.node() && !titleText.classed(cn.jsPlaceholder)) {
+            } else if (titleText.node() && !titleText.classed(cn2.jsPlaceholder)) {
               bb = Drawing.bBox(titleText.node());
               titleWidth = bb.width;
               titleHeight = bb.height;
@@ -62801,7 +63359,7 @@ var Plotly = (() => {
               }
             }
           }
-          g.selectAll("." + cn.cbfills + ",." + cn.cblines).attr(
+          g.selectAll("." + cn2.cbfills + ",." + cn2.cblines).attr(
             "transform",
             isVertical ? strTranslate(0, Math.round(gs.h * (1 - ax.domain[1]))) : strTranslate(Math.round(gs.w * ax.domain[0]), 0)
           );
@@ -62809,8 +63367,8 @@ var Plotly = (() => {
             "transform",
             isVertical ? strTranslate(0, Math.round(-gs.t)) : strTranslate(Math.round(-gs.l), 0)
           );
-          var fills = g.select("." + cn.cbfills).selectAll("rect." + cn.cbfill).attr("style", "").data(fillLevels);
-          fills.enter().append("rect").classed(cn.cbfill, true).attr("style", "");
+          var fills = g.select("." + cn2.cbfills).selectAll("rect." + cn2.cbfill).attr("style", "").data(fillLevels);
+          fills.enter().append("rect").classed(cn2.cbfill, true).attr("style", "");
           fills.exit().remove();
           var zBounds = zrange.map(ax.c2p).map(Math.round).sort(function(a, b) {
             return a - b;
@@ -62831,8 +63389,8 @@ var Plotly = (() => {
               fillEl.attr("fill", Color2.hexString(colorString));
             }
           });
-          var lines = g.select("." + cn.cblines).selectAll("path." + cn.cbline).data(line.color && line.width ? lineLevels : []);
-          lines.enter().append("path").classed(cn.cbline, true);
+          var lines = g.select("." + cn2.cblines).selectAll("path." + cn2.cbline).data(line.color && line.width ? lineLevels : []);
+          lines.enter().append("path").classed(cn2.cbline, true);
           lines.exit().remove();
           lines.each(function(d) {
             var a = uPx;
@@ -62871,7 +63429,7 @@ var Plotly = (() => {
           var topSideVertical = isVertical && titleSide === "top";
           var rightSideHorizontal = !isVertical && titleSide === "right";
           var moveY = 0;
-          if (titleEl.node() && !titleEl.classed(cn.jsPlaceholder)) {
+          if (titleEl.node() && !titleEl.classed(cn2.jsPlaceholder)) {
             var _titleHeight;
             var mathJaxNode = titleCont.select(".h" + ax._id + "title-math-group").node();
             if (mathJaxNode && (isVertical && topOrBottom || !isVertical && !topOrBottom)) {
@@ -62908,9 +63466,9 @@ var Plotly = (() => {
           var extraW = borderwidth + outlinewidth;
           var lx = (isVertical ? uPx : vPx) - extraW / 2 - (isVertical ? xpad : 0);
           var ly = (isVertical ? vPx : uPx) - (isVertical ? lenPx : ypad + moveY - hColorbarMoveTitle);
-          g.select("." + cn.cbbg).attr("x", lx).attr("y", ly).attr(isVertical ? "width" : "height", Math.max(outerThickness - hColorbarMoveTitle, 2)).attr(isVertical ? "height" : "width", Math.max(lenPx + extraW, 2)).call(Color2.fill, bgcolor).call(Color2.stroke, opts.bordercolor).style("stroke-width", borderwidth);
+          g.select("." + cn2.cbbg).attr("x", lx).attr("y", ly).attr(isVertical ? "width" : "height", Math.max(outerThickness - hColorbarMoveTitle, 2)).attr(isVertical ? "height" : "width", Math.max(lenPx + extraW, 2)).call(Color2.fill, bgcolor).call(Color2.stroke, opts.bordercolor).style("stroke-width", borderwidth);
           var moveX = rightSideHorizontal ? Math.max(titleWidth2 - 10, 0) : 0;
-          g.selectAll("." + cn.cboutline).attr("x", (isVertical ? uPx : vPx + xpad) + moveX).attr("y", (isVertical ? vPx + ypad - lenPx : uPx) + (topSideVertical ? titleHeight : 0)).attr(isVertical ? "width" : "height", Math.max(thickPx, 2)).attr(isVertical ? "height" : "width", Math.max(lenPx - (isVertical ? 2 * ypad + titleHeight : 2 * xpad + moveX), 2)).call(Color2.stroke, opts.outlinecolor).style({
+          g.selectAll("." + cn2.cboutline).attr("x", (isVertical ? uPx : vPx + xpad) + moveX).attr("y", (isVertical ? vPx + ypad - lenPx : uPx) + (topSideVertical ? titleHeight : 0)).attr(isVertical ? "width" : "height", Math.max(thickPx, 2)).attr(isVertical ? "height" : "width", Math.max(lenPx - (isVertical ? 2 * ypad + titleHeight : 2 * xpad + moveX), 2)).call(Color2.stroke, opts.outlinecolor).style({
             fill: "none",
             "stroke-width": outlinewidth
           });
@@ -62925,10 +63483,10 @@ var Plotly = (() => {
           if (!isVertical && (borderwidth || Color2.opacity(bgcolor) && !Color2.equals(fullLayout.paper_bgcolor, bgcolor))) {
             var tickLabels = axLayer.selectAll("text");
             var numTicks = tickLabels[0].length;
-            var border = g.select("." + cn.cbbg).node();
+            var border = g.select("." + cn2.cbbg).node();
             var oBb = Drawing.bBox(border);
             var oTr = Drawing.getTranslate(g);
-            var TEXTPAD = 2;
+            var TEXTPAD2 = 2;
             tickLabels.each(function(d, i) {
               var first = 0;
               var last = numTicks - 1;
@@ -62938,12 +63496,12 @@ var Plotly = (() => {
                 var deltaX;
                 if (i === last) {
                   var iRight = iBb.right + iTr.x;
-                  var oRight = oBb.right + oTr.x + vPx - borderwidth - TEXTPAD + optsX;
+                  var oRight = oBb.right + oTr.x + vPx - borderwidth - TEXTPAD2 + optsX;
                   deltaX = oRight - iRight;
                   if (deltaX > 0) deltaX = 0;
                 } else if (i === first) {
                   var iLeft = iBb.left + iTr.x;
-                  var oLeft = oBb.left + oTr.x + vPx + borderwidth + TEXTPAD;
+                  var oLeft = oBb.left + oTr.x + vPx + borderwidth + TEXTPAD2;
                   deltaX = oLeft - iLeft;
                   if (deltaX < 0) deltaX = 0;
                 }
@@ -62961,10 +63519,10 @@ var Plotly = (() => {
             });
           }
           var marginOpts = {};
-          var lFrac = FROM_TL[xanchor];
-          var rFrac = FROM_BR[xanchor];
-          var tFrac = FROM_TL[yanchor];
-          var bFrac = FROM_BR[yanchor];
+          var lFrac = FROM_TL2[xanchor];
+          var rFrac = FROM_BR2[xanchor];
+          var tFrac = FROM_TL2[yanchor];
+          var bFrac = FROM_BR2[yanchor];
           var extraThickness = outerThickness - thickPx;
           if (isVertical) {
             if (lenmode === "pixels") {
@@ -63444,7 +64002,7 @@ var Plotly = (() => {
         function wait() {
           var delay = helpers.getDelay(clonedGd._fullLayout);
           setTimeout(function() {
-            var svg = toSVG(clonedGd);
+            var svg2 = toSVG(clonedGd);
             var canvas = document.createElement("canvas");
             canvas.id = Lib.randstr();
             ev = svgToImg({
@@ -63453,7 +64011,7 @@ var Plotly = (() => {
               height: clonedGd._fullLayout.height,
               canvas,
               emitter: ev,
-              svg
+              svg: svg2
             });
             ev.clean = function() {
               if (clonedGd) document.body.removeChild(clonedGd);
@@ -63500,15 +64058,15 @@ var Plotly = (() => {
       var plotApi = require_plot_api2();
       var methodNames = Object.keys(plotApi);
       for (i = 0; i < methodNames.length; i++) {
-        name = methodNames[i];
-        if (name.charAt(0) !== "_") exports[name] = plotApi[name];
+        name4 = methodNames[i];
+        if (name4.charAt(0) !== "_") exports[name4] = plotApi[name4];
         register({
           moduleType: "apiMethod",
-          name,
-          fn: plotApi[name]
+          name: name4,
+          fn: plotApi[name4]
         });
       }
-      var name;
+      var name4;
       var i;
       register(require_scatter());
       register([
@@ -63575,7 +64133,7 @@ var Plotly = (() => {
       var { hovertemplateAttrs, texttemplateAttrs, templatefallbackAttrs } = require_template_attributes();
       var colorScaleAttrs = require_attributes8();
       var fontAttrs = require_font_attributes();
-      var constants2 = require_constants9();
+      var constants2 = (init_constants8(), __toCommonJS(constants_exports8));
       var pattern = require_attributes4().pattern;
       var extendFlat = require_extend().extendFlat;
       var textFontAttrs = fontAttrs({
@@ -63803,11 +64361,11 @@ var Plotly = (() => {
       var handlePeriodDefaults = require_period_defaults();
       var handleStyleDefaults = require_style_defaults();
       var handleGroupingDefaults = require_grouping_defaults();
-      var attributes2 = require_attributes22();
+      var attributes3 = require_attributes22();
       var coerceFont = Lib.coerceFont;
       function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var len = handleXYDefaults(traceIn, traceOut, layout, coerce);
         if (!len) {
@@ -63845,7 +64403,7 @@ var Plotly = (() => {
       function crossTraceDefaults(fullData, fullLayout) {
         var traceIn, traceOut;
         function coerce(attr, dflt) {
-          return Lib.coerce(traceOut._input, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceOut._input, traceOut, attributes3, attr, dflt);
         }
         for (var i = 0; i < fullData.length; i++) {
           traceOut = fullData[i];
@@ -64135,38 +64693,38 @@ var Plotly = (() => {
       var Color2 = require_color();
       var isNumeric2 = require_fast_isnumeric();
       var isArrayOrTypedArray = require_lib().isArrayOrTypedArray;
-      exports.coerceString = function(attributeDefinition, value, defaultValue) {
-        if (typeof value === "string") {
-          if (value || !attributeDefinition.noBlank) return value;
-        } else if (typeof value === "number" || value === true) {
-          if (!attributeDefinition.strict) return String(value);
+      exports.coerceString = function(attributeDefinition, value2, defaultValue) {
+        if (typeof value2 === "string") {
+          if (value2 || !attributeDefinition.noBlank) return value2;
+        } else if (typeof value2 === "number" || value2 === true) {
+          if (!attributeDefinition.strict) return String(value2);
         }
         return defaultValue !== void 0 ? defaultValue : attributeDefinition.dflt;
       };
-      exports.coerceNumber = function(attributeDefinition, value, defaultValue) {
-        if (isNumeric2(value)) {
-          value = +value;
+      exports.coerceNumber = function(attributeDefinition, value2, defaultValue) {
+        if (isNumeric2(value2)) {
+          value2 = +value2;
           var min = attributeDefinition.min;
           var max = attributeDefinition.max;
-          var isOutOfBounds = min !== void 0 && value < min || max !== void 0 && value > max;
-          if (!isOutOfBounds) return value;
+          var isOutOfBounds = min !== void 0 && value2 < min || max !== void 0 && value2 > max;
+          if (!isOutOfBounds) return value2;
         }
         return defaultValue !== void 0 ? defaultValue : attributeDefinition.dflt;
       };
-      exports.coerceColor = function(attributeDefinition, value, defaultValue) {
-        if (Color2.isValid(value)) return value;
+      exports.coerceColor = function(attributeDefinition, value2, defaultValue) {
+        if (Color2.isValid(value2)) return value2;
         return defaultValue !== void 0 ? defaultValue : attributeDefinition.dflt;
       };
-      exports.coerceEnumerated = function(attributeDefinition, value, defaultValue) {
-        if (attributeDefinition.coerceNumber) value = +value;
-        if (attributeDefinition.values.indexOf(value) !== -1) return value;
+      exports.coerceEnumerated = function(attributeDefinition, value2, defaultValue) {
+        if (attributeDefinition.coerceNumber) value2 = +value2;
+        if (attributeDefinition.values.indexOf(value2) !== -1) return value2;
         return defaultValue !== void 0 ? defaultValue : attributeDefinition.dflt;
       };
       exports.getValue = function(arrayOrScalar, index) {
-        var value;
-        if (!isArrayOrTypedArray(arrayOrScalar)) value = arrayOrScalar;
-        else if (index < arrayOrScalar.length) value = arrayOrScalar[index];
-        return value;
+        var value2;
+        if (!isArrayOrTypedArray(arrayOrScalar)) value2 = arrayOrScalar;
+        else if (index < arrayOrScalar.length) value2 = arrayOrScalar[index];
+        return value2;
       };
       exports.getLineWidth = function(trace, di) {
         var w = 0 < di.mlw ? di.mlw : !isArrayOrTypedArray(trace.marker.line.width) ? trace.marker.line.width : 0;
@@ -64185,10 +64743,10 @@ var Plotly = (() => {
       var Lib = require_lib();
       var Registry = require_registry();
       var resizeText = require_uniform_text().resizeText;
-      var attributes2 = require_attributes22();
-      var attributeTextFont = attributes2.textfont;
-      var attributeInsideTextFont = attributes2.insidetextfont;
-      var attributeOutsideTextFont = attributes2.outsidetextfont;
+      var attributes3 = require_attributes22();
+      var attributeTextFont = attributes3.textfont;
+      var attributeInsideTextFont = attributes3.insidetextfont;
+      var attributeOutsideTextFont = attributes3.outsidetextfont;
       var helpers = require_helpers12();
       function style(gd) {
         var s = d3.select(gd).selectAll('g[class^="barlayer"]').selectAll("g.trace");
@@ -64394,12 +64952,12 @@ var Plotly = (() => {
       var clearMinTextSize = uniformText.clearMinTextSize;
       var style = require_style4();
       var helpers = require_helpers12();
-      var constants2 = require_constants9();
-      var attributes2 = require_attributes22();
-      var attributeText = attributes2.text;
-      var attributeTextPosition = attributes2.textposition;
+      var constants2 = (init_constants8(), __toCommonJS(constants_exports8));
+      var attributes3 = require_attributes22();
+      var attributeText = attributes3.text;
+      var attributeTextPosition = attributes3.textposition;
       var appendArrayPointValue = require_helpers2().appendArrayPointValue;
-      var TEXTPAD = constants2.TEXTPAD;
+      var TEXTPAD2 = constants2.TEXTPAD;
       function keyFunc(d) {
         return d.id;
       }
@@ -64645,7 +65203,7 @@ var Plotly = (() => {
         var calcBar = cd[i];
         var isOutmostBar = !inStackOrRelativeMode || calcBar._outmost;
         var hasB = calcBar.hasB;
-        var barIsRounded = r && r - overhead > TEXTPAD;
+        var barIsRounded = r && r - overhead > TEXTPAD2;
         if (!text || textPosition === "none" || (calcBar.isBlank || x0 === x1 || y0 === y1) && (textPosition === "auto" || textPosition === "inside")) {
           bar.select("text").remove();
           return;
@@ -64675,8 +65233,8 @@ var Plotly = (() => {
         }
         var lx = Math.abs(x1 - x0);
         var ly = Math.abs(y1 - y0);
-        var barWidth = lx - 2 * TEXTPAD;
-        var barHeight = ly - 2 * TEXTPAD;
+        var barWidth = lx - 2 * TEXTPAD2;
+        var barHeight = ly - 2 * TEXTPAD2;
         var textSelection;
         var textBB;
         var textWidth;
@@ -64805,7 +65363,7 @@ var Plotly = (() => {
         var textHeight = textBB.height;
         var lx = Math.abs(x1 - x0);
         var ly = Math.abs(y1 - y0);
-        var textpad = lx > 2 * TEXTPAD && ly > 2 * TEXTPAD ? TEXTPAD : 0;
+        var textpad = lx > 2 * TEXTPAD2 && ly > 2 * TEXTPAD2 ? TEXTPAD2 : 0;
         lx -= 2 * textpad;
         ly -= 2 * textpad;
         var rotate = getRotateFromAngle(angle);
@@ -64814,7 +65372,7 @@ var Plotly = (() => {
         }
         var t = getRotatedTextSize(textBB, rotate);
         var scale, padForRounding;
-        if (r && r - overhead > TEXTPAD) {
+        if (r && r - overhead > TEXTPAD2) {
           var scaleAndPad = scaleTextForRoundedBar(x0, x1, y0, y1, t, r, overhead, isHorizontal, hasB);
           scale = scaleAndPad.scale;
           padForRounding = scaleAndPad.pad;
@@ -64827,7 +65385,7 @@ var Plotly = (() => {
         }
         var textX = textBB.left * toLeft + textBB.right * toRight;
         var textY = (textBB.top + textBB.bottom) / 2;
-        var targetX = (x0 + TEXTPAD) * toLeft + (x1 - TEXTPAD) * toRight;
+        var targetX = (x0 + TEXTPAD2) * toLeft + (x1 - TEXTPAD2) * toRight;
         var targetY = (y0 + y1) / 2;
         var anchorX = 0;
         var anchorY = 0;
@@ -64867,9 +65425,9 @@ var Plotly = (() => {
         };
       }
       function scaleTextForRoundedBar(x0, x1, y0, y1, t, r, overhead, isHorizontal, hasB) {
-        var barWidth = Math.max(0, Math.abs(x1 - x0) - 2 * TEXTPAD);
-        var barHeight = Math.max(0, Math.abs(y1 - y0) - 2 * TEXTPAD);
-        var R = r - TEXTPAD;
+        var barWidth = Math.max(0, Math.abs(x1 - x0) - 2 * TEXTPAD2);
+        var barHeight = Math.max(0, Math.abs(y1 - y0) - 2 * TEXTPAD2);
+        var R = r - TEXTPAD2;
         var clippedR = overhead ? R - Math.sqrt(R * R - (R - overhead) * (R - overhead)) : R;
         var rX = hasB ? R * 2 : isHorizontal ? R - overhead : 2 * clippedR;
         var rY = hasB ? R * 2 : isHorizontal ? 2 * clippedR : R - overhead;
@@ -64923,9 +65481,9 @@ var Plotly = (() => {
         var ly = Math.abs(y1 - y0);
         var textpad;
         if (isHorizontal) {
-          textpad = ly > 2 * TEXTPAD ? TEXTPAD : 0;
+          textpad = ly > 2 * TEXTPAD2 ? TEXTPAD2 : 0;
         } else {
-          textpad = lx > 2 * TEXTPAD ? TEXTPAD : 0;
+          textpad = lx > 2 * TEXTPAD2 ? TEXTPAD2 : 0;
         }
         var scale = 1;
         if (constrained) {
@@ -64967,19 +65525,19 @@ var Plotly = (() => {
       function getText(fullLayout, cd, index, xa, ya) {
         var trace = cd[0].trace;
         var texttemplate = trace.texttemplate;
-        var value;
+        var value2;
         if (texttemplate) {
-          value = calcTexttemplate(fullLayout, cd, index, xa, ya);
+          value2 = calcTexttemplate(fullLayout, cd, index, xa, ya);
         } else if (trace.textinfo) {
-          value = calcTextinfo(cd, index, xa, ya);
+          value2 = calcTextinfo(cd, index, xa, ya);
         } else {
-          value = helpers.getValue(trace.text, index);
+          value2 = helpers.getValue(trace.text, index);
         }
-        return helpers.coerceString(attributeText, value);
+        return helpers.coerceString(attributeText, value2);
       }
       function getTextPosition(trace, index) {
-        var value = helpers.getValue(trace.textposition, index);
-        return helpers.coerceEnumerated(attributeTextPosition, value);
+        var value2 = helpers.getValue(trace.textposition, index);
+        return helpers.coerceEnumerated(attributeTextPosition, value2);
       }
       function getZeroBarDir(cd, isHorizontal, xa, ya) {
         var hasPositive = false;
@@ -65062,7 +65620,7 @@ var Plotly = (() => {
           obj.percentPrevious = cdi.difR;
           obj.percentPreviousLabel = Lib.formatPercent(cdi.difR);
           obj.percentTotal = cdi.sumR;
-          obj.percenTotalLabel = Lib.formatPercent(cdi.sumR);
+          obj.percentTotalLabel = Lib.formatPercent(cdi.sumR);
         }
         var customdata = Lib.castOption(trace, cdi.i, "customdata");
         if (customdata) obj.customdata = customdata;
@@ -65152,7 +65710,7 @@ var Plotly = (() => {
       var fillText = require_lib().fillText;
       var getLineWidth = require_helpers12().getLineWidth;
       var hoverLabelText = require_axes().hoverLabelText;
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       function hoverPoints(pointData, xval, yval, hovermode, opts) {
         var barPointData = hoverOnBars(pointData, xval, yval, hovermode, opts);
         if (barPointData) {
@@ -65442,13 +66000,16 @@ var Plotly = (() => {
     }
   });
 
-  // src/traces/histogram/constants.js
-  var require_constants15 = __commonJS({
-    "src/traces/histogram/constants.js"(exports, module) {
+  // src/traces/histogram/constants.ts
+  var constants_exports14 = {};
+  __export(constants_exports14, {
+    eventDataKeys: () => eventDataKeys3
+  });
+  var eventDataKeys3;
+  var init_constants14 = __esm({
+    "src/traces/histogram/constants.ts"() {
       "use strict";
-      module.exports = {
-        eventDataKeys: ["binNumber"]
-      };
+      eventDataKeys3 = ["binNumber"];
     }
   });
 
@@ -65461,7 +66022,7 @@ var Plotly = (() => {
       var { hovertemplateAttrs, texttemplateAttrs, templatefallbackAttrs } = require_template_attributes();
       var fontAttrs = require_font_attributes();
       var makeBinAttrs = require_bin_attributes();
-      var constants2 = require_constants15();
+      var constants2 = (init_constants14(), __toCommonJS(constants_exports14));
       var extendFlat = require_extend().extendFlat;
       module.exports = {
         x: {
@@ -65583,10 +66144,10 @@ var Plotly = (() => {
       var Color2 = require_color();
       var handleText = require_defaults19().handleText;
       var handleStyleDefaults = require_style_defaults();
-      var attributes2 = require_attributes23();
+      var attributes3 = require_attributes23();
       module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var x = coerce("x");
         var y = coerce("y");
@@ -65964,7 +66525,7 @@ var Plotly = (() => {
   var require_bin_label_vals = __commonJS({
     "src/traces/histogram/bin_label_vals.js"(exports, module) {
       "use strict";
-      var numConstants = require_numerical();
+      var numConstants = (init_numerical(), __toCommonJS(numerical_exports));
       var oneYear = numConstants.ONEAVGYEAR;
       var oneMonth = numConstants.ONEAVGMONTH;
       var oneDay = numConstants.ONEDAY;
@@ -66600,17 +67161,20 @@ var Plotly = (() => {
     }
   });
 
-  // src/traces/funnel/constants.js
-  var require_constants16 = __commonJS({
-    "src/traces/funnel/constants.js"(exports, module) {
+  // src/traces/funnel/constants.ts
+  var constants_exports15 = {};
+  __export(constants_exports15, {
+    eventDataKeys: () => eventDataKeys4
+  });
+  var eventDataKeys4;
+  var init_constants15 = __esm({
+    "src/traces/funnel/constants.ts"() {
       "use strict";
-      module.exports = {
-        eventDataKeys: [
-          "percentInitial",
-          "percentPrevious",
-          "percentTotal"
-        ]
-      };
+      eventDataKeys4 = [
+        "percentInitial",
+        "percentPrevious",
+        "percentTotal"
+      ];
     }
   });
 
@@ -66623,7 +67187,7 @@ var Plotly = (() => {
       var baseAttrs = require_attributes2();
       var axisHoverFormat = require_axis_format_attributes().axisHoverFormat;
       var { hovertemplateAttrs, texttemplateAttrs, templatefallbackAttrs } = require_template_attributes();
-      var constants2 = require_constants16();
+      var constants2 = (init_constants15(), __toCommonJS(constants_exports15));
       var extendFlat = require_extend().extendFlat;
       var Color2 = require_color();
       module.exports = {
@@ -66741,11 +67305,11 @@ var Plotly = (() => {
       var handleText = require_defaults19().handleText;
       var handleXYDefaults = require_xy_defaults();
       var handlePeriodDefaults = require_period_defaults();
-      var attributes2 = require_attributes24();
+      var attributes3 = require_attributes24();
       var Color2 = require_color();
       function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var len = handleXYDefaults(traceIn, traceOut, layout, coerce);
         if (!len) {
@@ -66795,7 +67359,7 @@ var Plotly = (() => {
       function crossTraceDefaults(fullData, fullLayout) {
         var traceIn, traceOut;
         function coerce(attr) {
-          return Lib.coerce(traceOut._input, traceOut, attributes2, attr);
+          return Lib.coerce(traceOut._input, traceOut, attributes3, attr);
         }
         for (var i = 0; i < fullData.length; i++) {
           traceOut = fullData[i];
@@ -66870,7 +67434,7 @@ var Plotly = (() => {
       var alignPeriod = require_align_period();
       var arraysToCalcdata = require_arrays_to_calcdata3();
       var calcSelection = require_calc_selection();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       module.exports = function calc(gd, trace) {
         var xa = Axes.getFromId(gd, trace.xaxis || "x");
         var ya = Axes.getFromId(gd, trace.yaxis || "y");
@@ -66994,7 +67558,7 @@ var Plotly = (() => {
       var d3 = require_d3();
       var Lib = require_lib();
       var Drawing = require_drawing();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var barPlot = require_plot3();
       var clearMinTextSize = require_uniform_text().clearMinTextSize;
       module.exports = function plot(gd, plotinfo, cdModule, traceLayer) {
@@ -67104,7 +67668,7 @@ var Plotly = (() => {
       var d3 = require_d3();
       var Drawing = require_drawing();
       var Color2 = require_color();
-      var DESELECTDIM = require_interactions().DESELECTDIM;
+      var DESELECTDIM2 = (init_interactions(), __toCommonJS(interactions_exports)).DESELECTDIM;
       var barStyle = require_style4();
       var resizeText = require_uniform_text().resizeText;
       var styleTextPoints = barStyle.styleTextPoints;
@@ -67120,7 +67684,7 @@ var Plotly = (() => {
           gTrace.selectAll(".point > path").each(function(di) {
             if (!di.isBlank) {
               var cont = trace.marker;
-              d3.select(this).call(Color2.fill, di.mc || cont.color).call(Color2.stroke, di.mlc || cont.line.color).call(Drawing.dashLine, cont.line.dash, di.mlw || cont.line.width).style("opacity", trace.selectedpoints && !di.selected ? DESELECTDIM : 1);
+              d3.select(this).call(Color2.fill, di.mc || cont.color).call(Color2.stroke, di.mlc || cont.line.color).call(Drawing.dashLine, cont.line.dash, di.mlw || cont.line.width).style("opacity", trace.selectedpoints && !di.selected ? DESELECTDIM2 : 1);
             }
           });
           styleTextPoints(gTrace, trace, gd);
@@ -67251,17 +67815,20 @@ var Plotly = (() => {
     }
   });
 
-  // src/traces/waterfall/constants.js
-  var require_constants17 = __commonJS({
-    "src/traces/waterfall/constants.js"(exports, module) {
+  // src/traces/waterfall/constants.ts
+  var constants_exports16 = {};
+  __export(constants_exports16, {
+    eventDataKeys: () => eventDataKeys5
+  });
+  var eventDataKeys5;
+  var init_constants16 = __esm({
+    "src/traces/waterfall/constants.ts"() {
       "use strict";
-      module.exports = {
-        eventDataKeys: [
-          "initial",
-          "delta",
-          "final"
-        ]
-      };
+      eventDataKeys5 = [
+        "initial",
+        "delta",
+        "final"
+      ];
     }
   });
 
@@ -67274,7 +67841,7 @@ var Plotly = (() => {
       var baseAttrs = require_attributes2();
       var axisHoverFormat = require_axis_format_attributes().axisHoverFormat;
       var { hovertemplateAttrs, texttemplateAttrs, templatefallbackAttrs } = require_template_attributes();
-      var constants2 = require_constants17();
+      var constants2 = (init_constants16(), __toCommonJS(constants_exports16));
       var extendFlat = require_extend().extendFlat;
       var Color2 = require_color();
       function directionAttrs(dirTxt) {
@@ -67415,19 +67982,23 @@ var Plotly = (() => {
     }
   });
 
-  // src/constants/delta.js
-  var require_delta = __commonJS({
-    "src/constants/delta.js"(exports, module) {
+  // src/constants/delta.ts
+  var delta_exports = {};
+  __export(delta_exports, {
+    DECREASING: () => DECREASING,
+    INCREASING: () => INCREASING
+  });
+  var INCREASING, DECREASING;
+  var init_delta = __esm({
+    "src/constants/delta.ts"() {
       "use strict";
-      module.exports = {
-        INCREASING: {
-          COLOR: "#3D9970",
-          SYMBOL: "\u25B2"
-        },
-        DECREASING: {
-          COLOR: "#FF4136",
-          SYMBOL: "\u25BC"
-        }
+      INCREASING = {
+        COLOR: "#3D9970",
+        SYMBOL: "\u25B2"
+      };
+      DECREASING = {
+        COLOR: "#FF4136",
+        SYMBOL: "\u25BC"
       };
     }
   });
@@ -67441,9 +68012,9 @@ var Plotly = (() => {
       var handleText = require_defaults19().handleText;
       var handleXYDefaults = require_xy_defaults();
       var handlePeriodDefaults = require_period_defaults();
-      var attributes2 = require_attributes25();
+      var attributes3 = require_attributes25();
       var Color2 = require_color();
-      var delta = require_delta();
+      var delta = (init_delta(), __toCommonJS(delta_exports));
       var INCREASING_COLOR = delta.INCREASING.COLOR;
       var DECREASING_COLOR = delta.DECREASING.COLOR;
       var TOTALS_COLOR = "#4499FF";
@@ -67454,7 +68025,7 @@ var Plotly = (() => {
       }
       function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var len = handleXYDefaults(traceIn, traceOut, layout, coerce);
         if (!len) {
@@ -67504,7 +68075,7 @@ var Plotly = (() => {
       function crossTraceDefaults(fullData, fullLayout) {
         var traceIn, traceOut;
         function coerce(attr) {
-          return Lib.coerce(traceOut._input, traceOut, attributes2, attr);
+          return Lib.coerce(traceOut._input, traceOut, attributes3, attr);
         }
         if (fullLayout.waterfallmode === "group") {
           for (var i = 0; i < fullData.length; i++) {
@@ -67556,7 +68127,7 @@ var Plotly = (() => {
       var alignPeriod = require_align_period();
       var mergeArray = require_lib().mergeArray;
       var calcSelection = require_calc_selection();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       function isAbsolute(a) {
         return a === "a" || a === "absolute";
       }
@@ -67698,7 +68269,7 @@ var Plotly = (() => {
       var d3 = require_d3();
       var Lib = require_lib();
       var Drawing = require_drawing();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       var barPlot = require_plot3();
       var clearMinTextSize = require_uniform_text().clearMinTextSize;
       module.exports = function plot(gd, plotinfo, cdModule, traceLayer) {
@@ -67790,7 +68361,7 @@ var Plotly = (() => {
       var d3 = require_d3();
       var Drawing = require_drawing();
       var Color2 = require_color();
-      var DESELECTDIM = require_interactions().DESELECTDIM;
+      var DESELECTDIM2 = (init_interactions(), __toCommonJS(interactions_exports)).DESELECTDIM;
       var barStyle = require_style4();
       var resizeText = require_uniform_text().resizeText;
       var styleTextPoints = barStyle.styleTextPoints;
@@ -67806,7 +68377,7 @@ var Plotly = (() => {
           gTrace.selectAll(".point > path").each(function(di) {
             if (!di.isBlank) {
               var cont = trace[di.dir].marker;
-              d3.select(this).call(Color2.fill, cont.color).call(Color2.stroke, cont.line.color).call(Drawing.dashLine, cont.line.dash, cont.line.width).style("opacity", trace.selectedpoints && !di.selected ? DESELECTDIM : 1);
+              d3.select(this).call(Color2.fill, cont.color).call(Color2.stroke, cont.line.color).call(Drawing.dashLine, cont.line.dash, cont.line.width).style("opacity", trace.selectedpoints && !di.selected ? DESELECTDIM2 : 1);
             }
           });
           styleTextPoints(gTrace, trace, gd);
@@ -67834,7 +68405,7 @@ var Plotly = (() => {
       var hoverLabelText = require_axes().hoverLabelText;
       var opacity = require_color().opacity;
       var hoverOnBars = require_hover3().hoverOnBars;
-      var delta = require_delta();
+      var delta = (init_delta(), __toCommonJS(delta_exports));
       var DIRSYMBOL = {
         increasing: delta.INCREASING.SYMBOL,
         decreasing: delta.DECREASING.SYMBOL
@@ -68147,7 +68718,7 @@ var Plotly = (() => {
       "use strict";
       var isNumeric2 = require_fast_isnumeric();
       var Lib = require_lib();
-      var attributes2 = require_attributes26();
+      var attributes3 = require_attributes26();
       var handleDomainDefaults = require_domain().defaults;
       var handleText = require_defaults19().handleText;
       var coercePattern = require_lib().coercePattern;
@@ -68189,7 +68760,7 @@ var Plotly = (() => {
       }
       function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var labels = coerce("labels");
         var values = coerce("values");
@@ -68476,7 +69047,7 @@ var Plotly = (() => {
       var uniformText = require_uniform_text();
       var recordMinTextSize = uniformText.recordMinTextSize;
       var clearMinTextSize = uniformText.clearMinTextSize;
-      var TEXTPAD = require_constants9().TEXTPAD;
+      var TEXTPAD2 = (init_constants8(), __toCommonJS(constants_exports8)).TEXTPAD;
       var helpers = require_helpers4();
       var eventData = require_event_data5();
       var isValidTextValue = require_lib().isValidTextValue;
@@ -68961,7 +69532,7 @@ var Plotly = (() => {
         return start > angle && angle > stop || start < angle && angle < stop;
       }
       function calcRadTransform(textBB, r, ring, halfAngle, midAngle) {
-        r = Math.max(0, r - 2 * TEXTPAD);
+        r = Math.max(0, r - 2 * TEXTPAD2);
         var a = textBB.width / textBB.height;
         var s = calcMaxHalfSize(a, halfAngle, r, ring);
         return {
@@ -68971,7 +69542,7 @@ var Plotly = (() => {
         };
       }
       function calcTanTransform(textBB, r, ring, halfAngle, midAngle) {
-        r = Math.max(0, r - 2 * TEXTPAD);
+        r = Math.max(0, r - 2 * TEXTPAD2);
         var a = textBB.height / textBB.width;
         var s = calcMaxHalfSize(a, halfAngle, r, ring);
         return {
@@ -69041,17 +69612,17 @@ var Plotly = (() => {
         } else if (trace.title.position.indexOf("bottom") !== -1) {
           topMiddle.y += (1 + maxPull) * cd0.r;
         }
-        var rx = applyAspectRatio(cd0.r, cd0.trace.aspectratio);
+        var rx3 = applyAspectRatio(cd0.r, cd0.trace.aspectratio);
         var maxWidth = plotSize.w * (trace.domain.x[1] - trace.domain.x[0]) / 2;
         if (trace.title.position.indexOf("left") !== -1) {
-          maxWidth = maxWidth + rx;
-          topMiddle.x -= (1 + maxPull) * rx;
+          maxWidth = maxWidth + rx3;
+          topMiddle.x -= (1 + maxPull) * rx3;
           translate.tx += cd0.titleBox.width / 2;
         } else if (trace.title.position.indexOf("center") !== -1) {
           maxWidth *= 2;
         } else if (trace.title.position.indexOf("right") !== -1) {
-          maxWidth = maxWidth + rx;
-          topMiddle.x += (1 + maxPull) * rx;
+          maxWidth = maxWidth + rx3;
+          topMiddle.x += (1 + maxPull) * rx3;
           translate.tx -= cd0.titleBox.width / 2;
         }
         scaleX = maxWidth / cd0.titleBox.width;
@@ -69160,12 +69731,12 @@ var Plotly = (() => {
           if (trace.title.text && trace.title.position !== "middle center") {
             height -= getTitleSpace(cd0, plotSize);
           }
-          var rx = width / 2;
-          var ry = height / 2;
+          var rx3 = width / 2;
+          var ry3 = height / 2;
           if (trace.type === "funnelarea" && !trace.scalegroup) {
-            ry /= trace.aspectratio;
+            ry3 /= trace.aspectratio;
           }
-          cd0.r = Math.min(rx, ry) / (1 + getMaxPull(trace));
+          cd0.r = Math.min(rx3, ry3) / (1 + getMaxPull(trace));
           cd0.cx = plotSize.l + plotSize.w * (trace.domain.x[1] + trace.domain.x[0]) / 2;
           cd0.cy = plotSize.t + plotSize.h * (1 - trace.domain.y[0]) - height / 2;
           if (trace.title.text && trace.title.position.indexOf("bottom") !== -1) {
@@ -69190,16 +69761,16 @@ var Plotly = (() => {
               if (trace.type === "pie") {
                 area = cd0.r * cd0.r;
               } else if (trace.type === "funnelarea") {
-                var rx, ry;
+                var rx3, ry3;
                 if (trace.aspectratio > 1) {
-                  rx = cd0.r;
-                  ry = rx / trace.aspectratio;
+                  rx3 = cd0.r;
+                  ry3 = rx3 / trace.aspectratio;
                 } else {
-                  ry = cd0.r;
-                  rx = ry * trace.aspectratio;
+                  ry3 = cd0.r;
+                  rx3 = ry3 * trace.aspectratio;
                 }
-                rx *= (1 + trace.baseratio) / 2;
-                area = rx * ry;
+                rx3 *= (1 + trace.baseratio) / 2;
+                area = rx3 * ry3;
               }
               min = Math.min(min, area / cd0.vTotal);
             }
@@ -69520,14 +70091,14 @@ var Plotly = (() => {
     "src/traces/funnelarea/defaults.js"(exports, module) {
       "use strict";
       var Lib = require_lib();
-      var attributes2 = require_attributes27();
+      var attributes3 = require_attributes27();
       var handleDomainDefaults = require_domain().defaults;
       var handleText = require_defaults19().handleText;
       var handleLabelsAndValues = require_defaults23().handleLabelsAndValues;
       var handleMarkerDefaults = require_defaults23().handleMarkerDefaults;
       module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var labels = coerce("labels");
         var values = coerce("values");
@@ -69894,7 +70465,7 @@ var Plotly = (() => {
       var domainAttrs = require_domain().attributes;
       var axesAttrs = require_layout_attributes4();
       var templatedArray = require_plot_template().templatedArray;
-      var delta = require_delta();
+      var delta = (init_delta(), __toCommonJS(delta_exports));
       var descriptionOnlyNumbers = require_axis_format_attributes().descriptionOnlyNumbers;
       var textFontAttrs = fontAttrs({
         editType: "plot",
@@ -70139,21 +70710,28 @@ var Plotly = (() => {
     }
   });
 
-  // src/traces/indicator/constants.js
-  var require_constants18 = __commonJS({
-    "src/traces/indicator/constants.js"(exports, module) {
+  // src/traces/indicator/constants.ts
+  var constants_exports17 = {};
+  __export(constants_exports17, {
+    bulletNumberDomainSize: () => bulletNumberDomainSize,
+    bulletPadding: () => bulletPadding,
+    defaultNumberFontSize: () => defaultNumberFontSize,
+    horizontalPadding: () => horizontalPadding,
+    innerRadius: () => innerRadius,
+    titlePadding: () => titlePadding,
+    valueThickness: () => valueThickness
+  });
+  var defaultNumberFontSize, bulletNumberDomainSize, bulletPadding, innerRadius, valueThickness, titlePadding, horizontalPadding;
+  var init_constants17 = __esm({
+    "src/traces/indicator/constants.ts"() {
       "use strict";
-      module.exports = {
-        // Defaults for delta
-        defaultNumberFontSize: 80,
-        bulletNumberDomainSize: 0.25,
-        bulletPadding: 0.025,
-        innerRadius: 0.75,
-        valueThickness: 0.5,
-        // thickness of value bars relative to full thickness,
-        titlePadding: 5,
-        horizontalPadding: 10
-      };
+      defaultNumberFontSize = 80;
+      bulletNumberDomainSize = 0.25;
+      bulletPadding = 0.025;
+      innerRadius = 0.75;
+      valueThickness = 0.5;
+      titlePadding = 5;
+      horizontalPadding = 10;
     }
   });
 
@@ -70162,26 +70740,26 @@ var Plotly = (() => {
     "src/traces/indicator/defaults.js"(exports, module) {
       "use strict";
       var Lib = require_lib();
-      var attributes2 = require_attributes28();
+      var attributes3 = require_attributes28();
       var handleDomainDefaults = require_domain().defaults;
       var Template = require_plot_template();
       var handleArrayContainerDefaults = require_array_container_defaults();
-      var cn = require_constants18();
+      var cn2 = (init_constants17(), __toCommonJS(constants_exports17));
       var handleTickValueDefaults = require_tick_value_defaults();
       var handleTickMarkDefaults = require_tick_mark_defaults();
       var handleTickLabelDefaults = require_tick_label_defaults();
       var handlePrefixSuffixDefaults = require_prefix_suffix_defaults();
       function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         handleDomainDefaults(traceOut, layout, coerce);
         coerce("mode");
         traceOut._hasNumber = traceOut.mode.indexOf("number") !== -1;
         traceOut._hasDelta = traceOut.mode.indexOf("delta") !== -1;
         traceOut._hasGauge = traceOut.mode.indexOf("gauge") !== -1;
-        var value = coerce("value");
-        traceOut._range = [0, typeof value === "number" ? 1.5 * value : 1];
+        var value2 = coerce("value");
+        traceOut._range = [0, typeof value2 === "number" ? 1.5 * value2 : 1];
         var auto = new Array(2);
         var bignumberFontSize;
         if (traceOut._hasNumber) {
@@ -70190,7 +70768,7 @@ var Plotly = (() => {
           numberFontDflt.size = void 0;
           Lib.coerceFont(coerce, "number.font", numberFontDflt);
           if (traceOut.number.font.size === void 0) {
-            traceOut.number.font.size = cn.defaultNumberFontSize;
+            traceOut.number.font.size = cn2.defaultNumberFontSize;
             auto[0] = true;
           }
           coerce("number.prefix");
@@ -70203,7 +70781,7 @@ var Plotly = (() => {
           deltaFontDflt.size = void 0;
           Lib.coerceFont(coerce, "delta.font", deltaFontDflt);
           if (traceOut.delta.font.size === void 0) {
-            traceOut.delta.font.size = (traceOut._hasNumber ? 0.5 : 1) * (bignumberFontSize || cn.defaultNumberFontSize);
+            traceOut.delta.font.size = (traceOut._hasNumber ? 0.5 : 1) * (bignumberFontSize || cn2.defaultNumberFontSize);
             auto[1] = true;
           }
           coerce("delta.reference", traceOut.value);
@@ -70220,15 +70798,15 @@ var Plotly = (() => {
         }
         traceOut._scaleNumbers = (!traceOut._hasNumber || auto[0]) && (!traceOut._hasDelta || auto[1]) || false;
         var titleFontDflt = Lib.extendFlat({}, layout.font);
-        titleFontDflt.size = 0.25 * (bignumberFontSize || deltaFontSize || cn.defaultNumberFontSize);
+        titleFontDflt.size = 0.25 * (bignumberFontSize || deltaFontSize || cn2.defaultNumberFontSize);
         Lib.coerceFont(coerce, "title.font", titleFontDflt);
         coerce("title.text");
         var gaugeIn, gaugeOut, axisIn, axisOut;
         function coerceGauge(attr, dflt) {
-          return Lib.coerce(gaugeIn, gaugeOut, attributes2.gauge, attr, dflt);
+          return Lib.coerce(gaugeIn, gaugeOut, attributes3.gauge, attr, dflt);
         }
         function coerceGaugeAxis(attr, dflt) {
-          return Lib.coerce(axisIn, axisOut, attributes2.gauge.axis, attr, dflt);
+          return Lib.coerce(axisIn, axisOut, attributes3.gauge.axis, attr, dflt);
         }
         if (traceOut._hasGauge) {
           gaugeIn = traceIn.gauge;
@@ -70249,7 +70827,7 @@ var Plotly = (() => {
           coerceGauge("bar.color");
           coerceGauge("bar.line.color");
           coerceGauge("bar.line.width");
-          var defaultBarThickness = cn.valueThickness * (traceOut.gauge.shape === "bullet" ? 0.5 : 1);
+          var defaultBarThickness = cn2.valueThickness * (traceOut.gauge.shape === "bullet" ? 0.5 : 1);
           coerceGauge("bar.thickness", defaultBarThickness);
           handleArrayContainerDefaults(gaugeIn, gaugeOut, {
             name: "steps",
@@ -70284,7 +70862,7 @@ var Plotly = (() => {
       }
       function stepDefaults(stepIn, stepOut) {
         function coerce(attr, dflt) {
-          return Lib.coerce(stepIn, stepOut, attributes2.gauge.steps, attr, dflt);
+          return Lib.coerce(stepIn, stepOut, attributes3.gauge.steps, attr, dflt);
         }
         coerce("color");
         coerce("line.color");
@@ -70395,12 +70973,12 @@ var Plotly = (() => {
   function clampa(opacity) {
     return isNaN(opacity) ? 1 : Math.max(0, Math.min(1, opacity));
   }
-  function clampi(value) {
-    return Math.max(0, Math.min(255, Math.round(value) || 0));
+  function clampi(value2) {
+    return Math.max(0, Math.min(255, Math.round(value2) || 0));
   }
-  function hex(value) {
-    value = clampi(value);
-    return (value < 16 ? "0" : "") + value.toString(16);
+  function hex(value2) {
+    value2 = clampi(value2);
+    return (value2 < 16 ? "0" : "") + value2.toString(16);
   }
   function hsla(h, s, l, a) {
     if (a <= 0) h = s = l = NaN;
@@ -70435,12 +71013,12 @@ var Plotly = (() => {
     this.l = +l;
     this.opacity = +opacity;
   }
-  function clamph(value) {
-    value = (value || 0) % 360;
-    return value < 0 ? value + 360 : value;
+  function clamph(value2) {
+    value2 = (value2 || 0) % 360;
+    return value2 < 0 ? value2 + 360 : value2;
   }
-  function clampt(value) {
-    return Math.max(0, Math.min(1, value || 0));
+  function clampt(value2) {
+    return Math.max(0, Math.min(1, value2 || 0));
   }
   function hsl2rgb(h, m1, m2) {
     return (h < 60 ? m1 + (m2 - m1) * h / 60 : h < 180 ? m2 : h < 240 ? m1 + (m2 - m1) * (240 - h) / 60 : m1) * 255;
@@ -70856,46 +71434,55 @@ var Plotly = (() => {
     }
   });
 
-  // node_modules/d3-interpolate/src/basis.js
+  // node_modules/d3-interpolate/dist/d3-interpolate.mjs
+  var d3_interpolate_exports = {};
+  __export(d3_interpolate_exports, {
+    interpolate: () => value,
+    interpolateArray: () => array,
+    interpolateBasis: () => basis$1,
+    interpolateBasisClosed: () => basisClosed,
+    interpolateCubehelix: () => cubehelix_default,
+    interpolateCubehelixLong: () => cubehelixLong,
+    interpolateDate: () => date,
+    interpolateDiscrete: () => discrete,
+    interpolateHcl: () => hcl_default,
+    interpolateHclLong: () => hclLong,
+    interpolateHsl: () => hsl_default,
+    interpolateHslLong: () => hslLong,
+    interpolateHue: () => hue,
+    interpolateLab: () => lab2,
+    interpolateNumber: () => number,
+    interpolateNumberArray: () => numberArray,
+    interpolateObject: () => object,
+    interpolateRgb: () => rgb2,
+    interpolateRgbBasis: () => rgbBasis,
+    interpolateRgbBasisClosed: () => rgbBasisClosed,
+    interpolateRound: () => round,
+    interpolateString: () => string,
+    interpolateTransformCss: () => interpolateTransformCss,
+    interpolateTransformSvg: () => interpolateTransformSvg,
+    interpolateZoom: () => zoom,
+    piecewise: () => piecewise,
+    quantize: () => quantize
+  });
   function basis(t12, v0, v1, v2, v3) {
     var t22 = t12 * t12, t32 = t22 * t12;
     return ((1 - 3 * t12 + 3 * t22 - t32) * v0 + (4 - 6 * t22 + 3 * t32) * v1 + (1 + 3 * t12 + 3 * t22 - 3 * t32) * v2 + t32 * v3) / 6;
   }
-  function basis_default(values) {
+  function basis$1(values) {
     var n = values.length - 1;
     return function(t) {
       var i = t <= 0 ? t = 0 : t >= 1 ? (t = 1, n - 1) : Math.floor(t * n), v1 = values[i], v2 = values[i + 1], v0 = i > 0 ? values[i - 1] : 2 * v1 - v2, v3 = i < n - 1 ? values[i + 2] : 2 * v2 - v1;
       return basis((t - i / n) * n, v0, v1, v2, v3);
     };
   }
-  var init_basis = __esm({
-    "node_modules/d3-interpolate/src/basis.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/basisClosed.js
-  function basisClosed_default(values) {
+  function basisClosed(values) {
     var n = values.length;
     return function(t) {
       var i = Math.floor(((t %= 1) < 0 ? ++t : t) * n), v0 = values[(i + n - 1) % n], v1 = values[i % n], v2 = values[(i + 1) % n], v3 = values[(i + 2) % n];
       return basis((t - i / n) * n, v0, v1, v2, v3);
     };
   }
-  var init_basisClosed = __esm({
-    "node_modules/d3-interpolate/src/basisClosed.js"() {
-      init_basis();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/constant.js
-  var constant_default;
-  var init_constant = __esm({
-    "node_modules/d3-interpolate/src/constant.js"() {
-      constant_default = (x) => () => x;
-    }
-  });
-
-  // node_modules/d3-interpolate/src/color.js
   function linear(a, d) {
     return function(t) {
       return a + t * d;
@@ -70906,26 +71493,19 @@ var Plotly = (() => {
       return Math.pow(a + t * b, y);
     };
   }
-  function hue(a, b) {
+  function hue$1(a, b) {
     var d = b - a;
-    return d ? linear(a, d > 180 || d < -180 ? d - 360 * Math.round(d / 360) : d) : constant_default(isNaN(a) ? b : a);
+    return d ? linear(a, d > 180 || d < -180 ? d - 360 * Math.round(d / 360) : d) : constant(isNaN(a) ? b : a);
   }
   function gamma(y) {
     return (y = +y) === 1 ? nogamma : function(a, b) {
-      return b - a ? exponential(a, b, y) : constant_default(isNaN(a) ? b : a);
+      return b - a ? exponential(a, b, y) : constant(isNaN(a) ? b : a);
     };
   }
   function nogamma(a, b) {
     var d = b - a;
-    return d ? linear(a, d) : constant_default(isNaN(a) ? b : a);
+    return d ? linear(a, d) : constant(isNaN(a) ? b : a);
   }
-  var init_color2 = __esm({
-    "node_modules/d3-interpolate/src/color.js"() {
-      init_constant();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/rgb.js
   function rgbSpline(spline) {
     return function(colors) {
       var n = colors.length, r = new Array(n), g = new Array(n), b = new Array(n), i, color2;
@@ -70947,35 +71527,7 @@ var Plotly = (() => {
       };
     };
   }
-  var rgb_default, rgbBasis, rgbBasisClosed;
-  var init_rgb = __esm({
-    "node_modules/d3-interpolate/src/rgb.js"() {
-      init_src();
-      init_basis();
-      init_basisClosed();
-      init_color2();
-      rgb_default = (function rgbGamma(y) {
-        var color2 = gamma(y);
-        function rgb2(start, end) {
-          var r = color2((start = rgb(start)).r, (end = rgb(end)).r), g = color2(start.g, end.g), b = color2(start.b, end.b), opacity = nogamma(start.opacity, end.opacity);
-          return function(t) {
-            start.r = r(t);
-            start.g = g(t);
-            start.b = b(t);
-            start.opacity = opacity(t);
-            return start + "";
-          };
-        }
-        rgb2.gamma = rgbGamma;
-        return rgb2;
-      })(1);
-      rgbBasis = rgbSpline(basis_default);
-      rgbBasisClosed = rgbSpline(basisClosed_default);
-    }
-  });
-
-  // node_modules/d3-interpolate/src/numberArray.js
-  function numberArray_default(a, b) {
+  function numberArray(a, b) {
     if (!b) b = [];
     var n = a ? Math.min(b.length, a.length) : 0, c = b.slice(), i;
     return function(t) {
@@ -70986,62 +71538,36 @@ var Plotly = (() => {
   function isNumberArray(x) {
     return ArrayBuffer.isView(x) && !(x instanceof DataView);
   }
-  var init_numberArray = __esm({
-    "node_modules/d3-interpolate/src/numberArray.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/array.js
-  function array_default(a, b) {
-    return (isNumberArray(b) ? numberArray_default : genericArray)(a, b);
+  function array(a, b) {
+    return (isNumberArray(b) ? numberArray : genericArray)(a, b);
   }
   function genericArray(a, b) {
     var nb = b ? b.length : 0, na = a ? Math.min(nb, a.length) : 0, x = new Array(na), c = new Array(nb), i;
-    for (i = 0; i < na; ++i) x[i] = value_default(a[i], b[i]);
+    for (i = 0; i < na; ++i) x[i] = value(a[i], b[i]);
     for (; i < nb; ++i) c[i] = b[i];
     return function(t) {
       for (i = 0; i < na; ++i) c[i] = x[i](t);
       return c;
     };
   }
-  var init_array = __esm({
-    "node_modules/d3-interpolate/src/array.js"() {
-      init_value();
-      init_numberArray();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/date.js
-  function date_default(a, b) {
+  function date(a, b) {
     var d = /* @__PURE__ */ new Date();
     return a = +a, b = +b, function(t) {
       return d.setTime(a * (1 - t) + b * t), d;
     };
   }
-  var init_date = __esm({
-    "node_modules/d3-interpolate/src/date.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/number.js
-  function number_default(a, b) {
+  function number(a, b) {
     return a = +a, b = +b, function(t) {
       return a * (1 - t) + b * t;
     };
   }
-  var init_number = __esm({
-    "node_modules/d3-interpolate/src/number.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/object.js
-  function object_default(a, b) {
+  function object(a, b) {
     var i = {}, c = {}, k;
     if (a === null || typeof a !== "object") a = {};
     if (b === null || typeof b !== "object") b = {};
     for (k in b) {
       if (k in a) {
-        i[k] = value_default(a[k], b[k]);
+        i[k] = value(a[k], b[k]);
       } else {
         c[k] = b[k];
       }
@@ -71051,13 +71577,6 @@ var Plotly = (() => {
       return c;
     };
   }
-  var init_object = __esm({
-    "node_modules/d3-interpolate/src/object.js"() {
-      init_value();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/string.js
   function zero(b) {
     return function() {
       return b;
@@ -71068,7 +71587,7 @@ var Plotly = (() => {
       return b(t) + "";
     };
   }
-  function string_default(a, b) {
+  function string(a, b) {
     var bi = reA.lastIndex = reB.lastIndex = 0, am, bm, bs, i = -1, s = [], q = [];
     a = a + "", b = b + "";
     while ((am = reA.exec(a)) && (bm = reB.exec(b))) {
@@ -71082,7 +71601,7 @@ var Plotly = (() => {
         else s[++i] = bm;
       } else {
         s[++i] = null;
-        q.push({ i, x: number_default(am, bm) });
+        q.push({ i, x: number(am, bm) });
       }
       bi = reB.lastIndex;
     }
@@ -71096,73 +71615,29 @@ var Plotly = (() => {
       return s.join("");
     });
   }
-  var reA, reB;
-  var init_string = __esm({
-    "node_modules/d3-interpolate/src/string.js"() {
-      init_number();
-      reA = /[-+]?(?:\d+\.?\d*|\.?\d+)(?:[eE][-+]?\d+)?/g;
-      reB = new RegExp(reA.source, "g");
-    }
-  });
-
-  // node_modules/d3-interpolate/src/value.js
-  function value_default(a, b) {
+  function value(a, b) {
     var t = typeof b, c;
-    return b == null || t === "boolean" ? constant_default(b) : (t === "number" ? number_default : t === "string" ? (c = color(b)) ? (b = c, rgb_default) : string_default : b instanceof color ? rgb_default : b instanceof Date ? date_default : isNumberArray(b) ? numberArray_default : Array.isArray(b) ? genericArray : typeof b.valueOf !== "function" && typeof b.toString !== "function" || isNaN(b) ? object_default : number_default)(a, b);
+    return b == null || t === "boolean" ? constant(b) : (t === "number" ? number : t === "string" ? (c = color(b)) ? (b = c, rgb2) : string : b instanceof color ? rgb2 : b instanceof Date ? date : isNumberArray(b) ? numberArray : Array.isArray(b) ? genericArray : typeof b.valueOf !== "function" && typeof b.toString !== "function" || isNaN(b) ? object : number)(a, b);
   }
-  var init_value = __esm({
-    "node_modules/d3-interpolate/src/value.js"() {
-      init_src();
-      init_rgb();
-      init_array();
-      init_date();
-      init_number();
-      init_object();
-      init_string();
-      init_constant();
-      init_numberArray();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/discrete.js
-  function discrete_default(range) {
+  function discrete(range) {
     var n = range.length;
     return function(t) {
       return range[Math.max(0, Math.min(n - 1, Math.floor(t * n)))];
     };
   }
-  var init_discrete = __esm({
-    "node_modules/d3-interpolate/src/discrete.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/hue.js
-  function hue_default(a, b) {
-    var i = hue(+a, +b);
+  function hue(a, b) {
+    var i = hue$1(+a, +b);
     return function(t) {
       var x = i(t);
       return x - 360 * Math.floor(x / 360);
     };
   }
-  var init_hue = __esm({
-    "node_modules/d3-interpolate/src/hue.js"() {
-      init_color2();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/round.js
-  function round_default(a, b) {
+  function round(a, b) {
     return a = +a, b = +b, function(t) {
       return Math.round(a * (1 - t) + b * t);
     };
   }
-  var init_round = __esm({
-    "node_modules/d3-interpolate/src/round.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/transform/decompose.js
-  function decompose_default(a, b, c, d, e, f) {
+  function decompose(a, b, c, d, e, f) {
     var scaleX, scaleY, skewX;
     if (scaleX = Math.sqrt(a * a + b * b)) a /= scaleX, b /= scaleX;
     if (skewX = a * c + b * d) c -= a * skewX, d -= b * skewX;
@@ -71177,42 +71652,18 @@ var Plotly = (() => {
       scaleY
     };
   }
-  var degrees2, identity;
-  var init_decompose = __esm({
-    "node_modules/d3-interpolate/src/transform/decompose.js"() {
-      degrees2 = 180 / Math.PI;
-      identity = {
-        translateX: 0,
-        translateY: 0,
-        rotate: 0,
-        skewX: 0,
-        scaleX: 1,
-        scaleY: 1
-      };
-    }
-  });
-
-  // node_modules/d3-interpolate/src/transform/parse.js
-  function parseCss(value) {
-    const m = new (typeof DOMMatrix === "function" ? DOMMatrix : WebKitCSSMatrix)(value + "");
-    return m.isIdentity ? identity : decompose_default(m.a, m.b, m.c, m.d, m.e, m.f);
+  function parseCss(value2) {
+    const m = new (typeof DOMMatrix === "function" ? DOMMatrix : WebKitCSSMatrix)(value2 + "");
+    return m.isIdentity ? identity : decompose(m.a, m.b, m.c, m.d, m.e, m.f);
   }
-  function parseSvg(value) {
-    if (value == null) return identity;
+  function parseSvg(value2) {
+    if (value2 == null) return identity;
     if (!svgNode) svgNode = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    svgNode.setAttribute("transform", value);
-    if (!(value = svgNode.transform.baseVal.consolidate())) return identity;
-    value = value.matrix;
-    return decompose_default(value.a, value.b, value.c, value.d, value.e, value.f);
+    svgNode.setAttribute("transform", value2);
+    if (!(value2 = svgNode.transform.baseVal.consolidate())) return identity;
+    value2 = value2.matrix;
+    return decompose(value2.a, value2.b, value2.c, value2.d, value2.e, value2.f);
   }
-  var svgNode;
-  var init_parse = __esm({
-    "node_modules/d3-interpolate/src/transform/parse.js"() {
-      init_decompose();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/transform/index.js
   function interpolateTransform(parse, pxComma, pxParen, degParen) {
     function pop(s) {
       return s.length ? s.pop() + " " : "";
@@ -71220,7 +71671,7 @@ var Plotly = (() => {
     function translate(xa, ya, xb, yb, s, q) {
       if (xa !== xb || ya !== yb) {
         var i = s.push("translate(", null, pxComma, null, pxParen);
-        q.push({ i: i - 4, x: number_default(xa, xb) }, { i: i - 2, x: number_default(ya, yb) });
+        q.push({ i: i - 4, x: number(xa, xb) }, { i: i - 2, x: number(ya, yb) });
       } else if (xb || yb) {
         s.push("translate(" + xb + pxComma + yb + pxParen);
       }
@@ -71229,14 +71680,14 @@ var Plotly = (() => {
       if (a !== b) {
         if (a - b > 180) b += 360;
         else if (b - a > 180) a += 360;
-        q.push({ i: s.push(pop(s) + "rotate(", null, degParen) - 2, x: number_default(a, b) });
+        q.push({ i: s.push(pop(s) + "rotate(", null, degParen) - 2, x: number(a, b) });
       } else if (b) {
         s.push(pop(s) + "rotate(" + b + degParen);
       }
     }
     function skewX(a, b, s, q) {
       if (a !== b) {
-        q.push({ i: s.push(pop(s) + "skewX(", null, degParen) - 2, x: number_default(a, b) });
+        q.push({ i: s.push(pop(s) + "skewX(", null, degParen) - 2, x: number(a, b) });
       } else if (b) {
         s.push(pop(s) + "skewX(" + b + degParen);
       }
@@ -71244,7 +71695,7 @@ var Plotly = (() => {
     function scale(xa, ya, xb, yb, s, q) {
       if (xa !== xb || ya !== yb) {
         var i = s.push(pop(s) + "scale(", null, ",", null, ")");
-        q.push({ i: i - 4, x: number_default(xa, xb) }, { i: i - 2, x: number_default(ya, yb) });
+        q.push({ i: i - 4, x: number(xa, xb) }, { i: i - 2, x: number(ya, yb) });
       } else if (xb !== 1 || yb !== 1) {
         s.push(pop(s) + "scale(" + xb + "," + yb + ")");
       }
@@ -71264,17 +71715,6 @@ var Plotly = (() => {
       };
     };
   }
-  var interpolateTransformCss, interpolateTransformSvg;
-  var init_transform = __esm({
-    "node_modules/d3-interpolate/src/transform/index.js"() {
-      init_number();
-      init_parse();
-      interpolateTransformCss = interpolateTransform(parseCss, "px, ", "px)", "deg)");
-      interpolateTransformSvg = interpolateTransform(parseSvg, ", ", ")", ")");
-    }
-  });
-
-  // node_modules/d3-interpolate/src/zoom.js
   function cosh(x) {
     return ((x = Math.exp(x)) + 1 / x) / 2;
   }
@@ -71284,12 +71724,109 @@ var Plotly = (() => {
   function tanh(x) {
     return ((x = Math.exp(2 * x)) - 1) / (x + 1);
   }
-  var epsilon2, zoom_default;
-  var init_zoom = __esm({
-    "node_modules/d3-interpolate/src/zoom.js"() {
+  function hsl2(hue2) {
+    return function(start, end) {
+      var h = hue2((start = hsl(start)).h, (end = hsl(end)).h), s = nogamma(start.s, end.s), l = nogamma(start.l, end.l), opacity = nogamma(start.opacity, end.opacity);
+      return function(t) {
+        start.h = h(t);
+        start.s = s(t);
+        start.l = l(t);
+        start.opacity = opacity(t);
+        return start + "";
+      };
+    };
+  }
+  function lab2(start, end) {
+    var l = nogamma((start = lab(start)).l, (end = lab(end)).l), a = nogamma(start.a, end.a), b = nogamma(start.b, end.b), opacity = nogamma(start.opacity, end.opacity);
+    return function(t) {
+      start.l = l(t);
+      start.a = a(t);
+      start.b = b(t);
+      start.opacity = opacity(t);
+      return start + "";
+    };
+  }
+  function hcl2(hue2) {
+    return function(start, end) {
+      var h = hue2((start = hcl(start)).h, (end = hcl(end)).h), c = nogamma(start.c, end.c), l = nogamma(start.l, end.l), opacity = nogamma(start.opacity, end.opacity);
+      return function(t) {
+        start.h = h(t);
+        start.c = c(t);
+        start.l = l(t);
+        start.opacity = opacity(t);
+        return start + "";
+      };
+    };
+  }
+  function cubehelix2(hue2) {
+    return (function cubehelixGamma(y) {
+      y = +y;
+      function cubehelix3(start, end) {
+        var h = hue2((start = cubehelix(start)).h, (end = cubehelix(end)).h), s = nogamma(start.s, end.s), l = nogamma(start.l, end.l), opacity = nogamma(start.opacity, end.opacity);
+        return function(t) {
+          start.h = h(t);
+          start.s = s(t);
+          start.l = l(Math.pow(t, y));
+          start.opacity = opacity(t);
+          return start + "";
+        };
+      }
+      cubehelix3.gamma = cubehelixGamma;
+      return cubehelix3;
+    })(1);
+  }
+  function piecewise(interpolate, values) {
+    if (values === void 0) values = interpolate, interpolate = value;
+    var i = 0, n = values.length - 1, v = values[0], I = new Array(n < 0 ? 0 : n);
+    while (i < n) I[i] = interpolate(v, v = values[++i]);
+    return function(t) {
+      var i2 = Math.max(0, Math.min(n - 1, Math.floor(t *= n)));
+      return I[i2](t - i2);
+    };
+  }
+  function quantize(interpolator, n) {
+    var samples = new Array(n);
+    for (var i = 0; i < n; ++i) samples[i] = interpolator(i / (n - 1));
+    return samples;
+  }
+  var constant, rgb2, rgbBasis, rgbBasisClosed, reA, reB, degrees2, identity, svgNode, interpolateTransformCss, interpolateTransformSvg, epsilon2, zoom, hsl_default, hslLong, hcl_default, hclLong, cubehelix_default, cubehelixLong;
+  var init_d3_interpolate = __esm({
+    "node_modules/d3-interpolate/dist/d3-interpolate.mjs"() {
+      init_src();
+      constant = (x) => () => x;
+      rgb2 = (function rgbGamma(y) {
+        var color2 = gamma(y);
+        function rgb3(start, end) {
+          var r = color2((start = rgb(start)).r, (end = rgb(end)).r), g = color2(start.g, end.g), b = color2(start.b, end.b), opacity = nogamma(start.opacity, end.opacity);
+          return function(t) {
+            start.r = r(t);
+            start.g = g(t);
+            start.b = b(t);
+            start.opacity = opacity(t);
+            return start + "";
+          };
+        }
+        rgb3.gamma = rgbGamma;
+        return rgb3;
+      })(1);
+      rgbBasis = rgbSpline(basis$1);
+      rgbBasisClosed = rgbSpline(basisClosed);
+      reA = /[-+]?(?:\d+\.?\d*|\.?\d+)(?:[eE][-+]?\d+)?/g;
+      reB = new RegExp(reA.source, "g");
+      degrees2 = 180 / Math.PI;
+      identity = {
+        translateX: 0,
+        translateY: 0,
+        rotate: 0,
+        skewX: 0,
+        scaleX: 1,
+        scaleY: 1
+      };
+      interpolateTransformCss = interpolateTransform(parseCss, "px, ", "px)", "deg)");
+      interpolateTransformSvg = interpolateTransform(parseSvg, ", ", ")", ")");
       epsilon2 = 1e-12;
-      zoom_default = (function zoomRho(rho, rho2, rho4) {
-        function zoom(p0, p1) {
+      zoom = (function zoomRho(rho, rho2, rho4) {
+        function zoom2(p0, p1) {
           var ux0 = p0[0], uy0 = p0[1], w0 = p0[2], ux1 = p1[0], uy1 = p1[1], w1 = p1[2], dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy, i, S;
           if (d2 < epsilon2) {
             S = Math.log(w1 / w0) / rho;
@@ -71312,191 +71849,21 @@ var Plotly = (() => {
               ];
             };
           }
-          i.duration = S * 1e3 * rho / Math.SQRT2;
+          i.duration = Math.abs(S) * 1e3 * rho / Math.SQRT2;
           return i;
         }
-        zoom.rho = function(_) {
+        zoom2.rho = function(_) {
           var _1 = Math.max(1e-3, +_), _2 = _1 * _1, _4 = _2 * _2;
           return zoomRho(_1, _2, _4);
         };
-        return zoom;
+        return zoom2;
       })(Math.SQRT2, 2, 4);
-    }
-  });
-
-  // node_modules/d3-interpolate/src/hsl.js
-  function hsl2(hue2) {
-    return function(start, end) {
-      var h = hue2((start = hsl(start)).h, (end = hsl(end)).h), s = nogamma(start.s, end.s), l = nogamma(start.l, end.l), opacity = nogamma(start.opacity, end.opacity);
-      return function(t) {
-        start.h = h(t);
-        start.s = s(t);
-        start.l = l(t);
-        start.opacity = opacity(t);
-        return start + "";
-      };
-    };
-  }
-  var hsl_default, hslLong;
-  var init_hsl = __esm({
-    "node_modules/d3-interpolate/src/hsl.js"() {
-      init_src();
-      init_color2();
-      hsl_default = hsl2(hue);
+      hsl_default = hsl2(hue$1);
       hslLong = hsl2(nogamma);
-    }
-  });
-
-  // node_modules/d3-interpolate/src/lab.js
-  function lab2(start, end) {
-    var l = nogamma((start = lab(start)).l, (end = lab(end)).l), a = nogamma(start.a, end.a), b = nogamma(start.b, end.b), opacity = nogamma(start.opacity, end.opacity);
-    return function(t) {
-      start.l = l(t);
-      start.a = a(t);
-      start.b = b(t);
-      start.opacity = opacity(t);
-      return start + "";
-    };
-  }
-  var init_lab2 = __esm({
-    "node_modules/d3-interpolate/src/lab.js"() {
-      init_src();
-      init_color2();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/hcl.js
-  function hcl2(hue2) {
-    return function(start, end) {
-      var h = hue2((start = hcl(start)).h, (end = hcl(end)).h), c = nogamma(start.c, end.c), l = nogamma(start.l, end.l), opacity = nogamma(start.opacity, end.opacity);
-      return function(t) {
-        start.h = h(t);
-        start.c = c(t);
-        start.l = l(t);
-        start.opacity = opacity(t);
-        return start + "";
-      };
-    };
-  }
-  var hcl_default, hclLong;
-  var init_hcl = __esm({
-    "node_modules/d3-interpolate/src/hcl.js"() {
-      init_src();
-      init_color2();
-      hcl_default = hcl2(hue);
+      hcl_default = hcl2(hue$1);
       hclLong = hcl2(nogamma);
-    }
-  });
-
-  // node_modules/d3-interpolate/src/cubehelix.js
-  function cubehelix2(hue2) {
-    return (function cubehelixGamma(y) {
-      y = +y;
-      function cubehelix3(start, end) {
-        var h = hue2((start = cubehelix(start)).h, (end = cubehelix(end)).h), s = nogamma(start.s, end.s), l = nogamma(start.l, end.l), opacity = nogamma(start.opacity, end.opacity);
-        return function(t) {
-          start.h = h(t);
-          start.s = s(t);
-          start.l = l(Math.pow(t, y));
-          start.opacity = opacity(t);
-          return start + "";
-        };
-      }
-      cubehelix3.gamma = cubehelixGamma;
-      return cubehelix3;
-    })(1);
-  }
-  var cubehelix_default, cubehelixLong;
-  var init_cubehelix2 = __esm({
-    "node_modules/d3-interpolate/src/cubehelix.js"() {
-      init_src();
-      init_color2();
-      cubehelix_default = cubehelix2(hue);
+      cubehelix_default = cubehelix2(hue$1);
       cubehelixLong = cubehelix2(nogamma);
-    }
-  });
-
-  // node_modules/d3-interpolate/src/piecewise.js
-  function piecewise(interpolate, values) {
-    if (values === void 0) values = interpolate, interpolate = value_default;
-    var i = 0, n = values.length - 1, v = values[0], I = new Array(n < 0 ? 0 : n);
-    while (i < n) I[i] = interpolate(v, v = values[++i]);
-    return function(t) {
-      var i2 = Math.max(0, Math.min(n - 1, Math.floor(t *= n)));
-      return I[i2](t - i2);
-    };
-  }
-  var init_piecewise = __esm({
-    "node_modules/d3-interpolate/src/piecewise.js"() {
-      init_value();
-    }
-  });
-
-  // node_modules/d3-interpolate/src/quantize.js
-  function quantize_default(interpolator, n) {
-    var samples = new Array(n);
-    for (var i = 0; i < n; ++i) samples[i] = interpolator(i / (n - 1));
-    return samples;
-  }
-  var init_quantize = __esm({
-    "node_modules/d3-interpolate/src/quantize.js"() {
-    }
-  });
-
-  // node_modules/d3-interpolate/src/index.js
-  var src_exports = {};
-  __export(src_exports, {
-    interpolate: () => value_default,
-    interpolateArray: () => array_default,
-    interpolateBasis: () => basis_default,
-    interpolateBasisClosed: () => basisClosed_default,
-    interpolateCubehelix: () => cubehelix_default,
-    interpolateCubehelixLong: () => cubehelixLong,
-    interpolateDate: () => date_default,
-    interpolateDiscrete: () => discrete_default,
-    interpolateHcl: () => hcl_default,
-    interpolateHclLong: () => hclLong,
-    interpolateHsl: () => hsl_default,
-    interpolateHslLong: () => hslLong,
-    interpolateHue: () => hue_default,
-    interpolateLab: () => lab2,
-    interpolateNumber: () => number_default,
-    interpolateNumberArray: () => numberArray_default,
-    interpolateObject: () => object_default,
-    interpolateRgb: () => rgb_default,
-    interpolateRgbBasis: () => rgbBasis,
-    interpolateRgbBasisClosed: () => rgbBasisClosed,
-    interpolateRound: () => round_default,
-    interpolateString: () => string_default,
-    interpolateTransformCss: () => interpolateTransformCss,
-    interpolateTransformSvg: () => interpolateTransformSvg,
-    interpolateZoom: () => zoom_default,
-    piecewise: () => piecewise,
-    quantize: () => quantize_default
-  });
-  var init_src2 = __esm({
-    "node_modules/d3-interpolate/src/index.js"() {
-      init_value();
-      init_array();
-      init_basis();
-      init_basisClosed();
-      init_date();
-      init_discrete();
-      init_hue();
-      init_number();
-      init_numberArray();
-      init_object();
-      init_round();
-      init_string();
-      init_transform();
-      init_zoom();
-      init_rgb();
-      init_hsl();
-      init_lab2();
-      init_hcl();
-      init_cubehelix2();
-      init_piecewise();
-      init_quantize();
     }
   });
 
@@ -71505,15 +71872,15 @@ var Plotly = (() => {
     "src/traces/indicator/plot.js"(exports, module) {
       "use strict";
       var d3 = require_d3();
-      var interpolate = (init_src2(), __toCommonJS(src_exports)).interpolate;
-      var interpolateNumber = (init_src2(), __toCommonJS(src_exports)).interpolateNumber;
+      var interpolate = (init_d3_interpolate(), __toCommonJS(d3_interpolate_exports)).interpolate;
+      var interpolateNumber = (init_d3_interpolate(), __toCommonJS(d3_interpolate_exports)).interpolateNumber;
       var Lib = require_lib();
       var strScale = Lib.strScale;
       var strTranslate = Lib.strTranslate;
       var rad2deg = Lib.rad2deg;
-      var MID_SHIFT = require_alignment().MID_SHIFT;
+      var MID_SHIFT2 = (init_alignment(), __toCommonJS(alignment_exports)).MID_SHIFT;
       var Drawing = require_drawing();
-      var cn = require_constants18();
+      var cn2 = (init_constants17(), __toCommonJS(constants_exports17));
       var svgTextUtils = require_svg_text_utils();
       var Axes = require_axes();
       var handleAxisDefaults = require_axis_defaults();
@@ -71561,7 +71928,7 @@ var Plotly = (() => {
           var centerX = size.l + size.w / 2;
           var centerY = size.t + size.h / 2;
           var radius = Math.min(size.w / 2, size.h);
-          var innerRadius = cn.innerRadius * radius;
+          var innerRadius2 = cn2.innerRadius * radius;
           var numbersX, numbersY, numbersScaler;
           var numbersAlign = trace.align || "center";
           numbersY = centerY;
@@ -71575,15 +71942,15 @@ var Plotly = (() => {
               numbersX = centerX;
               numbersY = centerY + radius / 2;
               numbersScaler = function(el) {
-                return fitTextInsideCircle(el, 0.9 * innerRadius);
+                return fitTextInsideCircle(el, 0.9 * innerRadius2);
               };
             }
             if (isBullet) {
-              var padding = cn.bulletPadding;
-              var p = 1 - cn.bulletNumberDomainSize + padding;
+              var padding = cn2.bulletPadding;
+              var p = 1 - cn2.bulletNumberDomainSize + padding;
               numbersX = size.l + (p + (1 - p) * position[numbersAlign]) * size.w;
               numbersScaler = function(el) {
-                return fitTextInsideBox(el, (cn.bulletNumberDomainSize - padding) * size.w, size.h);
+                return fitTextInsideBox(el, (cn2.bulletNumberDomainSize - padding) * size.w, size.h);
               };
             }
           }
@@ -71622,7 +71989,7 @@ var Plotly = (() => {
           if (isAngular) {
             drawAngularGauge(gd, plotGroup, cd, {
               radius,
-              innerRadius,
+              innerRadius: innerRadius2,
               gauge: angularGauge,
               layer: angularaxisLayer,
               size,
@@ -71656,23 +72023,23 @@ var Plotly = (() => {
           title.attr("transform", function() {
             var titleX = size.l + size.w * position[trace.title.align];
             var titleY;
-            var titlePadding = cn.titlePadding;
+            var titlePadding2 = cn2.titlePadding;
             var titlebBox = Drawing.bBox(title.node());
             if (hasGauge) {
               if (isAngular) {
                 if (trace.gauge.axis.visible) {
                   var bBox = Drawing.bBox(angularaxisLayer.node());
-                  titleY = bBox.top - titlePadding - titlebBox.bottom;
+                  titleY = bBox.top - titlePadding2 - titlebBox.bottom;
                 } else {
-                  titleY = size.t + size.h / 2 - radius / 2 - titlebBox.bottom - titlePadding;
+                  titleY = size.t + size.h / 2 - radius / 2 - titlebBox.bottom - titlePadding2;
                 }
               }
               if (isBullet) {
                 titleY = numbersY - (titlebBox.top + titlebBox.bottom) / 2;
-                titleX = size.l - cn.bulletPadding * size.w;
+                titleX = size.l - cn2.bulletPadding * size.w;
               }
             } else {
-              titleY = trace._numbersTop - titlePadding - titlebBox.bottom;
+              titleY = trace._numbersTop - titlePadding2 - titlebBox.bottom;
             }
             return strTranslate(titleX, titleY);
           });
@@ -71696,7 +72063,7 @@ var Plotly = (() => {
         var bulletHeight = size.h;
         var innerBulletHeight = trace.gauge.bar.thickness * bulletHeight;
         var bulletLeft = domain.x[0];
-        var bulletRight = domain.x[0] + (domain.x[1] - domain.x[0]) * (trace._hasNumber || trace._hasDelta ? 1 - cn.bulletNumberDomainSize : 1);
+        var bulletRight = domain.x[0] + (domain.x[1] - domain.x[0]) * (trace._hasNumber || trace._hasDelta ? 1 - cn2.bulletNumberDomainSize : 1);
         ax = mockAxis(gd, trace.gauge.axis);
         ax._id = "xbulletaxis";
         ax.domain = [bulletLeft, bulletRight];
@@ -71764,7 +72131,7 @@ var Plotly = (() => {
         var trace = cd[0].trace;
         var size = opts.size;
         var radius = opts.radius;
-        var innerRadius = opts.innerRadius;
+        var innerRadius2 = opts.innerRadius;
         var gaugeBg = opts.gaugeBg;
         var gaugeOutline = opts.gaugeOutline;
         var gaugePosition = [size.l + size.w / 2, size.t + size.h / 2 + radius / 2];
@@ -71782,7 +72149,7 @@ var Plotly = (() => {
           return angle;
         }
         function arcPathGenerator(size2) {
-          return d3.svg.arc().innerRadius((innerRadius + radius) / 2 - size2 / 2 * (radius - innerRadius)).outerRadius((innerRadius + radius) / 2 + size2 / 2 * (radius - innerRadius)).startAngle(-theta);
+          return d3.svg.arc().innerRadius((innerRadius2 + radius) / 2 - size2 / 2 * (radius - innerRadius2)).outerRadius((innerRadius2 + radius) / 2 + size2 / 2 * (radius - innerRadius2)).startAngle(-theta);
         }
         function drawArc(p) {
           p.attr("d", function(d) {
@@ -71813,7 +72180,7 @@ var Plotly = (() => {
         labelFns.yFn = function(d) {
           var rad = t2g(d);
           var ff = Math.sin(rad) > 0 ? 0.2 : 1;
-          return -Math.sin(rad) * (labelStandoff + d.fontSize * ff) + Math.abs(Math.cos(rad)) * (d.fontSize * MID_SHIFT);
+          return -Math.sin(rad) * (labelStandoff + d.fontSize * ff) + Math.abs(Math.cos(rad)) * (d.fontSize * MID_SHIFT2);
         };
         labelFns.anchorFn = function(d) {
           var rad = t2g(d);
@@ -71948,13 +72315,13 @@ var Plotly = (() => {
           };
           var bignumberSuffix = trace.number.suffix;
           var bignumberPrefix = trace.number.prefix;
-          var number = numbers.select("text.number");
+          var number2 = numbers.select("text.number");
           function writeNumber() {
             var txt = typeof cd[0].y === "number" ? bignumberPrefix + bignumberFmt(cd[0].y) + bignumberSuffix : "-";
-            number.text(txt).call(Drawing.font, trace.number.font).call(svgTextUtils.convertToTspans, gd);
+            number2.text(txt).call(Drawing.font, trace.number.font).call(svgTextUtils.convertToTspans, gd);
           }
           if (hasTransition(transitionOpts)) {
-            number.transition().duration(transitionOpts.duration).ease(transitionOpts.easing).each("end", function() {
+            number2.transition().duration(transitionOpts.duration).ease(transitionOpts.easing).each("end", function() {
               writeNumber();
               onComplete && onComplete();
             }).each("interrupt", function() {
@@ -71973,7 +72340,7 @@ var Plotly = (() => {
             writeNumber();
           }
           bignumberbBox = measureText(bignumberPrefix + bignumberFmt(cd[0].y) + bignumberSuffix, trace.number.font, numbersAnchor, gd);
-          return number;
+          return number2;
         }
         function drawDelta() {
           var deltaAx = mockAxis(gd, { tickformat: trace.delta.valueformat }, trace._range);
@@ -71985,12 +72352,12 @@ var Plotly = (() => {
           var deltaSuffix = trace.delta.suffix;
           var deltaPrefix = trace.delta.prefix;
           var deltaValue = function(d) {
-            var value = trace.delta.relative ? d.relativeDelta : d.delta;
-            return value;
+            var value2 = trace.delta.relative ? d.relativeDelta : d.delta;
+            return value2;
           };
-          var deltaFormatText = function(value, numberFmt) {
-            if (value === 0 || typeof value !== "number" || isNaN(value)) return "-";
-            return (value > 0 ? trace.delta.increasing.symbol : trace.delta.decreasing.symbol) + deltaPrefix + numberFmt(value) + deltaSuffix;
+          var deltaFormatText = function(value2, numberFmt) {
+            if (value2 === 0 || typeof value2 !== "number" || isNaN(value2)) return "-";
+            return (value2 > 0 ? trace.delta.increasing.symbol : trace.delta.decreasing.symbol) + deltaPrefix + numberFmt(value2) + deltaSuffix;
           };
           var deltaFill = function(d) {
             return d.delta >= 0 ? trace.delta.increasing.color : trace.delta.decreasing.color;
@@ -72181,12 +72548,12 @@ var Plotly = (() => {
         sel.text(txt).attr("x", 0).attr("y", 0).attr("text-anchor", textAnchor).attr("data-unformatted", txt).call(svgTextUtils.convertToTspans, gd).call(Drawing.font, font);
         return Drawing.bBox(sel.node());
       }
-      function cache(trace, name, initialValue, value, key, fn) {
-        var objName = "_cache" + name;
+      function cache(trace, name4, initialValue, value2, key, fn) {
+        var objName = "_cache" + name4;
         if (!(trace[objName] && trace[objName].key === key)) {
           trace[objName] = { key, value: initialValue };
         }
-        var v = Lib.aggNums(fn, null, [trace[objName].value, value], 2);
+        var v = Lib.aggNums(fn, null, [trace[objName].value, value2], 2);
         trace[objName].value = v;
         return v;
       }
@@ -72230,7 +72597,7 @@ var Plotly = (() => {
       var { hovertemplateAttrs, templatefallbackAttrs } = require_template_attributes();
       var dash = require_attributes4().dash;
       var fxAttrs = require_attributes();
-      var delta = require_delta();
+      var delta = (init_delta(), __toCommonJS(delta_exports));
       var INCREASING_COLOR = delta.INCREASING.COLOR;
       var DECREASING_COLOR = delta.DECREASING.COLOR;
       var lineAttrs = scatterAttrs.line;
@@ -72347,10 +72714,10 @@ var Plotly = (() => {
       var Lib = require_lib();
       var handleOHLC = require_ohlc_defaults();
       var handlePeriodDefaults = require_period_defaults();
-      var attributes2 = require_attributes29();
+      var attributes3 = require_attributes29();
       module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var len = handleOHLC(traceIn, traceOut, coerce, layout);
         if (!len) {
@@ -72388,7 +72755,7 @@ var Plotly = (() => {
       var _ = Lib._;
       var Axes = require_axes();
       var alignPeriod = require_align_period();
-      var BADNUM2 = require_numerical().BADNUM;
+      var BADNUM2 = (init_numerical(), __toCommonJS(numerical_exports)).BADNUM;
       function calc(gd, trace) {
         var xa = Axes.getFromId(gd, trace.xaxis);
         var ya = Axes.getFromId(gd, trace.yaxis);
@@ -72576,7 +72943,7 @@ var Plotly = (() => {
       var Fx = require_fx();
       var Color2 = require_color();
       var fillText = require_lib().fillText;
-      var delta = require_delta();
+      var delta = (init_delta(), __toCommonJS(delta_exports));
       var DIRSYMBOL = {
         increasing: delta.INCREASING.SYMBOL,
         decreasing: delta.DECREASING.SYMBOL
@@ -73292,10 +73659,10 @@ var Plotly = (() => {
       var Color2 = require_color();
       var handleOHLC = require_ohlc_defaults();
       var handlePeriodDefaults = require_period_defaults();
-      var attributes2 = require_attributes31();
+      var attributes3 = require_attributes31();
       module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         function coerce(attr, dflt) {
-          return Lib.coerce(traceIn, traceOut, attributes2, attr, dflt);
+          return Lib.coerce(traceIn, traceOut, attributes3, attr, dflt);
         }
         var len = handleOHLC(traceIn, traceOut, coerce, layout);
         if (!len) {
@@ -73790,16 +74157,16 @@ var Plotly = (() => {
             @param [language=''] {string} The language code to use for localisation (default is English).
             @return {Calendar} The calendar and localisation.
             @throws Error if calendar not found. */
-        instance: function(name, language) {
-          name = (name || "gregorian").toLowerCase();
+        instance: function(name4, language) {
+          name4 = (name4 || "gregorian").toLowerCase();
           language = language || "";
-          var cal = this._localCals[name + "-" + language];
-          if (!cal && this.calendars[name]) {
-            cal = new this.calendars[name](language);
-            this._localCals[name + "-" + language] = cal;
+          var cal = this._localCals[name4 + "-" + language];
+          if (!cal && this.calendars[name4]) {
+            cal = new this.calendars[name4](language);
+            this._localCals[name4 + "-" + language] = cal;
           }
           if (!cal) {
-            throw (this.local.invalidCalendar || this.regionalOptions[""].invalidCalendar).replace(/\{0\}/, name);
+            throw (this.local.invalidCalendar || this.regionalOptions[""].invalidCalendar).replace(/\{0\}/, name4);
           }
           return cal;
         },
@@ -73821,8 +74188,8 @@ var Plotly = (() => {
             @param digits {string[]} The substitute digits, for 0 through 9.
             @return {function} The substitution function. */
         substituteDigits: function(digits) {
-          return function(value) {
-            return (value + "").replace(/[0-9]/g, function(digit) {
+          return function(value2) {
+            return (value2 + "").replace(/[0-9]/g, function(digit) {
               return digits[digit];
             });
           };
@@ -73833,14 +74200,14 @@ var Plotly = (() => {
             @param powers {string[]} The characters denoting powers of 10, i.e. 1, 10, 100, 1000.
             @return {function} The substitution function. */
         substituteChineseDigits: function(digits, powers) {
-          return function(value) {
+          return function(value2) {
             var localNumber = "";
             var power = 0;
-            while (value > 0) {
-              var units = value % 10;
+            while (value2 > 0) {
+              var units = value2 % 10;
               localNumber = (units === 0 ? "" : digits[units] + powers[power]) + localNumber;
               power++;
-              value = Math.floor(value / 10);
+              value2 = Math.floor(value2 / 10);
             }
             if (localNumber.indexOf(digits[1] + powers[1]) === 0) {
               localNumber = localNumber.substr(1);
@@ -73858,9 +74225,9 @@ var Plotly = (() => {
           throw (_exports.local.invalidDate || _exports.regionalOptions[""].invalidDate).replace(/\{0\}/, this._calendar.local.name);
         }
       }
-      function pad(value, length) {
-        value = "" + value;
-        return "000000".substring(0, length - value.length) + value;
+      function pad(value2, length) {
+        value2 = "" + value2;
+        return "000000".substring(0, length - value2.length) + value2;
       }
       assign(CDate.prototype, {
         /** Create a new date.
@@ -73994,19 +74361,19 @@ var Plotly = (() => {
             @param period {string} One of 'y' for year, 'm' for month, 'd' for day.
             @return {CDate} The updated date.
             @throws Error if not a valid date. */
-        set: function(value, period) {
-          return this._calendar.set(this, value, period);
+        set: function(value2, period) {
+          return this._calendar.set(this, value2, period);
         },
         /** Compare this date to another date.
             @memberof CDate
             @param date {CDate} The other date.
             @return {number} -1 if this date is before the other date,
                     0 if they are equal, or +1 if this date is after the other date. */
-        compareTo: function(date) {
-          if (this._calendar.name !== date._calendar.name) {
-            throw (_exports.local.differentCalendars || _exports.regionalOptions[""].differentCalendars).replace(/\{0\}/, this._calendar.local.name).replace(/\{1\}/, date._calendar.local.name);
+        compareTo: function(date2) {
+          if (this._calendar.name !== date2._calendar.name) {
+            throw (_exports.local.differentCalendars || _exports.regionalOptions[""].differentCalendars).replace(/\{0\}/, this._calendar.local.name).replace(/\{1\}/, date2._calendar.local.name);
           }
-          var c = this._year !== date._year ? this._year - date._year : this._month !== date._month ? this.monthOfYear() - date.monthOfYear() : this._day - date._day;
+          var c = this._year !== date2._year ? this._year - date2._year : this._month !== date2._month ? this.monthOfYear() - date2.monthOfYear() : this._day - date2._day;
           return c === 0 ? 0 : c < 0 ? -1 : 1;
         },
         /** Retrieve the calendar backing this date.
@@ -74091,13 +74458,13 @@ var Plotly = (() => {
             @return {string} The current epoch.
             @throws Error if an invalid year or a different calendar used. */
         epoch: function(year) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             this.minMonth,
             this.minDay,
             _exports.local.invalidYear || _exports.regionalOptions[""].invalidYear
           );
-          return date.year() < 0 ? this.local.epochs[0] : this.local.epochs[1];
+          return date2.year() < 0 ? this.local.epochs[0] : this.local.epochs[1];
         },
         /** Format the year, if not a simple sequential number
             @memberof BaseCalendar
@@ -74105,13 +74472,13 @@ var Plotly = (() => {
             @return {string} The formatted year.
             @throws Error if an invalid year or a different calendar used. */
         formatYear: function(year) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             this.minMonth,
             this.minDay,
             _exports.local.invalidYear || _exports.regionalOptions[""].invalidYear
           );
-          return (date.year() < 0 ? "-" : "") + pad(Math.abs(date.year()), 4);
+          return (date2.year() < 0 ? "-" : "") + pad(Math.abs(date2.year()), 4);
         },
         /** Retrieve the number of months in a year.
             @memberof BaseCalendar
@@ -74135,13 +74502,13 @@ var Plotly = (() => {
             @return {number} The ordinal position, starting from <code>minMonth</code>.
             @throws Error if an invalid year/month or a different calendar used. */
         monthOfYear: function(year, month) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             this.minDay,
             _exports.local.invalidMonth || _exports.regionalOptions[""].invalidMonth
           );
-          return (date.month() + this.monthsInYear(date) - this.firstMonth) % this.monthsInYear(date) + this.minMonth;
+          return (date2.month() + this.monthsInYear(date2) - this.firstMonth) % this.monthsInYear(date2) + this.minMonth;
         },
         /** Calculate actual month from ordinal position, starting from minMonth.
             @memberof BaseCalendar
@@ -74165,13 +74532,13 @@ var Plotly = (() => {
             @return {number} The number of days.
             @throws Error if an invalid year or a different calendar used. */
         daysInYear: function(year) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             this.minMonth,
             this.minDay,
             _exports.local.invalidYear || _exports.regionalOptions[""].invalidYear
           );
-          return this.leapYear(date) ? 366 : 365;
+          return this.leapYear(date2) ? 366 : 365;
         },
         /** Retrieve the day of the year for a date.
             @memberof BaseCalendar
@@ -74181,15 +74548,15 @@ var Plotly = (() => {
             @return {number} The day of the year.
             @throws Error if an invalid date or a different calendar used. */
         dayOfYear: function(year, month, day) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             day,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          return date.toJD() - this.newDate(
-            date.year(),
-            this.fromMonthOfYear(date.year(), this.minMonth),
+          return date2.toJD() - this.newDate(
+            date2.year(),
+            this.fromMonthOfYear(date2.year(), this.minMonth),
             this.minDay
           ).toJD() + 1;
         },
@@ -74207,13 +74574,13 @@ var Plotly = (() => {
             @return {number} The day of the week: 0 to number of days - 1.
             @throws Error if an invalid date or a different calendar used. */
         dayOfWeek: function(year, month, day) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             day,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          return (Math.floor(this.toJD(date)) + 2) % this.daysInWeek();
+          return (Math.floor(this.toJD(date2)) + 2) % this.daysInWeek();
         },
         /** Retrieve additional information about a date.
             @memberof BaseCalendar
@@ -74239,14 +74606,14 @@ var Plotly = (() => {
             @param period {string} One of 'y' for year, 'm' for month, 'w' for week, 'd' for day.
             @return {CDate} The updated date.
             @throws Error if a different calendar used. */
-        add: function(date, offset, period) {
+        add: function(date2, offset, period) {
           this._validate(
-            date,
+            date2,
             this.minMonth,
             this.minDay,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          return this._correctAdd(date, this._add(date, offset, period), offset, period);
+          return this._correctAdd(date2, this._add(date2, offset, period), offset, period);
         },
         /** Add period(s) to a date.
             @memberof BaseCalendar
@@ -74255,18 +74622,18 @@ var Plotly = (() => {
             @param offset {number} The number of periods to adjust by.
             @param period {string} One of 'y' for year, 'm' for month, 'w' for week, 'd' for day.
             @return {CDate} The updated date. */
-        _add: function(date, offset, period) {
+        _add: function(date2, offset, period) {
           this._validateLevel++;
           if (period === "d" || period === "w") {
-            var jd = date.toJD() + offset * (period === "w" ? this.daysInWeek() : 1);
-            var d = date.calendar().fromJD(jd);
+            var jd = date2.toJD() + offset * (period === "w" ? this.daysInWeek() : 1);
+            var d = date2.calendar().fromJD(jd);
             this._validateLevel--;
             return [d.year(), d.month(), d.day()];
           }
           try {
-            var y = date.year() + (period === "y" ? offset : 0);
-            var m = date.monthOfYear() + (period === "m" ? offset : 0);
-            var d = date.day();
+            var y = date2.year() + (period === "y" ? offset : 0);
+            var m = date2.monthOfYear() + (period === "m" ? offset : 0);
+            var d = date2.day();
             var resyncYearMonth = function(calendar) {
               while (m < calendar.minMonth) {
                 y--;
@@ -74280,8 +74647,8 @@ var Plotly = (() => {
               }
             };
             if (period === "y") {
-              if (date.month() !== this.fromMonthOfYear(y, m)) {
-                m = this.newDate(y, date.month(), this.minDay).monthOfYear();
+              if (date2.month() !== this.fromMonthOfYear(y, m)) {
+                m = this.newDate(y, date2.month(), this.minDay).monthOfYear();
               }
               m = Math.min(m, this.monthsInYear(y));
               d = Math.min(d, this.daysInMonth(y, this.fromMonthOfYear(y, m)));
@@ -74306,10 +74673,10 @@ var Plotly = (() => {
             @param offset {number} The number of periods to adjust by.
             @param period {string} One of 'y' for year, 'm' for month, 'w' for week, 'd' for day.
             @return {CDate} The updated date. */
-        _correctAdd: function(date, ymd, offset, period) {
+        _correctAdd: function(date2, ymd, offset, period) {
           if (!this.hasYearZero && (period === "y" || period === "m")) {
             if (ymd[0] === 0 || // In year zero
-            date.year() > 0 !== ymd[0] > 0) {
+            date2.year() > 0 !== ymd[0] > 0) {
               var adj = {
                 y: [1, 1, "y"],
                 m: [1, this.monthsInYear(-1), "m"],
@@ -74317,10 +74684,10 @@ var Plotly = (() => {
                 d: [1, this.daysInYear(-1), "d"]
               }[period];
               var dir = offset < 0 ? -1 : 1;
-              ymd = this._add(date, offset * adj[0] + dir * adj[1], adj[2]);
+              ymd = this._add(date2, offset * adj[0] + dir * adj[1], adj[2]);
             }
           }
-          return date.date(ymd[0], ymd[1], ymd[2]);
+          return date2.date(ymd[0], ymd[1], ymd[2]);
         },
         /** Set a portion of the date.
             @memberof BaseCalendar
@@ -74329,20 +74696,20 @@ var Plotly = (() => {
             @param period {string} One of 'y' for year, 'm' for month, 'd' for day.
             @return {CDate} The updated date.
             @throws Error if an invalid date or a different calendar used. */
-        set: function(date, value, period) {
+        set: function(date2, value2, period) {
           this._validate(
-            date,
+            date2,
             this.minMonth,
             this.minDay,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          var y = period === "y" ? value : date.year();
-          var m = period === "m" ? value : date.month();
-          var d = period === "d" ? value : date.day();
+          var y = period === "y" ? value2 : date2.year();
+          var m = period === "m" ? value2 : date2.month();
+          var d = period === "d" ? value2 : date2.day();
           if (period === "y" || period === "m") {
             d = Math.min(d, this.daysInMonth(y, m));
           }
-          return date.date(y, m, d);
+          return date2.date(y, m, d);
         },
         /** Determine whether a date is valid for this calendar.
             @memberof BaseCalendar
@@ -74354,8 +74721,8 @@ var Plotly = (() => {
           this._validateLevel++;
           var valid = this.hasYearZero || year !== 0;
           if (valid) {
-            var date = this.newDate(year, month, this.minDay);
-            valid = month >= this.minMonth && month - this.minMonth < this.monthsInYear(date) && (day >= this.minDay && day - this.minDay < this.daysInMonth(date));
+            var date2 = this.newDate(year, month, this.minDay);
+            valid = month >= this.minMonth && month - this.minMonth < this.monthsInYear(date2) && (day >= this.minDay && day - this.minDay < this.daysInMonth(date2));
           }
           this._validateLevel--;
           return valid;
@@ -74368,13 +74735,13 @@ var Plotly = (() => {
             @return {Date} The equivalent JavaScript date.
             @throws Error if an invalid date or a different calendar used. */
         toJSDate: function(year, month, day) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             day,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          return _exports.instance().fromJD(this.toJD(date)).toJSDate();
+          return _exports.instance().fromJD(this.toJD(date2)).toJSDate();
         },
         /** Convert the date from a standard (Gregorian) JavaScript Date.
             @memberof BaseCalendar
@@ -74403,9 +74770,9 @@ var Plotly = (() => {
             if (this._validateLevel === 1 && !this.isValid(year, month, day)) {
               throw error.replace(/\{0\}/, this.local.name);
             }
-            var date = this.newDate(year, month, day);
+            var date2 = this.newDate(year, month, day);
             this._validateLevel--;
-            return date;
+            return date2;
           } catch (e) {
             this._validateLevel--;
             throw e;
@@ -74488,13 +74855,13 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             this.minMonth,
             this.minDay,
             _exports.local.invalidYear || _exports.regionalOptions[""].invalidYear
           );
-          var year = date.year() + (date.year() < 0 ? 1 : 0);
+          var year = date2.year() + (date2.year() < 0 ? 1 : 0);
           return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
         },
         /** Determine the week of the year for a date - ISO 8601.
@@ -74516,13 +74883,13 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             this.minDay,
             _exports.local.invalidMonth || _exports.regionalOptions[""].invalidMonth
           );
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 2 && this.leapYear(date.year()) ? 1 : 0);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 2 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof GregorianCalendar
@@ -74543,15 +74910,15 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             day,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          year = date.year();
-          month = date.month();
-          day = date.day();
+          year = date2.year();
+          month = date2.month();
+          day = date2.day();
           if (year < 0) {
             year++;
           }
@@ -74591,13 +74958,13 @@ var Plotly = (() => {
             @return {Date} The equivalent JavaScript date.
             @throws Error if an invalid date or a different calendar used. */
         toJSDate: function(year, month, day) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             month,
             day,
             _exports.local.invalidDate || _exports.regionalOptions[""].invalidDate
           );
-          var jsd = new Date(date.year(), date.month() - 1, date.day());
+          var jsd = new Date(date2.year(), date2.month() - 1, date2.day());
           jsd.setHours(0);
           jsd.setMinutes(0);
           jsd.setSeconds(0);
@@ -74749,16 +75116,16 @@ var Plotly = (() => {
                       <code>false</code> to use normal Arabic numerals.
             @return {string} The date in the above format.
             @throws Errors if the date is from a different calendar. */
-        formatDate: function(format, date, settings) {
+        formatDate: function(format, date2, settings) {
           if (typeof format !== "string") {
-            settings = date;
-            date = format;
+            settings = date2;
+            date2 = format;
             format = "";
           }
-          if (!date) {
+          if (!date2) {
             return "";
           }
-          if (date.calendar() !== this) {
+          if (date2.calendar() !== this) {
             throw main.local.invalidFormat || main.regionalOptions[""].invalidFormat;
           }
           format = format || this.local.dateFormat;
@@ -74777,8 +75144,8 @@ var Plotly = (() => {
             iFormat += matches - 1;
             return Math.floor(matches / (step || 1)) > 1;
           };
-          var formatNumber = function(match, value, len, step) {
-            var num = "" + value;
+          var formatNumber = function(match, value2, len, step) {
+            var num = "" + value2;
             if (doubled(match, step)) {
               while (num.length < len) {
                 num = "0" + num;
@@ -74786,23 +75153,23 @@ var Plotly = (() => {
             }
             return num;
           };
-          var formatName = function(match, value, shortNames, longNames) {
-            return doubled(match) ? longNames[value] : shortNames[value];
+          var formatName = function(match, value2, shortNames, longNames) {
+            return doubled(match) ? longNames[value2] : shortNames[value2];
           };
           var calendar = this;
-          var formatMonth = function(date2) {
-            return typeof monthNumbers === "function" ? monthNumbers.call(calendar, date2, doubled("m")) : localiseNumbers(formatNumber("m", date2.month(), 2));
+          var formatMonth = function(date3) {
+            return typeof monthNumbers === "function" ? monthNumbers.call(calendar, date3, doubled("m")) : localiseNumbers(formatNumber("m", date3.month(), 2));
           };
-          var formatMonthName = function(date2, useLongName) {
+          var formatMonthName = function(date3, useLongName) {
             if (useLongName) {
-              return typeof monthNames === "function" ? monthNames.call(calendar, date2) : monthNames[date2.month() - calendar.minMonth];
+              return typeof monthNames === "function" ? monthNames.call(calendar, date3) : monthNames[date3.month() - calendar.minMonth];
             } else {
-              return typeof monthNamesShort === "function" ? monthNamesShort.call(calendar, date2) : monthNamesShort[date2.month() - calendar.minMonth];
+              return typeof monthNamesShort === "function" ? monthNamesShort.call(calendar, date3) : monthNamesShort[date3.month() - calendar.minMonth];
             }
           };
           var digits = this.local.digits;
-          var localiseNumbers = function(value) {
-            return settings.localNumbers && digits ? digits(value) : value;
+          var localiseNumbers = function(value2) {
+            return settings.localNumbers && digits ? digits(value2) : value2;
           };
           var output = "";
           var literal = false;
@@ -74816,43 +75183,43 @@ var Plotly = (() => {
             } else {
               switch (format.charAt(iFormat)) {
                 case "d":
-                  output += localiseNumbers(formatNumber("d", date.day(), 2));
+                  output += localiseNumbers(formatNumber("d", date2.day(), 2));
                   break;
                 case "D":
                   output += formatName(
                     "D",
-                    date.dayOfWeek(),
+                    date2.dayOfWeek(),
                     dayNamesShort,
                     dayNames
                   );
                   break;
                 case "o":
-                  output += formatNumber("o", date.dayOfYear(), 3);
+                  output += formatNumber("o", date2.dayOfYear(), 3);
                   break;
                 case "w":
-                  output += formatNumber("w", date.weekOfYear(), 2);
+                  output += formatNumber("w", date2.weekOfYear(), 2);
                   break;
                 case "m":
-                  output += formatMonth(date);
+                  output += formatMonth(date2);
                   break;
                 case "M":
-                  output += formatMonthName(date, doubled("M"));
+                  output += formatMonthName(date2, doubled("M"));
                   break;
                 case "y":
-                  output += doubled("y", 2) ? date.year() : (date.year() % 100 < 10 ? "0" : "") + date.year() % 100;
+                  output += doubled("y", 2) ? date2.year() : (date2.year() % 100 < 10 ? "0" : "") + date2.year() % 100;
                   break;
                 case "Y":
                   doubled("Y", 2);
-                  output += date.formatYear();
+                  output += date2.formatYear();
                   break;
                 case "J":
-                  output += date.toJD();
+                  output += date2.toJD();
                   break;
                 case "@":
-                  output += (date.toJD() - this.UNIX_EPOCH) * this.SECS_PER_DAY;
+                  output += (date2.toJD() - this.UNIX_EPOCH) * this.SECS_PER_DAY;
                   break;
                 case "!":
-                  output += (date.toJD() - this.TICKS_EPOCH) * this.TICKS_PER_DAY;
+                  output += (date2.toJD() - this.TICKS_EPOCH) * this.TICKS_PER_DAY;
                   break;
                 case "'":
                   if (doubled("'")) {
@@ -74886,12 +75253,12 @@ var Plotly = (() => {
             @return {CDate} The extracted date value or <code>null</code> if value is blank.
             @throws Errors if the format and/or value are missing,
                     if the value doesn't match the format, or if the date is invalid. */
-        parseDate: function(format, value, settings) {
-          if (value == null) {
+        parseDate: function(format, value2, settings) {
+          if (value2 == null) {
             throw main.local.invalidArguments || main.regionalOptions[""].invalidArguments;
           }
-          value = typeof value === "object" ? value.toString() : value + "";
-          if (value === "") {
+          value2 = typeof value2 === "object" ? value2.toString() : value2 + "";
+          if (value2 === "") {
             return null;
           }
           format = format || this.local.dateFormat;
@@ -74923,7 +75290,7 @@ var Plotly = (() => {
             var isDoubled = doubled(match, step);
             var size = [2, 3, isDoubled ? 4 : 2, isDoubled ? 4 : 2, 10, 11, 20]["oyYJ@!".indexOf(match) + 1];
             var digits = new RegExp("^-?\\d{1," + size + "}");
-            var num = value.substring(iValue).match(digits);
+            var num = value2.substring(iValue).match(digits);
             if (!num) {
               throw (main.local.missingNumberAt || main.regionalOptions[""].missingNumberAt).replace(/\{0\}/, iValue);
             }
@@ -74934,7 +75301,7 @@ var Plotly = (() => {
           var getMonthNumber = function() {
             if (typeof monthNumbers === "function") {
               doubled("m");
-              var month2 = monthNumbers.call(calendar, value.substring(iValue));
+              var month2 = monthNumbers.call(calendar, value2.substring(iValue));
               iValue += month2.length;
               return month2;
             }
@@ -74943,7 +75310,7 @@ var Plotly = (() => {
           var getName = function(match, shortNames, longNames, step) {
             var names = doubled(match, step) ? longNames : shortNames;
             for (var i = 0; i < names.length; i++) {
-              if (value.substr(iValue, names[i].length).toLowerCase() === names[i].toLowerCase()) {
+              if (value2.substr(iValue, names[i].length).toLowerCase() === names[i].toLowerCase()) {
                 iValue += names[i].length;
                 return i + calendar.minMonth;
               }
@@ -74952,14 +75319,14 @@ var Plotly = (() => {
           };
           var getMonthName = function() {
             if (typeof monthNames === "function") {
-              var month2 = doubled("M") ? monthNames.call(calendar, value.substring(iValue)) : monthNamesShort.call(calendar, value.substring(iValue));
+              var month2 = doubled("M") ? monthNames.call(calendar, value2.substring(iValue)) : monthNamesShort.call(calendar, value2.substring(iValue));
               iValue += month2.length;
               return month2;
             }
             return getName("M", monthNamesShort, monthNames);
           };
           var checkLiteral = function() {
-            if (value.charAt(iValue) !== format.charAt(iFormat)) {
+            if (value2.charAt(iValue) !== format.charAt(iFormat)) {
               throw (main.local.unexpectedLiteralAt || main.regionalOptions[""].unexpectedLiteralAt).replace(/\{0\}/, iValue);
             }
             iValue++;
@@ -75003,7 +75370,7 @@ var Plotly = (() => {
                   break;
                 case "J":
                   jd = getNumber("J") + 0.5;
-                  if (value.charAt(iValue) === ".") {
+                  if (value2.charAt(iValue) === ".") {
                     iValue++;
                     getNumber("J");
                   }
@@ -75015,7 +75382,7 @@ var Plotly = (() => {
                   jd = getNumber("!") / this.TICKS_PER_DAY + this.TICKS_EPOCH;
                   break;
                 case "*":
-                  iValue = value.length;
+                  iValue = value2.length;
                   break;
                 case "'":
                   if (doubled("'")) {
@@ -75029,7 +75396,7 @@ var Plotly = (() => {
               }
             }
           }
-          if (iValue < value.length) {
+          if (iValue < value2.length) {
             throw main.local.unexpectedText || main.regionalOptions[""].unexpectedText;
           }
           if (year === -1) {
@@ -75083,14 +75450,14 @@ var Plotly = (() => {
             } catch (e) {
             }
             offset = offset.toLowerCase();
-            var date = (offset.match(/^c/) && currentDate ? currentDate.newDate() : null) || calendar.today();
+            var date2 = (offset.match(/^c/) && currentDate ? currentDate.newDate() : null) || calendar.today();
             var pattern = /([+-]?[0-9]+)\s*(d|w|m|y)?/g;
             var matches = pattern.exec(offset);
             while (matches) {
-              date.add(parseInt(matches[1], 10), matches[2] || "d");
+              date2.add(parseInt(matches[1], 10), matches[2] || "d");
               matches = pattern.exec(offset);
             }
-            return date;
+            return date2;
           };
           defaultDate = defaultDate ? defaultDate.newDate() : null;
           dateSpec = dateSpec == null ? defaultDate : typeof dateSpec === "string" ? offsetString(dateSpec) : typeof dateSpec === "number" ? isNaN(dateSpec) || dateSpec === Infinity || dateSpec === -Infinity ? defaultDate : calendar.today().add(dateSpec, "d") : calendar.newDate(dateSpec);
@@ -75151,13 +75518,13 @@ var Plotly = (() => {
           "": {
             name: "Chinese",
             epochs: ["BEC", "EC"],
-            monthNumbers: function(date, padded) {
-              if (typeof date === "string") {
-                var match = date.match(MONTH_NUMBER_REGEXP);
+            monthNumbers: function(date2, padded) {
+              if (typeof date2 === "string") {
+                var match = date2.match(MONTH_NUMBER_REGEXP);
                 return match ? match[0] : "";
               }
-              var year = this._validateYear(date);
-              var monthIndex = date.month();
+              var year = this._validateYear(date2);
+              var monthIndex = date2.month();
               var month = "" + this.toChineseMonth(year, monthIndex);
               if (padded && month.length < 2) {
                 month = "0" + month;
@@ -75167,13 +75534,13 @@ var Plotly = (() => {
               }
               return month;
             },
-            monthNames: function(date) {
-              if (typeof date === "string") {
-                var match = date.match(MONTH_NAME_REGEXP);
+            monthNames: function(date2) {
+              if (typeof date2 === "string") {
+                var match = date2.match(MONTH_NAME_REGEXP);
                 return match ? match[0] : "";
               }
-              var year = this._validateYear(date);
-              var monthIndex = date.month();
+              var year = this._validateYear(date2);
+              var monthIndex = date2.month();
               var month = this.toChineseMonth(year, monthIndex);
               var monthName = [
                 "\u4E00\u6708",
@@ -75194,13 +75561,13 @@ var Plotly = (() => {
               }
               return monthName;
             },
-            monthNamesShort: function(date) {
-              if (typeof date === "string") {
-                var match = date.match(MONTH_SHORT_NAME_REGEXP);
+            monthNamesShort: function(date2) {
+              if (typeof date2 === "string") {
+                var match = date2.match(MONTH_SHORT_NAME_REGEXP);
                 return match ? match[0] : "";
               }
-              var year = this._validateYear(date);
-              var monthIndex = date.month();
+              var year = this._validateYear(date2);
+              var monthIndex = date2.month();
               var month = this.toChineseMonth(year, monthIndex);
               var monthName = [
                 "\u4E00",
@@ -75428,10 +75795,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, monthIndex, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = this._validateYear(date.year());
-          monthIndex = date.month();
-          day = date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = this._validateYear(date2.year());
+          monthIndex = date2.month();
+          day = date2.day();
           var isIntercalary = this.isIntercalaryMonth(year, monthIndex);
           var month = this.toChineseMonth(year, monthIndex);
           var solar = toSolar(year, month, day, isIntercalary);
@@ -75442,8 +75809,8 @@ var Plotly = (() => {
             @param jd {number} The Julian date to convert.
             @return {CDate} The equivalent date. */
         fromJD: function(jd) {
-          var date = gregorianCalendar.fromJD(jd);
-          var lunar = toLunar(date.year(), date.month(), date.day());
+          var date2 = gregorianCalendar.fromJD(jd);
+          var lunar = toLunar(date2.year(), date2.month(), date2.day());
           var monthIndex = this.toMonthIndex(
             lunar.year,
             lunar.month,
@@ -75473,12 +75840,12 @@ var Plotly = (() => {
             @param period {string} One of 'y' for year, 'm' for month, 'w' for week, 'd' for day.
             @return {CDate} The updated date.
             @throws Error if a different calendar used. */
-        add: function(date, offset, period) {
-          var year = date.year();
-          var monthIndex = date.month();
+        add: function(date2, offset, period) {
+          var year = date2.year();
+          var monthIndex = date2.month();
           var isIntercalary = this.isIntercalaryMonth(year, monthIndex);
           var month = this.toChineseMonth(year, monthIndex);
-          var cdate = Object.getPrototypeOf(ChineseCalendar.prototype).add.call(this, date, offset, period);
+          var cdate = Object.getPrototypeOf(ChineseCalendar.prototype).add.call(this, date2, offset, period);
           if (period === "y") {
             var resultYear = cdate.year();
             var resultMonthIndex = cdate.month();
@@ -76167,8 +76534,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = date.year() + (date.year() < 0 ? 1 : 0);
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = date2.year() + (date2.year() < 0 ? 1 : 0);
           return year % 4 === 3 || year % 4 === -1;
         },
         /** Retrieve the number of months in a year.
@@ -76204,8 +76571,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 13 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 13 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof CopticCalendar
@@ -76226,12 +76593,12 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year();
           if (year < 0) {
             year++;
           }
-          return date.day() + (date.month() - 1) * 30 + (year - 1) * 365 + Math.floor(year / 4) + this.jdEpoch - 1;
+          return date2.day() + (date2.month() - 1) * 30 + (year - 1) * 365 + Math.floor(year / 4) + this.jdEpoch - 1;
         },
         /** Create a new date from a Julian date.
             @memberof CopticCalendar
@@ -76375,8 +76742,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1];
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1];
         },
         /** Retrieve the number of days in a week.
             @memberof DiscworldCalendar
@@ -76392,8 +76759,8 @@ var Plotly = (() => {
             @return {number} The day of the week: 0 to number of days - 1.
             @throws Error if an invalid date or a different calendar used. */
         dayOfWeek: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          return (date.day() + 1) % 8;
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          return (date2.day() + 1) % 8;
         },
         /** Determine whether this date is a week day.
             @memberof DiscworldCalendar
@@ -76414,8 +76781,8 @@ var Plotly = (() => {
             @return {object} Additional information - contents depends on calendar.
             @throws Error if an invalid date or a different calendar used. */
         extraInfo: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          return { century: centuries[Math.floor((date.year() - 1) / 100) + 1] || "" };
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          return { century: centuries[Math.floor((date2.year() - 1) / 100) + 1] || "" };
         },
         /** Retrieve the Julian date equivalent for this date,
             i.e. days since January 1, 4713 BCE Greenwich noon.
@@ -76426,10 +76793,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year() + (date.year() < 0 ? 1 : 0);
-          month = date.month();
-          day = date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year() + (date2.year() < 0 ? 1 : 0);
+          month = date2.month();
+          day = date2.day();
           return day + (month > 1 ? 16 : 0) + (month > 2 ? (month - 2) * 32 : 0) + (year - 1) * 400 + this.jdEpoch - 1;
         },
         /** Create a new date from a Julian date.
@@ -76550,8 +76917,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = date.year() + (date.year() < 0 ? 1 : 0);
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = date2.year() + (date2.year() < 0 ? 1 : 0);
           return year % 4 === 3 || year % 4 === -1;
         },
         /** Retrieve the number of months in a year.
@@ -76587,8 +76954,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 13 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 13 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof EthiopianCalendar
@@ -76609,12 +76976,12 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year();
           if (year < 0) {
             year++;
           }
-          return date.day() + (date.month() - 1) * 30 + (year - 1) * 365 + Math.floor(year / 4) + this.jdEpoch - 1;
+          return date2.day() + (date2.month() - 1) * 30 + (year - 1) * 365 + Math.floor(year / 4) + this.jdEpoch - 1;
         },
         /** Create a new date from a Julian date.
             @memberof EthiopianCalendar
@@ -76718,8 +77085,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          return this._leapYear(date.year());
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          return this._leapYear(date2.year());
         },
         /** Determine whether this date is in a leap year.
             @memberof HebrewCalendar
@@ -76758,8 +77125,8 @@ var Plotly = (() => {
             @return {number} The number of days.
             @throws Error if an invalid year or a different calendar used. */
         daysInYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          year = date.year();
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          year = date2.year();
           return this.toJD(year === -1 ? 1 : year + 1, 7, 1) - this.toJD(year, 7, 1);
         },
         /** Retrieve the number of days in a month.
@@ -76803,8 +77170,8 @@ var Plotly = (() => {
             @return {object} Additional information - contents depends on calendar.
             @throws Error if an invalid date or a different calendar used. */
         extraInfo: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          return { yearType: (this.leapYear(date) ? "embolismic" : "common") + " " + ["deficient", "regular", "complete"][this.daysInYear(date) % 10 - 3] };
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          return { yearType: (this.leapYear(date2) ? "embolismic" : "common") + " " + ["deficient", "regular", "complete"][this.daysInYear(date2) % 10 - 3] };
         },
         /** Retrieve the Julian date equivalent for this date,
             i.e. days since January 1, 4713 BCE Greenwich noon.
@@ -76815,10 +77182,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year();
-          month = date.month();
-          day = date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year();
+          month = date2.month();
+          day = date2.day();
           var adjYear = year <= 0 ? year + 1 : year;
           var jd = this.jdEpoch + this._delay1(adjYear) + this._delay2(adjYear) + day + 1;
           if (month < 7) {
@@ -76975,8 +77342,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          return (date.year() * 11 + 14) % 30 < 11;
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          return (date2.year() * 11 + 14) % 30 < 11;
         },
         /** Determine the week of the year for a date.
             @memberof IslamicCalendar
@@ -77005,8 +77372,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 12 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 12 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof IslamicCalendar
@@ -77027,10 +77394,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year();
-          month = date.month();
-          day = date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year();
+          month = date2.month();
+          day = date2.day();
           year = year <= 0 ? year + 1 : year;
           return day + Math.ceil(29.5 * (month - 1)) + (year - 1) * 354 + Math.floor((3 + 11 * year) / 30) + this.jdEpoch - 1;
         },
@@ -77132,8 +77499,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = date.year() < 0 ? date.year() + 1 : date.year();
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = date2.year() < 0 ? date2.year() + 1 : date2.year();
           return year % 4 === 0;
         },
         /** Determine the week of the year for a date - ISO 8601.
@@ -77155,8 +77522,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 2 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 2 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof JulianCalendar
@@ -77177,10 +77544,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year();
-          month = date.month();
-          day = date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year();
+          month = date2.month();
+          day = date2.day();
           if (year < 0) {
             year++;
           }
@@ -77433,8 +77800,8 @@ var Plotly = (() => {
             @return {string} The formatted year.
             @throws Error if an invalid year or a different calendar used. */
         formatYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          year = date.year();
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          year = date2.year();
           var baktun = Math.floor(year / 400);
           year = year % 400;
           year += year < 0 ? 400 : 0;
@@ -77514,8 +77881,8 @@ var Plotly = (() => {
             @return {number} The day of the week: 0 to number of days - 1.
             @throws Error if an invalid date or a different calendar used. */
         dayOfWeek: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          return date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          return date2.day();
         },
         /** Determine whether this date is a week day.
             @memberof MayanCalendar
@@ -77536,8 +77903,8 @@ var Plotly = (() => {
             @return {object} Additional information - contents depends on calendar.
             @throws Error if an invalid date or a different calendar used. */
         extraInfo: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          var jd = date.toJD();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          var jd = date2.toJD();
           var haab = this._toHaab(jd);
           var tzolkin = this._toTzolkin(jd);
           return {
@@ -77577,8 +77944,8 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          return date.day() + date.month() * 20 + date.year() * 360 + this.jdEpoch;
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          return date2.day() + date2.month() * 20 + date2.year() * 360 + this.jdEpoch;
         },
         /** Create a new date from a Julian date.
             @memberof MayanCalendar
@@ -77686,13 +78053,13 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(
+          var date2 = this._validate(
             year,
             this.minMonth,
             this.minDay,
             main.local.invalidYear || main.regionalOptions[""].invalidYear
           );
-          return gregorian.leapYear(date.year() + (date.year() < 1 ? 1 : 0) + 1469);
+          return gregorian.leapYear(date2.year() + (date2.year() < 1 ? 1 : 0) + 1469);
         },
         /** Determine the week of the year for a date.
             @memberof NanakshahiCalendar
@@ -77713,8 +78080,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 12 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 12 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof NanakshahiCalendar
@@ -77735,13 +78102,13 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidMonth);
-          var year = date.year();
+          var date2 = this._validate(year, month, day, main.local.invalidMonth);
+          var year = date2.year();
           if (year < 0) {
             year++;
           }
-          var doy = date.day();
-          for (var m = 1; m < date.month(); m++) {
+          var doy = date2.day();
+          for (var m = 1; m < date2.month(); m++) {
             doy += this.daysPerMonth[m - 1];
           }
           return doy + gregorian.toJD(year + 1468, 3, 13);
@@ -77873,8 +78240,8 @@ var Plotly = (() => {
             @return {number} The number of days.
             @throws Error if an invalid year or a different calendar used. */
         daysInYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          year = date.year();
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          year = date2.year();
           if (typeof this.NEPALI_CALENDAR_DATA[year] === "undefined") {
             return this.daysPerYear;
           }
@@ -77917,10 +78284,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(nepaliYear, nepaliMonth, nepaliDay) {
-          var date = this._validate(nepaliYear, nepaliMonth, nepaliDay, main.local.invalidDate);
-          nepaliYear = date.year();
-          nepaliMonth = date.month();
-          nepaliDay = date.day();
+          var date2 = this._validate(nepaliYear, nepaliMonth, nepaliDay, main.local.invalidDate);
+          nepaliYear = date2.year();
+          nepaliMonth = date2.month();
+          nepaliDay = date2.day();
           var gregorianCalendar = main.instance();
           var gregorianDayOfYear = 0;
           var nepaliMonthToCheck = nepaliMonth;
@@ -78219,8 +78586,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          return _leapYear(date.year());
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          return _leapYear(date2.year());
         },
         /** Determine the week of the year for a date.
             @memberof PersianCalendar
@@ -78241,8 +78608,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 12 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 12 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof PersianCalendar
@@ -78263,10 +78630,10 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          year = date.year();
-          month = date.month();
-          day = date.day();
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          year = date2.year();
+          month = date2.month();
+          day = date2.day();
           var nLeapYearsSince = 0;
           if (year > 0) {
             for (var i = 1; i < year; i++) {
@@ -78388,8 +78755,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = this._t2gYear(date.year());
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = this._t2gYear(date2.year());
           return gregorianCalendar.leapYear(year);
         },
         /** Determine the week of the year for a date - ISO 8601.
@@ -78400,9 +78767,9 @@ var Plotly = (() => {
             @return {number} The week of the year.
             @throws Error if an invalid date or a different calendar used. */
         weekOfYear: function(year, month, day) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = this._t2gYear(date.year());
-          return gregorianCalendar.weekOfYear(year, date.month(), date.day());
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = this._t2gYear(date2.year());
+          return gregorianCalendar.weekOfYear(year, date2.month(), date2.day());
         },
         /** Retrieve the number of days in a month.
             @memberof TaiwanCalendar
@@ -78411,8 +78778,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 2 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 2 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof TaiwanCalendar
@@ -78433,18 +78800,18 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          var year = this._t2gYear(date.year());
-          return gregorianCalendar.toJD(year, date.month(), date.day());
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          var year = this._t2gYear(date2.year());
+          return gregorianCalendar.toJD(year, date2.month(), date2.day());
         },
         /** Create a new date from a Julian date.
             @memberof TaiwanCalendar
             @param jd {number} The Julian date to convert.
             @return {CDate} The equivalent date. */
         fromJD: function(jd) {
-          var date = gregorianCalendar.fromJD(jd);
-          var year = this._g2tYear(date.year());
-          return this.newDate(year, date.month(), date.day());
+          var date2 = gregorianCalendar.fromJD(jd);
+          var year = this._g2tYear(date2.year());
+          return this.newDate(year, date2.month(), date2.day());
         },
         /** Convert Taiwanese to Gregorian year.
             @memberof TaiwanCalendar
@@ -78552,8 +78919,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = this._t2gYear(date.year());
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = this._t2gYear(date2.year());
           return gregorianCalendar.leapYear(year);
         },
         /** Determine the week of the year for a date - ISO 8601.
@@ -78564,9 +78931,9 @@ var Plotly = (() => {
             @return {number} The week of the year.
             @throws Error if an invalid date or a different calendar used. */
         weekOfYear: function(year, month, day) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          var year = this._t2gYear(date.year());
-          return gregorianCalendar.weekOfYear(year, date.month(), date.day());
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          var year = this._t2gYear(date2.year());
+          return gregorianCalendar.weekOfYear(year, date2.month(), date2.day());
         },
         /** Retrieve the number of days in a month.
             @memberof ThaiCalendar
@@ -78575,8 +78942,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          return this.daysPerMonth[date.month() - 1] + (date.month() === 2 && this.leapYear(date.year()) ? 1 : 0);
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          return this.daysPerMonth[date2.month() - 1] + (date2.month() === 2 && this.leapYear(date2.year()) ? 1 : 0);
         },
         /** Determine whether this date is a week day.
             @memberof ThaiCalendar
@@ -78597,18 +78964,18 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          var year = this._t2gYear(date.year());
-          return gregorianCalendar.toJD(year, date.month(), date.day());
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          var year = this._t2gYear(date2.year());
+          return gregorianCalendar.toJD(year, date2.month(), date2.day());
         },
         /** Create a new date from a Julian date.
             @memberof ThaiCalendar
             @param jd {number} The Julian date to convert.
             @return {CDate} The equivalent date. */
         fromJD: function(jd) {
-          var date = gregorianCalendar.fromJD(jd);
-          var year = this._g2tYear(date.year());
-          return this.newDate(year, date.month(), date.day());
+          var date2 = gregorianCalendar.fromJD(jd);
+          var year = this._g2tYear(date2.year());
+          return this.newDate(year, date2.month(), date2.day());
         },
         /** Convert Thai to Gregorian year.
             @memberof ThaiCalendar
@@ -78707,8 +79074,8 @@ var Plotly = (() => {
             @return {boolean} <code>true</code> if this is a leap year, <code>false</code> if not.
             @throws Error if an invalid year or a different calendar used. */
         leapYear: function(year) {
-          var date = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
-          return this.daysInYear(date.year()) === 355;
+          var date2 = this._validate(year, this.minMonth, this.minDay, main.local.invalidYear);
+          return this.daysInYear(date2.year()) === 355;
         },
         /** Determine the week of the year for a date.
             @memberof UmmAlQuraCalendar
@@ -78741,8 +79108,8 @@ var Plotly = (() => {
             @return {number} The number of days in this month.
             @throws Error if an invalid month/year or a different calendar used. */
         daysInMonth: function(year, month) {
-          var date = this._validate(year, month, this.minDay, main.local.invalidMonth);
-          var mcjdn = date.toJD() - 24e5 + 0.5;
+          var date2 = this._validate(year, month, this.minDay, main.local.invalidMonth);
+          var mcjdn = date2.toJD() - 24e5 + 0.5;
           var index = 0;
           for (var i = 0; i < ummalqura_dat.length; i++) {
             if (ummalqura_dat[i] > mcjdn) {
@@ -78771,9 +79138,9 @@ var Plotly = (() => {
             @return {number} The equivalent Julian date.
             @throws Error if an invalid date or a different calendar used. */
         toJD: function(year, month, day) {
-          var date = this._validate(year, month, day, main.local.invalidDate);
-          var index = 12 * (date.year() - 1) + date.month() - 15292;
-          var mcjdn = date.day() + ummalqura_dat[index - 1] - 1;
+          var date2 = this._validate(year, month, day, main.local.invalidDate);
+          var index = 12 * (date2.year() - 1) + date2.month() - 15292;
+          var mcjdn = date2.day() + ummalqura_dat[index - 1] - 1;
           return mcjdn + 24e5 - 0.5;
         },
         /** Create a new date from a Julian date.
@@ -78817,11 +79184,11 @@ var Plotly = (() => {
             @param error {string} Error message if invalid.
             @throws Error if different calendars used or invalid date. */
         _validate: function(year, month, day, error) {
-          var date = main.baseCalendar.prototype._validate.apply(this, arguments);
-          if (date.year < 1276 || date.year > 1500) {
+          var date2 = main.baseCalendar.prototype._validate.apply(this, arguments);
+          if (date2.year < 1276 || date2.year > 1500) {
             throw error.replace(/\{0\}/, this.local.name);
           }
-          return date;
+          return date2;
         }
       });
       main.calendars.ummalqura = UmmAlQuraCalendar;
@@ -81569,10 +81936,10 @@ var Plotly = (() => {
       "use strict";
       var calendars = require_calendars();
       var Lib = require_lib();
-      var constants2 = require_numerical();
-      var EPOCHJD = constants2.EPOCHJD;
-      var ONEDAY = constants2.ONEDAY;
-      var attributes2 = {
+      var constants2 = (init_numerical(), __toCommonJS(numerical_exports));
+      var EPOCHJD2 = constants2.EPOCHJD;
+      var ONEDAY2 = constants2.ONEDAY;
+      var attributes3 = {
         valType: "enumerated",
         values: Lib.sortObjectKeys(calendars.calendars),
         editType: "calc",
@@ -81580,7 +81947,7 @@ var Plotly = (() => {
       };
       var handleDefaults = function(contIn, contOut, attr, dflt) {
         var attrs = {};
-        attrs[attr] = attributes2;
+        attrs[attr] = attributes3;
         return Lib.coerce(contIn, contOut, attrs, attr, dflt);
       };
       var handleTraceDefaults = function(traceIn, traceOut, coords, layout) {
@@ -81673,7 +82040,7 @@ var Plotly = (() => {
         x: { 0: "mm/dd/yyyy", "-": "mm/dd/yyyy" }
       };
       function worldCalFmt(fmt, x, calendar) {
-        var dateJD = Math.floor((x + 0.05) / ONEDAY) + EPOCHJD;
+        var dateJD = Math.floor((x + 0.05) / ONEDAY2) + EPOCHJD2;
         var cDate = getCal(calendar).fromJD(dateJD);
         var i = 0;
         var modifier, directive, directiveLen, directiveObj, replacementPart;
@@ -81708,7 +82075,7 @@ var Plotly = (() => {
         return calendarObj;
       }
       function makeAttrs(description) {
-        return Lib.extendFlat({}, attributes2, { description });
+        return Lib.extendFlat({}, attributes3, { description });
       }
       function makeTraceAttrsDescription(coord) {
         return "Sets the calendar system to use with `" + coord + "` date data.";
@@ -81773,7 +82140,7 @@ var Plotly = (() => {
             }
           }
         },
-        layoutAttributes: attributes2,
+        layoutAttributes: attributes3,
         handleDefaults,
         handleTraceDefaults,
         CANONICAL_SUNDAY,

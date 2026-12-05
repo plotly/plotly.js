@@ -142,7 +142,10 @@ module.exports = {
             'This is only a real distance for hovering on point-like objects,',
             'like scatter points. For area-like objects (bars, scatter fills, etc)',
             'hovering is on inside the area and off outside, but these objects',
-            'will not supersede hover on point-like objects in case of conflict.'
+            'will not supersede hover on point-like objects in case of conflict.',
+            'For hovermodes *x*, *y*, *x unified* and *y unified*',
+            'on a category axis, only points that fall in the hovered category',
+            'are shown in the hover label, regardless of this distance.'
         ].join(' ')
     },
     spikedistance: {
@@ -188,7 +191,7 @@ module.exports = {
             editType: 'none',
             description: [
                 'Sets the horizontal alignment of the text content within hover label box.',
-                'Has an effect only if the hover label text spans more two or more lines'
+                'Has an effect only if the hover label text spans two or more lines'
             ].join(' ')
         },
         namelength: {

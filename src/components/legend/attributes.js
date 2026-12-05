@@ -2,6 +2,7 @@
 
 var fontAttrs = require('../../plots/font_attributes');
 var colorAttrs = require('../color/attributes');
+const { dfltFillHeight } = require('./constants');
 
 
 module.exports = {
@@ -39,10 +40,13 @@ module.exports = {
         editType: 'legend',
         description: [
             'Sets the max height (in px) of the legend, or max height ratio (reference height * ratio) if less than or equal to 1.',
-            'Default value is: 0.5 for horizontal legends; 1 for vertical legends. The minimum allowed height is 30px.',
+            'Default value is: 1 for vertically oriented legends with a `yref` of `"paper"`, located to the side of the plot;',
+            '0.5 for all other legends. The minimum allowed height is 30px.',
             'For a ratio of 0.5, the legend will take up to 50% of the reference height before displaying a scrollbar.',
             'The reference height is the full layout height with the following exception: vertically oriented legends with',
-            'a `yref` of `"paper", located to the side of the plot. In this case, the reference height is the plot height.'
+            'a `yref` of `"paper"`, located to the side of the plot. In this case, the reference height is the plot height.',
+            'For a legend with a `yref` of `"container"`, the max height is also limited to the space between',
+            'the legend anchor and the container edge.'
         ].join(' ')
     },
     borderwidth: {
@@ -140,6 +144,18 @@ module.exports = {
         dflt: 30,
         editType: 'legend',
         description: 'Sets the width (in px) of the legend item symbols (the part other than the title.text).',
+    },
+    itemheight: {
+        valType: 'number',
+        min: dfltFillHeight,
+        dflt: dfltFillHeight,
+        editType: 'legend',
+        description: [
+            'Sets the height (in px) of the legend item fill swatch.',
+            'A taller swatch shows more of a trace *fill* or *fillpattern*.',
+            'Only traces with a *fill* use this value.',
+            'Every legend item grows to fit, so a larger value makes every row taller.'
+        ].join(' ')
     },
     itemclick: {
         valType: 'enumerated',
