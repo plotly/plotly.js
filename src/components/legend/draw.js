@@ -598,6 +598,25 @@ function drawTexts(g, gd, legendObj) {
                 this.text(ensureLength(newName, maxNameLength))
                     .call(textLayout, g, gd, legendObj);
 
+                if (legendItem.groupTitle) {
+                    // Set the title on all items of the group, so the title stays the same
+                    // whichever item supplies it.
+                    const groupItems = d3.select(g.node().parentNode).datum();
+                    const traceIndices = [];
+                    const layoutUpdate = {};
+                    for (const [item] of groupItems) {
+                        if (item.groupTitle) continue;
+                        if (item.trace._isShape) {
+                            layoutUpdate[`shapes[${item.trace.index}].legendgrouptitle.text`] = newName;
+                        } else if (!traceIndices.includes(item.trace.index)) {
+                            traceIndices.push(item.trace.index);
+                        }
+                    }
+                    // An empty trace index list restyles all traces, so a group of shapes sends no trace update
+                    const traceUpdate = traceIndices.length ? { 'legendgrouptitle.text': newName } : {};
+                    return Registry.call('_guiUpdate', gd, traceUpdate, layoutUpdate, traceIndices);
+                }
+
                 var update = {};
 
                 update.name = newName;
