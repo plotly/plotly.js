@@ -599,13 +599,21 @@ function drawTexts(g, gd, legendObj) {
                     .call(textLayout, g, gd, legendObj);
 
                 if (legendItem.groupTitle) {
-                    // Set the title on all items of the group, so the title stays the same
-                    // whichever item supplies it.
                     const groupItems = d3.select(g.node().parentNode).datum();
+                    // The closure can hold the legend data of an earlier draw, so read the title from the current data.
+                    const { groupTitle } = groupItems[0][0];
+                    const titleTrace = groupItems.find(([item]) => item.trace.legendgrouptitle === groupTitle)[0].trace;
+                    const titleGroup = titleTrace.legendgroup;
                     const traceIndices = [];
                     const layoutUpdate = {};
+                    // Set the title on all items of the legendgroup, so the title stays the same whichever
+                    // item supplies it. A collapsed legend holds items of other groups, so skip those.
                     for (const [item] of groupItems) {
                         if (item.groupTitle) continue;
+                        const sharesTitle = titleGroup
+                            ? item.trace.legendgroup === titleGroup
+                            : item.trace === titleTrace;
+                        if (!sharesTitle) continue;
                         if (item.trace._isShape) {
                             layoutUpdate[`shapes[${item.trace.index}].legendgrouptitle.text`] = newName;
                         } else if (!traceIndices.includes(item.trace.index)) {
