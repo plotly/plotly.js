@@ -2132,4 +2132,89 @@ describe('Test Plotly.react + interactions under uirevision:', function() {
         .then(function() { _assertGUI('after'); })
         .then(done, done.fail);
     });
+
+    describe('map subplots with the default auto-fit', () => {
+        const _react = (uirevision) =>
+            Plotly.react(gd, [{ type: 'scattermap', mode: 'markers', lon: [-75, -74, -73], lat: [40, 41, 42] }], {
+                width: 400,
+                height: 400,
+                uirevision
+            });
+
+        // see map_test.js for rationale
+        const _mouseEvent = (type, pos) =>
+            new Promise((resolve) => {
+                mouseEvent(type, pos[0], pos[1], { buttons: 1 });
+                setTimeout(resolve, 100);
+            });
+
+        const _drag = async (p0, p1) => {
+            await _mouseEvent('mousemove', p0);
+            await _mouseEvent('mousedown', p0);
+            await _mouseEvent('mousemove', p1);
+            await _mouseEvent('mousemove', p1);
+            await _mouseEvent('mouseup', p1);
+            await _mouseEvent('mouseup', p1);
+        };
+
+        const _getView = () => {
+            const { center, zoom } = gd._fullLayout.map;
+            return { lon: center.lon, lat: center.lat, zoom };
+        };
+
+        const _assertView = (expected, msg) => {
+            const fullMap = gd._fullLayout.map;
+            expect(fullMap.center.lon).toBeCloseTo(expected.lon, 5, msg);
+            expect(fullMap.center.lat).toBeCloseTo(expected.lat, 5, msg);
+            expect(fullMap.zoom).toBeCloseTo(expected.zoom, 5, msg);
+
+            const map = fullMap._subplot.map;
+            expect(map.getCenter().lng).toBeCloseTo(expected.lon, 5, msg);
+            expect(map.getCenter().lat).toBeCloseTo(expected.lat, 5, msg);
+            expect(map.getZoom()).toBeCloseTo(expected.zoom, 5, msg);
+        };
+
+        it('@gl keep the panned view after react with the same uirevision', async () => {
+            await _react('v1');
+            const fitView = _getView();
+
+            await _drag([200, 200], [250, 250]);
+            const pannedView = _getView();
+            expect(pannedView.lon).not.toBeCloseTo(fitView.lon, 2);
+            expect(pannedView.lat).not.toBeCloseTo(fitView.lat, 2);
+
+            await _react('v1');
+            _assertView(pannedView, '1st react');
+
+            await _react('v1');
+            _assertView(pannedView, '2nd react');
+        });
+
+        it('@gl keep the modebar zoom and the auto-fit center after react with the same uirevision', async () => {
+            await _react('v1');
+            const fitView = _getView();
+
+            // same edit as the "Zoom in" modebar button
+            await Registry.call('_guiRelayout', gd, { 'map.zoom': fitView.zoom * 1.05 });
+            const zoomedView = { ...fitView, zoom: fitView.zoom * 1.05 };
+            _assertView(zoomedView, 'before react');
+
+            await _react('v1');
+            _assertView(zoomedView, '1st react');
+
+            await _react('v1');
+            _assertView(zoomedView, '2nd react');
+        });
+
+        it('@gl fit the view again after react with a new uirevision', async () => {
+            await _react('v1');
+            const fitView = _getView();
+
+            await _drag([200, 200], [250, 250]);
+            expect(_getView().lon).not.toBeCloseTo(fitView.lon, 2);
+
+            await _react('v2');
+            _assertView(fitView, 'after react');
+        });
+    });
 });

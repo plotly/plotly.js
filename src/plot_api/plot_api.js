@@ -2465,6 +2465,7 @@ function applyUIRevisions(data, layout, oldFullData, oldFullLayout) {
     var bothInheritAutorange = [];
     var newAutorangeIn = {};
     var newRangeAccepted = {};
+    const keptFitViews = {};
     for (key in layoutPreGUI) {
         match = findUIPattern(key, layoutUIControlPatterns);
         if (match) {
@@ -2508,6 +2509,16 @@ function applyUIRevisions(data, layout, oldFullData, oldFullLayout) {
                             continue;
                         }
                     }
+                } else if (newVal === undefined) {
+                    // Special case for the map auto-fit, which writes the fitted view into the input layout.
+                    // A GUI edit from that view stores values that the user did not set,
+                    // so treat these values as unset, like autorange.
+                    const fitView = oldFullLayout[head]?._input?._fitView;
+                    if (fitView && valsMatch(nestedProperty(fitView, tail).get(), preGUIVal)) {
+                        newNP.set(undefinedToNull(nestedProperty(oldFullLayout, key).get()));
+                        keptFitViews[head] = fitView;
+                        continue;
+                    }
                 }
             }
         } else {
@@ -2533,6 +2544,17 @@ function applyUIRevisions(data, layout, oldFullData, oldFullLayout) {
             var newAx = nestedProperty(layout, axAttr).get();
             if (newAx) delete newAx.autorange;
         }
+    }
+
+    // A map view is the center and the zoom together. Copy the parts that the GUI edit
+    // did not change, for example the center after a zoom from the modebar.
+    // Keep `_fitView`, so that the next react finds the auto-fit values again.
+    for (const mapId in keptFitViews) {
+        const oldMap = oldFullLayout[mapId];
+        const newMap = layout[mapId];
+        if (!newMap.center) newMap.center = { lon: oldMap.center.lon, lat: oldMap.center.lat };
+        if (newMap.zoom === undefined) newMap.zoom = oldMap.zoom;
+        newMap._fitView = keptFitViews[mapId];
     }
 
     // Now traces - try to match them up by uid (in case we added/deleted in
