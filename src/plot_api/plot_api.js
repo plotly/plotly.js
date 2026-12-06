@@ -2552,7 +2552,7 @@ function applyUIRevisions(data, layout, oldFullData, oldFullLayout) {
     for (const mapId in keptFitViews) {
         const oldMap = oldFullLayout[mapId];
         const newMap = layout[mapId];
-        if (!newMap.center) newMap.center = { lon: oldMap.center.lon, lat: oldMap.center.lat };
+        newMap.center = { lon: oldMap.center.lon, lat: oldMap.center.lat, ...newMap.center };
         if (newMap.zoom === undefined) newMap.zoom = oldMap.zoom;
         newMap._fitView = keptFitViews[mapId];
     }

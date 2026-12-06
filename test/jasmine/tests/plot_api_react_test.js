@@ -2134,12 +2134,8 @@ describe('Test Plotly.react + interactions under uirevision:', function() {
     });
 
     describe('map subplots with the default auto-fit', () => {
-        const _react = (uirevision) =>
-            Plotly.react(gd, [{ type: 'scattermap', mode: 'markers', lon: [-75, -74, -73], lat: [40, 41, 42] }], {
-                width: 400,
-                height: 400,
-                uirevision
-            });
+        const _react = (uirevision, lon = [-75, -74, -73], lat = [40, 41, 42]) =>
+            Plotly.react(gd, [{ type: 'scattermap', mode: 'markers', lon, lat }], { width: 400, height: 400, uirevision });
 
         // see map_test.js for rationale
         const _mouseEvent = (type, pos) =>
@@ -2174,7 +2170,7 @@ describe('Test Plotly.react + interactions under uirevision:', function() {
             expect(map.getZoom()).toBeCloseTo(expected.zoom, 5, msg);
         };
 
-        it('@gl keep the panned view after react with the same uirevision', async () => {
+        it('@gl preserves the panned view after react with the same uirevision', async () => {
             await _react('v1');
             const fitView = _getView();
 
@@ -2190,7 +2186,7 @@ describe('Test Plotly.react + interactions under uirevision:', function() {
             _assertView(pannedView, '2nd react');
         });
 
-        it('@gl keep the modebar zoom and the auto-fit center after react with the same uirevision', async () => {
+        it('@gl preserves the modebar zoom and the auto-fit center after react with the same uirevision', async () => {
             await _react('v1');
             const fitView = _getView();
 
@@ -2206,7 +2202,7 @@ describe('Test Plotly.react + interactions under uirevision:', function() {
             _assertView(zoomedView, '2nd react');
         });
 
-        it('@gl fit the view again after react with a new uirevision', async () => {
+        it('@gl fits the view again after react with a new uirevision', async () => {
             await _react('v1');
             const fitView = _getView();
 
@@ -2215,6 +2211,52 @@ describe('Test Plotly.react + interactions under uirevision:', function() {
 
             await _react('v2');
             _assertView(fitView, 'after react');
+        });
+
+        // same edit as the "Reset view" modebar button
+        const _resetView = () => {
+            const { center, zoom } = gd._fullLayout.map._subplot.viewInitial;
+            return Registry.call('_guiRelayout', gd, { 'map.center': { ...center }, 'map.zoom': zoom });
+        };
+
+        it('@gl preserves the panned view after a modebar reset and a fit to data that moved only in lon', async () => {
+            await _react('v1');
+            await _drag([200, 200], [250, 250]);
+            await _react('v1');
+
+            // The view after the reset is the auto-fit view, so the next react fits the new data
+            await _resetView();
+            const newLon = [10, 11, 12];
+            await _react('v1', newLon);
+            const fitView = _getView();
+            expect(fitView.lon).toBeCloseTo(11, 5);
+
+            await _drag([200, 200], [150, 250]);
+            const pannedView = _getView();
+            expect(pannedView.lon).not.toBeCloseTo(fitView.lon, 2);
+
+            await _react('v1', newLon);
+            _assertView(pannedView, 'after react');
+        });
+
+        it('@gl preserves the panned view after a double-click reset and a fit to data with a new extent', async () => {
+            await _react('v1');
+            await _drag([200, 200], [250, 250]);
+            await _react('v1');
+
+            await _mouseEvent('dblclick', [200, 200]);
+            const newLon = [0, 2, 4];
+            const newLat = [10, 12, 14];
+            await _react('v1', newLon, newLat);
+            const fitView = _getView();
+            expect(fitView.lon).toBeCloseTo(2, 5);
+
+            await _drag([200, 200], [150, 250]);
+            const pannedView = _getView();
+            expect(pannedView.lon).not.toBeCloseTo(fitView.lon, 2);
+
+            await _react('v1', newLon, newLat);
+            _assertView(pannedView, 'after react');
         });
     });
 });
