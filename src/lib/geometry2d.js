@@ -261,6 +261,9 @@ const CLARITY_GAP = 8;
 // the owner of a data line, which every label and every leader line stays clear of
 const DATA_LINE = {};
 
+// the owner of an axis line inside the area, such as a zero line, which labels stay clear of and leader lines may cross
+const AXIS_LINE = {};
+
 // minimum px between a label and anything else
 const PAD = 2;
 
@@ -295,6 +298,7 @@ const REPAIR_MAX_HIDDEN = 300;
  *   a label may cover the marker with its own `owner`
  * @param opts.fixed - the other boxes that labels stay clear of, as `{x0, y0, x1, y1}`
  * @param opts.lines - the segments of the data lines, as `{x0, y0, x1, y1}`, which labels and leader lines stay clear of
+ * @param opts.axisLines - the segments of axis lines inside the area, such as zero lines, which labels stay clear of
  * @param opts.labels - the labels to place, each with:
  *   `x`, `y` - the point in px;
  *   `owner` - the value that links the label to its marker, the label itself when absent;
@@ -319,6 +323,7 @@ exports.placeLabels = function placeLabels(opts) {
     const markers = opts.markers || [];
     const fixed = opts.fixed || [];
     const lines = opts.lines || [];
+    const axisLines = opts.axisLines || [];
     const labels = opts.labels;
 
     // A marker farther from the area than any label can reach cannot block or push a label,
@@ -342,6 +347,10 @@ exports.placeLabels = function placeLabels(opts) {
         if (Math.max(l.y0, l.y1) < -reach || Math.min(l.y0, l.y1) > opts.height + reach) continue;
         insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, DATA_LINE));
     }
+    for (let i = 0; i < axisLines.length; i++) {
+        const l = axisLines[i];
+        insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, AXIS_LINE));
+    }
 
     const results = new Array(labels.length);
     const order = sortLabels(labels);
@@ -352,6 +361,7 @@ exports.placeLabels = function placeLabels(opts) {
     }
     // On a dense plot, most hidden labels have no spot that one move can free, so the repair would only cost time
     if (hidden && hidden <= REPAIR_MAX_HIDDEN) repair(index, labels, order, results);
+
     return results;
 };
 
@@ -705,7 +715,7 @@ function lineIsFree(index, line, px, py) {
 
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
-                if (ob.owner === line.owner) continue;
+                if (ob.owner === line.owner || ob.owner === AXIS_LINE) continue;
                 let hit;
                 if (ob.isLine) {
                     if (ob.maxX < line.minX || ob.minX > line.maxX || ob.maxY < line.minY || ob.minY > line.maxY) continue;

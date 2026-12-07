@@ -19,7 +19,7 @@ const MAX_SHRINK_LABELS = 2000;
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
  *
- * Every drawn marker, every data line, and every label with a fixed position blocks the *auto*
+ * Every drawn marker, every data line, every zero line, and every label with a fixed position blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
  * A label that fits nowhere at its font size tries 1 px smaller at a time, down to its `textminsize`.
@@ -141,7 +141,8 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         label.sizes = canShrink ? fontSizes(label.fontSize, label.minSize) : [label.fontSize];
         label.rect = labelRect(label.owner, label.trace, label.x, label.y, label.bb, label.fontSize);
     }
-    const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, lines, labels });
+    const axisLines = area.cartesian ? zeroLines(gd, xa, ya) : [];
+    const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, lines, axisLines, labels });
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
@@ -193,7 +194,7 @@ function plotArea(gd, plotinfo, traceGroups) {
         traceGroups.each(function (cd) {
             traces.push({ cd, node: this, xaxis: plotinfo.xaxis, yaxis: plotinfo.yaxis });
         });
-        return { traces, axisLayers: plotinfo.axisLayers };
+        return { traces, axisLayers: plotinfo.axisLayers, cartesian: false };
     }
 
     const fullLayout = gd._fullLayout;
@@ -229,7 +230,7 @@ function plotArea(gd, plotinfo, traceGroups) {
             layers.add(fullLayout._plots[ax._mainSubplot][ax._id.charAt(0) + 'axislayer']);
         }
     });
-    return { traces, axisLayers: [...layers] };
+    return { traces, axisLayers: [...layers], cartesian: true };
 }
 
 /**
@@ -262,6 +263,20 @@ function axisTextBoxes(layers, frame) {
         });
     }
     return boxes;
+}
+
+// the zero lines that the axes draw across the plot area, in px
+function zeroLines(gd, xa, ya) {
+    const out = [];
+    if (Axes.shouldShowZeroLine(gd, xa, ya)) {
+        const x = xa.c2p(0);
+        out.push({ x0: x, y0: 0, x1: x, y1: ya._length });
+    }
+    if (Axes.shouldShowZeroLine(gd, ya, xa)) {
+        const y = ya.c2p(0);
+        out.push({ x0: 0, y0: y, x1: xa._length, y1: y });
+    }
+    return out;
 }
 
 // the floor of the font size of an *auto* label, from `textminsize`, never above the font size
