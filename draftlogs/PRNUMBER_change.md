@@ -3,3 +3,5 @@
 - Draw figures faster: cache parsed colors and the data array attributes of each trace type, and build reverse fill paths only when another trace fills to them [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scattergl` traces with 100,000 or more points faster: the hover search tree is now built on the first hover [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Remove the `maplibre-gl` stylesheet (72 kB) from the partial bundles without map traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw legends with many items faster: measure all the item texts in one layout pass, and style each item only for its trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw `scatter` markers faster: style each marker once on the first draw instead of twice, and keep the parsed attribute strings that `coerce` uses for each trace [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

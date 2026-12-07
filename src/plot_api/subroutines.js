@@ -729,10 +729,13 @@ exports.drawData = function(gd) {
     clearGlCanvases(gd);
 
     // loop over the base plot modules present on graph
+    // Tell the plot methods that Plots.style styles all the traces after them.
+    fullLayout._styleAfterPlot = true;
     var basePlotModules = fullLayout._basePlotModules;
     for(var i = 0; i < basePlotModules.length; i++) {
         basePlotModules[i].plot(gd);
     }
+    fullLayout._styleAfterPlot = false;
 
     exports.redrawReglTraces(gd);
 

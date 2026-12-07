@@ -1,12 +1,13 @@
 // Check that two plotly bundles draw the image-test mocks identically.
 //
-// Usage: node equivalence.mjs <bundleA> <bundleB> [--filter regex] [--png]
+// Usage: node equivalence.mjs <bundleA> <bundleB> [--filter regex] [--png] [--sort-attrs]
 //
 // Each mock is drawn by both bundles in separate pages with Math.random
 // seeded the same way, so generated ids match. The script compares the SVG
 // markup, `PlotSchema.findArrayAttributes` for every trace, and with --png the
 // exported PNG (which also covers WebGL output). Mocks that need the network
-// (map tiles, geo topojson) are skipped.
+// (map tiles, geo topojson) are skipped. With --sort-attrs the attributes of
+// each element are sorted before the comparison, so only their order can differ.
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
@@ -20,6 +21,7 @@ const [bundleA, bundleB] = process.argv.slice(2);
 const fIdx = process.argv.indexOf('--filter');
 const filter = fIdx > 0 ? new RegExp(process.argv[fIdx + 1]) : null;
 const png = process.argv.includes('--png');
+const sortAttrs = process.argv.includes('--sort-attrs');
 
 const server = http.createServer((req, res) => {
     const p = path.join(here, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -57,7 +59,7 @@ async function openPage(bundle) {
 
 async function draw(page, fig) {
     return page.evaluate(
-        async ({ fig, png }) => {
+        async ({ fig, png, sortAttrs }) => {
             // seed Math.random so trace uids and clip ids match between bundles
             let a = 12345;
             Math.random = () => {
@@ -80,7 +82,17 @@ async function draw(page, fig) {
             } catch (e) {
                 return { error: String(e) };
             }
-            const svg = [...gd.querySelectorAll('svg')].map((s) => s.outerHTML).join('\n');
+            const serialize = (s) => {
+                if (!sortAttrs) return s.outerHTML;
+                const c = s.cloneNode(true);
+                for (const el of [c, ...c.querySelectorAll('*')]) {
+                    const attrs = [...el.attributes].map((a) => [a.name, a.value]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+                    for (const [n] of attrs) el.removeAttribute(n);
+                    for (const [n, v] of attrs) el.setAttribute(n, v);
+                }
+                return c.outerHTML;
+            };
+            const svg = [...gd.querySelectorAll('svg')].map(serialize).join('\n');
             const arrays = (gd._fullData || []).map((t) => Plotly.PlotSchema.findArrayAttributes(t).join(','));
             const out = { svg, arrays };
             if (png) {
@@ -92,7 +104,7 @@ async function draw(page, fig) {
             }
             return out;
         },
-        { fig, png }
+        { fig, png, sortAttrs }
     );
 }
 

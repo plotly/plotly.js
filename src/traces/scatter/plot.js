@@ -73,7 +73,9 @@ module.exports = function plot(gd, plotinfo, cdscatter, scatterLayer, transition
     }
 
     // remove paths that didn't get used
-    scatterLayer.selectAll('path:not([d])').remove();
+    // Plots.style draws the point paths later, see makePoints
+    var styleLater = !hasTransition && gd._fullLayout._styleAfterPlot;
+    scatterLayer.selectAll(styleLater ? 'path:not([d]):not(.point)' : 'path:not([d])').remove();
 };
 
 function createFills(gd, traceJoin, plotinfo) {
@@ -545,8 +547,10 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
 
         join.order();
 
+        // Plots.style styles the points after this plot call, unless they transition.
+        var styleLater = !hasTransition && gd._fullLayout._styleAfterPlot;
         var styleFns;
-        if(showMarkers) {
+        if(showMarkers && !styleLater) {
             styleFns = Drawing.makePointStyleFns(trace);
         }
 
@@ -556,7 +560,7 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
             hasNode = Drawing.translatePoint(d, sel, xa, ya);
 
             if(hasNode) {
-                Drawing.singlePointStyle(d, sel, trace, styleFns, gd);
+                if(!styleLater) Drawing.singlePointStyle(d, sel, trace, styleFns, gd);
 
                 if(plotinfo.layerClipId) {
                     Drawing.hideOutsideRangePoint(d, sel, xa, ya, trace.xcalendar, trace.ycalendar);
@@ -671,3 +675,4 @@ function selectMarkers(gd, idx, plotinfo, cdscatter, cdscatterAll) {
         if(Math.round((i + i0) % inc) === 0) v.vis = true;
     });
 }
+

@@ -1,0 +1,227 @@
+diff --git a/tasks/compress_attributes.js b/tasks/compress_attributes.js
+index f2efe60a..3f5c70e2 100644
+--- a/tasks/compress_attributes.js
++++ b/tasks/compress_attributes.js
+@@ -1,43 +1,16 @@
+ const fs = require('fs');
++const stripMeta = require('./util/strip_meta.js');
+ 
+ /**
+  * esbuild plugin that strips out meta attributes of the plotly.js
+  * bundles. This helps reduce the file size for the build.
+  */
+ 
+-const WHITESPACE_BEFORE = '\\s*';
+-const OPTIONAL_COMMA = ',?';
+-
+-// Match one line string
+-const makeStringRegex = (attr) => makeRegex(attr + ": '.*'");
+-
+-// Match joined array of strings
+-const makeJoinedArrayRegex = (attr) => makeRegex(attr + ': \\[[\\s\\S]*?\\]' + '\\.join\\([\\s\\S]*?\\)');
+-
+-// Match array
+-const makeArrayRegex = (attr) => makeRegex(attr + ': \\[[\\s\\S]*?\\]');
+-
+-const makeRegex = (regexStr) => new RegExp(WHITESPACE_BEFORE + regexStr + OPTIONAL_COMMA, 'g');
+-
+-const allRegexes = [
+-    makeStringRegex('description'),
+-    makeJoinedArrayRegex('description'),
+-    makeArrayRegex('requiredOpts'),
+-    makeArrayRegex('otherOpts'),
+-    makeStringRegex('role'),
+-    makeStringRegex('hrName')
+-];
+-
+ const esbuildPluginStripMeta = {
+     name: 'strip-meta-attributes',
+     setup(build) {
+         build.onLoad({ filter: /\.js$/ }, async (file) => ({
+-            contents: await fs.promises.readFile(file.path, 'utf-8').then((c) => {
+-                allRegexes.forEach((r) => {
+-                    c = c.replace(r, '');
+-                });
+-                return c;
+-            }),
++            contents: stripMeta(await fs.promises.readFile(file.path, 'utf-8')),
+             loader: 'js'
+         }));
+     }
+diff --git a/tasks/util/bundle_wrapper.mjs b/tasks/util/bundle_wrapper.mjs
+index 924bc82b..658b215e 100644
+--- a/tasks/util/bundle_wrapper.mjs
++++ b/tasks/util/bundle_wrapper.mjs
+@@ -8,6 +8,10 @@ import esbuildPluginStripMeta from '../../tasks/compress_attributes.js';
+ 
+ import common from './common.js';
+ import eagerModules from './eager_modules.mjs';
++import compileHints from './compile_hints.mjs';
++import path from 'path';
++import constants from './constants.js';
++import stripMeta from './strip_meta.js';
+ 
+ var basePlugins = esbuildConfig.plugins;
+ 
+@@ -41,6 +45,25 @@ export default async function _bundle(pathToIndex, pathToBundle, opts, cb) {
+ 
+     if (opts.noPlugins) config.plugins = [];
+ 
++    // SPIKE: list of repo-relative files from an env var
++    const hinted = process.env.COMPILE_HINTS ? JSON.parse(fs.readFileSync(process.env.COMPILE_HINTS, 'utf8')) : [];
++    if (hinted.length && !opts.noPlugins) {
++        const files = new Set(hinted.map((f) => path.join(constants.pathToRoot, f)));
++        const strip = !opts.noCompressAttributes;
++        const plugin = {
++            name: 'compile-hints',
++            setup(b) {
++                b.onLoad({ filter: /\.js$/ }, async (file) => {
++                    if (!files.has(file.path)) return;
++                    let c = await fs.promises.readFile(file.path, 'utf-8');
++                    if (strip) c = stripMeta(c);
++                    return { contents: compileHints(c), loader: 'js' };
++                });
++            }
++        };
++        config.plugins = [plugin, ...(config.plugins || [])];
++    }
++
+     await build(config);
+ 
+     // Compile the modules that run at load eagerly, on the script streaming thread.
+diff --git a/tasks/util/compile_hints.mjs b/tasks/util/compile_hints.mjs
+new file mode 100644
+index 00000000..45a87cb6
+--- /dev/null
++++ b/tasks/util/compile_hints.mjs
+@@ -0,0 +1,95 @@
++import falafel from 'falafel';
++
++const isMethod = (node) =>
++    node.parent &&
++    ((node.parent.type === 'Property' && (node.parent.method || node.parent.kind !== 'init')) ||
++        node.parent.type === 'MethodDefinition');
++
++// True if code inside `fn` assigns to `name`. A named function expression
++// cannot reassign its own name, so such a declaration keeps its form.
++function assignsTo(fn, name) {
++    let found = false;
++    const visit = (node) => {
++        if (found || !node || typeof node.type !== 'string') return;
++        if (
++            (node.type === 'AssignmentExpression' && node.left.type === 'Identifier' && node.left.name === name) ||
++            (node.type === 'UpdateExpression' && node.argument.type === 'Identifier' && node.argument.name === name)
++        ) {
++            found = true;
++            return;
++        }
++        for (const key in node) {
++            if (key === 'parent') continue;
++            const value = node[key];
++            if (Array.isArray(value)) value.forEach(visit);
++            else if (value && typeof value.type === 'string') visit(value);
++        }
++    };
++    visit(fn.body);
++    return found;
++}
++
++const isScopeBody = (node) =>
++    node.type === 'Program' ||
++    (node.type === 'BlockStatement' &&
++        node.parent &&
++        /^(FunctionDeclaration|FunctionExpression|ArrowFunctionExpression)$/.test(node.parent.type));
++
++/**
++ * Make V8 compile every function of a source file eagerly.
++ *
++ * V8 compiles a function in parentheses eagerly, on the script streaming
++ * thread, instead of on the main thread when it is first called. This puts
++ * each function expression in parentheses. A function declaration becomes a
++ * `var` with a function expression, placed at the top of its scope, so it is
++ * still defined before any other statement of the scope runs.
++ *
++ * Use it only on files whose functions run on most first renders: every
++ * eagerly compiled function costs time while the bundle loads.
++ *
++ * @param {string} code: CommonJS source of one file
++ * @returns {string} the same code with compile hints
++ */
++export default function compileHints(code) {
++    return falafel(code, { ecmaVersion: 'latest', allowReturnOutsideFunction: true }, (node) => {
++        if ((node.type === 'FunctionExpression' || node.type === 'ArrowFunctionExpression') && !isMethod(node)) {
++            node.update(`(${node.source()})`);
++            return;
++        }
++        if (!isScopeBody(node)) return;
++
++        // Keep the text between statements, comments included.
++        const isProgram = node.type === 'Program';
++        let pos = isProgram ? node.start : node.start + 1;
++        const parts = [];
++        const hoisted = [];
++        let insertAt = 0;
++        let inDirectives = true;
++        for (const child of node.body) {
++            parts.push(code.slice(pos, child.start));
++            pos = child.end;
++            if (inDirectives && child.directive) {
++                parts.push(child.source());
++                insertAt = parts.length;
++                continue;
++            }
++            inDirectives = false;
++            if (
++                child.type === 'FunctionDeclaration' &&
++                !child.async &&
++                !child.generator &&
++                !assignsTo(child, child.id.name)
++            ) {
++                hoisted.push(`var ${child.id.name} = (${child.source()});`);
++            } else {
++                parts.push(child.source());
++            }
++        }
++        if (!hoisted.length) return;
++
++        parts.push(code.slice(pos, isProgram ? node.end : node.end - 1));
++        parts.splice(insertAt, 0, '\n' + hoisted.join('\n') + '\n');
++        const body = parts.join('');
++        node.update(isProgram ? body : `{${body}}`);
++    }).toString();
++}
+diff --git a/tasks/util/strip_meta.js b/tasks/util/strip_meta.js
+new file mode 100644
+index 00000000..6670ace7
+--- /dev/null
++++ b/tasks/util/strip_meta.js
+@@ -0,0 +1,29 @@
++/**
++ * Remove the meta attributes, such as descriptions, from the source of one file.
++ * The plotly.js bundles do not need them, and the files get smaller.
++ */
++
++const WHITESPACE_BEFORE = '\\s*';
++const OPTIONAL_COMMA = ',?';
++
++// Match one line string
++const makeStringRegex = (attr) => makeRegex(attr + ": '.*'");
++
++// Match joined array of strings
++const makeJoinedArrayRegex = (attr) => makeRegex(attr + ': \\[[\\s\\S]*?\\]' + '\\.join\\([\\s\\S]*?\\)');
++
++// Match array
++const makeArrayRegex = (attr) => makeRegex(attr + ': \\[[\\s\\S]*?\\]');
++
++const makeRegex = (regexStr) => new RegExp(WHITESPACE_BEFORE + regexStr + OPTIONAL_COMMA, 'g');
++
++const allRegexes = [
++    makeStringRegex('description'),
++    makeJoinedArrayRegex('description'),
++    makeArrayRegex('requiredOpts'),
++    makeArrayRegex('otherOpts'),
++    makeStringRegex('role'),
++    makeStringRegex('hrName')
++];
++
++module.exports = (code) => allRegexes.reduce((c, r) => c.replace(r, ''), code);

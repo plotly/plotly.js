@@ -1,0 +1,174 @@
+--- a/src/components/drawing/index.js
++++ b/src/components/drawing/index.js
+@@ -1060,6 +1060,81 @@
+     }
+ };
+ 
++// SPIKE (not for release): draw all the markers of a trace as one path.
++// The datum of `sel` holds the calcdata points `pts` and their pixel positions `xs`, `ys`.
++drawing.mergedPointStyle = function (sel, trace, gd) {
++    if (!sel.size()) return;
++    var datum = sel.datum();
++    var pts = datum.pts;
++    if (!pts.length) {
++        sel.attr('d', 'M0,0');
++        return;
++    }
++    var fns = drawing.makePointStyleFns(trace);
++    var d0 = pts[0];
++    drawing.singlePointStyle(d0, sel, trace, fns, gd);
++    for (var i = 1; i < pts.length; i++) {
++        pts[i].mrc = d0.mrc;
++        pts[i].om = d0.om;
++    }
++
++    var tmpl = pathTemplate(sel.attr('d'));
++    var xs = datum.xs;
++    var ys = datum.ys;
++    var out = '';
++    for (i = 0; i < xs.length; i++) {
++        var x = xs[i];
++        var y = ys[i];
++        for (var j = 0; j < tmpl.length; j++) {
++            var t = tmpl[j];
++            if (typeof t === 'string') out += t;
++            else out += Math.round((t[0] + (t[1] ? y : x)) * 100) / 100;
++        }
++    }
++    sel.attr('d', out);
++};
++
++// Split a path into strings and the absolute coordinates [value, isY], so it can move.
++var PATH_TOKEN = /([MLHVACQSTZmlhvacqstz])|(-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)/g;
++var PATH_COORDS = {
++    M: [0, 1],
++    L: [0, 1],
++    T: [0, 1],
++    H: [0],
++    V: [1],
++    A: [-1, -1, -1, -1, -1, 0, 1],
++    C: [0, 1, 0, 1, 0, 1],
++    S: [0, 1, 0, 1],
++    Q: [0, 1, 0, 1]
++};
++var pathTemplates = {};
++function pathTemplate(path) {
++    if (pathTemplates[path]) return pathTemplates[path];
++    var out = [];
++    var cmd = '';
++    var k = 0;
++    var m;
++    PATH_TOKEN.lastIndex = 0;
++    while ((m = PATH_TOKEN.exec(path))) {
++        if (m[1]) {
++            cmd = m[1];
++            k = 0;
++            out.push(cmd);
++            continue;
++        }
++        var v = Number(m[2]);
++        var coords = PATH_COORDS[cmd];
++        var axis = coords ? coords[k % coords.length] : -1;
++        if (cmd === 'M' && k >= 2) axis = [0, 1][k % 2];
++        out.push(k ? ',' : '');
++        if (axis === -1) out.push(m[2]);
++        else out.push([v, axis]);
++        k++;
++    }
++    pathTemplates[path] = out;
++    return out;
++}
++
+ drawing.makePointStyleFns = function (trace) {
+     var out = {};
+     var marker = trace.marker;
+--- a/src/traces/scatter/plot.js
++++ b/src/traces/scatter/plot.js
+@@ -1,12 +1,14 @@
+ 'use strict';
+ 
+ var d3 = require('@plotly/d3');
++var isNumeric = require('fast-isnumeric');
+ 
+ var Registry = require('../../registry');
+ var Lib = require('../../lib');
+ var ensureSingle = Lib.ensureSingle;
+ var identity = Lib.identity;
+ var Drawing = require('../../components/drawing');
++var Color = require('../../components/color');
+ 
+ var subTypes = require('./subtypes');
+ var linePoints = require('./line_points');
+@@ -75,7 +77,7 @@
+     // remove paths that didn't get used
+     // Plots.style draws the point paths later, see makePoints
+     var styleLater = !hasTransition && gd._fullLayout._styleAfterPlot;
+-    scatterLayer.selectAll(styleLater ? 'path:not([d]):not(.point)' : 'path:not([d])').remove();
++    scatterLayer.selectAll(styleLater ? 'path:not([d]):not(.point):not(.points-merged)' : 'path:not([d])').remove();
+ };
+ 
+ function createFills(gd, traceJoin, plotinfo) {
+@@ -529,6 +531,33 @@
+ 
+         // marker points
+ 
++        // SPIKE (not for release): one path for all the markers when they share one style.
++        var merged = showMarkers && !hasTransition && gd._fullLayout._styleAfterPlot &&
++            (typeof window !== 'undefined' && window.PLOTLY_SPIKE_MERGE_MARKERS) && canMergeMarkers(trace);
++        var mergedData = [];
++        if(merged) {
++            var mpts = markerFilter(cdscatter);
++            var mxs = [];
++            var mys = [];
++            var keep = [];
++            for(var mi = 0; mi < mpts.length; mi++) {
++                var mp = mpts[mi];
++                var px = xa.c2p(mp.x);
++                var py = ya.c2p(mp.y);
++                if(!isNumeric(px) || !isNumeric(py)) continue;
++                if(plotinfo.layerClipId &&
++                    !(xa.isPtWithinRange(mp, trace.xcalendar) && ya.isPtWithinRange(mp, trace.ycalendar))) continue;
++                keep.push(mp);
++                mxs.push(px);
++                mys.push(py);
++            }
++            mergedData = [{pts: keep, xs: mxs, ys: mys}];
++            markerFilter = hideFilter;
++        }
++        var mergedJoin = points.selectAll('path.points-merged').data(mergedData);
++        mergedJoin.enter().append('path').classed('points-merged', true);
++        mergedJoin.exit().remove();
++
+         selection = points.selectAll('path.point');
+ 
+         join = selection.data(markerFilter, keyFunc);
+@@ -676,3 +705,18 @@
+     });
+ }
+ 
++// SPIKE (not for release): the markers share one style when no marker attribute is an array.
++function canMergeMarkers(trace) {
++    var marker = trace.marker || {};
++    var mline = marker.line || {};
++    var isArr = Lib.isArrayOrTypedArray;
++    return !trace.selectedpoints && !marker.maxdisplayed &&
++        !isArr(marker.color) && !isArr(marker.size) && !isArr(marker.symbol) &&
++        !isArr(marker.opacity) && !isArr(marker.angle) && !isArr(marker.standoff) &&
++        !isArr(mline.color) && !isArr(mline.width) && !isArr(mline.dash) &&
++        (!marker.gradient || marker.gradient.type === 'none') &&
++        !(marker.pattern && marker.pattern.shape) &&
++        // One path draws overlaps once, so translucent markers or outlines would look different.
++        (marker.opacity === undefined || marker.opacity === 1) &&
++        Color.opacity(marker.color) === 1 && !mline.width;
++}
+--- a/src/traces/scatter/style.js
++++ b/src/traces/scatter/style.js
+@@ -34,6 +34,8 @@
+ 
+ function stylePoints(sel, trace, gd) {
+     Drawing.pointStyle(sel.selectAll('path.point'), trace, gd);
++    // SPIKE (not for release)
++    Drawing.mergedPointStyle(sel.selectAll('path.points-merged'), trace, gd);
+ }
+ 
+ function styleText(sel, trace, gd) {

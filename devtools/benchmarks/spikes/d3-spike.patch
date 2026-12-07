@@ -1,0 +1,251 @@
+diff --git a/src/lib/d3_fast_selection.js b/src/lib/d3_fast_selection.js
+new file mode 100644
+index 00000000..2baed833
+--- /dev/null
++++ b/src/lib/d3_fast_selection.js
+@@ -0,0 +1,233 @@
++'use strict';
++
++/*
++ * Faster versions of the hot d3 v3 selection methods.
++ *
++ * The d3 v3 methods wrap every call in one or more closures, and `classed`
++ * builds a RegExp for each class name on each call. Plotly calls these methods
++ * thousands of times per render, mostly before the JIT has warmed up, so the
++ * wrappers cost real time. Each replacement below keeps the d3 v3 behavior
++ * and falls back to the original method for the argument forms it skips.
++ */
++
++const d3 = require('@plotly/d3');
++
++const proto = d3.selection.prototype;
++const enterProto = d3.selection.enter.prototype;
++const qualify = d3.ns.qualify;
++const nsXhtml = d3.ns.prefix.xhtml;
++
++const orig = {
++    attr: proto.attr,
++    style: proto.style,
++    classed: proto.classed,
++    text: proto.text,
++    call: proto.call,
++    select: proto.select,
++    selectAll: proto.selectAll,
++    append: proto.append,
++    enterAppend: enterProto.append
++};
++
++// d3 v3 swaps `querySelector` for Sizzle when a global Sizzle exists at load time
++const nativeSelect = typeof Sizzle !== 'function';
++const whitespace = /\s/;
++
++const toSelection = (groups) => {
++    Object.setPrototypeOf(groups, proto);
++    return groups;
++};
++
++const creator = (name) => {
++    const q = qualify(name);
++    if (q.local) return (parent) => parent.ownerDocument.createElementNS(q.space, q.local);
++    return (parent) => {
++        const doc = parent.ownerDocument;
++        const ns = parent.namespaceURI;
++        return ns === nsXhtml && doc.documentElement.namespaceURI === nsXhtml
++            ? doc.createElement(q)
++            : doc.createElementNS(ns, q);
++    };
++};
++
++proto.each = function (callback) {
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (node) callback.call(node, node.__data__, i, j);
++        }
++    }
++    return this;
++};
++
++proto.size = function () {
++    let count = 0;
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        for (let i = 0, n = group.length; i < n; i++) {
++            if (group[i]) count++;
++        }
++    }
++    return count;
++};
++
++proto.call = function (callback) {
++    if (arguments.length === 1) {
++        callback.call(this, this);
++        return this;
++    }
++    return orig.call.apply(this, arguments);
++};
++
++proto.attr = function (name, value) {
++    if (arguments.length < 2 || typeof name !== 'string') return orig.attr.apply(this, arguments);
++    const q = qualify(name);
++    if (q.local) return orig.attr.apply(this, arguments);
++    const isFunction = typeof value === 'function';
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (!node) continue;
++            const v = isFunction ? value.call(node, node.__data__, i, j) : value;
++            if (v == null) node.removeAttribute(q);
++            else node.setAttribute(q, v);
++        }
++    }
++    return this;
++};
++
++proto.style = function (name, value, priority) {
++    if (arguments.length < 2 || typeof name !== 'string') return orig.style.apply(this, arguments);
++    if (arguments.length < 3) priority = '';
++    const isFunction = typeof value === 'function';
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (!node) continue;
++            const v = isFunction ? value.call(node, node.__data__, i, j) : value;
++            if (v == null) node.style.removeProperty(name);
++            else node.style.setProperty(name, v, priority);
++        }
++    }
++    return this;
++};
++
++proto.classed = function (name, value) {
++    if (arguments.length < 2 || typeof name !== 'string' || whitespace.test(name)) {
++        return orig.classed.apply(this, arguments);
++    }
++    const isFunction = typeof value === 'function';
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (!node) continue;
++            const v = isFunction ? value.call(node, node.__data__, i, j) : value;
++            const classList = node.classList;
++            if (classList) {
++                if (v) classList.add(name);
++                else classList.remove(name);
++            } else {
++                orig.classed.call(toSelection([[node]]), name, v);
++            }
++        }
++    }
++    return this;
++};
++
++proto.text = function (value) {
++    if (!arguments.length) return orig.text.call(this);
++    const isFunction = typeof value === 'function';
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (!node) continue;
++            const v = isFunction ? value.call(node, node.__data__, i, j) : value;
++            node.textContent = v == null ? '' : v;
++        }
++    }
++    return this;
++};
++
++// Same as d3 v3 `select`, with the selector call inlined
++const selectEach = (selection, pick) => {
++    const subgroups = [];
++    for (let j = 0, m = selection.length; j < m; j++) {
++        const group = selection[j];
++        const subgroup = [];
++        subgroups.push(subgroup);
++        subgroup.parentNode = group.parentNode;
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (node) {
++                const subnode = pick(node);
++                subgroup.push(subnode);
++                if (subnode && '__data__' in node) subnode.__data__ = node.__data__;
++            } else {
++                subgroup.push(null);
++            }
++        }
++    }
++    return toSelection(subgroups);
++};
++
++if (nativeSelect) {
++    proto.select = function (selector) {
++        if (typeof selector === 'function') return orig.select.call(this, selector);
++        return selectEach(this, (node) => node.querySelector(selector));
++    };
++
++    proto.selectAll = function (selector) {
++        if (typeof selector === 'function') return orig.selectAll.call(this, selector);
++        const subgroups = [];
++        for (let j = 0, m = this.length; j < m; j++) {
++            const group = this[j];
++            for (let i = 0, n = group.length; i < n; i++) {
++                const node = group[i];
++                if (!node) continue;
++                const subgroup = Array.prototype.slice.call(node.querySelectorAll(selector));
++                subgroup.parentNode = node;
++                subgroups.push(subgroup);
++            }
++        }
++        return toSelection(subgroups);
++    };
++}
++
++proto.append = function (name) {
++    if (typeof name === 'function') return orig.append.call(this, name);
++    const create = creator(name);
++    return selectEach(this, (node) => node.appendChild(create(node)));
++};
++
++enterProto.call = proto.call;
++
++enterProto.append = function (name) {
++    if (typeof name === 'function') return orig.enterAppend.call(this, name);
++    const create = creator(name);
++    const subgroups = [];
++    for (let j = 0, m = this.length; j < m; j++) {
++        const group = this[j];
++        const upgroup = group.update;
++        const parent = group.parentNode;
++        const subgroup = [];
++        subgroups.push(subgroup);
++        subgroup.parentNode = parent;
++        for (let i = 0, n = group.length; i < n; i++) {
++            const node = group[i];
++            if (node) {
++                const subnode = parent.appendChild(create(parent));
++                upgroup[i] = subnode;
++                subnode.__data__ = node.__data__;
++                subgroup.push(subnode);
++            } else {
++                subgroup.push(null);
++            }
++        }
++    }
++    return toSelection(subgroups);
++};
+diff --git a/src/lib/index.js b/src/lib/index.js
+index d2526b1d..88d7a03d 100644
+--- a/src/lib/index.js
++++ b/src/lib/index.js
+@@ -1,6 +1,7 @@
+ 'use strict';
+ 
+ var d3 = require('@plotly/d3');
++require('./d3_fast_selection');
+ var utcFormat = require('d3-time-format').utcFormat;
+ var d3Format = require('d3-format').format;
+ var isNumeric = require('fast-isnumeric');

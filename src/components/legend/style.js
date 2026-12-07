@@ -21,6 +21,21 @@ var CST_MARKER_LINE_WIDTH = 2;
 var MAX_LINE_WIDTH = 10;
 var MAX_MARKER_LINE_WIDTH = 5;
 
+// The trace types that styleSpatial draws a swatch for
+var SPATIAL_TYPES = {
+    histogram2d: 1,
+    heatmap: 1,
+    choropleth: 1,
+    choroplethmap: 1,
+    densitymap: 1,
+    cone: 1,
+    streamtube: 1,
+    surface: 1,
+    mesh3d: 1,
+    volume: 1,
+    isosurface: 1
+};
+
 module.exports = function style(s, gd, legend) {
     var fullLayout = gd._fullLayout;
     if (!legend) legend = fullLayout.legend;
@@ -45,6 +60,8 @@ module.exports = function style(s, gd, legend) {
     s.each(function (d) {
         var traceGroup = d3.select(this);
 
+        // Keep the trace type of the last style pass on the node. See styleItem.
+        this._legendIsNew = traceGroup.select('g.layers').empty();
         var layers = Lib.ensureSingle(traceGroup, 'g', 'layers');
         layers.style('opacity', d[0].trace.opacity);
 
@@ -72,17 +89,29 @@ module.exports = function style(s, gd, legend) {
 
         symbol.selectAll('g.legendpoints').data([d]).enter().append('g').classed('legendpoints', true);
     })
-        .each(styleSpatial)
-        .each(styleWaterfalls)
-        .each(styleFunnels)
-        .each(styleBars)
-        .each(styleBoxes)
-        .each(styleFunnelareas)
-        .each(stylePies)
-        .each(styleLines)
-        .each(stylePoints)
-        .each(styleCandles)
-        .each(styleOHLC);
+        .each(styleItem);
+
+    // Each style function draws the swatch of some trace types and removes it for the others.
+    // A new item has no swatch to remove, and an item that keeps its trace type has no swatch
+    // of other types. For these items, call only the functions that can draw for the trace type.
+    function styleItem(d) {
+        var trace = d[0].trace;
+        var type = trace.type;
+        var all = !this._legendIsNew && this._legendTraceType !== type;
+        this._legendTraceType = type;
+
+        if (all || SPATIAL_TYPES[type]) styleSpatial.call(this, d);
+        if (all || type === 'waterfall') styleWaterfalls.call(this, d);
+        if (all || type === 'funnel') styleFunnels.call(this, d);
+        if (all || Registry.traceIs(trace, 'bar')) styleBars.call(this, d);
+        if (all || Registry.traceIs(trace, 'box-violin')) styleBoxes.call(this, d);
+        if (all || type === 'funnelarea') styleFunnelareas.call(this, d);
+        if (all || type === 'pie') stylePies.call(this, d);
+        styleLines.call(this, d);
+        stylePoints.call(this, d);
+        if (all || type === 'candlestick') styleCandles.call(this, d);
+        if (all || type === 'ohlc') styleOHLC.call(this, d);
+    }
 
     function styleLines(d) {
         var styleGuide = getStyleGuide(d);
@@ -95,7 +124,7 @@ module.exports = function style(s, gd, legend) {
 
         var d0 = d[0];
         var trace = d0.trace;
-        var dMod, tMod;
+        var dMod;
 
         var cOpts = extractOpts(trace);
         var colorscale = cOpts.colorscale;
@@ -151,8 +180,8 @@ module.exports = function style(s, gd, legend) {
 
         if (showLine || showGradientLine) {
             var lw = boundLineWidth(undefined, trace.line, MAX_LINE_WIDTH, CST_LINE_WIDTH);
-            tMod = Lib.minExtend(trace, { line: { width: lw } });
-            dMod = [Lib.minExtend(d0, { trace: tMod })];
+            // Drawing.lineGroupStyle reads only trace.line, so do not copy the full trace
+            dMod = [{ trace: { line: Lib.extendFlat({}, trace.line, { width: lw }) } }];
         }
 
         var line = this3
@@ -209,7 +238,8 @@ module.exports = function style(s, gd, legend) {
         }
 
         // constrain text, markers, etc so they'll fit on the legend
-        if (showMarker || showText || showLine) {
+        // Only the points and the text below use dMod and tMod.
+        if (showMarker || showText) {
             var dEdit = {};
             var tEdit = {};
 
