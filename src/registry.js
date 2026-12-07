@@ -23,6 +23,8 @@ exports.traceLayoutAttributes = {};
 exports.localeRegistry = {};
 exports.apiMethodRegistry = {};
 exports.collectableSubplotTypes = null;
+// cache of plot_schema's array attribute lookup, cleared on register
+exports.arrayAttributePaths = null;
 
 /**
  * Top-level register routine, exported as Plotly.register
@@ -58,6 +60,7 @@ exports.collectableSubplotTypes = null;
  */
 exports.register = function register(_modules) {
     exports.collectableSubplotTypes = null;
+    exports.arrayAttributePaths = null;
 
     if(!_modules) {
         throw new Error('No argument passed to Plotly.register.');

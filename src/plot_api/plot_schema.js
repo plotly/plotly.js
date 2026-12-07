@@ -154,33 +154,9 @@ exports.isValObject = function(obj) {
  */
 exports.findArrayAttributes = function(trace) {
     var arrayAttributes = [];
-    var stack = [];
-    var isArrayStack = [];
     var baseContainer, baseAttrName;
 
-    function callback(attr, attrName, attrs, level) {
-        stack = stack.slice(0, level).concat([attrName]);
-        isArrayStack = isArrayStack.slice(0, level).concat([attr && attr._isLinkedToArray]);
-
-        var splittableAttr = (
-            attr &&
-            (attr.valType === 'data_array' || attr.arrayOk === true) &&
-            !(stack[level - 1] === 'colorbar' && (attrName === 'ticktext' || attrName === 'tickvals'))
-        );
-
-        // Manually exclude 'colorbar.tickvals' and 'colorbar.ticktext' for now
-        // which are declared as `valType: 'data_array'` but scale independently of
-        // the coordinate arrays.
-        //
-        // Down the road, we might want to add a schema field (e.g `uncorrelatedArray: true`)
-        // to distinguish attributes of the likes.
-
-        if(!splittableAttr) return;
-
-        crawlIntoTrace(baseContainer, 0, '');
-    }
-
-    function crawlIntoTrace(container, i, astrPartial) {
+    function crawlIntoTrace(container, i, astrPartial, stack, isArrayStack) {
         var item = container[stack[i]];
         var newAstrPartial = astrPartial + stack[i];
         if(i === stack.length - 1) {
@@ -192,25 +168,75 @@ exports.findArrayAttributes = function(trace) {
                 if(Array.isArray(item)) {
                     for(var j = 0; j < item.length; j++) {
                         if(isPlainObject(item[j])) {
-                            crawlIntoTrace(item[j], i + 1, newAstrPartial + '[' + j + '].');
+                            crawlIntoTrace(item[j], i + 1, newAstrPartial + '[' + j + '].', stack, isArrayStack);
                         }
                     }
                 }
             } else if(isPlainObject(item)) {
-                crawlIntoTrace(item, i + 1, newAstrPartial + '.');
+                crawlIntoTrace(item, i + 1, newAstrPartial + '.', stack, isArrayStack);
             }
+        }
+    }
+
+    function crawlPaths(paths) {
+        for(const { stack, isArrayStack } of paths) {
+            crawlIntoTrace(baseContainer, 0, '', stack, isArrayStack);
         }
     }
 
     baseContainer = trace;
     baseAttrName = '';
-    exports.crawl(baseAttributes, callback);
+    crawlPaths(arrayAttributePaths(baseAttributes));
     if(trace._module && trace._module.attributes) {
-        exports.crawl(trace._module.attributes, callback);
+        crawlPaths(arrayAttributePaths(trace._module.attributes));
     }
 
     return arrayAttributes;
 };
+
+/**
+ * List the attributes of a schema that can hold a data array, in crawl order.
+ * The list depends only on the schema, so it is computed once per schema and
+ * kept until the next `Plotly.register` call, which can extend the schema.
+ *
+ * @param attrs - an attributes object, such as a trace module's `attributes`
+ * @returns one `{ stack, isArrayStack }` entry per attribute: the attribute
+ *  names from the root down, and for each name whether its container is
+ *  linked to an array
+ */
+function arrayAttributePaths(attrs) {
+    if(!Registry.arrayAttributePaths) Registry.arrayAttributePaths = new Map();
+    const cache = Registry.arrayAttributePaths;
+
+    let paths = cache.get(attrs);
+    if(paths) return paths;
+
+    paths = [];
+    let stack = [];
+    let isArrayStack = [];
+
+    exports.crawl(attrs, (attr, attrName, attrs, level) => {
+        stack = stack.slice(0, level).concat([attrName]);
+        isArrayStack = isArrayStack.slice(0, level).concat([attr && attr._isLinkedToArray]);
+
+        // Manually exclude 'colorbar.tickvals' and 'colorbar.ticktext' for now
+        // which are declared as `valType: 'data_array'` but scale independently of
+        // the coordinate arrays.
+        //
+        // Down the road, we might want to add a schema field (e.g `uncorrelatedArray: true`)
+        // to distinguish attributes of the likes.
+        const splittableAttr = (
+            attr &&
+            (attr.valType === 'data_array' || attr.arrayOk === true) &&
+            !(stack[level - 1] === 'colorbar' && (attrName === 'ticktext' || attrName === 'tickvals'))
+        );
+
+        if(splittableAttr) paths.push({ stack, isArrayStack });
+    });
+
+    cache.set(attrs, paths);
+    return paths;
+}
 
 /*
  * Find the valObject for one attribute in an existing trace
