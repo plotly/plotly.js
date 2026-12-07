@@ -142,7 +142,15 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         label.rect = labelRect(label.owner, label.trace, label.x, label.y, label.bb, label.fontSize);
     }
     const axisLines = area.cartesian ? zeroLines(gd, xa, ya) : [];
-    const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, lines, axisLines, labels });
+    const results = Lib.placeLabels({
+        width: xa._length,
+        height: ya._length,
+        markers,
+        fixed,
+        lines,
+        axisLines,
+        labels
+    });
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
