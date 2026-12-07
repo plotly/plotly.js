@@ -198,15 +198,25 @@ for (const c of selected) {
         const url = `${base}/page?c=${c}&v=${v.name}`;
         const first = [];
         const repeat = [];
-        for (let i = 0; i < runs; i++) {
+        let failed;
+        for (let i = 0; i < runs && !failed; i++) {
             const context = await browser.newContext();
-            first.push(await visit(context, url));
-            // A third visit is the first one that can use V8's code cache.
-            if (c === 'script' || c === 'webpack' || c === 'vite') {
-                await visit(context, url);
-                repeat.push(await visit(context, url));
+            try {
+                first.push(await visit(context, url));
+                // A third visit is the first one that can use V8's code cache.
+                if (c === 'script' || c === 'webpack' || c === 'vite') {
+                    await visit(context, url);
+                    repeat.push(await visit(context, url));
+                }
+            } catch (e) {
+                failed = e.message;
             }
             await context.close();
+        }
+        if (failed) {
+            (out.data[c] ||= {})[v.name] = { failed };
+            console.log(c.padEnd(9), v.name.padEnd(12), 'FAILED', failed);
+            continue;
         }
         const errs = first.flatMap((r) => r.errors || []);
         const row = {
