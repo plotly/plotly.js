@@ -21,6 +21,9 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const LIBS = {
     'plotly-baseline': { adapter: 'plotly', scripts: ['libs/plotly-baseline.min.js'] },
     'plotly-current': { adapter: 'plotly', scripts: ['libs/plotly-current.min.js'] },
+    // Partial bundle with scatter, bar and pie only. It has no heatmap and no WebGL trace,
+    // so run it only on the scenarios it can draw.
+    'plotly-basic': { adapter: 'plotly', scripts: ['libs/plotly-basic.min.js'] },
     chartjs: { adapter: 'chartjs', scripts: ['node_modules/chart.js/dist/chart.umd.min.js'] },
     echarts: { adapter: 'echarts', scripts: ['node_modules/echarts/dist/echarts.min.js'] },
     highcharts: {
@@ -45,7 +48,9 @@ function arg(name, dflt) {
     return v === undefined || v.startsWith('--') ? true : v;
 }
 
-const libNames = String(arg('libs', Object.keys(LIBS).join(','))).split(',');
+const libNames = String(
+    arg('libs', Object.keys(LIBS).filter((k) => k !== 'plotly-basic').join(','))
+).split(',');
 // `plotly:<path>` benchmarks any plotly bundle, for example `plotly:libs/plotly-next.min.js`
 for (const name of libNames) {
     if (name.startsWith('plotly:')) LIBS[name] = { adapter: 'plotly', scripts: [name.slice(7)] };
@@ -86,6 +91,14 @@ const listPage = await browser.newPage();
 await listPage.goto(base + 'runner.html?scenario=load&lib=plotly&scripts=data.js');
 const allScenarios = await listPage.evaluate(() =>
     Object.fromEntries(Object.entries(window.BenchScenarios).map(([k, v]) => [k, v.desc]))
+);
+// Scenarios that time repeated updates. Load plus first chart does not apply to them.
+const iterScenarios = new Set(
+    await listPage.evaluate(() =>
+        Object.entries(window.BenchScenarios)
+            .filter(([, v]) => v.iters)
+            .map(([k]) => k)
+    )
 );
 await listPage.close();
 const scenarioNames = String(arg('scenarios', Object.keys(allScenarios).join(','))).split(',');
@@ -156,6 +169,8 @@ for (const scenario of scenarioNames) {
                   ms: median(samples.map((s) => s[key])),
                   min: Math.min(...samples.map((s) => s[key])),
                   loadMs: median(samples.map((s) => s.loadMs)),
+                  // Load plus first chart, from the same page, so it is what a visitor waits for.
+                  ...(scenario === 'load' || iterScenarios.has(scenario) ? {} : { totalMs: median(samples.map((s) => s.loadMs + s.renderMs)) }),
                   ...(warm && samples[0].warmMs != null ? { warmMs: median(samples.map((s) => s.warmMs)) } : {}),
                   ...(samples[0].pageErrors ? { pageErrors: samples[0].pageErrors } : {})
               };
