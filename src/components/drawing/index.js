@@ -1484,7 +1484,9 @@ drawing.textPointStyle = function (s, trace, gd) {
             });
         }
 
-        var fontSize = drawing.textPointFontSize(d, trace);
+        // an *auto* label keeps the smaller size that the placement gave it
+        var isAuto = (d.tp || trace.textposition) === 'auto';
+        var fontSize = (isAuto && d._tpAutoSize) || drawing.textPointFontSize(d, trace);
         var fontColor = selectedTextColorFn ? selectedTextColorFn(d) : d.tc || trace.textfont.color;
 
         p.call(drawing.font, {
