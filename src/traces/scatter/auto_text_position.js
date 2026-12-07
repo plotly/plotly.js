@@ -8,8 +8,12 @@ const subTypes = require('./subtypes');
 const isNumeric = require('fast-isnumeric');
 const { textrank, textleader } = require('./attributes');
 
-// *auto* labels all get up to MAX_SHRINK px smaller when that shows more of them
+// *auto* labels all get MAX_SHRINK px smaller when that shows more of them
 const MAX_SHRINK = 2;
+
+// above this many *auto* labels on a plot area, the smaller size is not tried,
+// because the extra placement pass costs more than the few labels it shows
+const MAX_SHRINK_LABELS = 2000;
 
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
@@ -17,8 +21,8 @@ const MAX_SHRINK = 2;
  * Every drawn marker, every data line, and every label with a fixed position blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
- * When labels are hidden, the pass tries all *auto* labels 1 and then 2 px smaller,
- * and keeps the largest size that hides the fewest.
+ * When labels are hidden, the pass tries all *auto* labels MAX_SHRINK px smaller,
+ * and keeps the smaller size only when it hides fewer.
  *
  * A cartesian `plot` call draws one zorder group, one carpet, or one overlaid subplot.
  * So the pass covers every scatter trace in the plot area of `plotinfo`,
@@ -132,9 +136,10 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         });
     });
 
-    // Shrink only when a label is hidden, and keep the largest size that hides the fewest
+    // Shrink only when a label is hidden, and keep the smaller size only when it hides fewer
+    const steps = labels.length > MAX_SHRINK_LABELS ? [0] : [0, MAX_SHRINK];
     let best;
-    for (let shrink = 0; shrink <= MAX_SHRINK; shrink++) {
+    for (const shrink of steps) {
         for (const label of labels) {
             const size = label.canShrink ? label.fontSize - shrink : label.fontSize;
             label.rect = labelRect(
@@ -162,8 +167,16 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         // The marker radius of the leader, which a later draw can change with another marker size
         d._tpAutoRadius = label.radius;
         d._tpAutoSize = label.canShrink && best.shrink ? label.fontSize - best.shrink : undefined;
-        label.tx.style('font-size', (d._tpAutoSize || label.fontSize) + 'px');
-        Drawing.textPointPosition(label.tx, d, label.trace, d.mrc);
+        const size = (d._tpAutoSize || label.fontSize) + 'px';
+        if (label.tx.node().style.fontSize !== size) label.tx.style('font-size', size);
+    }
+    // Measure every shown label after all the size writes and before the position writes,
+    // so the browser lays out the page once rather than once per label
+    for (const label of labels) {
+        if (label.owner._tpAuto) Drawing.textPointBBox(label.tx);
+    }
+    for (const label of labels) {
+        Drawing.textPointPosition(label.tx, label.owner, label.trace, label.owner.mrc);
     }
 
     if (pending) {
@@ -339,6 +352,7 @@ function boxAt(x, y, bb, offset) {
 
 // The box of an *auto* label at a given position and gap
 function labelRect(d, trace, x, y, bb) {
-    const symbol = d.mx || (trace.marker || {}).symbol;
+    // a symbol name is looked up once here, not once per candidate
+    const symbol = d.mrc ? Drawing.symbolNumber(d.mx || (trace.marker || {}).symbol) : 0;
     return (pos, gap) => boxAt(x, y, bb, Drawing.textPointBoxOffset(pos, d.mrc, symbol, bb, gap));
 }

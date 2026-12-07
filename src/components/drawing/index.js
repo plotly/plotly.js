@@ -1384,6 +1384,17 @@ drawing.textPointPosition = function (s, d, trace, markerRadius, dontTouchParent
     var isAuto = (d.tp || trace.textposition) === 'auto';
     var textPosition = getTextPosition(d, trace);
 
+    // A hidden *auto* label needs no geometry, only to be hidden without a leader
+    if (isAuto && textPosition === null && !dontTouchParent) {
+        var groupNode = group.node();
+        if (groupNode.style.display !== 'none') group.style('display', 'none');
+        var firstChild = groupNode.firstChild;
+        if (firstChild && firstChild.nodeName === 'path' && firstChild.classList.contains('textleader')) {
+            groupNode.removeChild(firstChild);
+        }
+        return;
+    }
+
     var offset;
     let leaderSeg = d._tpAutoLeader;
     // Skip the box for an *auto* label that the placement did not reach yet,

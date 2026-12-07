@@ -268,8 +268,11 @@ const PAD = 2;
 // to the far side, so labels around a cluster point away from it
 const NEIGHBOR_RADIUS = 3;
 
-// side of one cell of the spatial index, in px
-const CELL_SIZE = 64;
+// side of one cell of the spatial index, in px, about the height of two labels
+const CELL_SIZE = 32;
+
+// the repair pass runs only when this many labels or fewer are hidden
+const REPAIR_MAX_HIDDEN = 300;
 
 /**
  * Place labels around their points, so that no label covers a marker,
@@ -340,11 +343,108 @@ exports.placeLabels = function placeLabels(opts) {
 
     const results = new Array(labels.length);
     const order = sortLabels(labels);
+    let hidden = 0;
     for (let i = 0; i < order.length; i++) {
         results[order[i]] = placeOne(index, labels[order[i]]);
+        if (!results[order[i]]) hidden++;
     }
+    // On a dense plot, most hidden labels have no spot that one move can free, so the repair would only cost time
+    if (hidden && hidden <= REPAIR_MAX_HIDDEN) repair(index, labels, order, results);
     return results;
 };
+
+/**
+ * One-step repair of a greedy placement. A hidden label takes a spot that exactly one
+ * placed label blocks, when that label can move to another free spot.
+ * Hidden labels are visited in placement order, so a higher priority is repaired first.
+ */
+function repair(index, labels, order, results) {
+    const byOwner = new Map();
+    labels.forEach((label, i) => byOwner.set(label.owner === undefined ? label : label.owner, i));
+    for (const i of order) {
+        if (results[i]) continue;
+        const label = labels[i];
+        const owner = label.owner === undefined ? label : label.owner;
+        if (label.x < 0 || label.x > index.width || label.y < 0 || label.y > index.height) continue;
+        const step = LEADER_STEP * label.fontSize;
+        const maxLeader = label.maxLeader === undefined ? LEADER_RINGS * step : label.maxLeader;
+        const rings = step ? Math.min(LEADER_RINGS, Math.floor(maxLeader / step)) : 0;
+        const positions = orderPositions(index, label, owner);
+        let done = false;
+        for (let ring = 0; ring <= rings && !done; ring++) {
+            const gap = ring * step;
+            for (let k = 0; k < positions.length && !done; k++) {
+                const pos = positions[k];
+                if (gap && pos === 'middle center') continue;
+                const box = label.rect(pos, gap);
+                const blocker = soleBlocker(index, box, owner, label.x, label.y);
+                if (blocker === undefined) continue;
+                const j = byOwner.get(blocker);
+                const prev = results[j];
+                if (!prev || !prev.items) continue;
+                prev.items.forEach((ob) => remove(index, ob));
+                const out = tryCandidate(index, label, owner, pos, gap, rings);
+                if (!out) {
+                    prev.items.forEach((ob) => insert(index, ob));
+                    continue;
+                }
+                const moved = placeOne(index, labels[j]);
+                if (moved) {
+                    results[i] = out;
+                    results[j] = moved;
+                    done = true;
+                } else {
+                    out.items.forEach((ob) => remove(index, ob));
+                    prev.items.forEach((ob) => insert(index, ob));
+                }
+            }
+        }
+    }
+}
+
+// the owner of the one placed label that blocks a box, or undefined when nothing or something else blocks it
+function soleBlocker(index, box, owner, px, py) {
+    const x0 = box.x0 - PAD;
+    const y0 = box.y0 - PAD;
+    const x1 = box.x1 + PAD;
+    const y1 = box.y1 + PAD;
+    if (x0 < 0 || y0 < 0 || x1 > index.width || y1 > index.height) return undefined;
+    const b = cellBounds(index, x0, y0, x1, y1);
+    let found;
+    for (let row = b[1]; row <= b[3]; row++) {
+        for (let col = b[0]; col <= b[2]; col++) {
+            const cell = index.cells[row * index.ncols + col];
+            if (!cell) continue;
+            for (const ob of cell) {
+                if (ob.owner === owner) continue;
+                let hit;
+                if (ob.isLine) {
+                    if (ob.maxX < x0 || ob.minX > x1 || ob.maxY < y0 || ob.minY > y1) continue;
+                    hit = lineHitsRect(ob.owner === DATA_LINE ? awayFrom(ob, px, py) : ob, x0, y0, x1, y1);
+                } else {
+                    hit = ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
+                }
+                if (!hit) continue;
+                if (!ob.placed) return undefined;
+                if (found !== undefined && found !== ob.owner) return undefined;
+                found = ob.owner;
+            }
+        }
+    }
+    return found;
+}
+
+function remove(index, ob) {
+    const b = cellBounds(index, ob.x0, ob.y0, ob.x1, ob.y1);
+    for (let row = b[1]; row <= b[3]; row++) {
+        for (let col = b[0]; col <= b[2]; col++) {
+            const cell = index.cells[row * index.ncols + col];
+            if (!cell) continue;
+            const k = cell.indexOf(ob);
+            if (k >= 0) cell.splice(k, 1);
+        }
+    }
+}
 
 // the order in which the labels are placed: by priority, high to low, then as given
 function sortLabels(labels) {
@@ -404,7 +504,9 @@ function tryCandidate(index, label, owner, pos, gap, rings) {
 
     insert(index, rect);
     if (line) insert(index, line);
-    return { position: pos, gap, leader: seg || null };
+    rect.placed = true;
+    if (line) line.placed = true;
+    return { position: pos, gap, leader: seg || null, items: line ? [rect, line] : [rect] };
 }
 
 // the candidate positions of a label, sorted so that the ones that point
@@ -431,10 +533,15 @@ function orderPositions(index, label, owner) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (!ob.isMarker || ob.owner === owner) continue;
-                const dx = label.x - (ob.x0 + ob.x1) / 2;
-                const dy = label.y - (ob.y0 + ob.y1) / 2;
+                const cx = (ob.x0 + ob.x1) / 2;
+                const cy = (ob.y0 + ob.y1) / 2;
+                const dx = label.x - cx;
+                const dy = label.y - cy;
                 const d2 = dx * dx + dy * dy;
                 if (!d2 || d2 > r) continue;
+                // A marker that spans several cells counts once, in the cell of its center
+                const home = cellBounds(index, cx, cy, cx, cy);
+                if (home[0] !== col || home[1] !== row) continue;
                 // nearer markers push harder
                 ax += dx / d2;
                 ay += dy / d2;
@@ -487,8 +594,21 @@ function makeRect(x0, y0, x1, y1, owner) {
     return { x0, y0, x1, y1, owner, isLine: false, isMarker: false };
 }
 
+// a segment, with its bounding box so that most hit tests end at one comparison
 function makeLine(x0, y0, x1, y1, owner) {
-    return { x0, y0, x1, y1, owner, isLine: true, isMarker: false };
+    return {
+        x0,
+        y0,
+        x1,
+        y1,
+        owner,
+        isLine: true,
+        isMarker: false,
+        minX: Math.min(x0, x1),
+        maxX: Math.max(x0, x1),
+        minY: Math.min(y0, y1),
+        maxY: Math.max(y0, y1)
+    };
 }
 
 function makeIndex(width, height) {
@@ -547,9 +667,13 @@ function rectIsFree(index, rect, px, py) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (ob.owner === rect.owner) continue;
-                const hit = ob.isLine
-                    ? lineHitsRect(ob.owner === DATA_LINE ? awayFrom(ob, px, py) : ob, x0, y0, x1, y1)
-                    : ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
+                let hit;
+                if (ob.isLine) {
+                    if (ob.maxX < x0 || ob.minX > x1 || ob.maxY < y0 || ob.minY > y1) continue;
+                    hit = lineHitsRect(ob.owner === DATA_LINE ? awayFrom(ob, px, py) : ob, x0, y0, x1, y1);
+                } else {
+                    hit = ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
+                }
                 if (hit) return false;
             }
         }
@@ -574,7 +698,10 @@ function lineIsFree(index, line, px, py) {
                 if (ob.owner === line.owner) continue;
                 let hit;
                 if (ob.isLine) {
+                    if (ob.maxX < line.minX || ob.minX > line.maxX || ob.maxY < line.minY || ob.minY > line.maxY) continue;
                     hit = segmentsIntersect(line.x0, line.y0, line.x1, line.y1, ob.x0, ob.y0, ob.x1, ob.y1);
+                } else if (ob.x1 < line.minX || ob.x0 > line.maxX || ob.y1 < line.minY || ob.y0 > line.maxY) {
+                    continue;
                 } else if (!pointInRect(px, py, ob.x0, ob.y0, ob.x1, ob.y1)) {
                     hit = lineHitsRect(line, ob.x0, ob.y0, ob.x1, ob.y1);
                 }
