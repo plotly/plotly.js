@@ -11,6 +11,11 @@ var svgTextUtils = require('../../lib/svg_text_utils');
 
 var Map = require('./map');
 
+// Add the maplibre-gl CSS when this module loads, before a map is made, to
+// avoid a console warning. It is here and not in the registry, so that
+// bundles without map traces do not include it.
+require('maplibre-gl/dist/maplibre-gl.css');
+
 var MAP = 'map';
 
 exports.name = MAP;
