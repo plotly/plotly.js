@@ -2,13 +2,14 @@
 // way that pages load plotly.js: a plain script tag, an inlined bundle, eval,
 // and app bundles that webpack, Vite and esbuild build from the npm dist file.
 //
-// Usage: node channels.mjs name=path/to/plotly.min.js [name=path ...]
+// Usage: node channels.mjs name=path/to/plotly.min.js [name=path ...] [--throttle Mbit/s]
 //            [--channels a,b] [--runs 7] [--out results/channels.json]
 //
 // The time is from navigation start to one animation frame after the first
 // `Plotly.newPlot` of a 1,000-point line resolves. `ready` is when the
 // Plotly object first exists, where the channel lets the page see that.
 import http from 'http';
+import zlib from 'zlib';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -130,6 +131,9 @@ async function buildApps(v) {
     }
 }
 
+// --throttle <Mbit/s> emulates a network with that download speed and 20 ms latency.
+const throttle = +arg('throttle', 0);
+const gzipCache = new Map();
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     const m = url.pathname.match(/^\/v\/([^/]+)\/(.*)$/);
@@ -153,7 +157,15 @@ const server = http.createServer((req, res) => {
         return res.end();
     }
     // Cacheable, so that repeat visits can use the HTTP cache and V8's code cache.
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'max-age=3600' });
+    const headers = { 'Content-Type': type, 'Cache-Control': 'max-age=3600' };
+    // With --throttle, send gzip like a CDN does. Compress once per file, before timing starts.
+    if (throttle && /gzip/.test(req.headers['accept-encoding'] || '')) {
+        const key = typeof body === 'string' ? body : m && m[2];
+        if (!gzipCache.has(key)) gzipCache.set(key, zlib.gzipSync(body));
+        body = gzipCache.get(key);
+        headers['Content-Encoding'] = 'gzip';
+    }
+    res.writeHead(200, headers);
     res.end(body);
 });
 await new Promise((r) => server.listen(0, r));
@@ -181,6 +193,16 @@ async function visit(context, url) {
     const p = await context.newPage();
     const errors = [];
     p.on('pageerror', (e) => errors.push(String(e)));
+    if (throttle) {
+        const cdp = await context.newCDPSession(p);
+        await cdp.send('Network.enable');
+        await cdp.send('Network.emulateNetworkConditions', {
+            offline: false,
+            latency: 20,
+            downloadThroughput: (throttle * 1e6) / 8,
+            uploadThroughput: (throttle * 1e6) / 8
+        });
+    }
     await p.goto(url);
     try {
         await p.waitForFunction(() => window.__done || null, null, { timeout: 30000 });
