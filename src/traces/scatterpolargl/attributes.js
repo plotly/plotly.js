@@ -1,7 +1,14 @@
 'use strict';
 
-// No cliponaxis or hoveron, and no textrank or textleader without *auto* textposition
-const { cliponaxis, hoveron, textrank, textleader, ...scatterPolarAttrs } = require('../scatterpolar/attributes');
+// No cliponaxis or hoveron, and no textrank, textminsize or textleader without *auto* textposition
+const {
+    cliponaxis,
+    hoveron,
+    textrank,
+    textminsize,
+    textleader,
+    ...scatterPolarAttrs
+} = require('../scatterpolar/attributes');
 const {
     connectgaps,
     line: { color, dash, width },

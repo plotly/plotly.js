@@ -306,10 +306,12 @@ const REPAIR_MAX_HIDDEN = 300;
  *   `onPoint` - true when the label may also sit on its point;
  *   `prefer`, `preferGap` - the position and gap the label had before: the label goes back next to
  *     its point at that position when it can, else it stays where it was, and only then it searches again;
- *   `rect(position, gap)` - the box of the label at a `textposition` value, `gap` px farther
- *     from the point, as `{x0, y0, x1, y1, leader}`, with `leader` as `[x0, y0, x1, y1]`
- *     from the marker edge to the box when `gap` is above 0, else null
- * @returns one entry per label, in the given order: `{position, gap, leader}`,
+ *   `sizes` - the font sizes to try, largest first; a smaller size is tried only when no
+ *     candidate fits at the larger one; `[fontSize]` when absent;
+ *   `rect(position, gap, size)` - the box of the label at a `textposition` value, `gap` px farther
+ *     from the point, at font size `size`, as `{x0, y0, x1, y1, leader}`, with `leader` as
+ *     `[x0, y0, x1, y1]` from the marker edge to the box when `gap` is above 0, else null
+ * @returns one entry per label, in the given order: `{position, gap, leader, size}`,
  *   or null when the label is hidden
  */
 exports.placeLabels = function placeLabels(opts) {
@@ -370,32 +372,35 @@ function repair(index, labels, order, results) {
         const maxLeader = label.maxLeader === undefined ? LEADER_RINGS * step : label.maxLeader;
         const rings = step ? Math.min(LEADER_RINGS, Math.floor(maxLeader / step)) : 0;
         const positions = orderPositions(index, label, owner);
+        const sizes = label.sizes || [label.fontSize];
         let done = false;
-        for (let ring = 0; ring <= rings && !done; ring++) {
-            const gap = ring * step;
-            for (let k = 0; k < positions.length && !done; k++) {
-                const pos = positions[k];
-                if (gap && pos === 'middle center') continue;
-                const box = label.rect(pos, gap);
-                const blocker = soleBlocker(index, box, owner, label.x, label.y);
-                if (blocker === undefined) continue;
-                const j = byOwner.get(blocker);
-                const prev = results[j];
-                if (!prev || !prev.items) continue;
-                prev.items.forEach((ob) => remove(index, ob));
-                const out = tryCandidate(index, label, owner, pos, gap, rings);
-                if (!out) {
-                    prev.items.forEach((ob) => insert(index, ob));
-                    continue;
-                }
-                const moved = placeOne(index, labels[j]);
-                if (moved) {
-                    results[i] = out;
-                    results[j] = moved;
-                    done = true;
-                } else {
-                    out.items.forEach((ob) => remove(index, ob));
-                    prev.items.forEach((ob) => insert(index, ob));
+        for (let s = 0; s < sizes.length && !done; s++) {
+            for (let ring = 0; ring <= rings && !done; ring++) {
+                const gap = ring * step;
+                for (let k = 0; k < positions.length && !done; k++) {
+                    const pos = positions[k];
+                    if (gap && pos === 'middle center') continue;
+                    const box = label.rect(pos, gap, sizes[s]);
+                    const blocker = soleBlocker(index, box, owner, label.x, label.y);
+                    if (blocker === undefined) continue;
+                    const j = byOwner.get(blocker);
+                    const prev = results[j];
+                    if (!prev || !prev.items) continue;
+                    prev.items.forEach((ob) => remove(index, ob));
+                    const out = tryCandidate(index, label, owner, pos, gap, rings, sizes[s]);
+                    if (!out) {
+                        prev.items.forEach((ob) => insert(index, ob));
+                        continue;
+                    }
+                    const moved = placeOne(index, labels[j]);
+                    if (moved) {
+                        results[i] = out;
+                        results[j] = moved;
+                        done = true;
+                    } else {
+                        out.items.forEach((ob) => remove(index, ob));
+                        prev.items.forEach((ob) => insert(index, ob));
+                    }
                 }
             }
         }
@@ -462,24 +467,29 @@ function placeOne(index, label) {
     // a point outside the area gets no label, even when a candidate box would fit inside
     if (label.x < 0 || label.x > index.width || label.y < 0 || label.y > index.height) return null;
 
+    const sizes = label.sizes || [label.fontSize];
+
     // a label that was placed before does not step ring by ring on a redraw, so a pan does not shuffle leader lines
     if (label.prefer) {
         const out =
-            tryCandidate(index, label, owner, label.prefer, 0, rings) ||
+            tryCandidate(index, label, owner, label.prefer, 0, rings, sizes[0]) ||
             (label.preferGap &&
                 label.preferGap <= rings * step &&
-                tryCandidate(index, label, owner, label.prefer, label.preferGap, rings));
+                tryCandidate(index, label, owner, label.prefer, label.preferGap, rings, sizes[0]));
         if (out) return out;
     }
 
     const positions = orderPositions(index, label, owner);
 
-    for (let ring = 0; ring <= rings; ring++) {
-        const gap = ring * step;
+    // A smaller size only lets in a label that fits nowhere at the larger one
+    for (let s = 0; s < sizes.length; s++) {
+        for (let ring = 0; ring <= rings; ring++) {
+            const gap = ring * step;
 
-        for (let k = 0; k < positions.length; k++) {
-            const out = tryCandidate(index, label, owner, positions[k], gap, rings);
-            if (out) return out;
+            for (let k = 0; k < positions.length; k++) {
+                const out = tryCandidate(index, label, owner, positions[k], gap, rings, sizes[s]);
+                if (out) return out;
+            }
         }
     }
 
@@ -489,10 +499,10 @@ function placeOne(index, label) {
 // take a candidate when its box and leader line are free, and it is not ambiguous.
 // A label on a leader line still reads as the label of a marker right next to it,
 // so the clearance from other markers holds at every gap, when a leader line is allowed at all.
-function tryCandidate(index, label, owner, pos, gap, rings) {
+function tryCandidate(index, label, owner, pos, gap, rings, size) {
     if (gap && pos === 'middle center') return null;
 
-    const box = label.rect(pos, gap);
+    const box = label.rect(pos, gap, size);
     const rect = makeRect(box.x0, box.y0, box.x1, box.y1, owner);
     if (!rectIsFree(index, rect, label.x, label.y)) return null;
     // the marker boxes in the index are padded by PAD, so measure the gap from the drawn marker
@@ -506,7 +516,7 @@ function tryCandidate(index, label, owner, pos, gap, rings) {
     if (line) insert(index, line);
     rect.placed = true;
     if (line) line.placed = true;
-    return { position: pos, gap, leader: seg || null, items: line ? [rect, line] : [rect] };
+    return { position: pos, gap, leader: seg || null, size, items: line ? [rect, line] : [rect] };
 }
 
 // the candidate positions of a label, sorted so that the ones that point

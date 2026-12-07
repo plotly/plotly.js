@@ -51,6 +51,7 @@ module.exports = {
 
     textposition: scatterAttrs.textposition,
     textrank: scatterAttrs.textrank,
+    textminsize: scatterAttrs.textminsize,
     textleader: scatterAttrs.textleader,
     textfont: scatterAttrs.textfont,
 

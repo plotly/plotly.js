@@ -7347,7 +7347,12 @@ export interface ScatterData {
         maxlength?: number;
     };
     /**
-     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller if that shows more of them. It does not avoid annotations, shapes, images, or the legend.
+     * Sets the smallest font size, in px, of a `text` element with `textposition` *auto*. A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size, before it is hidden. Labels that fit keep their font size. Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.
+     * Minimum: 1
+     */
+    textminsize?: number;
+    /**
+     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. A label that fits nowhere at its font size gets smaller, down to `textminsize`. It does not avoid annotations, shapes, images, or the legend.
      * @default 'middle center'
      */
     textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto')[];
@@ -8086,7 +8091,12 @@ export interface ScattercarpetData {
         maxlength?: number;
     };
     /**
-     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller if that shows more of them. It does not avoid annotations, shapes, images, or the legend.
+     * Sets the smallest font size, in px, of a `text` element with `textposition` *auto*. A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size, before it is hidden. Labels that fit keep their font size. Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.
+     * Minimum: 1
+     */
+    textminsize?: number;
+    /**
+     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. A label that fits nowhere at its font size gets smaller, down to `textminsize`. It does not avoid annotations, shapes, images, or the legend.
      * @default 'middle center'
      */
     textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto')[];
@@ -9134,7 +9144,12 @@ export interface ScatterpolarData {
         maxlength?: number;
     };
     /**
-     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller if that shows more of them. It does not avoid annotations, shapes, images, or the legend.
+     * Sets the smallest font size, in px, of a `text` element with `textposition` *auto*. A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size, before it is hidden. Labels that fit keep their font size. Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.
+     * Minimum: 1
+     */
+    textminsize?: number;
+    /**
+     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. A label that fits nowhere at its font size gets smaller, down to `textminsize`. It does not avoid annotations, shapes, images, or the legend.
      * @default 'middle center'
      */
     textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto')[];
@@ -9540,7 +9555,12 @@ export interface ScattersmithData {
         maxlength?: number;
     };
     /**
-     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller if that shows more of them. It does not avoid annotations, shapes, images, or the legend.
+     * Sets the smallest font size, in px, of a `text` element with `textposition` *auto*. A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size, before it is hidden. Labels that fit keep their font size. Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.
+     * Minimum: 1
+     */
+    textminsize?: number;
+    /**
+     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. A label that fits nowhere at its font size gets smaller, down to `textminsize`. It does not avoid annotations, shapes, images, or the legend.
      * @default 'middle center'
      */
     textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto')[];
@@ -9744,7 +9764,12 @@ export interface ScatterternaryData {
         maxlength?: number;
     };
     /**
-     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller if that shows more of them. It does not avoid annotations, shapes, images, or the legend.
+     * Sets the smallest font size, in px, of a `text` element with `textposition` *auto*. A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size, before it is hidden. Labels that fit keep their font size. Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.
+     * Minimum: 1
+     */
+    textminsize?: number;
+    /**
+     * Sets the positions of the `text` elements with respects to the (x,y) coordinates. With *auto*, each label takes the first position around its point that overlaps no marker and no other label on the subplot. When the positions next to the point are taken, or another point sits close to the label, the label moves farther out with a leader line back to the point. A label with no free position is hidden. In a trace without markers or lines, a label sits on its point when it can, and moves out the same way when another label is in the way. Labels are placed in the order of `textrank`. Auto placement considers markers, lines, text labels, and the axis labels that sit inside the plot area. A label that fits nowhere at its font size gets smaller, down to `textminsize`. It does not avoid annotations, shapes, images, or the legend.
      * @default 'middle center'
      */
     textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | 'auto')[];

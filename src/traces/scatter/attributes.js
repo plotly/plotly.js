@@ -682,8 +682,7 @@ module.exports = {
             'Labels are placed in the order of `textrank`.',
             'Auto placement considers markers, lines, text labels, and the axis labels',
             'that sit inside the plot area.',
-            'When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller',
-            'if that shows more of them.',
+            'A label that fits nowhere at its font size gets smaller, down to `textminsize`.',
             'It does not avoid annotations, shapes, images, or the legend.'
         ].join(' ')
     },
@@ -703,6 +702,17 @@ module.exports = {
             'and ranks greater than 1000 to place certain labels after them.',
             'A rank can be a fraction, which puts a label between two others.',
             'Labels of equal rank are placed in trace and data order.'
+        ].join(' ')
+    },
+    textminsize: {
+        valType: 'number',
+        min: 1,
+        editType: 'calc',
+        description: [
+            'Sets the smallest font size, in px, of a `text` element with `textposition` *auto*.',
+            'A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size,',
+            'before it is hidden. Labels that fit keep their font size.',
+            'Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.'
         ].join(' ')
     },
     textleader: {
