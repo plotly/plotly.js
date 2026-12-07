@@ -1,0 +1,12 @@
+{
+  "name": "plotly-benchmarks",
+  "private": true,
+  "description": "Cross-library rendering benchmarks. Not part of the plotly.js build.",
+  "dependencies": {
+    "apexcharts": "^8.10.0",
+    "chart.js": "^4.6.3",
+    "echarts": "^6.1.0",
+    "highcharts": "^13.1.1",
+    "uplot": "^1.6.32"
+  }
+}

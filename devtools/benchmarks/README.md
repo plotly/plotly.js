@@ -1,0 +1,58 @@
+# Rendering benchmarks
+
+These scripts measure plotly.js against itself and against other charting libraries in headless Chromium. They are not part of the plotly.js build, and they have their own `package.json` so the other libraries never enter the plotly.js dependency tree.
+
+## Setup
+
+```bash
+cd devtools/benchmarks
+npm install
+```
+
+```bash
+node build-plotly.mjs libs/plotly-current.min.js
+```
+
+`build-plotly.mjs` builds a minified bundle from the current source tree the same way `npm run bundle` builds `dist/plotly.min.js`. To compare two versions, check out the old version, build it into `libs/plotly-baseline.min.js`, then check out the new version and build `libs/plotly-current.min.js`.
+
+Playwright comes from the global install of the machine. The scripts load it with `require`.
+
+## Scripts
+
+| Script | Purpose |
+|---|---|
+| `bench.mjs` | Run every scenario for every library and print the median time. `--libs`, `--scenarios`, `--runs`, `--warm`, `--out`. |
+| `table.mjs` | Print one or more result files as a markdown table. |
+| `profile.mjs` | CPU-profile one scenario for one plotly bundle. `--callers <name>` shows the call paths into a function. Use an unminified bundle for readable names. |
+| `equivalence.mjs` | Draw every image-test mock with two bundles and compare the SVG markup, the data array attributes, and with `--png` the exported image. |
+
+Examples:
+
+```bash
+node bench.mjs --runs 5 --out results/all.json
+```
+
+```bash
+node bench.mjs --libs plotly-baseline,plotly:libs/plotly-next.min.js --scenarios load,bar-10k
+```
+
+```bash
+node equivalence.mjs libs/plotly-baseline.min.js libs/plotly-current.min.js --png
+```
+
+## Method
+
+- Each run opens a fresh browser context. So every number is a first chart on a page that has just loaded the library, with no warm JIT and no code cache.
+- The timer covers the library call plus one animation frame and one task, so it includes work that a library defers to the next frame. ECharts is flushed explicitly for the same reason.
+- Data is generated and converted to each library's preferred input format before the timer starts.
+- Every library runs with animation off. Each library gets the large-data settings that its documentation recommends: Highcharts loads the boost module, ECharts uses `large` for scatter, Chart.js uses `parsing: false`.
+- Plotly uses `scattergl` where its documentation recommends it: the 1,000,000-point line and the 100,000-point scatter.
+- A library without a native chart type for a scenario shows `n/a`.
+- `update`, `stream`, and `resize` report the median time per step over many steps on one chart.
+- Plotly's resize scenario calls `Plotly.relayout` with explicit sizes. `Plotly.Plots.resize` waits out a fixed 100 ms debounce before it redraws, and that wait is not drawing work.
+
+## Caveats
+
+- Headless Chromium has no GPU here. WebGL runs on SwiftShader, a software renderer, so WebGL results (plotly's `scattergl`) are much slower than on a real GPU. Canvas libraries are also rasterized on the CPU, but they lose less.
+- The numbers come from one machine. Compare libraries within one run, not across runs.
+- First-chart times include V8 compiling each library's code on first use. A repeat visit with a code cache is faster for every library.

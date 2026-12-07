@@ -16,6 +16,8 @@
       "!**/dist",
       "!**/stackgl_modules",
       "!**/node_modules",
+      "!**/devtools/benchmarks/libs",
+      "!**/devtools/benchmarks/results",
       "!**/build",
       "!**/.venv/**",
       "!**/tasks/test_amdefine.js",

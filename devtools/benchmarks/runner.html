@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>body { margin: 0; font-family: sans-serif; } #root { width: 1000px; height: 600px; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="data.js"></script>
+<script src="scenarios.js"></script>
+<script src="adapters.js"></script>
+<script>
+// Query: ?lib=<adapter>&scripts=<comma separated urls>&scenario=<name>&warm=1
+const q = new URLSearchParams(location.search);
+const settle = () =>
+    new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('failed to load ' + src));
+        document.head.appendChild(s);
+    });
+}
+
+async function main() {
+    const scenario = window.BenchScenarios[q.get('scenario')];
+    const lib = window.BenchAdapters[q.get('lib')];
+    const scripts = q.get('scripts').split(',');
+    const out = {};
+
+    const t0 = performance.now();
+    for (const src of scripts) await loadScript(src);
+    out.loadMs = performance.now() - t0;
+    if (scenario.kind === 'load') return out;
+
+    const el = document.getElementById('root');
+    const opts = scenario.opts || {};
+    const data = scenario.data();
+
+    if (scenario.iters) {
+        const kind = lib[scenario.kind];
+        const base = lib[scenario.base];
+        if (!kind || !base) return { na: true };
+        const p = base.prep(data, opts);
+        if (p == null) return { na: true };
+        await kind.setup(el, p);
+        await settle();
+        const times = [];
+        for (let i = 1; i <= scenario.iters; i++) {
+            const t = performance.now();
+            await kind.run(el, p, i, scenario.k);
+            await settle();
+            times.push(performance.now() - t);
+        }
+        times.sort((a, b) => a - b);
+        out.renderMs = times[times.length >> 1];
+        out.totalMs = times.reduce((a, b) => a + b, 0);
+        return out;
+    }
+
+    const kind = lib[scenario.kind];
+    if (!kind) return { na: true };
+    let p = kind.prep(data, opts);
+    if (p == null) return { na: true };
+
+    let t = performance.now();
+    await kind.render(el, p, opts);
+    await settle();
+    out.renderMs = performance.now() - t;
+
+    if (q.get('warm')) {
+        lib.destroy(el);
+        await settle();
+        p = kind.prep(data, opts);
+        t = performance.now();
+        await kind.render(el, p, opts);
+        await settle();
+        out.warmMs = performance.now() - t;
+    }
+    return out;
+}
+
+window.__done = main().then(
+    (r) => r,
+    (e) => ({ error: String((e && e.stack) || e) })
+);
+</script>
+</body>
+</html>

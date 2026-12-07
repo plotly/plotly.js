@@ -191,7 +191,10 @@ function assertFileNames() {
 
     var logs = [];
 
-    glob(pattern).then((files) => {
+    // devtools/benchmarks installs its own packages and builds bundles there
+    var ignore = ['**/node_modules/**', '**/devtools/benchmarks/libs/**'];
+
+    glob(pattern, { ignore }).then((files) => {
         files.forEach(function(file) {
             var base = path.basename(file);
 
