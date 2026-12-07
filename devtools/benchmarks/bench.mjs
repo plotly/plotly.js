@@ -49,7 +49,12 @@ function arg(name, dflt) {
 }
 
 const libNames = String(
-    arg('libs', Object.keys(LIBS).filter((k) => k !== 'plotly-basic').join(','))
+    arg(
+        'libs',
+        Object.keys(LIBS)
+            .filter((k) => k !== 'plotly-basic')
+            .join(',')
+    )
 ).split(',');
 // `plotly:<path>` benchmarks any plotly bundle, for example `plotly:libs/plotly-next.min.js`
 for (const name of libNames) {
@@ -170,7 +175,9 @@ for (const scenario of scenarioNames) {
                   min: Math.min(...samples.map((s) => s[key])),
                   loadMs: median(samples.map((s) => s.loadMs)),
                   // Load plus first chart, from the same page, so it is what a visitor waits for.
-                  ...(scenario === 'load' || iterScenarios.has(scenario) ? {} : { totalMs: median(samples.map((s) => s.loadMs + s.renderMs)) }),
+                  ...(scenario === 'load' || iterScenarios.has(scenario)
+                      ? {}
+                      : { totalMs: median(samples.map((s) => s.loadMs + s.renderMs)) }),
                   ...(warm && samples[0].warmMs != null ? { warmMs: median(samples.map((s) => s.warmMs)) } : {}),
                   ...(samples[0].pageErrors ? { pageErrors: samples[0].pageErrors } : {})
               };
