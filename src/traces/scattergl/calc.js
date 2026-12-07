@@ -75,8 +75,12 @@ module.exports = function calc(gd, trace) {
     // we don't build a tree for log axes since it takes long to convert log2px
     // and it is also
     if(hasTooManyPoints && (xa.type !== 'log' && ya.type !== 'log')) {
-        // FIXME: delegate this to webworker
-        stash.tree = cluster(positions);
+        // Building the tree takes a long time for large traces, and only hover
+        // uses it, so build it on the first hover instead of before the first draw.
+        stash.getTree = () => {
+            if(!stash.tree) stash.tree = cluster(positions);
+            return stash.tree;
+        };
     } else {
         stash.ids = _ids;
     }

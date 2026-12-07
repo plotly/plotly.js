@@ -19,19 +19,21 @@ function hoverPoints(pointData, xval, yval, hovermode) {
     var ids;
 
     // FIXME: make sure this is a proper way to calc search radius
-    if(stash.tree) {
+    // scattergl builds its tree on the first hover, scatterpolargl when it plots
+    const tree = stash.getTree ? stash.getTree() : stash.tree;
+    if(tree) {
         var xl = xa.p2c(xpx - maxDistance);
         var xr = xa.p2c(xpx + maxDistance);
         var yl = ya.p2c(ypx - maxDistance);
         var yr = ya.p2c(ypx + maxDistance);
 
         if(hovermode === 'x') {
-            ids = stash.tree.range(
+            ids = tree.range(
                 Math.min(xl, xr), Math.min(ya._rl[0], ya._rl[1]),
                 Math.max(xl, xr), Math.max(ya._rl[0], ya._rl[1])
             );
         } else {
-            ids = stash.tree.range(
+            ids = tree.range(
                 Math.min(xl, xr), Math.min(yl, yr),
                 Math.max(xl, xr), Math.max(yl, yr)
             );
