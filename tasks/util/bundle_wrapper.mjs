@@ -7,6 +7,7 @@ import { esbuildConfig } from '../../esbuild-config.js';
 import esbuildPluginStripMeta from '../../tasks/compress_attributes.js';
 
 import common from './common.js';
+import eagerModules from './eager_modules.mjs';
 
 var basePlugins = esbuildConfig.plugins;
 
@@ -41,6 +42,9 @@ export default async function _bundle(pathToIndex, pathToBundle, opts, cb) {
     if (opts.noPlugins) config.plugins = [];
 
     await build(config);
+
+    // Compile the modules that run at load eagerly, on the script streaming thread.
+    fs.writeFileSync(pathToBundle, eagerModules(fs.readFileSync(pathToBundle, 'utf8')).code);
 
     addWrapper(pathToBundle);
 
