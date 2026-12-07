@@ -9,5 +9,5 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = path.resolve(process.argv[2] || 'libs/plotly-current.min.js');
 const entry = path.join(root, process.argv[3] || 'lib/index.js');
 
-await _bundle(entry, out, { minify: true });
+await _bundle(entry, out, { minify: !process.argv.includes('--no-minify') });
 console.log('built', out);
