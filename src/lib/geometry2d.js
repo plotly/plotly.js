@@ -718,7 +718,8 @@ function lineIsFree(index, line, px, py) {
                 if (ob.owner === line.owner || ob.owner === AXIS_LINE) continue;
                 let hit;
                 if (ob.isLine) {
-                    if (ob.maxX < line.minX || ob.minX > line.maxX || ob.maxY < line.minY || ob.minY > line.maxY) continue;
+                    const apart = ob.maxX < line.minX || ob.minX > line.maxX || ob.maxY < line.minY || ob.minY > line.maxY;
+                    if (apart) continue;
                     hit = segmentsIntersect(line.x0, line.y0, line.x1, line.y1, ob.x0, ob.y0, ob.x1, ob.y1);
                 } else if (ob.x1 < line.minX || ob.x0 > line.maxX || ob.y1 < line.minY || ob.y0 > line.maxY) {
                     continue;
