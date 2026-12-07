@@ -255,9 +255,8 @@ const LEADER_RINGS = 6;
 const LEADER_STEP = 1;
 
 // px that every other marker must keep from a label, or a reader cannot tell which point is its own.
-// It is twice the smallest gap between a marker and its own label: r / 4 + 1 = 1.75 px at the
-// default marker size, the same for circles and for the corners of squares, rounded up.
-const CLARITY_GAP = 4;
+// Labels already keep 2 * PAD = 4 px from every marker, so this doubles that clearance.
+const CLARITY_GAP = 8;
 
 // the owner of a data line, which every label and every leader line stays clear of
 const DATA_LINE = {};
