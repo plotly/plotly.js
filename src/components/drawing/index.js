@@ -1566,6 +1566,9 @@ drawing.savedBBoxes = {};
 var savedBBoxesCount = 0;
 var maxSavedBBoxes = 10000;
 
+// matches the output of Lib.strTranslate: `translate(x,y)` with nothing else
+const TRANSLATE_ONLY = /^translate\((-?[\d.]+(?:e[-+]?\d+)?),(-?[\d.]+(?:e[-+]?\d+)?)\)$/;
+
 drawing.bBox = function (node, inTester, hash) {
     /*
      * Cache elements we've already measured so we don't have to
@@ -1594,8 +1597,15 @@ drawing.bBox = function (node, inTester, hash) {
             var x = +innerNode.getAttribute('x') || 0;
             var y = +innerNode.getAttribute('y') || 0;
             var transform = innerNode.getAttribute('transform');
+            // A pure translation moves the box the same way that x and y do,
+            // so it needs no measurement either. Tick labels are drawn this way.
+            const translate = transform && TRANSLATE_ONLY.exec(transform);
+            if (translate) {
+                x += +translate[1];
+                y += +translate[2];
+            }
 
-            if (!transform) {
+            if (!transform || translate) {
                 // in this case, just varying x and y, don't bother caching
                 // the final bBox because the alteration is quick.
                 var innerBB = drawing.bBox(innerNode, false, hash);
