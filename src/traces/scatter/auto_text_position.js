@@ -54,6 +54,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
     const ya = plotinfo.yaxis;
     const markers = [];
     const lines = [];
+    const textTraces = [];
     // Read the axis text before the label measurements, which write to the tester and force a layout each
     const fixed = axisTextBoxes(area.axisLayers, traceGroups.node());
     const labels = [];
@@ -78,6 +79,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         if (subTypes.hasLines(trace)) lineSegments(cd, trace, xaxis, yaxis, lines);
 
         if (!subTypes.hasText(trace)) return;
+        textTraces.push({ trace, cd, xaxis, yaxis, hasLines: subTypes.hasLines(trace) });
 
         // a label without a marker or a line can also sit on its point
         const onPoint = !hasMarkers && !subTypes.hasLines(trace);
@@ -135,6 +137,10 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
             }
         });
     });
+
+    // EXPERIMENT: which labels go first among labels of equal rank
+    const X = (typeof window !== 'undefined' && window.__autoTextExp) || {};
+    if (X.importance) assignImportance(labels, textTraces, markers, X.importance);
 
     const canShrink = labels.length <= MAX_SHRINK_LABELS;
     for (const label of labels) {
@@ -271,6 +277,177 @@ function axisTextBoxes(layers, frame) {
         });
     }
     return boxes;
+}
+
+// EXPERIMENT: importance of each label among labels of equal rank, as a rank fraction in [0, 1]
+// Line traces: Visvalingam effective area, so the vertices that shape the line (extremes, ends) go first.
+// Marker traces: 'extrema' peels convex hulls, outermost first; 'isolation' uses the distance to the nearest marker.
+function assignImportance(labels, textTraces, markers, mode) {
+    const byOwner = new Map(labels.map((l) => [l.owner, l]));
+    const rankInto = (items) => {
+        // items: [label, score]; highest score gets 1
+        items.sort((a, b) => a[1] - b[1]);
+        const n = items.length;
+        items.forEach(([label], k) => {
+            label.importance = n > 1 ? k / (n - 1) : 1;
+        });
+    };
+    const scatterPts = [];
+    for (const { trace, cd, xaxis, yaxis, hasLines } of textTraces) {
+        if (hasLines) {
+            const pts = [];
+            for (const d of cd) {
+                if (!isNumeric(d.x) || !isNumeric(d.y)) continue;
+                pts.push([xaxis.c2p(d.x), yaxis.c2p(d.y), d]);
+            }
+            const area = visvalingam(pts);
+            const items = [];
+            pts.forEach((p, k) => {
+                const l = byOwner.get(p[2]);
+                if (l) items.push([l, area[k]]);
+            });
+            rankInto(items);
+        } else {
+            for (const d of cd) {
+                const l = byOwner.get(d);
+                if (l) scatterPts.push(l);
+            }
+        }
+    }
+    if (!scatterPts.length) return;
+    if (mode === 'isolation') {
+        const centers = markers.map((m) => [(m.x0 + m.x1) / 2, (m.y0 + m.y1) / 2, m.owner]);
+        rankInto(
+            scatterPts.map((l) => {
+                let best = Infinity;
+                for (const c of centers) {
+                    if (c[2] === l.owner) continue;
+                    const dd = (c[0] - l.x) ** 2 + (c[1] - l.y) ** 2;
+                    if (dd < best) best = dd;
+                }
+                return [l, Math.sqrt(best)];
+            })
+        );
+    } else {
+        const depth = hullDepth(scatterPts.map((l) => [l.x, l.y]));
+        let cx = 0,
+            cy = 0;
+        scatterPts.forEach((l) => {
+            cx += l.x;
+            cy += l.y;
+        });
+        cx /= scatterPts.length;
+        cy /= scatterPts.length;
+        const far = Math.max(1, ...scatterPts.map((l) => Math.hypot(l.x - cx, l.y - cy)));
+        // outer hulls first; inside a hull, farther from the center first
+        rankInto(scatterPts.map((l, k) => [l, -depth[k] + Math.hypot(l.x - cx, l.y - cy) / far / 2]));
+    }
+}
+
+// Visvalingam-Whyatt effective area of each vertex of a polyline; the ends get Infinity
+function visvalingam(pts) {
+    const n = pts.length;
+    const eff = new Float64Array(n).fill(Infinity);
+    if (n < 3) return eff;
+    const prev = new Int32Array(n),
+        next = new Int32Array(n),
+        ver = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+        prev[i] = i - 1;
+        next[i] = i + 1;
+    }
+    const tri = (i) =>
+        Math.abs(
+            (pts[prev[i]][0] - pts[i][0]) * (pts[next[i]][1] - pts[i][1]) -
+                (pts[next[i]][0] - pts[i][0]) * (pts[prev[i]][1] - pts[i][1])
+        ) / 2;
+    const heap = [];
+    const push = (e) => {
+        heap.push(e);
+        let i = heap.length - 1;
+        while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (heap[p][0] <= heap[i][0]) break;
+            [heap[p], heap[i]] = [heap[i], heap[p]];
+            i = p;
+        }
+    };
+    const pop = () => {
+        const top = heap[0],
+            last = heap.pop();
+        if (heap.length) {
+            heap[0] = last;
+            let i = 0;
+            for (;;) {
+                const l = 2 * i + 1,
+                    r = l + 1;
+                let m = i;
+                if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+                if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
+                if (m === i) break;
+                [heap[m], heap[i]] = [heap[i], heap[m]];
+                i = m;
+            }
+        }
+        return top;
+    };
+    for (let i = 1; i < n - 1; i++) push([tri(i), i, 0]);
+    let floor = 0;
+    while (heap.length) {
+        const [a, i, v] = pop();
+        if (v !== ver[i]) continue;
+        floor = Math.max(floor, a);
+        eff[i] = floor;
+        const p = prev[i],
+            q = next[i];
+        next[p] = q;
+        prev[q] = p;
+        if (p > 0) {
+            ver[p]++;
+            push([tri(p), p, ver[p]]);
+        }
+        if (q < n - 1) {
+            ver[q]++;
+            push([tri(q), q, ver[q]]);
+        }
+    }
+    return eff;
+}
+
+// convex hull peeling depth of each point, 0 for the outer hull
+function hullDepth(pts) {
+    const depth = new Int32Array(pts.length);
+    let left = pts.map((p, i) => i);
+    let level = 0;
+    while (left.length) {
+        if (left.length < 3) {
+            left.forEach((i) => {
+                depth[i] = level;
+            });
+            break;
+        }
+        const idx = left.slice().sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
+        const cross = (o, a, b) =>
+            (pts[a][0] - pts[o][0]) * (pts[b][1] - pts[o][1]) - (pts[a][1] - pts[o][1]) * (pts[b][0] - pts[o][0]);
+        const lower = [],
+            upper = [];
+        for (const i of idx) {
+            while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], i) <= 0) lower.pop();
+            lower.push(i);
+        }
+        for (let k = idx.length - 1; k >= 0; k--) {
+            const i = idx[k];
+            while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], i) <= 0) upper.pop();
+            upper.push(i);
+        }
+        const hull = new Set(lower.concat(upper));
+        hull.forEach((i) => {
+            depth[i] = level;
+        });
+        left = left.filter((i) => !hull.has(i));
+        level++;
+    }
+    return depth;
 }
 
 // the zero lines that the axes draw across the plot area, in px

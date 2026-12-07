@@ -352,6 +352,14 @@ exports.placeLabels = function placeLabels(opts) {
         insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, AXIS_LINE));
     }
 
+    const X = (typeof window !== 'undefined' && window.__autoTextExp) || {}; // EXPERIMENT
+    const fullSizes = labels.map((l) => l.sizes);
+    // EXPERIMENT: place every label at its smallest size first, then grow the placed ones
+    if (X.grow)
+        labels.forEach((l) => {
+            if (l.sizes && l.sizes.length > 1) l.sizes = [l.sizes[l.sizes.length - 1]];
+        });
+
     const results = new Array(labels.length);
     const order = sortLabels(labels);
     let hidden = 0;
@@ -362,6 +370,34 @@ exports.placeLabels = function placeLabels(opts) {
     // On a dense plot, most hidden labels have no spot that one move can free, so the repair would only cost time
     if (hidden && hidden <= REPAIR_MAX_HIDDEN) repair(index, labels, order, results);
 
+    if (X.grow) {
+        labels.forEach((l, i) => {
+            l.sizes = fullSizes[i];
+        });
+        for (const i of order) {
+            const out = results[i];
+            const label = labels[i];
+            if (!out || !label.sizes || out.size >= label.sizes[0]) continue;
+            const owner = label.owner === undefined ? label : label.owner;
+            const step = LEADER_STEP * label.fontSize;
+            const maxLeader = label.maxLeader === undefined ? LEADER_RINGS * step : label.maxLeader;
+            const rings = step ? Math.min(LEADER_RINGS, Math.floor(maxLeader / step)) : 0;
+            out.items.forEach((ob) => remove(index, ob));
+            const bigger = label.sizes.filter((sz) => sz > out.size);
+            let grown = null;
+            for (const sz of bigger) {
+                grown = tryCandidate(index, label, owner, out.position, out.gap, rings, sz);
+                if (grown) break;
+            }
+            if (!grown) {
+                label.sizes = bigger;
+                grown = placeOne(index, label);
+                label.sizes = fullSizes[i];
+            }
+            if (grown) results[i] = grown;
+            else out.items.forEach((ob) => insert(index, ob));
+        }
+    }
     return results;
 };
 
@@ -464,7 +500,12 @@ function remove(index, ob) {
 // the order in which the labels are placed: by priority, high to low, then as given
 function sortLabels(labels) {
     const order = labels.map((label, i) => i);
-    order.sort((a, b) => (labels[b].priority || 0) - (labels[a].priority || 0) || a - b);
+    order.sort(
+        (a, b) =>
+            (labels[b].priority || 0) - (labels[a].priority || 0) ||
+            (labels[b].importance || 0) - (labels[a].importance || 0) ||
+            a - b
+    );
     return order;
 }
 
