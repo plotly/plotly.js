@@ -8,5 +8,12 @@
     "echarts": "^6.1.0",
     "highcharts": "^13.1.1",
     "uplot": "^1.6.32"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "terser": "^5.51.4",
+    "vite": "^8.4.1",
+    "webpack": "^5.113.0",
+    "webpack-cli": "^6.0.1"
   }
 }
