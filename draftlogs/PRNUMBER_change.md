@@ -1,4 +1,4 @@
 - Load the bundle up to two times faster: V8 now compiles the bundle once, and `maplibre-gl`, the 3D modules, and the country name table load when first used [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw bar traces with many bars faster: the zero-bar direction is now computed once per trace instead of once per bar [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
-- Draw figures faster: cache parsed colors, tick label sizes, and the data array attributes of each trace type, and build reverse fill paths only when another trace fills to them [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw figures faster: cache parsed colors and the data array attributes of each trace type, and build reverse fill paths only when another trace fills to them [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scattergl` traces with 100,000 or more points faster: the hover search tree is now built on the first hover [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
