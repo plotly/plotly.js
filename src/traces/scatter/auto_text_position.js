@@ -6,21 +6,26 @@ const Drawing = require('../../components/drawing');
 const Axes = require('../../plots/cartesian/axes');
 const subTypes = require('./subtypes');
 const isNumeric = require('fast-isnumeric');
-const { textrank } = require('./attributes');
+const { textrank, textleader } = require('./attributes');
+
+// *auto* labels all get up to MAX_SHRINK px smaller when that shows more of them
+const MAX_SHRINK = 2;
 
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
  *
- * Every drawn marker and every label with a fixed position blocks the *auto*
+ * Every drawn marker, every data line, and every label with a fixed position blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
+ * When labels are hidden, the pass tries all *auto* labels 1 and then 2 px smaller,
+ * and keeps the largest size that hides the fewest.
  *
  * A cartesian `plot` call draws one zorder group, one carpet, or one overlaid subplot.
  * So the pass covers every scatter trace in the plot area of `plotinfo`,
  * with the axes of its own subplot. The pass of the last group sees all traces,
  * and `_tpAuto` keeps the labels of the earlier passes in place where it can.
  *
- * Sets `_tpAuto`, `_tpAutoGap`, `_tpAutoLeader`, and `_tpAutoRadius` on every calcdata point
+ * Sets `_tpAuto`, `_tpAutoGap`, `_tpAutoLeader`, `_tpAutoRadius`, and `_tpAutoSize` on every calcdata point
  * with an *auto* position and repositions its `<text>` node. Does nothing
  * when no trace of the plot area uses *auto*, or in the plot of a range slider,
  * where labels are never placed.
@@ -44,6 +49,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
     const xa = plotinfo.xaxis;
     const ya = plotinfo.yaxis;
     const markers = [];
+    const lines = [];
     // Read the axis text before the label measurements, which write to the tester and force a layout each
     const fixed = axisTextBoxes(area.axisLayers, traceGroups.node());
     const labels = [];
@@ -65,6 +71,8 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
             });
         }
 
+        if (subTypes.hasLines(trace)) lineSegments(cd, trace, xaxis, yaxis, lines);
+
         if (!subTypes.hasText(trace)) return;
 
         // a label without a marker or a line can also sit on its point
@@ -85,15 +93,24 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
             const rank = Lib.extractOption(d, trace, 'tR', 'textrank');
             const x = xaxis.c2p(d.x);
             const y = yaxis.c2p(d.y);
-            const bb = Drawing.textPointBBox(tx);
+            const fontSize = Drawing.textPointFontSize(d, trace);
+            const isMath = !!g.select('g.text-math-group').size();
+            // An earlier pass can have drawn the label smaller, so scale its box back to the full font size
+            const drawnSize = parseFloat(tx.node().style.fontSize) || fontSize;
+            const bb = scaleBox(Drawing.textPointBBox(tx), isMath ? 1 : fontSize / drawnSize);
+            const leader = trace.textleader || {};
             const label = {
                 tx,
                 trace,
                 x,
                 y,
+                bb,
                 owner: d,
                 radius: d.mrc || 0,
-                fontSize: Drawing.textPointFontSize(d, trace),
+                fontSize,
+                // a MathJax render keeps the size it was rendered at
+                canShrink: !isMath && fontSize > MAX_SHRINK + 1,
+                maxLeader: isNumeric(leader.maxlength) ? leader.maxlength : textleader.maxlength.dflt,
                 // `Lib.placeLabels` places the largest priority first and `textrank` puts the smallest rank first,
                 // so the priority is the rank with its sign reversed.
                 // A value that is not a number, or a point past the end of a short array, gets the default rank.
@@ -101,8 +118,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
                 onPoint,
                 // `_tpAuto` survives a relayout, so a pan or zoom keeps the labels in place where it can
                 prefer: d._tpAuto || undefined,
-                preferGap: d._tpAutoGap,
-                rect: labelRect(d, trace, x, y, bb)
+                preferGap: d._tpAutoGap
             };
 
             if (pos === 'auto') {
@@ -116,18 +132,37 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         });
     });
 
-    const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, labels });
+    // Shrink only when a label is hidden, and keep the largest size that hides the fewest
+    let best;
+    for (let shrink = 0; shrink <= MAX_SHRINK; shrink++) {
+        for (const label of labels) {
+            const size = label.canShrink ? label.fontSize - shrink : label.fontSize;
+            label.rect = labelRect(
+                label.owner,
+                label.trace,
+                label.x,
+                label.y,
+                scaleBox(label.bb, size / label.fontSize)
+            );
+        }
+        const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, lines, labels });
+        const hidden = results.filter((out) => !out).length;
+        if (!best || hidden < best.hidden) best = { shrink, results, hidden };
+        if (!hidden) break;
+    }
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
         const d = label.owner;
-        const out = results[i];
+        const out = best.results[i];
         d._tpAuto = out ? out.position : null;
         d._tpAutoGap = out ? out.gap : 0;
         // in the plot frame, so the leader does not depend on the `<text>` node in mid-transition
         d._tpAutoLeader = out ? out.leader : null;
         // The marker radius of the leader, which a later draw can change with another marker size
         d._tpAutoRadius = label.radius;
+        d._tpAutoSize = label.canShrink && best.shrink ? label.fontSize - best.shrink : undefined;
+        label.tx.style('font-size', (d._tpAutoSize || label.fontSize) + 'px');
         Drawing.textPointPosition(label.tx, d, label.trace, d.mrc);
     }
 
@@ -227,6 +262,57 @@ function axisTextBoxes(layers, frame) {
         });
     }
     return boxes;
+}
+
+// a text box from `Drawing.textPointBBox`, at `k` times its size
+function scaleBox(bb, k) {
+    if (k === 1) return bb;
+    return { width: bb.width * k, height: bb.height * k, top: bb.top * k, bottom: bb.bottom * k };
+}
+
+/**
+ * Add the segments of the line of a trace to `out`, in px, following `line.shape`.
+ * A spline is approximated by its chords. A gap breaks the line unless `connectgaps` is set.
+ */
+function lineSegments(cd, trace, xaxis, yaxis, out) {
+    const shape = (trace.line || {}).shape;
+    const add = (x0, y0, x1, y1) => out.push({ x0, y0, x1, y1 });
+    let px, py;
+    let hasPrev = false;
+
+    for (let i = 0; i < cd.length; i++) {
+        const d = cd[i];
+        if (!isNumeric(d.x) || !isNumeric(d.y)) {
+            if (!trace.connectgaps) hasPrev = false;
+            continue;
+        }
+        const x = xaxis.c2p(d.x);
+        const y = yaxis.c2p(d.y);
+        if (hasPrev) {
+            if (shape === 'hv') {
+                add(px, py, x, py);
+                add(x, py, x, y);
+            } else if (shape === 'vh') {
+                add(px, py, px, y);
+                add(px, y, x, y);
+            } else if (shape === 'hvh') {
+                const mx = (px + x) / 2;
+                add(px, py, mx, py);
+                add(mx, py, mx, y);
+                add(mx, y, x, y);
+            } else if (shape === 'vhv') {
+                const my = (py + y) / 2;
+                add(px, py, px, my);
+                add(px, my, x, my);
+                add(x, my, x, y);
+            } else {
+                add(px, py, x, y);
+            }
+        }
+        px = x;
+        py = y;
+        hasPrev = true;
+    }
 }
 
 function hasAutoTextPosition(trace) {

@@ -140,6 +140,7 @@ module.exports = {
     textfont: scatterAttrs.textfont,
     textposition: scatterAttrs.textposition,
     textrank: scatterAttrs.textrank,
+    textleader: scatterAttrs.textleader,
 
     selected: scatterAttrs.selected,
     unselected: scatterAttrs.unselected,

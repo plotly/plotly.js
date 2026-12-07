@@ -680,8 +680,10 @@ module.exports = {
             'In a trace without markers or lines, a label sits on its point when',
             'it can, and moves out the same way when another label is in the way.',
             'Labels are placed in the order of `textrank`.',
-            'Auto placement considers markers, text labels, and the axis labels',
+            'Auto placement considers markers, lines, text labels, and the axis labels',
             'that sit inside the plot area.',
+            'When labels are hidden, all *auto* labels of the subplot get up to 2 px smaller',
+            'if that shows more of them.',
             'It does not avoid annotations, shapes, images, or the legend.'
         ].join(' ')
     },
@@ -702,6 +704,20 @@ module.exports = {
             'A rank can be a fraction, which puts a label between two others.',
             'Labels of equal rank are placed in trace and data order.'
         ].join(' ')
+    },
+    textleader: {
+        maxlength: {
+            valType: 'number',
+            min: 0,
+            dflt: 48,
+            editType: 'calc',
+            description: [
+                'Sets the longest distance, in px, that a `text` element with `textposition` *auto*',
+                'moves away from its point. A label moved away from its point gets a leader line',
+                'back to it. Set 0 to keep every label next to its point, with no leader lines.'
+            ].join(' ')
+        },
+        editType: 'calc'
     },
     textfont: fontAttrs({
         editType: 'calc',

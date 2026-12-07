@@ -249,13 +249,18 @@ const POSITIONS = [
 const POSITIONS_ON_POINT = ['middle center', ...POSITIONS];
 
 // ring 0 touches the point, every ring after it adds LEADER_STEP
-// font sizes of distance and a leader line back to the point
+// font sizes of distance and a leader line back to the point,
+// up to `maxLeader` px, or LEADER_RINGS rings when a label sets none
 const LEADER_RINGS = 6;
 const LEADER_STEP = 1;
 
-// a label without a leader line must keep CLUSTER_GAP font sizes
-// from every other marker, or a reader cannot tell which point is its own
-const CLUSTER_GAP = 1;
+// px that every other marker must keep from a label, or a reader cannot tell which point is its own.
+// It is twice the smallest gap between a marker and its own label: r / 4 + 1 = 1.75 px at the
+// default marker size, the same for circles and for the corners of squares, rounded up.
+const CLARITY_GAP = 4;
+
+// the owner of a data line, which every label and every leader line stays clear of
+const DATA_LINE = {};
 
 // minimum px between a label and anything else
 const PAD = 2;
@@ -287,11 +292,14 @@ const CELL_SIZE = 64;
  * @param opts.markers - the marker boxes, as `{x0, y0, x1, y1, owner}`;
  *   a label may cover the marker with its own `owner`
  * @param opts.fixed - the other boxes that labels stay clear of, as `{x0, y0, x1, y1}`
+ * @param opts.lines - the segments of the data lines, as `{x0, y0, x1, y1}`, which labels and leader lines stay clear of
  * @param opts.labels - the labels to place, each with:
  *   `x`, `y` - the point in px;
  *   `owner` - the value that links the label to its marker, the label itself when absent;
  *   `radius` - the marker radius in px, or 0;
- *   `fontSize` - the font size in px, which scales the leader step and the clearance from other markers;
+ *   `fontSize` - the font size in px, which scales the leader step;
+ *   `maxLeader` - the longest gap in px between the label and its point, so the longest leader line;
+ *     0 keeps every label next to its point; LEADER_RINGS font sizes when absent;
  *   `priority` - a number, higher first, 0 when absent;
  *   `onPoint` - true when the label may also sit on its point;
  *   `prefer`, `preferGap` - the position and gap the label had before: the label goes back next to
@@ -306,6 +314,7 @@ exports.placeLabels = function placeLabels(opts) {
     const index = makeIndex(opts.width, opts.height);
     const markers = opts.markers || [];
     const fixed = opts.fixed || [];
+    const lines = opts.lines || [];
     const labels = opts.labels;
 
     // A marker farther from the area than any label can reach cannot block or push a label,
@@ -322,6 +331,12 @@ exports.placeLabels = function placeLabels(opts) {
     for (let i = 0; i < fixed.length; i++) {
         const f = fixed[i];
         insert(index, makeRect(f.x0, f.y0, f.x1, f.y1, f.owner));
+    }
+    for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (Math.max(l.x0, l.x1) < -reach || Math.min(l.x0, l.x1) > opts.width + reach) continue;
+        if (Math.max(l.y0, l.y1) < -reach || Math.min(l.y0, l.y1) > opts.height + reach) continue;
+        insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, DATA_LINE));
     }
 
     const results = new Array(labels.length);
@@ -342,7 +357,8 @@ function sortLabels(labels) {
 function placeOne(index, label) {
     const owner = label.owner === undefined ? label : label.owner;
     const step = LEADER_STEP * label.fontSize;
-    const rings = step ? LEADER_RINGS : 0;
+    const maxLeader = label.maxLeader === undefined ? LEADER_RINGS * step : label.maxLeader;
+    const rings = step ? Math.min(LEADER_RINGS, Math.floor(maxLeader / step)) : 0;
 
     // a point outside the area gets no label, even when a candidate box would fit inside
     if (label.x < 0 || label.x > index.width || label.y < 0 || label.y > index.height) return null;
@@ -351,7 +367,9 @@ function placeOne(index, label) {
     if (label.prefer) {
         const out =
             tryCandidate(index, label, owner, label.prefer, 0, rings) ||
-            (label.preferGap && tryCandidate(index, label, owner, label.prefer, label.preferGap, rings));
+            (label.preferGap &&
+                label.preferGap <= rings * step &&
+                tryCandidate(index, label, owner, label.prefer, label.preferGap, rings));
         if (out) return out;
     }
 
@@ -369,14 +387,17 @@ function placeOne(index, label) {
     return null;
 }
 
-// take a candidate when its box and leader line are free, and it is not ambiguous
+// take a candidate when its box and leader line are free, and it is not ambiguous.
+// A label on a leader line still reads as the label of a marker right next to it,
+// so the clearance from other markers holds at every gap, when a leader line is allowed at all.
 function tryCandidate(index, label, owner, pos, gap, rings) {
     if (gap && pos === 'middle center') return null;
 
     const box = label.rect(pos, gap);
     const rect = makeRect(box.x0, box.y0, box.x1, box.y1, owner);
-    if (!rectIsFree(index, rect)) return null;
-    if (!gap && rings && isAmbiguous(index, rect, CLUSTER_GAP * label.fontSize)) return null;
+    if (!rectIsFree(index, rect, label.x, label.y)) return null;
+    // the marker boxes in the index are padded by PAD, so measure the gap from the drawn marker
+    if (rings && isAmbiguous(index, rect, CLARITY_GAP - PAD)) return null;
 
     const seg = box.leader;
     const line = seg ? makeLine(seg[0], seg[1], seg[2], seg[3], owner) : null;
@@ -507,8 +528,9 @@ function insert(index, ob) {
 }
 
 // a label box is free when it stays inside the area
-// and hits nothing but the marker of its own point
-function rectIsFree(index, rect) {
+// and hits nothing but the marker of its own point.
+// A data line that runs through the point (px, py) of the label may touch the box at that point only.
+function rectIsFree(index, rect, px, py) {
     const x0 = rect.x0 - PAD;
     const y0 = rect.y0 - PAD;
     const x1 = rect.x1 + PAD;
@@ -527,7 +549,7 @@ function rectIsFree(index, rect) {
                 const ob = cell[i];
                 if (ob.owner === rect.owner) continue;
                 const hit = ob.isLine
-                    ? lineHitsRect(ob, x0, y0, x1, y1)
+                    ? lineHitsRect(ob.owner === DATA_LINE ? awayFrom(ob, px, py) : ob, x0, y0, x1, y1)
                     : ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
                 if (hit) return false;
             }
@@ -563,6 +585,17 @@ function lineIsFree(index, line, px, py) {
     }
 
     return true;
+}
+
+// a segment with an end at the point (px, py) moved PAD + 1 px away from it, so a label can sit next to its own point
+function awayFrom(seg, px, py) {
+    const at0 = Math.abs(seg.x0 - px) < 0.5 && Math.abs(seg.y0 - py) < 0.5;
+    const at1 = Math.abs(seg.x1 - px) < 0.5 && Math.abs(seg.y1 - py) < 0.5;
+    if (!at0 && !at1) return seg;
+    const len = Math.hypot(seg.x1 - seg.x0, seg.y1 - seg.y0);
+    const k = Math.min(1, (PAD + 1) / (len || 1));
+    if (at0) return { x0: seg.x0 + (seg.x1 - seg.x0) * k, y0: seg.y0 + (seg.y1 - seg.y0) * k, x1: seg.x1, y1: seg.y1 };
+    return { x0: seg.x0, y0: seg.y0, x1: seg.x1 + (seg.x0 - seg.x1) * k, y1: seg.y1 + (seg.y0 - seg.y1) * k };
 }
 
 function lineHitsRect(line, x0, y0, x1, y1) {

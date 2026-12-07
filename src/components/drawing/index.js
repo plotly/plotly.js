@@ -1244,6 +1244,9 @@ var TEXTOFFSETSIGN = {
 // px between the end of a leader line and the label it points at
 var LEADER_END_GAP = 2;
 
+// px width of a leader line, thinner than the text so it guides without adding weight
+var LEADER_WIDTH = 0.6;
+
 /**
  * Compute the geometry of a text label relative to its point.
  *
@@ -1432,7 +1435,7 @@ drawing.textPointPosition = function (s, d, trace, markerRadius, dontTouchParent
         var dy = offset.dy;
         d3.select(this)
             .attr('d', 'M' + (seg[0] - dx) + ',' + (seg[1] - dy) + 'L' + (seg[2] - dx) + ',' + (seg[3] - dy))
-            .style('stroke-width', 1)
+            .style('stroke-width', LEADER_WIDTH)
             .call(Color.stroke, s.node().style.fill);
     });
 };
