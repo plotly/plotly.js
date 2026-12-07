@@ -17,17 +17,17 @@ fs.mkdirSync(outdir, { recursive: true });
 const wrap = (code) =>
     [
         '(',
-        ' function(root, factory) {',
+        ' function(root, Plotly) {',
         '  if (typeof module === "object" && module.exports) {',
-        '   module.exports = factory();',
+        '   module.exports = Plotly;',
         '  } else {',
-        '   root.moduleName = factory();',
+        '   root.moduleName = Plotly;',
         '  }',
         '} (typeof self !== "undefined" ? self : this, (() => {',
         code,
         'window.Plotly = Plotly;',
         'return Plotly;',
-        '})));'
+        '})()));'
     ].join('\n');
 
 async function esb(target, extra = {}) {

@@ -88,7 +88,6 @@ async function buildApps(v) {
     fs.mkdirSync(dir, { recursive: true });
     const entry = path.join(dir, 'entry.js');
     fs.writeFileSync(entry, ENTRY(v.file));
-    const report = {};
 
     if (selected.includes('webpack')) {
         const webpack = require('webpack');
@@ -104,7 +103,6 @@ async function buildApps(v) {
                 (err, stats) => (err || stats.hasErrors() ? reject(err || stats.toString()) : resolve())
             )
         );
-        report.webpack = path.join(dir, 'webpack', 'app.js');
     }
     if (selected.includes('vite')) {
         const { build } = await import('vite');
@@ -118,7 +116,6 @@ async function buildApps(v) {
             logLevel: 'error',
             build: { outDir: path.join(dir, 'vite'), emptyOutDir: true, chunkSizeWarningLimit: 1e9 }
         });
-        report.vite = path.join(dir, 'vite');
     }
     if (selected.includes('esbuild')) {
         const esbuild = require('esbuild');
@@ -130,18 +127,7 @@ async function buildApps(v) {
             format: 'iife',
             logLevel: 'error'
         });
-        report.esbuild = path.join(dir, 'esbuild', 'app.js');
     }
-    return report;
-}
-
-// Does the output still wrap the plotly factory in parentheses? Look at what
-// follows the UMD wrapper's `self : this` argument, whatever the minifier did to it.
-function factoryParens(file) {
-    const s = fs.readFileSync(file, 'utf8');
-    const m = s.match(/self\s*:\s*this\s*,\s*(\(?)\s*(\(\s*\)\s*=>|function\s*\(\s*\))/);
-    if (!m) return 'wrapper not found';
-    return m[1] ? 'yes' : 'no';
 }
 
 const server = http.createServer((req, res) => {
@@ -173,23 +159,10 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const base = 'http://127.0.0.1:' + server.address().port;
 
-const out = { date: new Date().toISOString(), runs, parens: {}, data: {} };
-for (const v of variants) {
-    const built = await buildApps(v);
-    out.parens[v.name] = { dist: factoryParens(v.file) };
-    for (const [k, f] of Object.entries(built)) {
-        const file =
-            k === 'vite'
-                ? path.join(
-                      f,
-                      'assets',
-                      fs.readdirSync(path.join(f, 'assets')).find((n) => n.endsWith('.js'))
-                  )
-                : f;
-        out.parens[v.name][k] = factoryParens(file);
-    }
-}
-console.log('factory wrapped in parentheses:', out.parens);
+// Minifiers rewrite the UMD wrapper in different ways, so the timings, not the
+// text of the output, show whether a bundle kept the eager compile.
+const out = { date: new Date().toISOString(), runs, data: {} };
+for (const v of variants) await buildApps(v);
 
 const browser = await chromium.launch({
     args: [

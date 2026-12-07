@@ -54,19 +54,21 @@ function addWrapper(path) {
         path,
         [
             '(',
-            ' function(root, factory) {',
+            ' function(root, Plotly) {',
             '  if (typeof module === "object" && module.exports) {',
-            '   module.exports = factory();',
+            '   module.exports = Plotly;',
             '  } else {',
-            '   root.moduleName = factory();',
+            '   root.moduleName = Plotly;',
             '  }',
-            // The parentheses around the factory make V8 compile it eagerly on the
-            // script streaming thread. Without them, the main thread parses the
-            // whole bundle a second time when the factory is called.
+            // The factory is called where it is passed, inside parentheses. V8 then
+            // compiles it eagerly on the script streaming thread, so the main thread
+            // does not parse the whole bundle a second time. Minifiers such as terser
+            // cannot move a call out of an argument list, so the bundles that apps
+            // build from the npm dist packages keep this benefit too.
             '} (typeof self !== "undefined" ? self : this, (() => {',
             ''
         ].join('\n')
     );
 
-    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '})));'].join('\n'), common.throwOnError);
+    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '})()));'].join('\n'), common.throwOnError);
 }
