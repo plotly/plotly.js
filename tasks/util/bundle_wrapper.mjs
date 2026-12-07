@@ -60,10 +60,13 @@ function addWrapper(path) {
             '  } else {',
             '   root.moduleName = factory();',
             '  }',
-            '} (typeof self !== "undefined" ? self : this, () => {',
+            // The parentheses around the factory make V8 compile it eagerly on the
+            // script streaming thread. Without them, the main thread parses the
+            // whole bundle a second time when the factory is called.
+            '} (typeof self !== "undefined" ? self : this, (() => {',
             ''
         ].join('\n')
     );
 
-    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '}));'].join('\n'), common.throwOnError);
+    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '})));'].join('\n'), common.throwOnError);
 }
