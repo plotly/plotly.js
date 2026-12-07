@@ -138,6 +138,7 @@ const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     const m = url.pathname.match(/^\/v\/([^/]+)\/(.*)$/);
     let body;
+    let file;
     let type = 'text/javascript';
     if (url.pathname === '/page') {
         const v = variants.find((x) => x.name === url.searchParams.get('v'));
@@ -151,6 +152,7 @@ const server = http.createServer((req, res) => {
             return res.end();
         }
         body = fs.readFileSync(p);
+        file = p;
         if (p.endsWith('.html')) type = 'text/html';
     } else {
         res.writeHead(404);
@@ -160,7 +162,7 @@ const server = http.createServer((req, res) => {
     const headers = { 'Content-Type': type, 'Cache-Control': 'max-age=3600' };
     // With --throttle, send gzip like a CDN does. Compress once per file, before timing starts.
     if (throttle && /gzip/.test(req.headers['accept-encoding'] || '')) {
-        const key = typeof body === 'string' ? body : m && m[2];
+        const key = file || body;
         if (!gzipCache.has(key)) gzipCache.set(key, zlib.gzipSync(body));
         body = gzipCache.get(key);
         headers['Content-Encoding'] = 'gzip';
