@@ -1221,6 +1221,35 @@ describe('rangesliders in general', function() {
         })
         .then(done, done.fail);
     });
+
+    it('should not leak _template into layout.xaxis.rangeslider.yaxis', done => {
+        const data = [{ x: [1, 2, 3], y: [2, 1, 3] }];
+        const layout = { xaxis: { rangeslider: {} } };
+
+        Plotly.newPlot(gd, data, layout)
+        .then(() => {
+            const rsYaxis = gd.layout.xaxis.rangeslider.yaxis;
+
+            expect(rsYaxis).toBeDefined();
+            expect(Object.keys(rsYaxis)).not.toContain('_template');
+            expect(rsYaxis.rangemode).toBe('match');
+
+            // round trip: a figure rebuilt from gd.layout must plot again
+            const layoutCopy = JSON.parse(JSON.stringify(gd.layout));
+            return Plotly.newPlot(gd, data, layoutCopy);
+        })
+        .then(() => {
+            expect(Object.keys(gd.layout.xaxis.rangeslider.yaxis)).not.toContain('_template');
+            expect(gd._fullLayout.xaxis.rangeslider.yaxis.rangemode).toBe('match');
+
+            return Plotly.relayout(gd, 'xaxis.rangeslider.yaxis.rangemode', 'auto');
+        })
+        .then(() => {
+            expect(Object.keys(gd.layout.xaxis.rangeslider.yaxis)).not.toContain('_template');
+            expect(gd.layout.xaxis.rangeslider.yaxis.rangemode).toBe('auto');
+        })
+        .then(done, done.fail);
+    });
 });
 
 function slide(fromX, fromY, toX, toY) {
