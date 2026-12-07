@@ -468,6 +468,21 @@ describe('bar calc / crossTraceCalc (formerly known as setPositions)', function(
         assertTraceField(cd, 't.poffset', [-0.4, -0.4]);
         assertTraceField(cd, 't.bargroupwidth', [0.8, 0.8]);
     });
+
+    [Array, Float32Array, Float64Array].forEach((ArrayType) => {
+        it(`should skip NaN and Infinity sizes in ${ArrayType.name} data (relative case)`, () => {
+            const values = [[8, -8], [NaN, Infinity], [4, -4]];
+            const gd = mockBarPlot(
+                values.map((y) => ({ x: ['A', 'B'], y: ArrayType.from(y) })),
+                { barmode: 'relative' }
+            );
+
+            const cd = gd.calcdata;
+            assertPointField(cd, 's', [[8, -8], [NaN, NaN], [4, -4]]);
+            assertPointField(cd, 'b', [[0, 0], [0, 0], [8, -8]]);
+            assertPointField(cd, 'y', [[8, -8], [NaN, NaN], [12, -12]]);
+        });
+    });
 });
 
 describe('Bar.calc', function() {

@@ -6,6 +6,7 @@ var hasColorscale = require('../../components/colorscale/helpers').hasColorscale
 var colorscaleCalc = require('../../components/colorscale/calc');
 var arraysToCalcdata = require('./arrays_to_calcdata');
 var calcSelection = require('../scatter/calc_selection');
+const { BADNUM } = require('../../constants/numerical');
 
 module.exports = function calc(gd, trace) {
     var xa = Axes.getFromId(gd, trace.xaxis || 'x');
@@ -37,7 +38,9 @@ module.exports = function calc(gd, trace) {
 
     // set position and size
     for(var i = 0; i < serieslen; i++) {
-        cd[i] = { p: pos[i], s: size[i] };
+        // A typed array skips `d2c`, so its NaN and Infinity values arrive here unconverted
+        const s = size[i];
+        cd[i] = { p: pos[i], s: Number.isFinite(s) ? s : BADNUM };
 
         if(hasPeriod) {
             cd[i].orig_p = origPos[i]; // used by hover
