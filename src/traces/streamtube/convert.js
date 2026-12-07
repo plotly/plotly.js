@@ -1,7 +1,8 @@
 'use strict';
 
-var tube2mesh = require('../../../stackgl_modules').gl_streamtube3d;
-var createTubeMesh = tube2mesh.createTubeMesh;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 
 var Lib = require('../../lib');
 var parseColorScale = require('../../lib/gl_format_color').parseColorScale;
@@ -161,7 +162,7 @@ function convert(scene, trace) {
         [xbnds[1] + xpads[1], ybnds[1] + ypads[1], zbnds[1] + zpads[1]]
     ];
 
-    var meshData = tube2mesh(tubeOpts, bounds);
+    var meshData = stackgl().gl_streamtube3d(tubeOpts, bounds);
 
     // N.B. cmin/cmax correspond to the min/max vector norm
     // in the u/v/w arrays, which in general is NOT equal to max
@@ -201,7 +202,7 @@ function createStreamtubeTrace(scene, data) {
     var gl = scene.glplot.gl;
 
     var meshData = convert(scene, data);
-    var mesh = createTubeMesh(gl, meshData);
+    var mesh = stackgl().gl_streamtube3d.createTubeMesh(gl, meshData);
 
     var streamtube = new Streamtube(scene, data.uid);
     streamtube.mesh = mesh;

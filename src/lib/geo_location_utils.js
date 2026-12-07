@@ -1,7 +1,6 @@
 'use strict';
 
 var d3 = require('@plotly/d3');
-const { COUNTRIES, createLookup } = require('country-iso-search');
 var { area: turfArea } = require('@turf/area');
 var { centroid: turfCentroid } = require('@turf/centroid');
 const { coordAll } = require('@turf/meta');
@@ -15,7 +14,16 @@ var polygon = require('./polygon');
 const { usaLocationAbbreviations, usaLocationList } = require('./usa_location_names');
 const { COUNTRIES_X } = require('./custom_country_codes');
 
-const { lookupAlpha3 } = createLookup([...COUNTRIES, ...COUNTRIES_X]);
+// The country table and its lookup are costly to build, so do it on the first
+// country-name lookup instead of at load time.
+let lookupAlpha3;
+const getLookupAlpha3 = () => {
+    if (!lookupAlpha3) {
+        const { COUNTRIES, createLookup } = require('country-iso-search');
+        lookupAlpha3 = createLookup([...COUNTRIES, ...COUNTRIES_X]).lookupAlpha3;
+    }
+    return lookupAlpha3;
+};
 
 var locationmodeToIdFinder = {
     'ISO-3': identity,
@@ -24,7 +32,7 @@ var locationmodeToIdFinder = {
 };
 
 function countryNameToISO3(countryName) {
-    const iso3 = lookupAlpha3(countryName);
+    const iso3 = getLookupAlpha3()(countryName);
     if (iso3) return iso3;
     loggers.log('Unrecognized country name: ' + countryName + '.');
 

@@ -1,9 +1,8 @@
 'use strict';
 
-var createMesh = require('../../../stackgl_modules').gl_mesh3d;
-var triangulate = require('../../../stackgl_modules').delaunay_triangulate;
-var alphaShape = require('../../../stackgl_modules').alpha_shape;
-var convexHull = require('../../../stackgl_modules').convex_hull;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 
 var parseColorScale = require('../../lib/gl_format_color').parseColorScale;
 var isArrayOrTypedArray = require('../../lib').isArrayOrTypedArray;
@@ -84,7 +83,7 @@ function delaunayCells(delaunayaxis, positions) {
     for(var i = 0; i < len; i++) {
         b[i] = [positions[i][(d + 1) % 3], positions[i][(d + 2) % 3]];
     }
-    return triangulate(b);
+    return stackgl().delaunay_triangulate(b);
 }
 
 // Validate indices
@@ -129,9 +128,9 @@ proto.update = function(data) {
             toRoundIndex(data.k)
         );
     } else if(data.alphahull === 0) {
-        cells = convexHull(positions);
+        cells = stackgl().convex_hull(positions);
     } else if(data.alphahull > 0) {
-        cells = alphaShape(data.alphahull, positions);
+        cells = stackgl().alpha_shape(data.alphahull, positions);
     } else {
         cells = delaunayCells(data.delaunayaxis, positions);
     }
@@ -183,7 +182,7 @@ proto.dispose = function() {
 
 function createMesh3DTrace(scene, data) {
     var gl = scene.glplot.gl;
-    var mesh = createMesh({gl: gl});
+    var mesh = stackgl().gl_mesh3d({gl: gl});
     var result = new Mesh3DTrace(scene, mesh, data.uid);
     mesh._trace = result;
     result.update(data);

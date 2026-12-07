@@ -1,6 +1,8 @@
 'use strict';
 
-var createMesh = require('../../../stackgl_modules').gl_mesh3d;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 var parseColorScale = require('../../lib/gl_format_color').parseColorScale;
 var isArrayOrTypedArray = require('../../lib').isArrayOrTypedArray;
 var str2RgbaArray = require('../../lib/str2rgbarray');
@@ -1031,7 +1033,7 @@ function generateIsoMeshes(data) {
 
 function createIsosurfaceTrace(scene, data) {
     var gl = scene.glplot.gl;
-    var mesh = createMesh({gl: gl});
+    var mesh = stackgl().gl_mesh3d({gl: gl});
     var result = new IsosurfaceTrace(scene, mesh, data.uid);
 
     mesh._trace = result;

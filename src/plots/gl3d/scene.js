@@ -1,8 +1,8 @@
 'use strict';
 
-var glPlot3d = require('../../../stackgl_modules').gl_plot3d;
-var createCamera = glPlot3d.createCamera;
-var createPlot = glPlot3d.createScene;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 
 var getContext = require('webgl-context');
 var passiveSupported = require('has-passive-events');
@@ -139,7 +139,7 @@ proto.tryCreatePlot = function() {
     var success = true;
 
     try {
-        scene.glplot = createPlot(opts);
+        scene.glplot = stackgl().gl_plot3d.createScene(opts);
     } catch(e) {
         if(scene.staticMode || !firstInit || preserveDrawingBuffer) {
             success = false;
@@ -157,7 +157,7 @@ proto.tryCreatePlot = function() {
                 // invert preserveDrawingBuffer
                 preserveDrawingBuffer = opts.glOptions.preserveDrawingBuffer = true;
 
-                scene.glplot = createPlot(opts);
+                scene.glplot = stackgl().gl_plot3d.createScene(opts);
             } catch(e) {
                 // revert changes to preserveDrawingBuffer
                 preserveDrawingBuffer = opts.glOptions.preserveDrawingBuffer = false;
@@ -177,7 +177,7 @@ proto.initializeGLCamera = function() {
     var cameraData = scene.fullSceneLayout.camera;
     var isOrtho = (cameraData.projection.type === 'orthographic');
 
-    scene.camera = createCamera(scene.container, {
+    scene.camera = stackgl().gl_plot3d.createCamera(scene.container, {
         center: [cameraData.center.x, cameraData.center.y, cameraData.center.z],
         eye: [cameraData.eye.x, cameraData.eye.y, cameraData.eye.z],
         up: [cameraData.up.x, cameraData.up.y, cameraData.up.z],

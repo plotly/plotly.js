@@ -1,20 +1,20 @@
 'use strict';
 
-// maplibre-gl v6 is ESM only, so request the bundle by its explicit path.
-const maplibregl = require('maplibre-gl/dist/maplibre-gl.mjs');
-
 // Get the maplibre-gl worker src to load it as v5 used to.
 // This (mostly) follows the guidance from the MapLibre install
 // guide: https://maplibre.org/maplibre-gl-js/docs/#installation
 const maplibreWorkerSource = require('../../../build/maplibre_worker');
-let workerUrlIsSet = false;
 
-// Point maplibre-gl at the worker
-const setWorkerUrl = () => {
+// maplibre-gl is the largest dependency in the bundle. Evaluate it only when
+// the first map is created, so that pages without a map do not pay for it at load.
+let maplibregl;
+const loadMaplibre = () => {
+    if (maplibregl) return maplibregl;
+    // maplibre-gl v6 is ESM only, so request the bundle by its explicit path.
+    maplibregl = require('maplibre-gl/dist/maplibre-gl.mjs');
     // Only load the inlined blob when the first map is requested to avoid taking a chunk of memory
-    if (workerUrlIsSet) return;
-    workerUrlIsSet = true;
     maplibregl.setWorkerUrl(URL.createObjectURL(new Blob([maplibreWorkerSource], { type: 'text/javascript' })));
+    return maplibregl;
 };
 
 var Lib = require('../../lib');
@@ -126,7 +126,7 @@ proto.createMap = function (calcData, fullLayout, resolve, reject) {
         mapOptions.fitBoundsOptions = { padding: constants.fitBoundsPadding };
     }
 
-    setWorkerUrl();
+    loadMaplibre();
 
     // Create the map!
     const map = (self.map = new maplibregl.Map(mapOptions).addControl(
