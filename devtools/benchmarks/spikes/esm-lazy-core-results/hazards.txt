@@ -1,0 +1,48 @@
+- DOM right after newPlot returns (menus, sliders)
+    eager  [1,1]  
+    lazy   [0,0] loaded: draw-7JHLSHFI.js draw-WRB3DEU7.js 
+    classic [0,0] loaded: plotly-chunk-src_components_sliders_draw_js.min.js plotly-chunk-src_components_updatemenus_draw_js.min.js 
+- after the newPlot promise (menus, sliders, plot height px)
+    eager  [1,1,198]  
+    lazy   [1,1,198] loaded: draw-7JHLSHFI.js draw-WRB3DEU7.js 
+    classic [1,1,198] loaded: plotly-chunk-src_components_sliders_draw_js.min.js plotly-chunk-src_components_updatemenus_draw_js.min.js 
+- newPlot then relayout without waiting (menu active, title)
+    eager  [1,"x",1]  
+    lazy   [1,"x",1] loaded: draw-7JHLSHFI.js draw-WRB3DEU7.js 
+    classic [1,"x",1] loaded: plotly-chunk-src_components_sliders_draw_js.min.js plotly-chunk-src_components_updatemenus_draw_js.min.js 
+- relayout adds a menu to a plot without one (menus after promise)
+    eager  1  
+    lazy   1 loaded: draw-WRB3DEU7.js 
+    classic 1 loaded: plotly-chunk-src_components_updatemenus_draw_js.min.js 
+- react adds sliders (sliders after promise, plot height px)
+    eager  [1,198]  
+    lazy   [1,198] loaded: draw-WRB3DEU7.js draw-7JHLSHFI.js 
+    classic [1,198] loaded: plotly-chunk-src_components_updatemenus_draw_js.min.js plotly-chunk-src_components_sliders_draw_js.min.js 
+- toImage of a figure with sliders (data URL length > 0)
+    eager  [true,true]  
+    lazy   [true,true] loaded: to_image-OIC5DT7V.js chunk-GZEGQYBG.js draw-7JHLSHFI.js draw-WRB3DEU7.js 
+    classic [true,true] loaded: plotly-chunk-src_plot_api_to_image_js.min.js plotly-chunk-src_components_sliders_draw_js.min.js plotly-chunk-src_components_updatemenus_draw_js.min.js 
+- validate a figure with menus (errors)
+    eager  0  
+    lazy   0  
+    classic 0  
+- schema has layout.updatemenus and sliders
+    eager  [true,true]  
+    lazy   [true,true]  
+    classic [true,true]  
+- mode bar buttons: after newPlot, after pointer move
+    eager  [11,11]  
+    lazy   [0,11] loaded: manage-7P5NGT5O.js 
+    classic [0,11] loaded: plotly-chunk-src_components_modebar_manage_js.min.js 
+- displayModeBar: true (buttons after promise)
+    eager  11  
+    lazy   11 loaded: manage-7P5NGT5O.js 
+    classic 11 loaded: plotly-chunk-src_components_modebar_manage_js.min.js 
+- Plotly.Icons, Plotly.Snapshot
+    eager  ["object","object"]  
+    lazy   ["undefined","undefined"]  
+    classic ["undefined","undefined"]  
+- graph div ready synchronously for a figure without lazy parts (_fullLayout set)
+    eager  true  
+    lazy   true  
+    classic true  

@@ -1,0 +1,105 @@
+{
+ "date": "2026-12-07T23:50:29.252Z",
+ "runs": 7,
+ "throttle": 0,
+ "data": {
+  "line": {
+   "core-nocss": {
+    "ready": 54.30000000074506,
+    "chart": 43.59999999962747,
+    "done": 98.89999999850988,
+    "doneMin": 94.09999999962747,
+    "doneMax": 130.09999999962747,
+    "script": 50.704,
+    "compile": 0.149,
+    "task": 75.109,
+    "bytes": {
+     "raw": 992197,
+     "gz": 351114,
+     "files": 1
+    },
+    "elements": 49
+   },
+   "esm-eager": {
+    "ready": 75.90000000037253,
+    "chart": 45.40000000037253,
+    "done": 120.09999999962747,
+    "doneMin": 116,
+    "doneMax": 139.90000000037253,
+    "script": 79.64,
+    "compile": 0,
+    "task": 101.87,
+    "bytes": {
+     "raw": 987623,
+     "gz": 351893,
+     "files": 4
+    },
+    "elements": 49
+   },
+   "esm-eager-pife": {
+    "ready": 52.59999999962747,
+    "chart": 46,
+    "done": 101.89999999850988,
+    "doneMin": 87.90000000037253,
+    "doneMax": 114,
+    "script": 53.939,
+    "compile": 0,
+    "task": 76.694,
+    "bytes": {
+     "raw": 988331,
+     "gz": 351979,
+     "files": 4
+    },
+    "elements": 49
+   },
+   "esm-lazy": {
+    "ready": 72.5,
+    "chart": 42.09999999962747,
+    "done": 116.40000000037253,
+    "doneMin": 110.79999999888241,
+    "doneMax": 131.5,
+    "script": 76.431,
+    "compile": 0,
+    "task": 102.18,
+    "bytes": {
+     "raw": 936500,
+     "gz": 339904,
+     "files": 15
+    },
+    "elements": 36
+   },
+   "esm-lazy-pife": {
+    "ready": 51.40000000037253,
+    "chart": 41.40000000037253,
+    "done": 93.40000000037253,
+    "doneMin": 88.59999999962747,
+    "doneMax": 123.5,
+    "script": 48.944,
+    "compile": 0,
+    "task": 81.13,
+    "bytes": {
+     "raw": 937162,
+     "gz": 339994,
+     "files": 15
+    },
+    "elements": 36
+   },
+   "static-core": {
+    "ready": 51.5,
+    "chart": 38.80000000074506,
+    "done": 90.5,
+    "doneMin": 85.80000000074506,
+    "doneMax": 106.19999999925494,
+    "script": 47.022,
+    "compile": 0.158,
+    "task": 65.821,
+    "bytes": {
+     "raw": 769323,
+     "gz": 269525,
+     "files": 1
+    },
+    "elements": 25
+   }
+  }
+ }
+}

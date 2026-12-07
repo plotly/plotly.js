@@ -1,0 +1,402 @@
+{
+ "total": 1127202,
+ "groups": {
+  "src/version.js": 48,
+  "npm:native-promise-only": 3451,
+  "npm:@plotly/d3": 109929,
+  "npm:d3-time": 6065,
+  "npm:d3-time-format": 10458,
+  "npm:d3-format": 5446,
+  "npm:is-string-blank": 279,
+  "npm:fast-isnumeric": 184,
+  "src/constants": 2578,
+  "npm:base64-arraybuffer": 1040,
+  "src/lib": 72098,
+  "src/plots": 66903,
+  "src/components/fx": 47214,
+  "npm:culori": 64398,
+  "src/plot_api": 96203,
+  "src/components/color": 3733,
+  "src/components/colorscale": 13994,
+  "npm:gl-mat4": 10926,
+  "src/components/drawing": 34238,
+  "src/components/shapes": 54776,
+  "src/components/selections": 24268,
+  "stub:stub": 17,
+  "src/registry.js": 3460,
+  "npm:is-mobile": 907,
+  "build/plotcss.js": 6440,
+  "npm:is-browser": 36,
+  "npm:has-hover": 154,
+  "npm:events": 6159,
+  "src/plots/cartesian": 165540,
+  "src/traces/scatter": 49776,
+  "src/components/colorbar": 20720,
+  "npm:parse-svg-path": 534,
+  "src/components/titles": 4737,
+  "npm:mouse-event-offset": 314,
+  "npm:has-passive-events": 263,
+  "src/components/dragelement": 4500,
+  "src/components/legend": 45724,
+  "src/traces/pie": 1048,
+  "src/fonts": 14216,
+  "src/components/modebar": 26225,
+  "npm:polybooljs": 13715,
+  "npm:point-in-polygon": 258,
+  "src/components/annotations": 27603,
+  "src/snapshot": 8849,
+  "src/traces/bar": 9558,
+  "src/components/annotations3d": 3622,
+  "src/plots/gl3d": 240,
+  "src/components/images": 7212,
+  "src/components/updatemenus": 18910,
+  "src/components/sliders": 17275,
+  "src/components/rangeslider": 14574,
+  "src/components/rangeselector": 7918,
+  "src/components/grid": 7109,
+  "src/components/errorbars": 7787,
+  "src/locale-en.js": 709,
+  "src/locale-en-us.js": 187,
+  "src/core.js": 734,
+  "lib/core.js": 39
+ },
+ "chains": {
+  "src/version.js": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/version.js"
+  ],
+  "npm:native-promise-only": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "~native-promise-only/lib/npo.src.js"
+  ],
+  "npm:@plotly/d3": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/fx/index.js",
+   "~@plotly/d3/d3.js"
+  ],
+  "npm:d3-time": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "~d3-time-format/dist/d3-time-format.js",
+   "~d3-time/dist/d3-time.js"
+  ],
+  "npm:d3-time-format": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "~d3-time-format/dist/d3-time-format.js"
+  ],
+  "npm:d3-format": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "~d3-format/dist/d3-format.js"
+  ],
+  "npm:is-string-blank": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "~fast-isnumeric/index.js",
+   "~is-string-blank/index.js"
+  ],
+  "npm:fast-isnumeric": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "~fast-isnumeric/index.js"
+  ],
+  "src/constants": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "../../src/constants/numerical.ts"
+  ],
+  "npm:base64-arraybuffer": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "~base64-arraybuffer/dist/base64-arraybuffer.umd.js"
+  ],
+  "src/lib": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/registry.js",
+   "../../src/lib/extend.js"
+  ],
+  "src/plots": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js"
+  ],
+  "src/components/fx": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/fx/index.js"
+  ],
+  "npm:culori": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "../../src/components/color/index.js",
+   "~culori/bundled/culori.cjs"
+  ],
+  "src/plot_api": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plot_api/plot_schema.js"
+  ],
+  "src/components/color": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plots/plots.js",
+   "../../src/components/color/index.js"
+  ],
+  "src/components/colorscale": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/colorscale/index.js"
+  ],
+  "npm:gl-mat4": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/registry.js",
+   "../../src/lib/dom.js",
+   "~gl-mat4/index.js"
+  ],
+  "src/components/drawing": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/traces/scatter/index.js",
+   "../../src/traces/scatter/attributes.js",
+   "../../src/components/drawing/attributes.js"
+  ],
+  "src/components/shapes": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/shapes/index.js"
+  ],
+  "src/components/selections": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/selections/index.js"
+  ],
+  "stub:stub": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/registry.js",
+   "stub:stub"
+  ],
+  "src/registry.js": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/registry.js"
+  ],
+  "npm:is-mobile": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../build/plotcss.js",
+   "../../src/lib/index.js",
+   "../../src/lib/preserve_drawing_buffer.js",
+   "~is-mobile/index.js"
+  ],
+  "build/plotcss.js": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../build/plotcss.js"
+  ],
+  "npm:is-browser": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plot_api/index.js",
+   "../../src/plot_api/plot_api.js",
+   "~has-hover/index.js",
+   "~is-browser/client.js"
+  ],
+  "npm:has-hover": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plot_api/index.js",
+   "../../src/plot_api/plot_api.js",
+   "~has-hover/index.js"
+  ],
+  "npm:events": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/snapshot/index.js",
+   "../../src/snapshot/svgtoimg.js",
+   "~events/events.js"
+  ],
+  "src/plots/cartesian": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/grid/index.js",
+   "../../src/plots/cartesian/constants.ts"
+  ],
+  "src/traces/scatter": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/traces/scatter/index.js"
+  ],
+  "src/components/colorbar": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/colorbar/index.js"
+  ],
+  "npm:parse-svg-path": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/plot_api/index.js",
+   "../../src/components/shapes/draw.js",
+   "../../src/components/shapes/draw_newshape/helpers.js",
+   "~parse-svg-path/dist/index.cjs"
+  ],
+  "src/components/titles": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/rangeslider/index.js",
+   "../../src/components/rangeslider/draw.js",
+   "../../src/components/titles/index.js"
+  ],
+  "npm:mouse-event-offset": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/fx/index.js",
+   "../../src/components/dragelement/index.js",
+   "~mouse-event-offset/index.js"
+  ],
+  "npm:has-passive-events": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/fx/index.js",
+   "../../src/components/dragelement/index.js",
+   "~has-passive-events/index.js"
+  ],
+  "src/components/dragelement": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/fx/index.js",
+   "../../src/components/dragelement/index.js"
+  ],
+  "src/components/legend": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/legend/index.js"
+  ],
+  "src/traces/pie": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/legend/index.js",
+   "../../src/components/legend/style.js",
+   "../../src/traces/pie/helpers.js"
+  ],
+  "src/fonts": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/fonts/ploticon.js"
+  ],
+  "src/components/modebar": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/modebar/index.js"
+  ],
+  "npm:polybooljs": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/selections/index.js",
+   "../../src/components/selections/select.js",
+   "~polybooljs/index.js"
+  ],
+  "npm:point-in-polygon": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/selections/index.js",
+   "../../src/components/selections/select.js",
+   "~point-in-polygon/nested.js"
+  ],
+  "src/components/annotations": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/annotations/index.js"
+  ],
+  "src/snapshot": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/snapshot/index.js"
+  ],
+  "src/traces/bar": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/traces/scatter/index.js",
+   "../../src/traces/scatter/cross_trace_calc.js",
+   "../../src/traces/bar/cross_trace_calc.js"
+  ],
+  "src/components/annotations3d": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/annotations3d/index.js"
+  ],
+  "src/plots/gl3d": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/annotations3d/index.js",
+   "../../src/components/annotations3d/draw.js",
+   "../../src/plots/gl3d/project.js"
+  ],
+  "src/components/images": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/images/index.js"
+  ],
+  "src/components/updatemenus": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/updatemenus/index.js"
+  ],
+  "src/components/sliders": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/sliders/index.js"
+  ],
+  "src/components/rangeslider": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/rangeslider/index.js"
+  ],
+  "src/components/rangeselector": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/rangeselector/index.js"
+  ],
+  "src/components/grid": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/grid/index.js"
+  ],
+  "src/components/errorbars": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/components/errorbars/index.js"
+  ],
+  "src/locale-en.js": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/locale-en.js"
+  ],
+  "src/locale-en-us.js": [
+   "../../lib/core.js",
+   "../../src/core.js",
+   "../../src/locale-en-us.js"
+  ],
+  "src/core.js": [
+   "../../lib/core.js",
+   "../../src/core.js"
+  ],
+  "lib/core.js": [
+   "../../lib/core.js"
+  ]
+ }
+}

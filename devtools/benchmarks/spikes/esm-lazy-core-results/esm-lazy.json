@@ -1,0 +1,246 @@
+{
+ "entries": {
+  "draw-ZOZ44Q3E": {
+   "own": {
+    "raw": 3122,
+    "gz": 1458
+   },
+   "closure": {
+    "raw": 493154,
+    "gz": 177272,
+    "files": 3
+   },
+   "withCore": {
+    "raw": 939631,
+    "gz": 340906,
+    "files": 16
+   }
+  },
+  "manage-7P5NGT5O": {
+   "own": {
+    "raw": 9703,
+    "gz": 3712
+   },
+   "closure": {
+    "raw": 647005,
+    "gz": 233965,
+    "files": 6
+   },
+   "withCore": {
+    "raw": 946212,
+    "gz": 343160,
+    "files": 16
+   }
+  },
+  "bar": {
+   "own": {
+    "raw": 21571,
+    "gz": 8698
+   },
+   "closure": {
+    "raw": 744699,
+    "gz": 270993,
+    "files": 10
+   },
+   "withCore": {
+    "raw": 963771,
+    "gz": 350422,
+    "files": 17
+   }
+  },
+  "pie": {
+   "own": {
+    "raw": 24286,
+    "gz": 8759
+   },
+   "closure": {
+    "raw": 622116,
+    "gz": 223960,
+    "files": 8
+   },
+   "withCore": {
+    "raw": 966486,
+    "gz": 350483,
+    "files": 17
+   }
+  },
+  "core": {
+   "own": {
+    "raw": 124637,
+    "gz": 44383
+   },
+   "closure": {
+    "raw": 936509,
+    "gz": 339448,
+    "files": 15
+   },
+   "withCore": {
+    "raw": 936509,
+    "gz": 339448,
+    "files": 15
+   }
+  },
+  "to_image-OIC5DT7V": {
+   "own": {
+    "raw": 256,
+    "gz": 152
+   },
+   "closure": {
+    "raw": 741144,
+    "gz": 267905,
+    "files": 9
+   },
+   "withCore": {
+    "raw": 943410,
+    "gz": 342625,
+    "files": 17
+   }
+  },
+  "download-24C7KVAP": {
+   "own": {
+    "raw": 1525,
+    "gz": 820
+   },
+   "closure": {
+    "raw": 742413,
+    "gz": 268573,
+    "files": 9
+   },
+   "withCore": {
+    "raw": 944679,
+    "gz": 343293,
+    "files": 17
+   }
+  },
+  "draw-WRB3DEU7": {
+   "own": {
+    "raw": 12581,
+    "gz": 4291
+   },
+   "closure": {
+    "raw": 427125,
+    "gz": 151900,
+    "files": 3
+   },
+   "withCore": {
+    "raw": 949090,
+    "gz": 343739,
+    "files": 16
+   }
+  },
+  "draw-7JHLSHFI": {
+   "own": {
+    "raw": 8712,
+    "gz": 3190
+   },
+   "closure": {
+    "raw": 423706,
+    "gz": 150984,
+    "files": 3
+   },
+   "withCore": {
+    "raw": 945221,
+    "gz": 342638,
+    "files": 16
+   }
+  },
+  "draw-FY7A43F2": {
+   "own": {
+    "raw": 3371,
+    "gz": 1680
+   },
+   "closure": {
+    "raw": 416995,
+    "gz": 148928,
+    "files": 3
+   },
+   "withCore": {
+    "raw": 939880,
+    "gz": 341128,
+    "files": 16
+   }
+  }
+ },
+ "chunks": {
+  "chunk-YBM7574U.js": {
+   "raw": 5691,
+   "gz": 2276,
+   "inputs": 4
+  },
+  "chunk-74FFXLWQ.js": {
+   "raw": 37841,
+   "gz": 14412,
+   "inputs": 6
+  },
+  "chunk-3YAOWTRW.js": {
+   "raw": 34364,
+   "gz": 13102,
+   "inputs": 14
+  },
+  "chunk-VOGL63TY.js": {
+   "raw": 973,
+   "gz": 499,
+   "inputs": 1
+  },
+  "chunk-DF3UVWHY.js": {
+   "raw": 1441,
+   "gz": 799,
+   "inputs": 4
+  },
+  "chunk-GZEGQYBG.js": {
+   "raw": 6645,
+   "gz": 3025,
+   "inputs": 4
+  },
+  "chunk-DPDGYJK5.js": {
+   "raw": 52611,
+   "gz": 18610,
+   "inputs": 5
+  },
+  "chunk-G47GT4YP.js": {
+   "raw": 70283,
+   "gz": 25971,
+   "inputs": 27
+  },
+  "chunk-VXD6DKKK.js": {
+   "raw": 21624,
+   "gz": 8520,
+   "inputs": 10
+  },
+  "chunk-PBRJBHOJ.js": {
+   "raw": 11888,
+   "gz": 4306,
+   "inputs": 5
+  },
+  "chunk-WNYBOGTS.js": {
+   "raw": 87805,
+   "gz": 31507,
+   "inputs": 32
+  },
+  "chunk-PABOBNQC.js": {
+   "raw": 76648,
+   "gz": 28772,
+   "inputs": 5
+  },
+  "chunk-DYH75WMT.js": {
+   "raw": 1160,
+   "gz": 567,
+   "inputs": 1
+  },
+  "chunk-JKLNVRG4.js": {
+   "raw": 1610,
+   "gz": 752,
+   "inputs": 1
+  },
+  "chunk-US3GQI3W.js": {
+   "raw": 240,
+   "gz": 206,
+   "inputs": 1
+  },
+  "chunk-XITKRSEP.js": {
+   "raw": 413384,
+   "gz": 147042,
+   "inputs": 139
+  }
+ }
+}

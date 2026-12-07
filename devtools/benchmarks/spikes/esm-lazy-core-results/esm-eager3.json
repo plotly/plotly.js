@@ -1,0 +1,74 @@
+{
+ "entries": {
+  "core": {
+   "own": {
+    "raw": 267721,
+    "gz": 93886
+   },
+   "closure": {
+    "raw": 987623,
+    "gz": 351394,
+    "files": 4
+   },
+   "withCore": {
+    "raw": 987623,
+    "gz": 351394,
+    "files": 4
+   }
+  },
+  "bar": {
+   "own": {
+    "raw": 21351,
+    "gz": 8640
+   },
+   "closure": {
+    "raw": 745914,
+    "gz": 267907,
+    "files": 4
+   },
+   "withCore": {
+    "raw": 1014608,
+    "gz": 362293,
+    "files": 6
+   }
+  },
+  "pie": {
+   "own": {
+    "raw": 24140,
+    "gz": 8718
+   },
+   "closure": {
+    "raw": 623980,
+    "gz": 222436,
+    "files": 4
+   },
+   "withCore": {
+    "raw": 1017397,
+    "gz": 362371,
+    "files": 6
+   }
+  }
+ },
+ "chunks": {
+  "chunk-2JQI3IX3.js": {
+   "raw": 125696,
+   "gz": 46049,
+   "inputs": 51
+  },
+  "chunk-XAICXKZQ.js": {
+   "raw": 973,
+   "gz": 500,
+   "inputs": 1
+  },
+  "chunk-7OW34R3R.js": {
+   "raw": 5634,
+   "gz": 2259,
+   "inputs": 4
+  },
+  "chunk-M7V5Y7UN.js": {
+   "raw": 593233,
+   "gz": 210959,
+   "inputs": 185
+  }
+ }
+}

@@ -1,0 +1,1315 @@
+{
+ "entries": {
+  "waterfall": {
+   "own": {
+    "raw": 11219,
+    "gz": 4435
+   },
+   "closure": {
+    "raw": 802706,
+    "gz": 295821,
+    "files": 31
+   },
+   "withCore": {
+    "raw": 1025902,
+    "gz": 378393,
+    "files": 54
+   }
+  },
+  "splom": {
+   "own": {
+    "raw": 20657,
+    "gz": 8330
+   },
+   "closure": {
+    "raw": 990814,
+    "gz": 361178,
+    "files": 32
+   },
+   "withCore": {
+    "raw": 1213633,
+    "gz": 443168,
+    "files": 52
+   }
+  },
+  "streamtube": {
+   "own": {
+    "raw": 5875,
+    "gz": 2406
+   },
+   "closure": {
+    "raw": 1137871,
+    "gz": 378178,
+    "files": 18
+   },
+   "withCore": {
+    "raw": 1541296,
+    "gz": 528999,
+    "files": 53
+   }
+  },
+  "sunburst": {
+   "own": {
+    "raw": 2686,
+    "gz": 1187
+   },
+   "closure": {
+    "raw": 681201,
+    "gz": 248422,
+    "files": 21
+   },
+   "withCore": {
+    "raw": 1079421,
+    "gz": 397716,
+    "files": 54
+   }
+  },
+  "surface": {
+   "own": {
+    "raw": 11190,
+    "gz": 4410
+   },
+   "closure": {
+    "raw": 1141675,
+    "gz": 379817,
+    "files": 18
+   },
+   "withCore": {
+    "raw": 1545100,
+    "gz": 530638,
+    "files": 53
+   }
+  },
+  "table": {
+   "own": {
+    "raw": 23110,
+    "gz": 7464
+   },
+   "closure": {
+    "raw": 396969,
+    "gz": 141171,
+    "files": 6
+   },
+   "withCore": {
+    "raw": 1013241,
+    "gz": 370521,
+    "files": 47
+   }
+  },
+  "treemap": {
+   "own": {
+    "raw": 6585,
+    "gz": 2894
+   },
+   "closure": {
+    "raw": 711084,
+    "gz": 260904,
+    "files": 23
+   },
+   "withCore": {
+    "raw": 1109304,
+    "gz": 410198,
+    "files": 56
+   }
+  },
+  "violin": {
+   "own": {
+    "raw": 11716,
+    "gz": 4831
+   },
+   "closure": {
+    "raw": 797891,
+    "gz": 293605,
+    "files": 25
+   },
+   "withCore": {
+    "raw": 1026115,
+    "gz": 377805,
+    "files": 49
+   }
+  },
+  "volume": {
+   "own": {
+    "raw": 4204,
+    "gz": 1827
+   },
+   "closure": {
+    "raw": 1152583,
+    "gz": 384024,
+    "files": 20
+   },
+   "withCore": {
+    "raw": 1556008,
+    "gz": 534845,
+    "files": 55
+   }
+  },
+  "scattercarpet": {
+   "own": {
+    "raw": 6276,
+    "gz": 2679
+   },
+   "closure": {
+    "raw": 786370,
+    "gz": 290400,
+    "files": 33
+   },
+   "withCore": {
+    "raw": 996448,
+    "gz": 365769,
+    "files": 47
+   }
+  },
+  "scattergeo": {
+   "own": {
+    "raw": 6663,
+    "gz": 2939
+   },
+   "closure": {
+    "raw": 965783,
+    "gz": 345870,
+    "files": 26
+   },
+   "withCore": {
+    "raw": 1233218,
+    "gz": 446485,
+    "files": 51
+   }
+  },
+  "scattergl": {
+   "own": {
+    "raw": 5835,
+    "gz": 2419
+   },
+   "closure": {
+    "raw": 1050220,
+    "gz": 380770,
+    "files": 39
+   },
+   "withCore": {
+    "raw": 1273382,
+    "gz": 462022,
+    "files": 53
+   }
+  },
+  "scattermap": {
+   "own": {
+    "raw": 13934,
+    "gz": 5264
+   },
+   "closure": {
+    "raw": 2615988,
+    "gz": 798170,
+    "files": 24
+   },
+   "withCore": {
+    "raw": 2888391,
+    "gz": 901412,
+    "files": 52
+   }
+  },
+  "scatterpolar": {
+   "own": {
+    "raw": 2778,
+    "gz": 1236
+   },
+   "closure": {
+    "raw": 820655,
+    "gz": 303954,
+    "files": 36
+   },
+   "withCore": {
+    "raw": 1029760,
+    "gz": 378825,
+    "files": 49
+   }
+  },
+  "scatterpolargl": {
+   "own": {
+    "raw": 5904,
+    "gz": 2440
+   },
+   "closure": {
+    "raw": 1088618,
+    "gz": 395772,
+    "files": 39
+   },
+   "withCore": {
+    "raw": 1310528,
+    "gz": 476761,
+    "files": 56
+   }
+  },
+  "scattersmith": {
+   "own": {
+    "raw": 10128,
+    "gz": 4134
+   },
+   "closure": {
+    "raw": 816287,
+    "gz": 302353,
+    "files": 35
+   },
+   "withCore": {
+    "raw": 1025392,
+    "gz": 377224,
+    "files": 48
+   }
+  },
+  "scatterternary": {
+   "own": {
+    "raw": 24572,
+    "gz": 9426
+   },
+   "closure": {
+    "raw": 764043,
+    "gz": 280146,
+    "files": 28
+   },
+   "withCore": {
+    "raw": 1015063,
+    "gz": 372714,
+    "files": 47
+   }
+  },
+  "ohlc": {
+   "own": {
+    "raw": 2708,
+    "gz": 1228
+   },
+   "closure": {
+    "raw": 764762,
+    "gz": 279566,
+    "files": 20
+   },
+   "withCore": {
+    "raw": 998888,
+    "gz": 367012,
+    "files": 48
+   }
+  },
+  "parcats": {
+   "own": {
+    "raw": 29343,
+    "gz": 8620
+   },
+   "closure": {
+    "raw": 831756,
+    "gz": 299690,
+    "files": 16
+   },
+   "withCore": {
+    "raw": 1037844,
+    "gz": 379203,
+    "files": 49
+   }
+  },
+  "parcoords": {
+   "own": {
+    "raw": 36315,
+    "gz": 13280
+   },
+   "closure": {
+    "raw": 623628,
+    "gz": 224623,
+    "files": 9
+   },
+   "withCore": {
+    "raw": 1123346,
+    "gz": 411174,
+    "files": 50
+   }
+  },
+  "pie": {
+   "own": {
+    "raw": 1740,
+    "gz": 795
+   },
+   "closure": {
+    "raw": 622595,
+    "gz": 225585,
+    "files": 18
+   },
+   "withCore": {
+    "raw": 1020950,
+    "gz": 375019,
+    "files": 52
+   }
+  },
+  "quiver": {
+   "own": {
+    "raw": 12408,
+    "gz": 4820
+   },
+   "closure": {
+    "raw": 768735,
+    "gz": 280715,
+    "files": 21
+   },
+   "withCore": {
+    "raw": 1002313,
+    "gz": 367691,
+    "files": 46
+   }
+  },
+  "sankey": {
+   "own": {
+    "raw": 136290,
+    "gz": 40604
+   },
+   "closure": {
+    "raw": 867105,
+    "gz": 304971,
+    "files": 12
+   },
+   "withCore": {
+    "raw": 1144501,
+    "gz": 410967,
+    "files": 48
+   }
+  },
+  "scatter": {
+   "own": {
+    "raw": 1441,
+    "gz": 424
+   },
+   "closure": {
+    "raw": 799249,
+    "gz": 296251,
+    "files": 40
+   },
+   "withCore": {
+    "raw": 991346,
+    "gz": 363295,
+    "files": 46
+   }
+  },
+  "scatter3d": {
+   "own": {
+    "raw": 13433,
+    "gz": 4977
+   },
+   "closure": {
+    "raw": 1146829,
+    "gz": 380769,
+    "files": 20
+   },
+   "withCore": {
+    "raw": 1541616,
+    "gz": 528470,
+    "files": 50
+   }
+  },
+  "histogram": {
+   "own": {
+    "raw": 3324,
+    "gz": 1420
+   },
+   "closure": {
+    "raw": 809623,
+    "gz": 299313,
+    "files": 34
+   },
+   "withCore": {
+    "raw": 1033732,
+    "gz": 382464,
+    "files": 58
+   }
+  },
+  "histogram2d": {
+   "own": {
+    "raw": 2413,
+    "gz": 1007
+   },
+   "closure": {
+    "raw": 803480,
+    "gz": 297929,
+    "files": 37
+   },
+   "withCore": {
+    "raw": 1036045,
+    "gz": 384246,
+    "files": 61
+   }
+  },
+  "histogram2dcontour": {
+   "own": {
+    "raw": 2953,
+    "gz": 1182
+   },
+   "closure": {
+    "raw": 827714,
+    "gz": 307343,
+    "files": 36
+   },
+   "withCore": {
+    "raw": 1060279,
+    "gz": 393660,
+    "files": 60
+   }
+  },
+  "icicle": {
+   "own": {
+    "raw": 8393,
+    "gz": 3548
+   },
+   "closure": {
+    "raw": 712892,
+    "gz": 261558,
+    "files": 23
+   },
+   "withCore": {
+    "raw": 1111112,
+    "gz": 410852,
+    "files": 56
+   }
+  },
+  "image": {
+   "own": {
+    "raw": 40934,
+    "gz": 12086
+   },
+   "closure": {
+    "raw": 825737,
+    "gz": 296430,
+    "files": 19
+   },
+   "withCore": {
+    "raw": 1059758,
+    "gz": 384075,
+    "files": 48
+   }
+  },
+  "indicator": {
+   "own": {
+    "raw": 20923,
+    "gz": 6992
+   },
+   "closure": {
+    "raw": 537319,
+    "gz": 194671,
+    "files": 11
+   },
+   "withCore": {
+    "raw": 1029132,
+    "gz": 377364,
+    "files": 48
+   }
+  },
+  "isosurface": {
+   "own": {
+    "raw": 996,
+    "gz": 463
+   },
+   "closure": {
+    "raw": 1147489,
+    "gz": 381681,
+    "files": 19
+   },
+   "withCore": {
+    "raw": 1550914,
+    "gz": 532502,
+    "files": 54
+   }
+  },
+  "mesh3d": {
+   "own": {
+    "raw": 4875,
+    "gz": 2104
+   },
+   "closure": {
+    "raw": 1134242,
+    "gz": 376522,
+    "files": 17
+   },
+   "withCore": {
+    "raw": 1537667,
+    "gz": 527343,
+    "files": 52
+   }
+  },
+  "cone": {
+   "own": {
+    "raw": 5366,
+    "gz": 2264
+   },
+   "closure": {
+    "raw": 1134733,
+    "gz": 376682,
+    "files": 17
+   },
+   "withCore": {
+    "raw": 1538158,
+    "gz": 527503,
+    "files": 52
+   }
+  },
+  "contour": {
+   "own": {
+    "raw": 2026,
+    "gz": 868
+   },
+   "closure": {
+    "raw": 815480,
+    "gz": 302033,
+    "files": 30
+   },
+   "withCore": {
+    "raw": 1049208,
+    "gz": 389202,
+    "files": 57
+   }
+  },
+  "contourcarpet": {
+   "own": {
+    "raw": 10346,
+    "gz": 4632
+   },
+   "closure": {
+    "raw": 807220,
+    "gz": 297991,
+    "files": 27
+   },
+   "withCore": {
+    "raw": 1041375,
+    "gz": 385458,
+    "files": 55
+   }
+  },
+  "core": {
+   "own": {
+    "raw": 132700,
+    "gz": 45301
+   },
+   "closure": {
+    "raw": 989905,
+    "gz": 362871,
+    "files": 45
+   },
+   "withCore": {
+    "raw": 989905,
+    "gz": 362871,
+    "files": 45
+   }
+  },
+  "densitymap": {
+   "own": {
+    "raw": 5425,
+    "gz": 2479
+   },
+   "closure": {
+    "raw": 2602444,
+    "gz": 792614,
+    "files": 17
+   },
+   "withCore": {
+    "raw": 2879244,
+    "gz": 898270,
+    "files": 52
+   }
+  },
+  "funnel": {
+   "own": {
+    "raw": 11646,
+    "gz": 4353
+   },
+   "closure": {
+    "raw": 802909,
+    "gz": 295544,
+    "files": 30
+   },
+   "withCore": {
+    "raw": 1026105,
+    "gz": 378116,
+    "files": 53
+   }
+  },
+  "funnelarea": {
+   "own": {
+    "raw": 7907,
+    "gz": 3236
+   },
+   "closure": {
+    "raw": 644164,
+    "gz": 234592,
+    "files": 20
+   },
+   "withCore": {
+    "raw": 1042519,
+    "gz": 384026,
+    "files": 54
+   }
+  },
+  "heatmap": {
+   "own": {
+    "raw": 1866,
+    "gz": 810
+   },
+   "closure": {
+    "raw": 790140,
+    "gz": 291841,
+    "files": 29
+   },
+   "withCore": {
+    "raw": 1023868,
+    "gz": 379010,
+    "files": 56
+   }
+  },
+  "bar": {
+   "own": {
+    "raw": 2981,
+    "gz": 1256
+   },
+   "closure": {
+    "raw": 796036,
+    "gz": 293547,
+    "files": 33
+   },
+   "withCore": {
+    "raw": 1019097,
+    "gz": 375979,
+    "files": 55
+   }
+  },
+  "barpolar": {
+   "own": {
+    "raw": 6380,
+    "gz": 2891
+   },
+   "closure": {
+    "raw": 825789,
+    "gz": 305168,
+    "files": 35
+   },
+   "withCore": {
+    "raw": 1044364,
+    "gz": 385495,
+    "files": 55
+   }
+  },
+  "box": {
+   "own": {
+    "raw": 1684,
+    "gz": 705
+   },
+   "closure": {
+    "raw": 783736,
+    "gz": 287315,
+    "files": 24
+   },
+   "withCore": {
+    "raw": 1017110,
+    "gz": 374211,
+    "files": 50
+   }
+  },
+  "calendars": {
+   "own": {
+    "raw": 78008,
+    "gz": 23966
+   },
+   "closure": {
+    "raw": 370028,
+    "gz": 130310,
+    "files": 3
+   },
+   "withCore": {
+    "raw": 1069038,
+    "gz": 387485,
+    "files": 47
+   }
+  },
+  "candlestick": {
+   "own": {
+    "raw": 3197,
+    "gz": 1389
+   },
+   "closure": {
+    "raw": 778743,
+    "gz": 285269,
+    "files": 24
+   },
+   "withCore": {
+    "raw": 1012693,
+    "gz": 372544,
+    "files": 51
+   }
+  },
+  "carpet": {
+   "own": {
+    "raw": 30606,
+    "gz": 10502
+   },
+   "closure": {
+    "raw": 788606,
+    "gz": 286979,
+    "files": 19
+   },
+   "withCore": {
+    "raw": 1023159,
+    "gz": 374723,
+    "files": 48
+   }
+  },
+  "choropleth": {
+   "own": {
+    "raw": 3548,
+    "gz": 1685
+   },
+   "closure": {
+    "raw": 955906,
+    "gz": 340638,
+    "files": 17
+   },
+   "withCore": {
+    "raw": 1231951,
+    "gz": 445998,
+    "files": 51
+   }
+  },
+  "choroplethmap": {
+   "own": {
+    "raw": 6155,
+    "gz": 2447
+   },
+   "closure": {
+    "raw": 2603711,
+    "gz": 792726,
+    "files": 18
+   },
+   "withCore": {
+    "raw": 2879756,
+    "gz": 898086,
+    "files": 52
+   }
+  }
+ },
+ "chunks": {
+  "chunk-NEIN74JS.js": {
+   "raw": 1886,
+   "gz": 979,
+   "inputs": 1
+  },
+  "chunk-GIN2XFKP.js": {
+   "raw": 759,
+   "gz": 488,
+   "inputs": 1
+  },
+  "chunk-QLJUE5S2.js": {
+   "raw": 47049,
+   "gz": 16475,
+   "inputs": 29
+  },
+  "chunk-DAVPOVAJ.js": {
+   "raw": 104037,
+   "gz": 35878,
+   "inputs": 111
+  },
+  "chunk-B3TN3CLI.js": {
+   "raw": 95624,
+   "gz": 34071,
+   "inputs": 2
+  },
+  "chunk-NGZLLG4Y.js": {
+   "raw": 290,
+   "gz": 220,
+   "inputs": 1
+  },
+  "chunk-CSZ7SGWF.js": {
+   "raw": 226,
+   "gz": 186,
+   "inputs": 1
+  },
+  "chunk-VH6KHGNN.js": {
+   "raw": 442,
+   "gz": 305,
+   "inputs": 1
+  },
+  "chunk-LP2TF574.js": {
+   "raw": 1498,
+   "gz": 759,
+   "inputs": 2
+  },
+  "chunk-CMDC2EEE.js": {
+   "raw": 5330,
+   "gz": 2210,
+   "inputs": 4
+  },
+  "chunk-AUKLI6OA.js": {
+   "raw": 14338,
+   "gz": 5727,
+   "inputs": 8
+  },
+  "chunk-YJHQEI5U.js": {
+   "raw": 35945,
+   "gz": 13672,
+   "inputs": 9
+  },
+  "chunk-V7CLOUWH.js": {
+   "raw": 27812,
+   "gz": 8510,
+   "inputs": 3
+  },
+  "chunk-5KK2MBWE.js": {
+   "raw": 18080,
+   "gz": 7306,
+   "inputs": 7
+  },
+  "chunk-EFWJGFNG.js": {
+   "raw": 14497,
+   "gz": 5446,
+   "inputs": 4
+  },
+  "chunk-3L4EDRYK.js": {
+   "raw": 2629,
+   "gz": 1354,
+   "inputs": 1
+  },
+  "chunk-PT6GVOOG.js": {
+   "raw": 2327,
+   "gz": 857,
+   "inputs": 2
+  },
+  "chunk-KC7S24Z6.js": {
+   "raw": 2282,
+   "gz": 889,
+   "inputs": 1
+  },
+  "chunk-KZ3RUNH4.js": {
+   "raw": 535697,
+   "gz": 159055,
+   "inputs": 14
+  },
+  "chunk-GJIM3DRP.js": {
+   "raw": 1009,
+   "gz": 604,
+   "inputs": 1
+  },
+  "chunk-HCJN7FI4.js": {
+   "raw": 986,
+   "gz": 546,
+   "inputs": 1
+  },
+  "chunk-WZNSOBTE.js": {
+   "raw": 933,
+   "gz": 548,
+   "inputs": 2
+  },
+  "chunk-PHECI6XG.js": {
+   "raw": 267,
+   "gz": 219,
+   "inputs": 1
+  },
+  "chunk-NDUEFB5Q.js": {
+   "raw": 1044,
+   "gz": 590,
+   "inputs": 1
+  },
+  "chunk-CRWAQ5XQ.js": {
+   "raw": 23505,
+   "gz": 9296,
+   "inputs": 18
+  },
+  "chunk-CTZWRP2J.js": {
+   "raw": 4041,
+   "gz": 1734,
+   "inputs": 1
+  },
+  "chunk-BXBMUGFY.js": {
+   "raw": 52705,
+   "gz": 18638,
+   "inputs": 5
+  },
+  "chunk-IMO353M7.js": {
+   "raw": 5740,
+   "gz": 2642,
+   "inputs": 5
+  },
+  "chunk-UX6VWCVC.js": {
+   "raw": 671,
+   "gz": 406,
+   "inputs": 1
+  },
+  "chunk-RB6DO5YN.js": {
+   "raw": 7144,
+   "gz": 3061,
+   "inputs": 1
+  },
+  "chunk-H6F4YIGC.js": {
+   "raw": 4161,
+   "gz": 2234,
+   "inputs": 1
+  },
+  "chunk-J5GZRQ4T.js": {
+   "raw": 989,
+   "gz": 462,
+   "inputs": 1
+  },
+  "chunk-Q3XWFUSC.js": {
+   "raw": 799,
+   "gz": 458,
+   "inputs": 1
+  },
+  "chunk-7622MQN3.js": {
+   "raw": 3116,
+   "gz": 1618,
+   "inputs": 1
+  },
+  "chunk-A4BGZCDP.js": {
+   "raw": 511,
+   "gz": 361,
+   "inputs": 1
+  },
+  "chunk-VMBYBHKY.js": {
+   "raw": 479,
+   "gz": 272,
+   "inputs": 1
+  },
+  "chunk-52G4ONES.js": {
+   "raw": 1395,
+   "gz": 646,
+   "inputs": 1
+  },
+  "chunk-BXEK4XAL.js": {
+   "raw": 283,
+   "gz": 227,
+   "inputs": 1
+  },
+  "chunk-X2U4EPLE.js": {
+   "raw": 3404,
+   "gz": 1678,
+   "inputs": 3
+  },
+  "chunk-VHOOD47M.js": {
+   "raw": 256,
+   "gz": 191,
+   "inputs": 1
+  },
+  "chunk-Y5AN2ZPT.js": {
+   "raw": 23012,
+   "gz": 8341,
+   "inputs": 5
+  },
+  "chunk-QAWDK53I.js": {
+   "raw": 181,
+   "gz": 169,
+   "inputs": 1
+  },
+  "chunk-PAHKRBHM.js": {
+   "raw": 7090,
+   "gz": 3436,
+   "inputs": 4
+  },
+  "chunk-BTRH5537.js": {
+   "raw": 8520,
+   "gz": 3806,
+   "inputs": 5
+  },
+  "chunk-LNXRNX37.js": {
+   "raw": 826,
+   "gz": 538,
+   "inputs": 1
+  },
+  "chunk-JSKA376N.js": {
+   "raw": 10168,
+   "gz": 4487,
+   "inputs": 4
+  },
+  "chunk-CJJZ3WZ3.js": {
+   "raw": 1559,
+   "gz": 867,
+   "inputs": 2
+  },
+  "chunk-AIZPYNFP.js": {
+   "raw": 1107,
+   "gz": 608,
+   "inputs": 2
+  },
+  "chunk-FHZBSERK.js": {
+   "raw": 398,
+   "gz": 277,
+   "inputs": 1
+  },
+  "chunk-E3NEZCNT.js": {
+   "raw": 1254,
+   "gz": 687,
+   "inputs": 2
+  },
+  "chunk-HA2I7TSF.js": {
+   "raw": 11646,
+   "gz": 5048,
+   "inputs": 1
+  },
+  "chunk-UPTUZSUD.js": {
+   "raw": 2309,
+   "gz": 1102,
+   "inputs": 1
+  },
+  "chunk-5DYICEGJ.js": {
+   "raw": 411,
+   "gz": 302,
+   "inputs": 1
+  },
+  "chunk-HXZSZEMS.js": {
+   "raw": 11718,
+   "gz": 4499,
+   "inputs": 7
+  },
+  "chunk-VNXDLXLH.js": {
+   "raw": 24773,
+   "gz": 9802,
+   "inputs": 5
+  },
+  "chunk-QWTVLR2F.js": {
+   "raw": 2762,
+   "gz": 1427,
+   "inputs": 2
+  },
+  "chunk-F4YVWGXH.js": {
+   "raw": 680,
+   "gz": 421,
+   "inputs": 1
+  },
+  "chunk-VCFDYHQE.js": {
+   "raw": 709,
+   "gz": 429,
+   "inputs": 2
+  },
+  "chunk-6YQPW3FE.js": {
+   "raw": 1043,
+   "gz": 516,
+   "inputs": 1
+  },
+  "chunk-LOQ5SBVN.js": {
+   "raw": 596,
+   "gz": 340,
+   "inputs": 1
+  },
+  "chunk-EEXLNK4Z.js": {
+   "raw": 135,
+   "gz": 140,
+   "inputs": 1
+  },
+  "chunk-DRDQKGSY.js": {
+   "raw": 3115,
+   "gz": 1505,
+   "inputs": 2
+  },
+  "chunk-QLZ6HUDP.js": {
+   "raw": 9582,
+   "gz": 3850,
+   "inputs": 2
+  },
+  "chunk-CUR3ETI5.js": {
+   "raw": 3756,
+   "gz": 1518,
+   "inputs": 2
+  },
+  "chunk-Z5YHEFIV.js": {
+   "raw": 851,
+   "gz": 518,
+   "inputs": 1
+  },
+  "chunk-GXGVSU27.js": {
+   "raw": 552,
+   "gz": 322,
+   "inputs": 1
+  },
+  "chunk-NN4F5KZS.js": {
+   "raw": 403,
+   "gz": 273,
+   "inputs": 1
+  },
+  "chunk-3JFWE7CN.js": {
+   "raw": 12205,
+   "gz": 5264,
+   "inputs": 4
+  },
+  "chunk-XF2CEXUN.js": {
+   "raw": 576,
+   "gz": 379,
+   "inputs": 1
+  },
+  "chunk-VFRFDFVE.js": {
+   "raw": 1125,
+   "gz": 648,
+   "inputs": 1
+  },
+  "chunk-IVTUXRMN.js": {
+   "raw": 6051,
+   "gz": 2718,
+   "inputs": 5
+  },
+  "chunk-BNHNULBN.js": {
+   "raw": 224,
+   "gz": 195,
+   "inputs": 1
+  },
+  "chunk-OQHCKOIY.js": {
+   "raw": 1027,
+   "gz": 532,
+   "inputs": 1
+  },
+  "chunk-2JQP57QU.js": {
+   "raw": 9964,
+   "gz": 3960,
+   "inputs": 5
+  },
+  "chunk-G7KVYIK6.js": {
+   "raw": 427,
+   "gz": 298,
+   "inputs": 1
+  },
+  "chunk-G4F4UGDV.js": {
+   "raw": 2325,
+   "gz": 879,
+   "inputs": 1
+  },
+  "chunk-65XKM7PV.js": {
+   "raw": 176,
+   "gz": 171,
+   "inputs": 1
+  },
+  "chunk-JIXP6EHO.js": {
+   "raw": 526,
+   "gz": 336,
+   "inputs": 2
+  },
+  "chunk-ER6KVQKM.js": {
+   "raw": 2122,
+   "gz": 1014,
+   "inputs": 2
+  },
+  "chunk-WSHNB7UK.js": {
+   "raw": 863,
+   "gz": 547,
+   "inputs": 1
+  },
+  "chunk-V4XQBTEN.js": {
+   "raw": 16107,
+   "gz": 6244,
+   "inputs": 4
+  },
+  "chunk-F7KVGBMJ.js": {
+   "raw": 17463,
+   "gz": 7299,
+   "inputs": 2
+  },
+  "chunk-RDPNCFIE.js": {
+   "raw": 1219,
+   "gz": 692,
+   "inputs": 1
+  },
+  "chunk-TUYCE5CI.js": {
+   "raw": 1478,
+   "gz": 802,
+   "inputs": 1
+  },
+  "chunk-FD6ZRNBE.js": {
+   "raw": 4508,
+   "gz": 2114,
+   "inputs": 2
+  },
+  "chunk-CILHBSL2.js": {
+   "raw": 1038,
+   "gz": 506,
+   "inputs": 1
+  },
+  "chunk-KKOZSSMJ.js": {
+   "raw": 1140,
+   "gz": 546,
+   "inputs": 2
+  },
+  "chunk-YPNP6UM7.js": {
+   "raw": 103601,
+   "gz": 39240,
+   "inputs": 10
+  },
+  "chunk-CGUMVYHK.js": {
+   "raw": 1748099,
+   "gz": 490164,
+   "inputs": 12
+  },
+  "chunk-RLC22FLE.js": {
+   "raw": 700,
+   "gz": 402,
+   "inputs": 1
+  },
+  "chunk-53H5BHPG.js": {
+   "raw": 3186,
+   "gz": 1526,
+   "inputs": 5
+  },
+  "chunk-S6YEK32Q.js": {
+   "raw": 1166,
+   "gz": 464,
+   "inputs": 1
+  },
+  "chunk-J3T6AJN3.js": {
+   "raw": 131004,
+   "gz": 40128,
+   "inputs": 11
+  },
+  "chunk-NMZIB2FT.js": {
+   "raw": 121,
+   "gz": 131,
+   "inputs": 1
+  },
+  "chunk-MVZPTAP4.js": {
+   "raw": 586,
+   "gz": 417,
+   "inputs": 1
+  },
+  "chunk-LTNHOA2U.js": {
+   "raw": 973,
+   "gz": 498,
+   "inputs": 1
+  },
+  "chunk-2IBZ6DIL.js": {
+   "raw": 185,
+   "gz": 172,
+   "inputs": 1
+  },
+  "chunk-ZXCSFHCI.js": {
+   "raw": 118039,
+   "gz": 43256,
+   "inputs": 41
+  },
+  "chunk-FK4AEWQJ.js": {
+   "raw": 4510,
+   "gz": 1332,
+   "inputs": 3
+  },
+  "chunk-JVPER33H.js": {
+   "raw": 6686,
+   "gz": 2993,
+   "inputs": 2
+  },
+  "chunk-HYAPWPLG.js": {
+   "raw": 5241,
+   "gz": 1439,
+   "inputs": 3
+  },
+  "chunk-3BHFQQ6H.js": {
+   "raw": 87846,
+   "gz": 31535,
+   "inputs": 32
+  },
+  "chunk-GMAESSAE.js": {
+   "raw": 121064,
+   "gz": 44131,
+   "inputs": 13
+  },
+  "chunk-7IQF2DVM.js": {
+   "raw": 77255,
+   "gz": 25995,
+   "inputs": 32
+  },
+  "chunk-QEZI6GGF.js": {
+   "raw": 290895,
+   "gz": 105696,
+   "inputs": 99
+  }
+ }
+}

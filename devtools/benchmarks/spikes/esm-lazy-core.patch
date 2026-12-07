@@ -1,0 +1,2028 @@
+diff --git a/devtools/benchmarks/spike/build-apps.mjs b/devtools/benchmarks/spike/build-apps.mjs
+new file mode 100644
+index 00000000..71a0de3d
+--- /dev/null
++++ b/devtools/benchmarks/spike/build-apps.mjs
+@@ -0,0 +1,194 @@
++// Build small app bundles with webpack, Vite and esbuild from different plotly.js entry points,
++// and report the bytes each app ships.
++//
++// Usage: node spike/build-apps.mjs <outdir> name=spec [name=spec ...] [--bundlers webpack,vite,esbuild]
++//            [--no-stub-css] [--define-global] [--json file]
++//   spec: dist:<file>           import Plotly from the built dist file
++//         lib:<trace>+<trace>   import plotly.js/lib/core and register lib/<trace> for each trace
++import fs from 'fs';
++import path from 'path';
++import zlib from 'zlib';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const require = createRequire(import.meta.url);
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const out = path.resolve(argv[0] || '.');
++const bundlers = arg('bundlers', 'webpack,vite,esbuild').split(',');
++const stubCss = !argv.includes('--no-stub-css');
++// plotly.js source reads `global` at load (has-hover). webpack 5 defines it; Vite and esbuild do not.
++const defineGlobal = argv.includes('--define-global') ? { global: 'window' } : {};
++const variants = argv
++    .slice(1)
++    .filter((a, i, all) => a.includes('=') && !all[i]?.startsWith('--') && !all[i - 1]?.startsWith('--'))
++    .map((a) => {
++        const [name, spec] = a.split('=');
++        return { name, spec };
++    });
++
++// The app code: draw the chart that ?chart= names, then mark done.
++export const APP = `
++window.__ready = window.__ready || performance.now();
++const chart = new URLSearchParams(location.search).get('chart') || 'line';
++let data;
++if (chart === 'line') {
++    const x = [], y = [];
++    let v = 0;
++    for (let i = 0; i < 1000; i++) { v += Math.sin(i * 0.37) + Math.cos(i * 0.11); x.push(i); y.push(v); }
++    data = [{ x, y, type: 'scatter', mode: 'lines' }];
++} else {
++    const n = chart === 'bar' ? 100 : 50;
++    const labels = [], values = [];
++    for (let i = 0; i < n; i++) { labels.push('c' + i); values.push(1 + ((i * 7919) % 97)); }
++    data = chart === 'bar' ? [{ type: 'bar', x: labels, y: values }] : [{ type: 'pie', labels, values }];
++}
++window.__chartStart = performance.now();
++Promise.resolve(Plotly.newPlot('root', data, { width: 1000, height: 600 }))
++    .then(() => requestAnimationFrame(() => setTimeout(() => { window.__done = performance.now(); })));
++`;
++
++function entrySource(spec) {
++    if (spec.startsWith('dist:')) {
++        return `import Plotly from ${JSON.stringify(path.resolve(spec.slice(5)))};\nwindow.Plotly = Plotly;\n${APP}`;
++    }
++    if (spec.startsWith('lib:')) {
++        const traces = spec.slice(4).split('+');
++        const imports = traces.map((t, i) => `import t${i} from ${JSON.stringify(path.join(root, 'lib', t + '.js'))};`);
++        return [
++            `import Plotly from ${JSON.stringify(path.join(root, 'lib/core.js'))};`,
++            ...imports,
++            `Plotly.register([${traces.map((t, i) => 't' + i).join(', ')}]);`,
++            'window.Plotly = Plotly;',
++            APP
++        ].join('\n');
++    }
++    throw new Error('bad spec ' + spec);
++}
++
++const page = (head, tail = '') =>
++    `<!doctype html><html><head><meta charset="utf-8">${head}</head><body><div id="root"></div>${tail}</body></html>`;
++
++const CSS = 'maplibre-gl/dist/maplibre-gl.css';
++const emptyCss = path.join(out, 'empty.css');
++
++async function build(v, bundler) {
++    const dir = path.join(out, v.name, bundler);
++    fs.rmSync(dir, { recursive: true, force: true });
++    fs.mkdirSync(dir, { recursive: true });
++    const src = path.join(out, v.name, 'src');
++    fs.mkdirSync(src, { recursive: true });
++    const entry = path.join(src, 'main.js');
++    fs.writeFileSync(entry, entrySource(v.spec));
++
++    if (bundler === 'webpack') {
++        const webpack = require('webpack');
++        await new Promise((resolve, reject) =>
++            webpack(
++                {
++                    mode: 'production',
++                    entry,
++                    output: { path: dir, filename: 'app.js' },
++                    performance: { hints: false },
++                    resolve: { alias: stubCss ? { [CSS]: false } : {} },
++                    stats: 'errors-only'
++                },
++                (err, stats) => (err || stats.hasErrors() ? reject(err || stats.toString()) : resolve())
++            )
++        );
++        fs.writeFileSync(path.join(dir, 'index.html'), page('', '<script src="app.js"></script>'));
++    } else if (bundler === 'vite') {
++        const { build } = await import('vite');
++        fs.writeFileSync(path.join(src, 'index.html'), page('<script type="module" src="./main.js"></script>'));
++        await build({
++            root: src,
++            base: './',
++            logLevel: 'error',
++            configFile: false,
++            define: defineGlobal,
++            resolve: { alias: stubCss ? [{ find: CSS, replacement: emptyCss }] : [] },
++            build: { outDir: dir, emptyOutDir: true, chunkSizeWarningLimit: 1e9 }
++        });
++    } else if (bundler === 'esbuild') {
++        const esbuild = require('esbuild');
++        await esbuild.build({
++            entryPoints: [entry],
++            outfile: path.join(dir, 'app.js'),
++            bundle: true,
++            minify: true,
++            format: 'iife',
++            logLevel: 'error',
++            define: defineGlobal,
++            plugins: stubCss
++                ? [
++                      {
++                          name: 'stub',
++                          setup: (b) => b.onResolve({ filter: /maplibre-gl\.css$/ }, () => ({ path: emptyCss }))
++                      }
++                  ]
++                : []
++        });
++        fs.writeFileSync(path.join(dir, 'index.html'), page('', '<script src="app.js"></script>'));
++    }
++    return sizes(dir);
++}
++
++/**
++ * Sum the bytes of the JS and CSS files under a folder.
++ *
++ * @param dir - the folder to walk
++ * @returns { raw, gz, files } with gzip level 9 sizes
++ */
++export function sizes(dir) {
++    let raw = 0;
++    let gz = 0;
++    let files = 0;
++    const walk = (d) => {
++        for (const f of fs.readdirSync(d)) {
++            const p = path.join(d, f);
++            if (fs.statSync(p).isDirectory()) walk(p);
++            else if (/\.(js|mjs|css)$/.test(f)) {
++                const b = fs.readFileSync(p);
++                raw += b.length;
++                gz += zlib.gzipSync(b, { level: 9 }).length;
++                files++;
++            }
++        }
++    };
++    walk(dir);
++    return { raw, gz, files };
++}
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++    fs.mkdirSync(out, { recursive: true });
++    fs.writeFileSync(emptyCss, '');
++    const rows = [];
++    for (const v of variants) {
++        for (const b of bundlers) {
++            try {
++                const s = await build(v, b);
++                rows.push({ variant: v.name, bundler: b, ...s });
++                console.log(
++                    v.name.padEnd(16),
++                    b.padEnd(8),
++                    (s.raw / 1024).toFixed(0).padStart(6),
++                    'KB',
++                    (s.gz / 1024).toFixed(0).padStart(6),
++                    'KB gz',
++                    s.files,
++                    'files'
++                );
++            } catch (e) {
++                rows.push({ variant: v.name, bundler: b, error: String(e).slice(0, 2000) });
++                console.log(v.name.padEnd(16), b.padEnd(8), 'FAILED', String(e).slice(0, 800));
++            }
++        }
++    }
++    if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(rows, null, 1));
++}
+diff --git a/devtools/benchmarks/spike/build-classic-chunks.mjs b/devtools/benchmarks/spike/build-classic-chunks.mjs
+new file mode 100644
+index 00000000..3ad23b18
+--- /dev/null
++++ b/devtools/benchmarks/spike/build-classic-chunks.mjs
+@@ -0,0 +1,52 @@
++// Build a classic <script> UMD bundle whose dynamic imports become chunk files next to it.
++// webpack finds the folder of the main script at run time (publicPath 'auto'), so a CDN
++// folder with plotly.min.js and its chunks works without configuration.
++//
++// Usage: node spike/build-classic-chunks.mjs <outdir> <entry>
++import fs from 'fs';
++import path from 'path';
++import zlib from 'zlib';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const require = createRequire(import.meta.url);
++const webpack = require('webpack');
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const [outdir, entry] = process.argv.slice(2);
++
++fs.rmSync(path.resolve(outdir), { recursive: true, force: true });
++await new Promise((resolve, reject) =>
++    webpack(
++        {
++            mode: 'production',
++            entry: path.join(root, entry),
++            output: {
++                path: path.resolve(outdir),
++                filename: 'plotly.min.js',
++                chunkFilename: 'plotly-chunk-[name].min.js',
++                publicPath: 'auto',
++                library: { name: 'Plotly', type: 'umd' }
++            },
++            resolve: {
++                extensions: ['.ts', '.js'],
++                alias: { 'maplibre-gl/dist/maplibre-gl.css': false }
++            },
++            module: { rules: [{ test: /\.ts$/, loader: path.join(here, 'esbuild-loader.cjs') }] },
++            optimization: { chunkIds: 'named' },
++            performance: { hints: false },
++            stats: 'errors-only'
++        },
++        (err, stats) => (err || stats.hasErrors() ? reject(err || stats.toString()) : resolve())
++    )
++);
++for (const f of fs.readdirSync(outdir).filter((f) => f.endsWith('.js'))) {
++    const b = fs.readFileSync(path.join(outdir, f));
++    console.log(
++        f.padEnd(70),
++        (b.length / 1024).toFixed(1).padStart(8),
++        'KB',
++        (zlib.gzipSync(b, { level: 9 }).length / 1024).toFixed(1).padStart(7),
++        'KB gz'
++    );
++}
+diff --git a/devtools/benchmarks/spike/build-stubbed.mjs b/devtools/benchmarks/spike/build-stubbed.mjs
+new file mode 100644
+index 00000000..00ce79e6
+--- /dev/null
++++ b/devtools/benchmarks/spike/build-stubbed.mjs
+@@ -0,0 +1,110 @@
++// Build a UMD bundle the way tasks/util/bundle_wrapper.mjs does, but with the modules that a
++// static chart does not need replaced by a stub. The stub is a callable proxy: every property
++// and every call returns the stub, so code that wires up hover, drag or the mode bar runs
++// without effect. Attribute and constant files stay real, so defaults do not change.
++//
++// This approximates the core that a lazy-loading build would ship before first use. It draws
++// static charts. It does not work for interaction: do not use it for anything but timing.
++//
++// Usage: node spike/build-stubbed.mjs <outfile> <entry> [--keep regex] [--no-minify] [--culori-fn] [--no-stub]
++import fs from 'fs';
++import path from 'path';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++import eagerModules from '../../../tasks/util/eager_modules.mjs';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const rootRequire = createRequire(path.join(root, 'package.json'));
++const esbuild = rootRequire('esbuild');
++const { esbuildConfig } = rootRequire('./esbuild-config.js');
++const stripMeta = (await import(path.join(root, 'tasks/compress_attributes.js'))).default;
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const out = path.resolve(argv[0]);
++const entry = path.join(root, argv[1]);
++const keep = arg('keep') ? new RegExp(arg('keep')) : null;
++
++// The same split as classify.mjs: what loads on first use.
++const LAZY = [
++    /world-calendars|components\/calendars\//,
++    /components\/(updatemenus|sliders)\//,
++    /components\/(shapes|annotations|annotations3d|images)\/|parse-svg-path/,
++    /components\/(rangeslider|rangeselector)\//,
++    /components\/colorbar\//,
++    /components\/errorbars\//,
++    /components\/modebar\/|src\/fonts\//,
++    /components\/selections\/|polybooljs|point-in-polygon|components\/dragelement\/|cartesian\/(dragbox|select)\.js|mouse-event-offset|has-passive-events/,
++    /components\/fx\/(hover|click|layout_global_defaults|unhover)\.js|components\/fx\/index\.js/,
++    /src\/snapshot\/|plot_api\/to_image|base64-arraybuffer/,
++    /native-promise-only/
++];
++const KEEP =
++    /defaults\.js$|attributes\.(js|ts)$|has_colorbar\.js$|rangeslider\/helpers\.js$|shapes\/helpers\.js$|calc_autorange\.js$|\/constants\.(js|ts)$|components\/(\w+)\/index\.js$/;
++const stubbed = new Set();
++
++const STUB = `
++var stub = new Proxy(function () {}, {
++    get: function (t, k) {
++        if (k === Symbol.toPrimitive) return function () { return 0; };
++        if (k === '__esModule') return false;
++        // Not a thenable, so Lib.syncOrAsync does not wait for it.
++        if (k === 'then') return undefined;
++        return stub;
++    },
++    apply: function () { return stub; }
++});
++module.exports = stub;
++`;
++
++const stubPlugin = {
++    name: 'stub-lazy',
++    setup(b) {
++        b.onLoad({ filter: /\.(js|ts|cjs)$/ }, (a) => {
++            const p = a.path.replace(/\\/g, '/');
++            if (argv.includes('--no-stub') || !LAZY.some((re) => re.test(p))) return;
++            if (KEEP.test(p)) return;
++            if (keep && keep.test(p)) return;
++            stubbed.add(p.replace(root + '/', ''));
++            return { contents: STUB, loader: 'js' };
++        });
++        if (argv.includes('--culori-fn')) {
++            b.onResolve({ filter: /^culori$/ }, () => ({ path: path.join(here, 'entries/culori-css.mjs') }));
++        }
++        b.onResolve({ filter: /maplibre-gl\.css$/ }, () => ({ path: 'css-stub', namespace: 'css-stub' }));
++        b.onLoad({ filter: /.*/, namespace: 'css-stub' }, () => ({ contents: '', loader: 'js' }));
++    }
++};
++
++await esbuild.build({
++    ...esbuildConfig,
++    entryPoints: [entry],
++    outfile: out,
++    minify: !argv.includes('--no-minify'),
++    logLevel: 'error',
++    plugins: [stubPlugin, ...esbuildConfig.plugins, stripMeta]
++});
++fs.writeFileSync(out, eagerModules(fs.readFileSync(out, 'utf8')).code);
++// The UMD wrapper of tasks/util/bundle_wrapper.mjs.
++fs.writeFileSync(
++    out,
++    [
++        '(',
++        ' function(root, Plotly) {',
++        '  if (typeof module === "object" && module.exports) {',
++        '   module.exports = Plotly;',
++        '  } else {',
++        '   root.moduleName = Plotly;',
++        '  }',
++        '} (typeof self !== "undefined" ? self : this, (() => {',
++        ''
++    ].join('\n') +
++        fs.readFileSync(out, 'utf8') +
++        ['', 'window.Plotly = Plotly;', 'return Plotly;', '})()));'].join('\n')
++);
++console.log('built', out, (fs.statSync(out).size / 1024).toFixed(0), 'KB, stubbed', stubbed.size, 'files');
++if (argv.includes('--list')) console.log([...stubbed].sort().join('\n'));
+diff --git a/devtools/benchmarks/spike/classify.mjs b/devtools/benchmarks/spike/classify.mjs
+new file mode 100644
+index 00000000..a326f58c
+--- /dev/null
++++ b/devtools/benchmarks/spike/classify.mjs
+@@ -0,0 +1,73 @@
++// Split the files of a bundle into a first-draw core and chunks that could load on first use,
++// from coverage.mjs results and per-file minified sizes from composition.mjs.
++//
++// Usage: node spike/classify.mjs <coverage json> <composition json> [--list chunk]
++import fs from 'fs';
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const cov = JSON.parse(fs.readFileSync(argv[0]));
++const comp = JSON.parse(fs.readFileSync(argv[1]));
++
++// A chunk loads when the figure or the user needs it. The first matching rule wins.
++// Attribute files stay in the core: the schema, Plotly.validate and supplyDefaults read them.
++const RULES = [
++    [/\/attributes\.js$|_attributes\.js$|\/constants\.(js|ts)$/, null],
++    [/world-calendars|components\/calendars/, 'calendars (layout or trace uses a non-gregorian calendar)'],
++    [/components\/(updatemenus|sliders)\//, 'updatemenus + sliders (layout has them)'],
++    [
++        /components\/(shapes|annotations|annotations3d|images)\/|parse-svg-path/,
++        'shapes + annotations + images (layout has them)'
++    ],
++    [/components\/(rangeslider|rangeselector)\//, 'rangeslider + rangeselector (an axis has them)'],
++    [/components\/colorbar\//, 'colorbar (a trace shows a colorbar)'],
++    [/components\/errorbars\//, 'errorbars (a trace has error_x or error_y)'],
++    [/components\/modebar\/|src\/fonts\//, 'modebar + icons (first pointer over the plot)'],
++    [
++        /components\/selections\/|polybooljs|point-in-polygon|components\/dragelement\/|cartesian\/(dragbox|select)\.js|mouse-event-offset|has-passive-events/,
++        'drag, zoom, select (first pointerdown)'
++    ],
++    [
++        /components\/fx\/(hover|click|layout_global_defaults|unhover)\.js|components\/fx\/index\.js/,
++        'hover (first pointermove)'
++    ],
++    [/src\/snapshot\/|plot_api\/to_image|base64-arraybuffer|npm:events/, 'snapshot / toImage (first call)'],
++    [/native-promise-only/, 'drop (Promise polyfill)'],
++    [/traces\/bar\//, 'trace: bar'],
++    [/traces\/pie\//, 'trace: pie']
++];
++const chunkOf = (p) => {
++    for (const [re, chunk] of RULES) if (re.test(p)) return chunk;
++    return null;
++};
++
++const sizes = comp.files;
++const out = {};
++let core = 0;
++for (const r of cov.rows) {
++    const p = r.path.replace(/^.*node_modules\//, 'node_modules/');
++    const bytes = sizes[p] || 0;
++    const chunk = chunkOf(p) || 'core';
++    const o = (out[chunk] ||= { bytes: 0, files: 0, usedByLine: 0, list: [] });
++    o.bytes += bytes;
++    o.files++;
++    if (r.lineFns > 0) o.usedByLine += bytes;
++    o.list.push([p, bytes, r.lineFns, r.barFns, r.pieFns, r.hoverFns]);
++    if (chunk === 'core') core += bytes;
++}
++const total = Object.values(out).reduce((s, o) => s + o.bytes, 0);
++console.log('total minified', (total / 1024).toFixed(0), 'KB');
++for (const [chunk, o] of Object.entries(out).sort((a, b) => b[1].bytes - a[1].bytes)) {
++    console.log((o.bytes / 1024).toFixed(1).padStart(7), 'KB', String(o.files).padStart(4), 'files', chunk);
++}
++if (arg('list')) {
++    const o = out[arg('list')];
++    o.list.sort((a, b) => b[1] - a[1]);
++    for (const [p, b, l, ba, pi, h] of o.list.slice(0, +arg('top', 60))) {
++        console.log((b / 1024).toFixed(1).padStart(6), `${l}/${ba}/${pi}/${h}`.padStart(12), p);
++    }
++}
++if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(out, null, 1));
+diff --git a/devtools/benchmarks/spike/composition.mjs b/devtools/benchmarks/spike/composition.mjs
+new file mode 100644
+index 00000000..a7da4863
+--- /dev/null
++++ b/devtools/benchmarks/spike/composition.mjs
+@@ -0,0 +1,116 @@
++// Show what an entry point pulls into a minified esbuild bundle, grouped by folder or package,
++// with the shortest require chain from the entry to each group.
++//
++// Usage: node spike/composition.mjs <entry> [--strip-meta] [--top 40] [--chains] [--json file]
++import fs from 'fs';
++import path from 'path';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const require = createRequire(import.meta.url);
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++// The esbuild version that the plotly.js build uses.
++const esbuild = createRequire(path.join(root, 'package.json'))('esbuild');
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++
++const { esbuildConfig } = require(path.join(root, 'esbuild-config.js'));
++const stripMeta = (await import(path.join(root, 'tasks/compress_attributes.js'))).default;
++
++const stubCss = {
++    name: 'stub-maplibre-css',
++    setup: (b) => {
++        b.onResolve({ filter: /maplibre-gl\.css$/ }, () => ({ path: 'stub', namespace: 'stub' }));
++        b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: '', loader: 'js' }));
++    }
++};
++
++/**
++ * Group a module path into a folder or package bucket.
++ *
++ * @param p - the input path from the esbuild metafile
++ * @returns the bucket name
++ */
++export function bucket(p) {
++    const nm = p.lastIndexOf('node_modules/');
++    if (nm >= 0) {
++        const rest = p.slice(nm + 13).split('/');
++        return 'npm:' + (rest[0].startsWith('@') ? rest[0] + '/' + rest[1] : rest[0]);
++    }
++    const parts = p.replace(/^.*?(src|lib|build|stackgl_modules)\//, '$1/').split('/');
++    if (parts[0] === 'src' && ['components', 'traces', 'plots'].includes(parts[1]) && parts.length > 3) {
++        return parts.slice(0, 3).join('/');
++    }
++    if (parts[0] === 'src' && parts.length > 2) return parts.slice(0, 2).join('/');
++    return parts.join('/');
++}
++
++export async function analyze(entry, { strip = false } = {}) {
++    const result = await esbuild.build({
++        ...esbuildConfig,
++        entryPoints: [entry],
++        outfile: '/dev/null/out.js',
++        write: false,
++        minify: true,
++        metafile: true,
++        logLevel: 'error',
++        plugins: [stubCss, ...esbuildConfig.plugins, ...(strip ? [stripMeta] : [])]
++    });
++    const output = Object.values(result.metafile.outputs)[0];
++    const groups = {};
++    for (const [p, info] of Object.entries(output.inputs)) {
++        const g = bucket(p);
++        groups[g] = (groups[g] || 0) + info.bytesInOutput;
++    }
++    // Shortest chain from the entry to each input.
++    const inputs = result.metafile.inputs;
++    const entryKey = Object.keys(inputs).find((k) => path.resolve(k) === path.resolve(entry));
++    const prev = { [entryKey]: null };
++    const queue = [entryKey];
++    while (queue.length) {
++        const k = queue.shift();
++        for (const imp of inputs[k]?.imports || []) {
++            if (imp.path in prev) continue;
++            prev[imp.path] = k;
++            queue.push(imp.path);
++        }
++    }
++    const chainTo = (p) => {
++        const chain = [];
++        for (let k = p; k; k = prev[k])
++            chain.unshift(k.replace(/^.*?node_modules\//, '~').replace(/^(src|lib)\//, '$1/'));
++        return chain;
++    };
++    const firstOf = {};
++    for (const p of Object.keys(output.inputs)) {
++        const g = bucket(p);
++        const c = chainTo(p);
++        if (!firstOf[g] || c.length < firstOf[g].length) firstOf[g] = c;
++    }
++    const files = {};
++    for (const [p, info] of Object.entries(output.inputs)) {
++        files[p.replace(/^(\.\.\/)+/, '').replace(/^.*node_modules\//, 'node_modules/')] = info.bytesInOutput;
++    }
++    return { total: output.bytes, groups, chains: firstOf, files };
++}
++
++if (process.argv[1] === fileURLToPath(import.meta.url)) {
++    const entry = path.resolve(root, argv[0]);
++    const r = await analyze(entry, { strip: argv.includes('--strip-meta') });
++    const top = +arg('top', 40);
++    console.log('total', (r.total / 1024).toFixed(0), 'KB');
++    const sorted = Object.entries(r.groups).sort((a, b) => b[1] - a[1]);
++    for (const [g, b] of sorted.slice(0, top)) {
++        console.log(
++            (b / 1024).toFixed(1).padStart(7),
++            g.padEnd(36),
++            argv.includes('--chains') ? r.chains[g].slice(1).join(' > ') : ''
++        );
++    }
++    if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(r, null, 1));
++}
+diff --git a/devtools/benchmarks/spike/coverage.mjs b/devtools/benchmarks/spike/coverage.mjs
+new file mode 100644
+index 00000000..0b028c2e
+--- /dev/null
++++ b/devtools/benchmarks/spike/coverage.mjs
+@@ -0,0 +1,179 @@
++// Find the code that a page runs to load plotly.js and draw its first charts, per module.
++//
++// Usage: node spike/coverage.mjs <unminified bundle> [--json file] [--charts line,bar,pie] [--hover]
++//
++// The bundle must be an unminified esbuild build (build-plotly.mjs --no-minify), so that
++// every module is a `"path": function` property and the coverage ranges map to a module.
++// V8 precise coverage at function granularity is taken after each phase: load, each chart, hover.
++import http from 'http';
++import fs from 'fs';
++import path from 'path';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require('playwright');
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const acorn = createRequire(createRequire(path.join(root, 'package.json')).resolve('falafel'))('acorn');
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const file = path.resolve(argv[0]);
++const charts = arg('charts', 'line,bar,pie').split(',');
++const code = fs.readFileSync(file, 'utf8');
++
++// Module ranges: `"path": (function(...) {...})` or `"path"(...) {...}` inside __commonJS / __esm.
++const modules = [];
++{
++    const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'script' });
++    const stack = [ast];
++    while (stack.length) {
++        const node = stack.pop();
++        if (!node || typeof node.type !== 'string') continue;
++        if (
++            node.type === 'CallExpression' &&
++            ['__commonJS', '__esm'].includes(node.callee.name) &&
++            node.arguments[0]?.type === 'ObjectExpression'
++        ) {
++            const prop = node.arguments[0].properties[0];
++            modules.push({
++                path: String(prop.key.value).replace(/^(\.\.\/)+/, ''),
++                start: prop.value.start,
++                end: prop.value.end
++            });
++        }
++        for (const key in node) {
++            const v = node[key];
++            if (Array.isArray(v)) stack.push(...v);
++            else if (v && typeof v.type === 'string') stack.push(v);
++        }
++    }
++    modules.sort((a, b) => a.start - b.start);
++}
++const moduleAt = new Int32Array(code.length).fill(-1);
++modules.forEach((m, i) => moduleAt.fill(i, m.start, m.end));
++
++const server = http.createServer((req, res) => {
++    const url = new URL(req.url, 'http://x');
++    if (url.pathname === '/plotly.js') {
++        res.writeHead(200, { 'Content-Type': 'text/javascript' });
++        return res.end(code);
++    }
++    res.writeHead(200, { 'Content-Type': 'text/html' });
++    res.end('<!doctype html><html><body><div id="a"></div><div id="b"></div><div id="c"></div></body></html>');
++});
++await new Promise((r) => server.listen(0, r));
++const base = 'http://127.0.0.1:' + server.address().port;
++
++const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
++const page = await browser.newPage({ viewport: { width: 1100, height: 2000 } });
++const cdp = await page.context().newCDPSession(page);
++await page.goto(base + '/');
++await cdp.send('Profiler.enable');
++await cdp.send('Profiler.startPreciseCoverage', { callCount: true, detailed: false });
++
++const scriptUrl = base + '/plotly.js';
++// Executed characters of the bundle in one phase: the innermost function range decides.
++async function take() {
++    const { result } = await cdp.send('Profiler.takePreciseCoverage');
++    const script = result.find((s) => s.url === scriptUrl);
++    const counts = new Uint8Array(code.length);
++    const fnsCalled = new Map();
++    if (!script) return { counts, fnsCalled };
++    const ranges = [];
++    for (const fn of script.functions) {
++        for (const r of fn.ranges) ranges.push({ ...r, name: fn.functionName });
++    }
++    // Outer ranges first, so inner ranges overwrite them.
++    ranges.sort((a, b) => a.startOffset - b.startOffset || b.endOffset - a.endOffset);
++    for (const r of ranges) {
++        counts.fill(r.count > 0 ? 1 : 0, r.startOffset, r.endOffset);
++        if (r.count > 0 && r.endOffset - r.startOffset < code.length / 2) {
++            const m = moduleAt[r.startOffset];
++            if (m >= 0 && r.startOffset !== modules[m].start) {
++                fnsCalled.set(m, (fnsCalled.get(m) || 0) + 1);
++            }
++        }
++    }
++    return { counts, fnsCalled };
++}
++
++const phases = {};
++await page.evaluate(
++    (src) =>
++        new Promise((resolve) => {
++            const s = document.createElement('script');
++            s.src = src;
++            s.onload = resolve;
++            document.head.appendChild(s);
++        }),
++    scriptUrl
++);
++phases.load = await take();
++
++const draw = {
++    line: `(() => { const x = [], y = []; let v = 0;
++        for (let i = 0; i < 1000; i++) { v += Math.sin(i * 0.37); x.push(i); y.push(v); }
++        return Plotly.newPlot('a', [{ x, y, type: 'scatter', mode: 'lines' }], { width: 1000, height: 600 }); })()`,
++    bar: `(() => { const x = [], y = []; for (let i = 0; i < 100; i++) { x.push('c' + i); y.push(1 + (i * 7919) % 97); }
++        return Plotly.newPlot('b', [{ type: 'bar', x, y }], { width: 1000, height: 600 }); })()`,
++    pie: `(() => { const labels = [], values = []; for (let i = 0; i < 50; i++) { labels.push('c' + i); values.push(1 + (i * 7919) % 97); }
++        return Plotly.newPlot('c', [{ type: 'pie', labels, values }], { width: 1000, height: 600 }); })()`
++};
++for (const c of charts) {
++    await page.evaluate(`${draw[c]}.then(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r))))`);
++    phases[c] = await take();
++}
++if (argv.includes('--hover')) {
++    const box = await page.locator('#a .nsewdrag').first().boundingBox();
++    for (let i = 0; i < 10; i++) {
++        await page.mouse.move(box.x + 50 + i * 40, box.y + box.height / 2);
++        await page.waitForTimeout(30);
++    }
++    phases.hover = await take();
++}
++await browser.close();
++server.close();
++
++// Per module: size, executed characters per phase, functions called per phase.
++const rows = modules.map((m, i) => {
++    const row = { path: m.path, size: m.end - m.start };
++    for (const [name, p] of Object.entries(phases)) {
++        let n = 0;
++        for (let k = m.start; k < m.end; k++) n += p.counts[k];
++        row[name] = n;
++        row[name + 'Fns'] = p.fnsCalled.get(i) || 0;
++    }
++    return row;
++});
++const drawPhases = Object.keys(phases).filter((p) => p !== 'load' && p !== 'hover');
++for (const r of rows) {
++    r.drawFns = drawPhases.reduce((s, p) => s + r[p + 'Fns'], 0);
++}
++if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify({ phases: Object.keys(phases), rows }, null, 1));
++
++const total = rows.reduce((s, r) => s + r.size, 0);
++console.log('modules', rows.length, 'chars', total);
++for (const p of Object.keys(phases)) {
++    const exec = rows.reduce((s, r) => s + r[p], 0);
++    const touched = rows.filter((r) => r[p + 'Fns'] > 0).length;
++    console.log(
++        p.padEnd(6),
++        'executed chars',
++        exec,
++        `(${((100 * exec) / total).toFixed(1)}%)`,
++        'modules with calls',
++        touched
++    );
++}
++const used = rows.filter((r) => r.drawFns > 0);
++console.log(
++    'modules with a function called while drawing:',
++    used.length,
++    'chars',
++    used.reduce((s, r) => s + r.size, 0)
++);
+diff --git a/devtools/benchmarks/spike/covsum.mjs b/devtools/benchmarks/spike/covsum.mjs
+new file mode 100644
+index 00000000..f589e828
+--- /dev/null
++++ b/devtools/benchmarks/spike/covsum.mjs
+@@ -0,0 +1,49 @@
++// Summarize a coverage.mjs result per folder or package, next to minified sizes from composition.mjs.
++//
++// Usage: node spike/covsum.mjs <coverage json> <composition json> [--top 60] [--files]
++import fs from 'fs';
++import { bucket } from './composition.mjs';
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const cov = JSON.parse(fs.readFileSync(argv[0]));
++const comp = JSON.parse(fs.readFileSync(argv[1]));
++const keys = ['size', 'load', 'line', 'bar', 'pie', 'hover', 'lineFns', 'barFns', 'pieFns', 'hoverFns'];
++const groups = {};
++for (const r of cov.rows) {
++    const b = bucket(r.path);
++    const o = (groups[b] ||= { files: [] });
++    for (const k of keys) o[k] = (o[k] || 0) + (r[k] || 0);
++    if (r.drawFns) o.files.push(r.path.split('/').pop());
++}
++const rows = Object.entries(groups)
++    .map(([b, o]) => ({ b, min: comp.groups[b] || 0, ...o }))
++    .sort((a, b) => b.min - a.min);
++console.log(
++    'group'.padEnd(34),
++    'minKB',
++    'srcKB',
++    'load%',
++    'line%',
++    'bar%',
++    'pie%',
++    ' functions called line/bar/pie/hover'
++);
++for (const r of rows.slice(0, +arg('top', 60))) {
++    const pc = (x) => String(Math.round((100 * x) / r.size)).padStart(5);
++    console.log(
++        r.b.padEnd(34),
++        (r.min / 1024).toFixed(1).padStart(5),
++        (r.size / 1024).toFixed(0).padStart(5),
++        pc(r.load),
++        pc(r.line),
++        pc(r.bar),
++        pc(r.pie),
++        ` ${r.lineFns}/${r.barFns}/${r.pieFns}/${r.hoverFns}`,
++        argv.includes('--files') ? r.files.join(',') : ''
++    );
++}
++if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(rows, null, 1));
+diff --git a/devtools/benchmarks/spike/cycles.mjs b/devtools/benchmarks/spike/cycles.mjs
+new file mode 100644
+index 00000000..1abcf8b1
+--- /dev/null
++++ b/devtools/benchmarks/spike/cycles.mjs
+@@ -0,0 +1,121 @@
++// Find require cycles in the module graph of an entry (strongly connected components),
++// and count the requires that run inside a function rather than at the top of a module.
++//
++// Usage: node spike/cycles.mjs <entry>
++import fs from 'fs';
++import path from 'path';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const rootRequire = createRequire(path.join(root, 'package.json'));
++const esbuild = rootRequire('esbuild');
++const { esbuildConfig } = rootRequire('./esbuild-config.js');
++const acorn = createRequire(rootRequire.resolve('falafel'))('acorn');
++
++const result = await esbuild.build({
++    ...esbuildConfig,
++    entryPoints: [path.join(root, process.argv[2])],
++    write: false,
++    outfile: '/dev/null/out.js',
++    metafile: true,
++    logLevel: 'error',
++    external: ['*.css']
++});
++const clean = (p) => p.replace(/^(\.\.\/)+/, '');
++const graph = new Map();
++for (const [from, info] of Object.entries(result.metafile.inputs)) {
++    const f = clean(from);
++    if (!f.startsWith('src/')) continue;
++    graph.set(
++        f,
++        info.imports.map((i) => clean(i.path)).filter((t) => t.startsWith('src/'))
++    );
++}
++
++// Tarjan's algorithm.
++let index = 0;
++const stack = [];
++const idx = new Map();
++const low = new Map();
++const onStack = new Set();
++const sccs = [];
++function strong(v) {
++    idx.set(v, index);
++    low.set(v, index);
++    index++;
++    stack.push(v);
++    onStack.add(v);
++    for (const w of graph.get(v) || []) {
++        if (!idx.has(w)) {
++            strong(w);
++            low.set(v, Math.min(low.get(v), low.get(w)));
++        } else if (onStack.has(w)) {
++            low.set(v, Math.min(low.get(v), idx.get(w)));
++        }
++    }
++    if (low.get(v) === idx.get(v)) {
++        const scc = [];
++        let w;
++        do {
++            w = stack.pop();
++            onStack.delete(w);
++            scc.push(w);
++        } while (w !== v);
++        if (scc.length > 1) sccs.push(scc);
++    }
++}
++for (const v of graph.keys()) if (!idx.has(v)) strong(v);
++sccs.sort((a, b) => b.length - a.length);
++console.log(
++    'src modules',
++    graph.size,
++    'edges',
++    [...graph.values()].reduce((s, e) => s + e.length, 0),
++    'cycles (SCCs > 1)',
++    sccs.length,
++    'modules in cycles',
++    sccs.reduce((s, c) => s + c.length, 0)
++);
++for (const scc of sccs.slice(0, 8)) {
++    const dirs = {};
++    for (const m of scc) {
++        const d = m.split('/').slice(0, 3).join('/');
++        dirs[d] = (dirs[d] || 0) + 1;
++    }
++    const top = Object.entries(dirs)
++        .sort((a, b) => b[1] - a[1])
++        .slice(0, 8)
++        .map(([d, n]) => `${d}(${n})`)
++        .join(' ');
++    console.log(' ', scc.length, 'modules:', top);
++}
++
++// Requires inside functions.
++let inner = 0;
++let top = 0;
++const innerFiles = new Map();
++for (const f of graph.keys()) {
++    const file = path.join(root, f);
++    if (!f.endsWith('.js') || !fs.existsSync(file)) continue;
++    const ast = acorn.parse(fs.readFileSync(file, 'utf8'), { ecmaVersion: 'latest', sourceType: 'script' });
++    const walk = (node, depth) => {
++        if (!node || typeof node.type !== 'string') return;
++        const fn = /Function/.test(node.type);
++        if (node.type === 'CallExpression' && node.callee.name === 'require') {
++            if (depth) {
++                inner++;
++                innerFiles.set(f, (innerFiles.get(f) || 0) + 1);
++            } else top++;
++        }
++        for (const k in node) {
++            const v = node[k];
++            if (Array.isArray(v)) v.forEach((c) => walk(c, depth + (fn ? 1 : 0)));
++            else if (v && typeof v.type === 'string') walk(v, depth + (fn ? 1 : 0));
++        }
++    };
++    walk(ast, 0);
++}
++console.log('requires at the top of a module', top, 'inside a function', inner, 'in', innerFiles.size, 'files');
++console.log(' ', [...innerFiles].map(([f, n]) => `${f}(${n})`).join(' '));
+diff --git a/devtools/benchmarks/spike/eager-esm.mjs b/devtools/benchmarks/spike/eager-esm.mjs
+new file mode 100644
+index 00000000..41ad91f8
+--- /dev/null
++++ b/devtools/benchmarks/spike/eager-esm.mjs
+@@ -0,0 +1,78 @@
++// Copy an ES module build and put every esbuild module function in the given files in
++// parentheses, so V8 compiles them eagerly, as tasks/util/eager_modules.mjs does for the
++// classic bundle. Across chunks, a module is defined in one file and called from another,
++// so this marks all modules of the files named, not only those that run at load.
++//
++// Usage: node spike/eager-esm.mjs <from dir> <to dir> <file> [<file> ...]
++import fs from 'fs';
++import path from 'path';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const acorn = createRequire(createRequire(path.join(root, 'package.json')).resolve('falafel'))('acorn');
++
++const [from, to, ...files] = process.argv.slice(2);
++fs.cpSync(from, to, { recursive: true });
++
++const isFunction = (n) => n && /Function/.test(n.type);
++let marked = 0;
++for (const f of files) {
++    const p = path.join(to, f);
++    const code = fs.readFileSync(p, 'utf8');
++    const ast = acorn.parse(code, { ecmaVersion: 'latest', sourceType: 'module' });
++    // Module wrappers: `helper((exports, module) => {...})` or `helper(function(){...})` where the
++    // helper body creates `{ exports: {} }` or sets `fn = 0`. Find helpers by their text, like
++    // eager_modules.mjs does.
++    const helpers = new Set();
++    const inserts = [];
++    const stack = [ast];
++    const calls = [];
++    while (stack.length) {
++        const node = stack.pop();
++        if (!node || typeof node.type !== 'string') continue;
++        if (
++            node.type === 'VariableDeclarator' &&
++            node.init?.type === 'ArrowFunctionExpression' &&
++            isFunction(node.init.body)
++        ) {
++            const text = code.slice(node.init.start, node.init.end).replace(/\s/g, '');
++            if (text.length < 400 && (text.includes('exports:{}') || /\(\w+=0\)/.test(text))) helpers.add(node.id.name);
++        }
++        if (node.type === 'CallExpression' && node.callee.type === 'Identifier' && isFunction(node.arguments[0])) {
++            calls.push(node);
++        }
++        for (const k in node) {
++            const v = node[k];
++            if (Array.isArray(v)) stack.push(...v);
++            else if (v && typeof v.type === 'string') stack.push(v);
++        }
++    }
++    for (const c of calls) {
++        if (!helpers.has(c.callee.name)) continue;
++        const fn = c.arguments[0];
++        inserts.push([fn.start, '('], [fn.end, ')']);
++        marked++;
++    }
++    // Helpers can be imported from a shared chunk under another name: fall back to the shape
++    // `x((e, m) => {...})` with two parameters, which is what esbuild emits for __commonJS.
++    if (!helpers.size) {
++        for (const c of calls) {
++            const fn = c.arguments[0];
++            if (c.arguments.length === 1 && fn.type === 'ArrowFunctionExpression' && fn.params.length <= 2) {
++                inserts.push([fn.start, '('], [fn.end, ')']);
++                marked++;
++            }
++        }
++    }
++    inserts.sort((a, b) => a[0] - b[0]);
++    let out = '';
++    let last = 0;
++    for (const [at, text] of inserts) {
++        out += code.slice(last, at) + text;
++        last = at;
++    }
++    fs.writeFileSync(p, out + code.slice(last));
++}
++console.log('marked', marked, 'module functions in', files.length, 'files');
+diff --git a/devtools/benchmarks/spike/edges.mjs b/devtools/benchmarks/spike/edges.mjs
+new file mode 100644
+index 00000000..82aeb289
+--- /dev/null
++++ b/devtools/benchmarks/spike/edges.mjs
+@@ -0,0 +1,42 @@
++// List the files outside a component folder that require a file inside it, from the esbuild
++// module graph of an entry. A component that only src/core.js requires can move to a chunk
++// without changes to other files.
++//
++// Usage: node spike/edges.mjs <entry> <folder> [<folder> ...]
++//   folder: a path prefix such as src/components/legend
++import path from 'path';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const rootRequire = createRequire(path.join(root, 'package.json'));
++const esbuild = rootRequire('esbuild');
++const { esbuildConfig } = rootRequire('./esbuild-config.js');
++
++const [entry, ...folders] = process.argv.slice(2);
++const result = await esbuild.build({
++    ...esbuildConfig,
++    entryPoints: [path.join(root, entry)],
++    write: false,
++    outfile: '/dev/null/out.js',
++    metafile: true,
++    logLevel: 'error',
++    external: ['*.css']
++});
++const clean = (p) => p.replace(/^(\.\.\/)+/, '');
++for (const folder of folders) {
++    const edges = new Map();
++    for (const [from, info] of Object.entries(result.metafile.inputs)) {
++        const f = clean(from);
++        if (f.startsWith(folder + '/')) continue;
++        for (const imp of info.imports) {
++            const t = clean(imp.path);
++            if (!t.startsWith(folder + '/')) continue;
++            if (!edges.has(f)) edges.set(f, new Set());
++            edges.get(f).add(t.slice(folder.length + 1));
++        }
++    }
++    console.log(`== ${folder}`);
++    for (const [f, ts] of [...edges].sort()) console.log('  ', f.padEnd(48), '->', [...ts].join(', '));
++}
+diff --git a/devtools/benchmarks/spike/entries/core-bare.js b/devtools/benchmarks/spike/entries/core-bare.js
+new file mode 100644
+index 00000000..f469734e
+--- /dev/null
++++ b/devtools/benchmarks/spike/entries/core-bare.js
+@@ -0,0 +1,14 @@
++// src/core.js without any component, trace, icon set, snapshot or schema export:
++// what the plot API pulls in by itself.
++'use strict';
++
++require('../../../../build/plotcss');
++const Registry = require('../../../../src/registry');
++const plotApi = require('../../../../src/plot_api');
++
++for (const name of Object.keys(plotApi)) {
++    if (name.charAt(0) !== '_') exports[name] = plotApi[name];
++    Registry.register({ moduleType: 'apiMethod', name, fn: plotApi[name] });
++}
++Registry.register([require('../../../../src/locale-en'), require('../../../../src/locale-en-us')]);
++exports.register = Registry.register;
+diff --git a/devtools/benchmarks/spike/entries/culori-css.mjs b/devtools/benchmarks/spike/entries/culori-css.mjs
+new file mode 100644
+index 00000000..e887398f
+--- /dev/null
++++ b/devtools/benchmarks/spike/entries/culori-css.mjs
+@@ -0,0 +1,5 @@
++// What src/components/color needs from culori, from the tree-shakable `culori/fn` entry,
++// with the color spaces that CSS color strings can use.
++import 'culori/css';
++
++export { converter, formatHex, formatRgb, wcagContrast, wcagLuminance } from 'culori/fn';
+diff --git a/devtools/benchmarks/spike/esbuild-loader.cjs b/devtools/benchmarks/spike/esbuild-loader.cjs
+new file mode 100644
+index 00000000..b12dde38
+--- /dev/null
++++ b/devtools/benchmarks/spike/esbuild-loader.cjs
+@@ -0,0 +1,7 @@
++// A webpack loader that strips TypeScript types with esbuild, for the spike builds only.
++const path = require('path');
++const esbuild = require(require.resolve('esbuild', { paths: [path.resolve(__dirname, '../../..')] }));
++
++module.exports = function (source) {
++    return esbuild.transformSync(source, { loader: 'ts', target: 'es2020', sourcefile: this.resourcePath }).code;
++};
+diff --git a/devtools/benchmarks/spike/esm-build.mjs b/devtools/benchmarks/spike/esm-build.mjs
+new file mode 100644
+index 00000000..8b05485a
+--- /dev/null
++++ b/devtools/benchmarks/spike/esm-build.mjs
+@@ -0,0 +1,129 @@
++// Build plotly.js as ES modules with code splitting: one entry for the core and one per trace
++// or component, and report the chunks.
++//
++// Usage: node spike/esm-build.mjs <outdir> [--entries core,scatter,bar,...|all] [--no-minify]
++//            [--extra name=path ...] [--json file]
++//
++// Each entry is lib/<name>.js unless --extra maps a name to another file (relative to the repo root).
++// The maplibre-gl CSS that src/registry.js requires is stubbed out, as in build-apps.mjs.
++import fs from 'fs';
++import path from 'path';
++import zlib from 'zlib';
++import { fileURLToPath } from 'url';
++import { createRequire } from 'module';
++
++const here = path.dirname(fileURLToPath(import.meta.url));
++const root = path.resolve(here, '../../..');
++const rootRequire = createRequire(path.join(root, 'package.json'));
++const esbuild = rootRequire('esbuild');
++const { esbuildConfig } = rootRequire('./esbuild-config.js');
++const stripMeta = (await import(path.join(root, 'tasks/compress_attributes.js'))).default;
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const outdir = path.resolve(argv[0]);
++const minify = !argv.includes('--no-minify');
++
++const ALL = fs
++    .readdirSync(path.join(root, 'lib'))
++    .filter((f) => f.endsWith('.js') && !f.startsWith('index'))
++    .map((f) => f.slice(0, -3));
++let names = arg('entries', 'all');
++names = names === 'all' ? ALL : names.split(',');
++const entryPoints = Object.fromEntries(names.map((n) => [n, path.join(root, 'lib', n + '.js')]));
++argv.forEach((a, i) => {
++    if (argv[i - 1] === '--extra') {
++        const [n, p] = a.split('=');
++        entryPoints[n] = path.join(root, p);
++    }
++});
++
++const stubCss = {
++    name: 'stub-maplibre-css',
++    setup: (b) => {
++        b.onResolve({ filter: /maplibre-gl\.css$/ }, () => ({ path: 'stub', namespace: 'stub' }));
++        b.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({ contents: '', loader: 'js' }));
++    }
++};
++
++fs.rmSync(outdir, { recursive: true, force: true });
++const { globalName, ...config } = esbuildConfig;
++const result = await esbuild.build({
++    ...config,
++    entryPoints,
++    outdir,
++    format: 'esm',
++    splitting: !argv.includes('--no-splitting'),
++    minify,
++    metafile: true,
++    chunkNames: 'chunks/[name]-[hash]',
++    target: arg('target', 'es2020'),
++    logLevel: 'error',
++    plugins: [stubCss, ...config.plugins, stripMeta]
++});
++
++const outputs = result.metafile.outputs;
++const size = (f) => {
++    const b = fs.readFileSync(path.join(root, f));
++    return { raw: b.length, gz: zlib.gzipSync(b, { level: 9 }).length };
++};
++// The static import closure of each entry: what a page downloads before the entry runs.
++const closure = (f, seen = new Set()) => {
++    if (seen.has(f)) return seen;
++    seen.add(f);
++    for (const imp of outputs[f].imports) if (imp.kind === 'import-statement') closure(imp.path, seen);
++    return seen;
++};
++const report = { entries: {}, chunks: {} };
++for (const [f, o] of Object.entries(outputs)) {
++    if (!f.endsWith('.js')) continue;
++    const s = size(f);
++    if (o.entryPoint) {
++        const files = closure(f);
++        let raw = 0;
++        let gz = 0;
++        for (const c of files) {
++            const cs = size(c);
++            raw += cs.raw;
++            gz += cs.gz;
++        }
++        report.entries[path.basename(f, '.js')] = { own: s, closure: { raw, gz, files: files.size }, set: files };
++    } else {
++        report.chunks[path.basename(f)] = { ...s, inputs: Object.keys(o.inputs).length };
++    }
++}
++// What a page that imports the core and one entry downloads.
++const coreSet = report.entries.core?.set || [];
++for (const e of Object.values(report.entries)) {
++    const files = new Set([...coreSet, ...e.set]);
++    let raw = 0;
++    let gz = 0;
++    for (const c of files) {
++        const cs = size(c);
++        raw += cs.raw;
++        gz += cs.gz;
++    }
++    e.withCore = { raw, gz, files: files.size };
++}
++for (const e of Object.values(report.entries)) delete e.set;
++const kb = (n) => (n / 1024).toFixed(1).padStart(7);
++console.log('entry'.padEnd(20), '  ownKB', 'closureKB', '   gzKB', '+coreKB', '   gzKB', 'files');
++for (const [n, e] of Object.entries(report.entries).sort((a, b) => b[1].withCore.raw - a[1].withCore.raw)) {
++    console.log(
++        n.padEnd(20),
++        kb(e.own.raw),
++        kb(e.closure.raw),
++        kb(e.closure.gz),
++        kb(e.withCore.raw),
++        kb(e.withCore.gz),
++        e.withCore.files
++    );
++}
++const chunks = Object.entries(report.chunks).sort((a, b) => b[1].raw - a[1].raw);
++console.log('chunks', chunks.length, 'total KB', kb(chunks.reduce((s, c) => s + c[1].raw, 0)));
++for (const [n, c] of chunks.slice(0, +arg('top', 15)))
++    console.log(n.padEnd(36), kb(c.raw), kb(c.gz), c.inputs, 'inputs');
++if (arg('json')) fs.writeFileSync(arg('json'), JSON.stringify(report, null, 1));
+diff --git a/devtools/benchmarks/spike/hazards.mjs b/devtools/benchmarks/spike/hazards.mjs
+new file mode 100644
+index 00000000..fe254c6e
+--- /dev/null
++++ b/devtools/benchmarks/spike/hazards.mjs
+@@ -0,0 +1,169 @@
++// Run the same API calls against an eager and a lazy ES module build of the core and print
++// what differs: DOM right after a call returns, the result once the promise resolves, margins,
++// toImage, validate, the schema, the mode bar and calls that do not wait for each other.
++//
++// Usage: node spike/hazards.mjs eager=<dir> lazy=<dir>
++//   Each dir holds core.js from esm-build.mjs, or plotly.min.js from build-classic-chunks.mjs
++//   when the name starts with `classic`.
++import http from 'http';
++import fs from 'fs';
++import path from 'path';
++import { createRequire } from 'module';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require('playwright');
++
++const builds = Object.fromEntries(
++    process.argv
++        .slice(2)
++        .filter((a) => a.includes('='))
++        .map((a) => {
++            const [k, v] = a.split('=');
++            return [k, path.resolve(v)];
++        })
++);
++
++const server = http.createServer((req, res) => {
++    const url = new URL(req.url, 'http://x');
++    const [, name, ...rest] = url.pathname.split('/');
++    const dir = builds[name];
++    if (!dir) {
++        res.writeHead(404);
++        return res.end();
++    }
++    if (rest.join('/') === 'index.html') {
++        res.writeHead(200, { 'Content-Type': 'text/html' });
++        return res.end(
++            '<!doctype html><html><body><div id="a"></div><div id="b"></div>' +
++                (name.startsWith('classic')
++                    ? '<script src="./plotly.min.js"></script><script>window.__ready = true;</script></body></html>'
++                    : '<script type="module">import Plotly from "./core.js"; window.Plotly = Plotly; window.__ready = true;</script></body></html>')
++        );
++    }
++    const p = path.join(dir, ...rest);
++    if (!fs.existsSync(p)) {
++        res.writeHead(404);
++        return res.end();
++    }
++    res.writeHead(200, { 'Content-Type': 'text/javascript' });
++    res.end(fs.readFileSync(p));
++});
++await new Promise((r) => server.listen(0, r));
++const base = 'http://127.0.0.1:' + server.address().port;
++
++// Each check runs in a fresh page and returns a JSON-able value.
++const FIG = `({
++    data: [{ x: [1, 2, 3, 4], y: [2, 1, 3, 2], type: 'scatter' }],
++    layout: {
++        width: 600, height: 400,
++        updatemenus: [{ buttons: [{ label: 'a', method: 'restyle', args: ['visible', true] },
++                                  { label: 'b', method: 'restyle', args: ['visible', false] }] }],
++        sliders: [{ steps: [{ label: 's1', method: 'relayout', args: ['title.text', 'one'] },
++                            { label: 's2', method: 'relayout', args: ['title.text', 'two'] }] }]
++    }
++})`;
++const CHECKS = {
++    'DOM right after newPlot returns (menus, sliders)': `(() => {
++        const f = ${FIG};
++        Plotly.newPlot('a', f.data, f.layout);
++        return [document.querySelectorAll('.updatemenu-container').length, document.querySelectorAll('.slider-container').length];
++    })()`,
++    'after the newPlot promise (menus, sliders, plot height px)': `(async () => {
++        const f = ${FIG};
++        const gd = await Plotly.newPlot('a', f.data, f.layout);
++        return [document.querySelectorAll('.updatemenu-container').length,
++                document.querySelectorAll('.slider-container').length,
++                Math.round(gd._fullLayout._size.h)];
++    })()`,
++    'newPlot then relayout without waiting (menu active, title)': `(async () => {
++        const f = ${FIG};
++        Plotly.newPlot('a', f.data, f.layout);
++        await Plotly.relayout('a', { 'updatemenus[0].active': 1, 'title.text': 'x' });
++        const gd = document.getElementById('a');
++        return [gd._fullLayout.updatemenus[0].active, gd._fullLayout.title.text,
++                document.querySelectorAll('.updatemenu-container').length];
++    })()`,
++    'relayout adds a menu to a plot without one (menus after promise)': `(async () => {
++        await Plotly.newPlot('a', [{ y: [1, 2] }], { width: 600, height: 400 });
++        await Plotly.relayout('a', { updatemenus: [{ buttons: [{ label: 'a', method: 'restyle', args: ['visible', true] }] }] });
++        return document.querySelectorAll('.updatemenu-container .updatemenu-header').length;
++    })()`,
++    'react adds sliders (sliders after promise, plot height px)': `(async () => {
++        const f = ${FIG};
++        await Plotly.newPlot('a', f.data, { width: 600, height: 400 });
++        const gd = await Plotly.react('a', f.data, f.layout);
++        return [document.querySelectorAll('.slider-container').length, Math.round(gd._fullLayout._size.h)];
++    })()`,
++    'toImage of a figure with sliders (data URL length > 0)': `(async () => {
++        const f = ${FIG};
++        const url = await Plotly.toImage(f, { format: 'svg' });
++        return [url.length > 1000, url.includes('slider-container')];
++    })()`,
++    'validate a figure with menus (errors)': `(() => {
++        const f = ${FIG};
++        return (Plotly.validate(f.data, f.layout) || []).length;
++    })()`,
++    'schema has layout.updatemenus and sliders': `(() => {
++        const s = Plotly.PlotSchema.get();
++        return [!!s.layout.layoutAttributes.updatemenus, !!s.layout.layoutAttributes.sliders];
++    })()`,
++    'mode bar buttons: after newPlot, after pointer move': `(async () => {
++        await Plotly.newPlot('a', [{ y: [1, 3, 2] }], { width: 600, height: 400 });
++        const before = document.querySelectorAll('.modebar-btn').length;
++        const gd = document.getElementById('a');
++        gd.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
++        await new Promise((r) => setTimeout(r, 300));
++        return [before, document.querySelectorAll('.modebar-btn').length];
++    })()`,
++    'displayModeBar: true (buttons after promise)': `(async () => {
++        await Plotly.newPlot('a', [{ y: [1, 3, 2] }], { width: 600, height: 400 }, { displayModeBar: true });
++        return document.querySelectorAll('.modebar-btn').length;
++    })()`,
++    'Plotly.Icons, Plotly.Snapshot': `[typeof Plotly.Icons, typeof Plotly.Snapshot]`,
++    'graph div ready synchronously for a figure without lazy parts (_fullLayout set)': `(() => {
++        Plotly.newPlot('b', [{ y: [1, 2] }], { width: 400, height: 300 });
++        return !!document.getElementById('b')._fullLayout;
++    })()`
++};
++
++const browser = await chromium.launch();
++const results = {};
++for (const name of Object.keys(builds)) {
++    for (const [check, code] of Object.entries(CHECKS)) {
++        const page = await browser.newPage();
++        const errors = [];
++        const chunks = [];
++        page.on('pageerror', (e) => errors.push(String(e)));
++        page.on('request', (r) => chunks.push(r.url()));
++        await page.goto(`${base}/${name}/index.html`);
++        await page.waitForFunction(() => window.__ready);
++        const before = chunks.length;
++        let value;
++        try {
++            value = await page.evaluate(code);
++        } catch (e) {
++            value = 'THROWS ' + String(e).split('\n')[0].slice(0, 120);
++        }
++        (results[check] ||= {})[name] = {
++            value,
++            loaded: chunks.slice(before).map((u) => path.basename(u)),
++            errors
++        };
++        await page.close();
++    }
++}
++await browser.close();
++server.close();
++
++for (const [check, r] of Object.entries(results)) {
++    console.log('-', check);
++    for (const [name, v] of Object.entries(r)) {
++        console.log(
++            '   ',
++            name.padEnd(6),
++            JSON.stringify(v.value),
++            v.loaded.length ? 'loaded: ' + v.loaded.join(' ') : '',
++            v.errors.length ? 'ERRORS: ' + v.errors.join('; ').slice(0, 200) : ''
++        );
++    }
++}
+diff --git a/devtools/benchmarks/spike/pages.mjs b/devtools/benchmarks/spike/pages.mjs
+new file mode 100644
+index 00000000..e79d2b0c
+--- /dev/null
++++ b/devtools/benchmarks/spike/pages.mjs
+@@ -0,0 +1,238 @@
++// Time page load plus the first chart, and count the bytes a page downloads, for plotly.js
++// shipped in different ways: a classic script, an app bundle, or ES modules with chunks.
++//
++// Usage: node spike/pages.mjs name=spec [name=spec ...] [--charts line,bar,pie] [--runs 7]
++//            [--throttle Mbit/s] [--out file.json]
++//   spec: script:<file.js>              <script src> of a UMD bundle, then the app inline
++//         html:<dir/index.html>         a page that a bundler built (build-apps.mjs)
++//         esm:<dir>:<entry>[+<entry>]   <script type="module"> that imports <dir>/core.js and
++//                                       registers each <dir>/<entry>.js, with modulepreload links
++//         esmlazy:<dir>:<entry>         like esm, but the entry is a full module that exports Plotly
++//
++// The time runs from navigation start to one animation frame and one task after the
++// promise of the first Plotly.newPlot resolves. Runs interleave the variants.
++import http from 'http';
++import zlib from 'zlib';
++import fs from 'fs';
++import path from 'path';
++import { createRequire } from 'module';
++import { APP } from './build-apps.mjs';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require('playwright');
++
++const argv = process.argv.slice(2);
++const arg = (name, dflt) => {
++    const i = argv.indexOf('--' + name);
++    return i < 0 ? dflt : argv[i + 1];
++};
++const runs = +arg('runs', 7);
++const charts = arg('charts', 'line').split(',');
++const throttle = +arg('throttle', 0);
++
++const page = (head, tail = '') =>
++    `<!doctype html><html><head><meta charset="utf-8">${head}</head><body><div id="root"></div>${tail}</body></html>`;
++
++// The static import closure of an ES module, found from its import statements.
++function staticImports(dir, file, seen = new Set()) {
++    if (seen.has(file)) return seen;
++    seen.add(file);
++    const text = fs.readFileSync(path.join(dir, file), 'utf8');
++    const re = /(?:import|export)\s*(?:[\w${}\s,*]*?from\s*)?["'](\.\.?\/[^"']+)["']/g;
++    for (const m of text.matchAll(re)) {
++        staticImports(dir, path.posix.normalize(path.posix.join(path.posix.dirname(file), m[1])), seen);
++    }
++    return seen;
++}
++
++const variants = argv
++    .filter((a, i) => a.includes('=') && !a.startsWith('--') && !argv[i - 1]?.startsWith('--'))
++    .map((a) => {
++        const [name, spec] = [a.slice(0, a.indexOf('=')), a.slice(a.indexOf('=') + 1)];
++        const [kind, ...rest] = spec.split(':');
++        if (kind === 'script') {
++            const file = path.resolve(rest[0]);
++            return {
++                name,
++                dir: path.dirname(file),
++                html: page(`<script src="${path.basename(file)}"></script>`, `<script>${APP}</script>`)
++            };
++        }
++        if (kind === 'html') {
++            const file = path.resolve(rest[0]);
++            return { name, dir: path.dirname(file), html: fs.readFileSync(file, 'utf8') };
++        }
++        if (kind === 'esm' || kind === 'esmlazy') {
++            const dir = path.resolve(rest[0]);
++            const entries = rest[1] ? rest[1].split('+') : [];
++            const files = kind === 'esm' ? ['core.js', ...entries.map((e) => e + '.js')] : [entries[0] + '.js'];
++            const preload = new Set();
++            for (const f of files) staticImports(dir, f, preload);
++            const links = [...preload].map((f) => `<link rel="modulepreload" href="./${f}">`).join('');
++            const imports =
++                kind === 'esm'
++                    ? [
++                          `import Plotly from './core.js';`,
++                          ...entries.map((e, i) => `import t${i} from './${e}.js';`),
++                          entries.length ? `Plotly.register([${entries.map((e, i) => 't' + i).join(', ')}]);` : ''
++                      ]
++                    : [`import Plotly from './${entries[0]}.js';`];
++            return {
++                name,
++                dir,
++                html: page(
++                    links,
++                    `<script type="module">${imports.join('\n')}\nwindow.Plotly = Plotly;\n${APP}</script>`
++                )
++            };
++        }
++        throw new Error('bad spec ' + spec);
++    });
++
++const gzCache = new Map();
++let served = { raw: 0, gz: 0, files: 0 };
++const server = http.createServer((req, res) => {
++    const url = new URL(req.url, 'http://x');
++    const m = url.pathname.match(/^\/v\/([^/]+)\/(.*)$/);
++    const v = m && variants.find((x) => x.name === m[1]);
++    if (!v) {
++        res.writeHead(404);
++        return res.end();
++    }
++    if (m[2] === 'index.html') {
++        res.writeHead(200, { 'Content-Type': 'text/html' });
++        return res.end(v.html);
++    }
++    const p = path.join(v.dir, m[2]);
++    if (!p.startsWith(v.dir) || !fs.existsSync(p)) {
++        res.writeHead(404);
++        return res.end();
++    }
++    let body = fs.readFileSync(p);
++    if (!gzCache.has(p)) gzCache.set(p, zlib.gzipSync(body, { level: 6 }));
++    served.raw += body.length;
++    served.gz += gzCache.get(p).length;
++    served.files++;
++    const headers = {
++        'Content-Type': p.endsWith('.css') ? 'text/css' : 'text/javascript',
++        'Cache-Control': 'no-store'
++    };
++    if (throttle && /gzip/.test(req.headers['accept-encoding'] || '')) {
++        body = gzCache.get(p);
++        headers['Content-Encoding'] = 'gzip';
++    }
++    res.writeHead(200, headers);
++    res.end(body);
++});
++await new Promise((r) => server.listen(0, r));
++const base = 'http://127.0.0.1:' + server.address().port;
++
++const browser = await chromium.launch({
++    args: [
++        '--disable-gpu-vsync',
++        '--disable-frame-rate-limit',
++        '--use-angle=swiftshader',
++        '--enable-unsafe-swiftshader'
++    ]
++});
++
++async function visit(v, chart) {
++    const context = await browser.newContext({ viewport: { width: 1100, height: 700 } });
++    const p = await context.newPage();
++    const errors = [];
++    p.on('pageerror', (e) => errors.push(process.env.STACK ? e.stack : String(e)));
++    // Main thread time in script and compilation, kept in the JSON output. It does not count the
++    // parse and compile work that V8 does off the main thread while the script streams.
++    const cdp = await context.newCDPSession(p);
++    await cdp.send('Performance.enable', { timeDomain: 'timeTicks' });
++    if (throttle) {
++        await cdp.send('Network.enable');
++        await cdp.send('Network.emulateNetworkConditions', {
++            offline: false,
++            latency: 20,
++            downloadThroughput: (throttle * 1e6) / 8,
++            uploadThroughput: (throttle * 1e6) / 8
++        });
++    }
++    served = { raw: 0, gz: 0, files: 0 };
++    await p.goto(`${base}/v/${v.name}/index.html?chart=${chart}`);
++    let r;
++    try {
++        await p.waitForFunction(() => window.__done || null, null, { timeout: 30000 });
++        r = await p.evaluate(() => ({
++            ready: window.__ready,
++            chart: window.__done - window.__chartStart,
++            done: window.__done,
++            paths: document.querySelectorAll('path, rect').length
++        }));
++        const { metrics } = await cdp.send('Performance.getMetrics');
++        const m = Object.fromEntries(metrics.map((x) => [x.name, x.value]));
++        r.script = m.ScriptDuration * 1000;
++        r.compile = m.V8CompileDuration * 1000;
++        r.task = m.TaskDuration * 1000;
++    } catch (e) {
++        r = { failed: errors.join('; ') || 'timeout' };
++    }
++    await context.close();
++    return { ...r, bytes: { ...served }, errors };
++}
++
++const median = (a) => {
++    const s = [...a].sort((x, y) => x - y);
++    return s[s.length >> 1];
++};
++const out = { date: new Date().toISOString(), runs, throttle, data: {} };
++for (const chart of charts) {
++    const samples = Object.fromEntries(variants.map((v) => [v.name, []]));
++    for (let i = 0; i < runs; i++) {
++        for (const v of variants) samples[v.name].push(await visit(v, chart));
++    }
++    for (const v of variants) {
++        const s = samples[v.name];
++        const ok = s.filter((r) => !r.failed);
++        const row = ok.length
++            ? {
++                  ready: median(ok.map((r) => r.ready)),
++                  chart: median(ok.map((r) => r.chart)),
++                  done: median(ok.map((r) => r.done)),
++                  doneMin: Math.min(...ok.map((r) => r.done)),
++                  doneMax: Math.max(...ok.map((r) => r.done)),
++                  script: median(ok.map((r) => r.script)),
++                  compile: median(ok.map((r) => r.compile)),
++                  task: median(ok.map((r) => r.task)),
++                  bytes: ok[0].bytes,
++                  elements: ok[0].paths
++              }
++            : { failed: s[0].failed };
++        const errs = [...new Set(s.flatMap((r) => r.errors))];
++        if (errs.length) row.errors = errs;
++        (out.data[chart] ||= {})[v.name] = row;
++        console.log(
++            chart.padEnd(5),
++            v.name.padEnd(22),
++            row.failed
++                ? 'FAILED ' + row.failed.slice(0, 300)
++                : [
++                      'KB',
++                      (row.bytes.raw / 1024).toFixed(0).padStart(5),
++                      'gz',
++                      (row.bytes.gz / 1024).toFixed(0).padStart(5),
++                      'files',
++                      String(row.bytes.files).padStart(3),
++                      'ready',
++                      row.ready.toFixed(1).padStart(6),
++                      'chart',
++                      row.chart.toFixed(1).padStart(6),
++                      'done',
++                      row.done.toFixed(1).padStart(6),
++                      `[${row.doneMin.toFixed(0)}-${row.doneMax.toFixed(0)}]`,
++                      'els',
++                      row.elements
++                  ].join(' '),
++            errs.length ? 'ERRORS ' + errs[0].slice(0, 200) : ''
++        );
++    }
++}
++await browser.close();
++server.close();
++if (arg('out')) fs.writeFileSync(arg('out'), JSON.stringify(out, null, 1));
+diff --git a/devtools/benchmarks/spike/screens.mjs b/devtools/benchmarks/spike/screens.mjs
+new file mode 100644
+index 00000000..4c3f9e0d
+--- /dev/null
++++ b/devtools/benchmarks/spike/screens.mjs
+@@ -0,0 +1,44 @@
++// Screenshot one chart drawn by several classic plotly.js bundles and say which match the first.
++// The mode bar is hidden, because the lazy builds draw it on the first pointer over the plot.
++//
++// Usage: node spike/screens.mjs <outdir> <chart line|bar|pie> name=bundle.js [name=bundle.js ...]
++import http from 'http';
++import fs from 'fs';
++import path from 'path';
++import { createRequire } from 'module';
++import { APP } from './build-apps.mjs';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require('playwright');
++const [outdir, chart, ...specs] = process.argv.slice(2);
++const bundles = Object.fromEntries(specs.map((s) => s.split('=')).map(([n, f]) => [n, path.resolve(f)]));
++fs.mkdirSync(outdir, { recursive: true });
++
++const server = http.createServer((req, res) => {
++    const name = new URL(req.url, 'http://x').pathname.slice(1);
++    if (bundles[name]) {
++        res.writeHead(200, { 'Content-Type': 'text/javascript' });
++        return res.end(fs.readFileSync(bundles[name]));
++    }
++    const v = name.replace(/\.html$/, '');
++    res.writeHead(200, { 'Content-Type': 'text/html' });
++    res.end(
++        `<!doctype html><html><body style="margin:0"><style>.modebar-container { display: none }</style><div id="root"></div><script src="/${v}"></script><script>${APP}</script></body></html>`
++    );
++});
++await new Promise((r) => server.listen(0, r));
++const browser = await chromium.launch();
++const shots = {};
++for (const name of Object.keys(bundles)) {
++    const page = await browser.newPage({ viewport: { width: 1000, height: 600 } });
++    await page.goto(`http://127.0.0.1:${server.address().port}/${name}.html?chart=${chart}`);
++    await page.waitForFunction(() => window.__done);
++    const file = path.join(outdir, `${chart}-${name}.png`);
++    shots[name] = await page.screenshot({ path: file });
++    await page.close();
++}
++await browser.close();
++server.close();
++const [first, ...rest] = Object.keys(shots);
++for (const name of rest)
++    console.log(chart, name, 'vs', first, Buffer.compare(shots[name], shots[first]) === 0 ? 'identical' : 'DIFFERENT');
+diff --git a/lib/core-lazy.js b/lib/core-lazy.js
+new file mode 100644
+index 00000000..b9fe0acf
+--- /dev/null
++++ b/lib/core-lazy.js
+@@ -0,0 +1,3 @@
++'use strict';
++
++module.exports = require('../src/core_lazy');
+diff --git a/src/core_lazy.js b/src/core_lazy.js
+new file mode 100644
+index 00000000..30cc798e
+--- /dev/null
++++ b/src/core_lazy.js
+@@ -0,0 +1,167 @@
++'use strict';
++
++// Spike: the core of src/core.js, with the components that a static chart does not draw
++// loading on first use. In an ES module build with code splitting, each `import()` below
++// becomes its own chunk. In a single-file build, esbuild inlines them.
++
++const { lazyComponent, lazyModeBar } = require('./lazy/lazy_component');
++
++exports.version = require('./version').version;
++
++require('../build/plotcss');
++
++const Registry = require('./registry');
++const register = (exports.register = Registry.register);
++
++const main = require('./plot_api/plot_api');
++const templateApi = require('./plot_api/template_api');
++const getGraphDiv = require('./lib/dom').getGraphDiv;
++const eraseActiveShape = require('./components/shapes/draw').eraseActiveShape;
++
++const plotApi = {
++    _doPlot: main._doPlot,
++    newPlot: main.newPlot,
++    restyle: main.restyle,
++    relayout: main.relayout,
++    redraw: main.redraw,
++    update: main.update,
++    _guiRestyle: main._guiRestyle,
++    _guiRelayout: main._guiRelayout,
++    _guiUpdate: main._guiUpdate,
++    _storeDirectGUIEdit: main._storeDirectGUIEdit,
++    react: main.react,
++    extendTraces: main.extendTraces,
++    prependTraces: main.prependTraces,
++    addTraces: main.addTraces,
++    deleteTraces: main.deleteTraces,
++    moveTraces: main.moveTraces,
++    purge: main.purge,
++    addFrames: main.addFrames,
++    deleteFrames: main.deleteFrames,
++    animate: main.animate,
++    setPlotConfig: main.setPlotConfig,
++    deleteActiveShape: (gd) => eraseActiveShape(getGraphDiv(gd)),
++    // Both return a promise already, so loading the snapshot code first changes no caller.
++    toImage: (...args) => import('./plot_api/to_image').then((m) => m.default(...args)),
++    downloadImage: (...args) => import('./snapshot/download').then((m) => m.default(...args)),
++    validate: require('./plot_api/validate'),
++    makeTemplate: templateApi.makeTemplate,
++    validateTemplate: templateApi.validateTemplate
++};
++for (const [name, fn] of Object.entries(plotApi)) {
++    if (name.charAt(0) !== '_') exports[name] = fn;
++    register({ moduleType: 'apiMethod', name, fn });
++}
++
++register(require('./traces/scatter'));
++
++const anyVisible = (items) => (items || []).some((item) => item.visible);
++const xAxes = (fullLayout) =>
++    Object.keys(fullLayout)
++        .filter((k) => /^xaxis\d*$/.test(k))
++        .map((k) => fullLayout[k]);
++
++const updatemenus = lazyComponent(
++    {
++        moduleType: 'component',
++        name: 'updatemenus',
++        layoutAttributes: require('./components/updatemenus/attributes'),
++        supplyLayoutDefaults: require('./components/updatemenus/defaults')
++    },
++    () => import('./components/updatemenus/draw').then((m) => ({ draw: m.default })),
++    ['draw'],
++    (gd) => anyVisible(gd._fullLayout.updatemenus)
++);
++
++const sliders = lazyComponent(
++    {
++        moduleType: 'component',
++        name: 'sliders',
++        layoutAttributes: require('./components/sliders/attributes'),
++        supplyLayoutDefaults: require('./components/sliders/defaults')
++    },
++    () => import('./components/sliders/draw').then((m) => ({ draw: m.default })),
++    ['draw'],
++    (gd) => anyVisible(gd._fullLayout.sliders)
++);
++
++const rangeselectorAttributes = require('./components/rangeselector/attributes');
++const rangeselector = lazyComponent(
++    {
++        moduleType: 'component',
++        name: 'rangeselector',
++        schema: { subplots: { xaxis: { rangeselector: rangeselectorAttributes } } },
++        layoutAttributes: rangeselectorAttributes,
++        handleDefaults: require('./components/rangeselector/defaults')
++    },
++    () => import('./components/rangeselector/draw').then((m) => ({ draw: m.default })),
++    ['draw'],
++    (gd) => xAxes(gd._fullLayout).some((ax) => ax.rangeselector && ax.rangeselector.visible)
++);
++
++const images = lazyComponent(
++    {
++        moduleType: 'component',
++        name: 'images',
++        layoutAttributes: require('./components/images/attributes'),
++        supplyLayoutDefaults: require('./components/images/defaults'),
++        includeBasePlot: require('./plots/cartesian/include_components')('images'),
++        convertCoords: require('./components/images/convert_coords')
++    },
++    () => import('./components/images/draw').then((m) => ({ draw: m.default })),
++    ['draw'],
++    (gd) => anyVisible(gd._fullLayout.images)
++);
++
++const modebar = lazyModeBar(
++    {
++        moduleType: 'component',
++        name: 'modebar',
++        layoutAttributes: require('./components/modebar/attributes').default,
++        supplyLayoutDefaults: require('./components/modebar/defaults')
++    },
++    () => import('./components/modebar/manage').then((m) => ({ manage: m.default }))
++);
++
++register([
++    require('./components/annotations'),
++    require('./components/annotations3d'),
++    require('./components/selections'),
++    require('./components/shapes'),
++    images,
++    updatemenus,
++    sliders,
++    require('./components/rangeslider'),
++    rangeselector,
++    require('./components/grid'),
++    require('./components/errorbars'),
++    require('./components/colorscale'),
++    require('./components/colorbar'),
++    require('./components/legend'), // legend needs to come after shape | legend defaults depends on shapes
++    require('./components/fx'), // fx needs to come after legend | unified hover defaults depends on legends
++    modebar
++]);
++
++register([require('./locale-en'), require('./locale-en-us')]);
++
++if (window.PlotlyLocales && Array.isArray(window.PlotlyLocales)) {
++    register(window.PlotlyLocales);
++    delete window.PlotlyLocales;
++}
++
++const Fx = require('./components/fx');
++const Plots = require('./plots/plots');
++
++exports.Plots = {
++    resize: Plots.resize,
++    graphJson: Plots.graphJson,
++    sendDataToCloud: Plots.sendDataToCloud
++};
++exports.Fx = {
++    hover: Fx.hover,
++    unhover: Fx.unhover,
++    loneHover: Fx.loneHover,
++    loneUnhover: Fx.loneUnhover
++};
++exports.PlotSchema = require('./plot_api/plot_schema');
++// Not in this core: `Icons` and `Snapshot`. Both are synchronous objects today.
+diff --git a/src/lazy/lazy_component.ts b/src/lazy/lazy_component.ts
+new file mode 100644
+index 00000000..278bbff1
+--- /dev/null
++++ b/src/lazy/lazy_component.ts
+@@ -0,0 +1,88 @@
++import Plots from '../plots/plots';
++import type { GraphDiv } from '../types/core/graph-div.internal';
++
++type ComponentModule = Record<string, any>;
++type Loader = () => Promise<ComponentModule>;
++
++// plots.js builds its exports at run time, so TypeScript cannot see its methods.
++const plots = Plots as { doAutoMargin: (gd: GraphDiv) => void };
++
++/**
++ * Make a component whose code loads on first use, from a module that stays in the core.
++ *
++ * The eager part keeps the attributes, the defaults and any helper that a caller needs
++ * synchronously, so the schema, `Plotly.validate` and `supplyDefaults` do not change.
++ * Each deferred method does nothing while `isUsed` is false. Once a figure uses the
++ * component, the first call loads the code and pushes the promise to `gd._promises`,
++ * which `Plots.previousPromises` waits for before the next step of the plot.
++ *
++ * @param eager - the component module without the deferred methods
++ * @param load - resolves to an object with the deferred methods
++ * @param deferred - the names of the methods that `load` supplies
++ * @param isUsed - true when the figure in `gd._fullLayout` needs the component
++ * @returns a component module for `Plotly.register`
++ */
++export function lazyComponent(
++    eager: ComponentModule,
++    load: Loader,
++    deferred: string[],
++    isUsed: (gd: GraphDiv) => boolean
++): ComponentModule {
++    let full: ComponentModule | undefined;
++    let pending: Promise<ComponentModule> | undefined;
++    const ensure = () => (pending ||= load().then((m) => (full = m)));
++
++    const out: ComponentModule = { ...eager, load: ensure };
++    for (const method of deferred) {
++        out[method] = (gd: GraphDiv, ...args: any[]) => {
++            if (full) return full[method](gd, ...args);
++            if (!isUsed(gd)) return;
++            (gd._promises ||= []).push(
++                ensure().then(() => {
++                    full![method](gd, ...args);
++                    // The component can push the margins after the plot has measured them.
++                    plots.doAutoMargin(gd);
++                })
++            );
++        };
++    }
++    return out;
++}
++
++/**
++ * Make the mode bar load on the first pointer or focus over the graph div.
++ *
++ * With `displayModeBar: 'hover'`, the default, the mode bar is hidden until the
++ * pointer is over the plot, so nothing waits for it. With `displayModeBar: true`
++ * the plot waits for it, as for any other lazy component.
++ *
++ * @param eager - the mode bar module without `manage`
++ * @param load - resolves to an object with `manage`
++ * @returns a component module for `Plotly.register`
++ */
++export function lazyModeBar(eager: ComponentModule, load: Loader): ComponentModule {
++    let full: ComponentModule | undefined;
++    let pending: Promise<ComponentModule> | undefined;
++    const ensure = () => (pending ||= load().then((m) => (full = m)));
++    const events = ['pointerover', 'focusin', 'touchstart'];
++
++    const manage = (gd: GraphDiv) => {
++        if (full) return full.manage(gd);
++        const mode = gd._context?.displayModeBar;
++        if (mode === false) return;
++        if (mode === true) {
++            (gd._promises ||= []).push(ensure().then(() => full!.manage(gd)));
++            return;
++        }
++        if (gd._lazyModeBar) return;
++        gd._lazyModeBar = () => {
++            for (const name of events) gd.removeEventListener(name, gd._lazyModeBar);
++            delete gd._lazyModeBar;
++            ensure().then(() => {
++                if (gd._fullLayout) full!.manage(gd);
++            });
++        };
++        for (const name of events) gd.addEventListener(name, gd._lazyModeBar, { passive: true });
++    };
++    return { ...eager, load: ensure, manage };
++}
+diff --git a/src/plot_api/subroutines.js b/src/plot_api/subroutines.js
+index 666f3e7b..5264eb26 100644
+--- a/src/plot_api/subroutines.js
++++ b/src/plot_api/subroutines.js
+@@ -11,7 +11,6 @@ var clearGlCanvases = require('../lib/clear_gl_canvases');
+ var Color = require('../components/color');
+ var Drawing = require('../components/drawing');
+ var Titles = require('../components/titles');
+-var ModeBar = require('../components/modebar');
+ 
+ var Axes = require('../plots/cartesian/axes');
+ var alignmentConstants = require('../constants/alignment');
+@@ -69,7 +68,7 @@ function lsInner(gd) {
+     gd._context.setBackground(gd, fullLayout.paper_bgcolor);
+ 
+     exports.drawMainTitle(gd);
+-    ModeBar.manage(gd);
++    Registry.getComponentMethod('modebar', 'manage')(gd);
+ 
+     // _has('cartesian') means SVG specifically
+     if(!fullLayout._has('cartesian')) {
+@@ -701,7 +700,7 @@ exports.doTicksRelayout = function(gd) {
+ exports.doModeBar = function(gd) {
+     var fullLayout = gd._fullLayout;
+ 
+-    ModeBar.manage(gd);
++    Registry.getComponentMethod('modebar', 'manage')(gd);
+ 
+     for(var i = 0; i < fullLayout._basePlotModules.length; i++) {
+         var updateFx = fullLayout._basePlotModules[i].updateFx;
