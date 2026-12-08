@@ -687,7 +687,8 @@ module.exports = {
             'and the outer points of a point cloud are placed first.',
             'On a trace with lines and `cliponaxis` false, the labels of the first and last points',
             'stack in a column beside the line ends, in the order of the lines,',
-            'clear of the tick labels where they fit, and can extend into the margin.',
+            'clear of the tick labels where they fit. An autoranged x axis makes room for them',
+            'beside the line ends; with a set range they can extend into the margin.',
             'It does not avoid annotations, shapes, images, or the legend.'
         ].join(' ')
     },

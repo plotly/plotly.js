@@ -8,6 +8,7 @@ var alignPeriod = require('../../plots/cartesian/align_period');
 var BADNUM = require('../../constants/numerical').BADNUM;
 
 var subTypes = require('./subtypes');
+var BR_TAG_ALL = require('../../lib/svg_text_utils').BR_TAG_ALL;
 var calcColorscale = require('./colorscale_calc');
 var arraysToCalcdata = require('./arrays_to_calcdata');
 var calcSelection = require('./calc_selection');
@@ -178,7 +179,12 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
         xOptions.ppad = yOptions.ppad = ppad;
     }
 
-    // TODO: text size
+    // make room beside the line ends for the end labels that *auto* text stacks there
+    var endPad = endLabelPadding(trace, xa, x, y, ppad);
+    if(endPad) {
+        xOptions.ppadplus = endPad.plus;
+        xOptions.ppadminus = endPad.minus;
+    }
 
     var openEnded = serieslen < 2 || (x[0] !== x[serieslen - 1]) || (y[0] !== y[serieslen - 1]);
 
@@ -218,6 +224,75 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
     // N.B. asymmetric splom traces call this with blank {} xa or ya
     if(xId) trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
     if(yId) trace._extremes[yId] = Axes.findExtremes(ya, y, yOptions);
+}
+
+// average glyph width of the default fonts, as a fraction of the font size,
+// to estimate the width of a label before it is drawn
+var CHAR_WIDTH = 0.55;
+
+// px between a line end and its end label, plus the padding of the label
+var END_LABEL_GAP = 6;
+
+/**
+ * The pixel padding that the end labels of a trace need on the x axis.
+ *
+ * On a trace with lines and `cliponaxis: false`, *auto* text stacks the labels of the first
+ * and last points beside the line ends. So that they stay inside the plot area, the last point
+ * on the right gets the estimated label width as padding on the right, and the first point on
+ * the left gets it on the left. The other points keep the marker padding `ppad`.
+ *
+ * @returns `{plus, minus}`, arrays of pixel padding to the right and to the left of each point, or undefined
+ */
+function endLabelPadding(trace, xa, x, y, ppad) {
+    if(!subTypes.hasLines(trace) || !subTypes.hasText(trace) || trace.cliponaxis !== false) return;
+
+    var first = -1;
+    var last = -1;
+    for(var i = 0; i < x.length; i++) {
+        if(!isNumeric(x[i]) || !isNumeric(y[i])) continue;
+        if(first < 0) first = i;
+        last = i;
+    }
+    if(first < 0 || first === last) return;
+
+    var left = first;
+    var right = last;
+    if((x[last] < x[first]) !== (xa.isReversed && xa.isReversed())) {
+        left = last;
+        right = first;
+    }
+
+    var isAuto = function(i) {
+        var tp = Lib.isArrayOrTypedArray(trace.textposition) ? trace.textposition[i] : trace.textposition;
+        return tp === 'auto';
+    };
+    if(!isAuto(left) && !isAuto(right)) return;
+
+    var base = function(i) {
+        return Lib.isArrayOrTypedArray(ppad) ? ppad[i] : (ppad || 0);
+    };
+    var plus = new Array(x.length);
+    var minus = new Array(x.length);
+    for(i = 0; i < x.length; i++) plus[i] = minus[i] = base(i);
+    if(isAuto(right)) plus[right] += estimateLabelWidth(trace, right) + END_LABEL_GAP;
+    if(isAuto(left)) minus[left] += estimateLabelWidth(trace, left) + END_LABEL_GAP;
+    return {plus: plus, minus: minus};
+}
+
+// the width in px of the text of point `i`, from its longest line, before it is drawn
+function estimateLabelWidth(trace, i) {
+    var pick = function(v) { return Lib.isArrayOrTypedArray(v) ? v[i] : v; };
+    var text = pick(trace.texttemplate) || pick(trace.text);
+    if(text === undefined || text === null || text === '') return 0;
+
+    var lines = String(text).split(BR_TAG_ALL);
+    var chars = 0;
+    for(var k = 0; k < lines.length; k++) {
+        if(typeof lines[k] !== 'string') continue;
+        chars = Math.max(chars, lines[k].replace(/<[^>]*>/g, '').length);
+    }
+    var size = pick((trace.textfont || {}).size);
+    return chars * (isNumeric(size) ? +size : 12) * CHAR_WIDTH;
 }
 
 function calcMarkerSize(trace, serieslen) {
