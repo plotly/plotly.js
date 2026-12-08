@@ -1,0 +1,194 @@
+diff --git a/src/plots/cartesian/dragbox.js b/src/plots/cartesian/dragbox.js
+index 6f7c87a45..19bdb8c2c 100644
+--- a/src/plots/cartesian/dragbox.js
++++ b/src/plots/cartesian/dragbox.js
+@@ -21,6 +21,7 @@ var freeMode = helpers.freeMode;
+ var FROM_TL = require('../../constants/alignment').FROM_TL;
+ var clearGlCanvases = require('../../lib/clear_gl_canvases');
+ var redrawReglTraces = require('../../plot_api/subroutines').redrawReglTraces;
++var glSnapshot = require('./gl_snapshot');
+ 
+ var Plots = require('../plots');
+ 
+@@ -152,7 +153,11 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+         plotinfo: plotinfo
+     };
+ 
++    // copy of the WebGL frame from the start of a drag, drawn moved on each mouse move
++    var glSnap = null;
++
+     dragOptions.prepFn = function(e, startX, startY) {
++        glSnap = hasScatterGl && !hasSplom ? glSnapshot.prep(gd) : null;
+         var dragModePrev = dragOptions.dragmode;
+         var dragModeNow = gd._fullLayout.dragmode;
+         if(dragModeNow !== dragModePrev) {
+@@ -459,6 +464,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+     var mainplot = plotinfo.mainplot ? gd._fullLayout._plots[plotinfo.mainplot] : plotinfo;
+ 
+     function zoomWheel(e) {
++        // wheel zoom redraws the data on each step
++        glSnap = null;
++
+         // deactivate mousewheel scrolling on embedded graphs
+         // devs can override this with layout._enablescrollzoom,
+         // but _ ensures this setting won't leave their page
+@@ -859,6 +867,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+         // be repositioning the data in the relayout. But DON'T call
+         // ticksAndAnnotations again - it's unnecessary and would overwrite `updates`
+         updateSubplots([0, 0, pw, ph]);
++        glSnap = null;
+ 
+         // since we may have been redrawing some things during the drag, we may have
+         // accumulated MathJax promises - wait for them before we relayout.
+@@ -894,6 +903,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+                 if(sp._scene) {
+                     if(xa.limitRange) xa.limitRange();
+                     if(ya.limitRange) ya.limitRange();
++                    if(glSnap) continue;
+ 
+                     var xrng = Lib.simpleMap(xa.range, xa.r2l);
+                     var yrng = Lib.simpleMap(ya.range, ya.r2l);
+@@ -903,7 +913,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+             }
+         }
+ 
+-        if(hasSplom || hasScatterGl) {
++        if(glSnap) {
++            glSnapshot.draw(gd, glSnap);
++        } else if(hasSplom || hasScatterGl) {
+             clearGlCanvases(gd);
+             redrawReglTraces(gd);
+         }
+diff --git a/src/plots/cartesian/gl_snapshot.js b/src/plots/cartesian/gl_snapshot.js
+new file mode 100644
+index 000000000..0535c3f76
+--- /dev/null
++++ b/src/plots/cartesian/gl_snapshot.js
+@@ -0,0 +1,127 @@
++'use strict';
++
++// Drag pan and zoom of scattergl subplots: copy the drawn frame once, then draw that copy
++// moved and scaled on each mouse move, as the SVG traces move their layer. The relayout at
++// the end of the drag draws the data again, so the cost of a mouse move no longer grows
++// with the number of points.
++
++var VERT = [
++    'precision highp float;',
++    'attribute vec2 p;',
++    'uniform vec4 dst, src;',
++    'uniform vec2 size;',
++    'varying vec2 uv;',
++    'void main() {',
++    '    uv = (src.xy + p * src.zw) / size;',
++    '    gl_Position = vec4((dst.xy + p * dst.zw) / size * 2.0 - 1.0, 0.0, 1.0);',
++    '}'
++].join('\n');
++
++var FRAG = [
++    'precision mediump float;',
++    'uniform sampler2D tex;',
++    'varying vec2 uv;',
++    'void main() {',
++    '    gl_FragColor = texture2D(tex, uv);',
++    '}'
++].join('\n');
++
++function rangeOf(ax) {
++    return [ax.r2l(ax.range[0]), ax.r2l(ax.range[1])];
++}
++
++// Called at the start of a drag. Returns null when the drag must redraw the data,
++// for example when a selection is drawn on the focus layer.
++exports.prep = function(gd) {
++    var fullLayout = gd._fullLayout;
++    var glcanvas = fullLayout._glcanvas;
++    if(!glcanvas || !glcanvas.size()) return null;
++    var regl = glcanvas.data()[0].regl;
++    if(!regl) return null;
++
++    var subplots = [];
++    var ids = fullLayout._subplots.cartesian;
++    for(var i = 0; i < ids.length; i++) {
++        var sp = fullLayout._plots[ids[i]];
++        var scene = sp._scene;
++        if(!scene) continue;
++        if(scene.select2d) return null;
++        for(var j = 0; j < scene.count; j++) {
++            if(scene.selectBatch[j].length || scene.unselectBatch[j].length) return null;
++        }
++        subplots.push({xa: sp.xaxis, ya: sp.yaxis, x: rangeOf(sp.xaxis), y: rangeOf(sp.yaxis)});
++    }
++    if(!subplots.length) return null;
++
++    return {regl: regl, subplots: subplots, tex: null, cmd: null};
++};
++
++exports.draw = function(gd, snap) {
++    var fullLayout = gd._fullLayout;
++    var regl = snap.regl;
++    var gl = regl._gl;
++    var W = gl.drawingBufferWidth;
++    var H = gl.drawingBufferHeight;
++    var pr = W / fullLayout.width;
++
++    if(!snap.tex) {
++        // The canvas still shows the frame drawn at the ranges from the start of the drag.
++        var tex = fullLayout._glSnapTex;
++        if(!tex || tex.width !== W || tex.height !== H) {
++            if(tex) tex.destroy();
++            tex = fullLayout._glSnapTex = regl.texture({width: W, height: H, min: 'nearest', mag: 'nearest'});
++        }
++        regl({framebuffer: null})(function() {
++            tex({copy: true, width: W, height: H, min: 'nearest', mag: 'nearest'});
++        });
++        snap.tex = tex;
++        snap.cmd = regl({
++            vert: VERT,
++            frag: FRAG,
++            attributes: {p: [0, 0, 1, 0, 0, 1, 1, 1]},
++            primitive: 'triangle strip',
++            count: 4,
++            uniforms: {
++                tex: regl.prop('tex'),
++                dst: regl.prop('dst'),
++                src: regl.prop('src'),
++                size: regl.prop('size')
++            },
++            viewport: regl.prop('viewport'),
++            scissor: {enable: true, box: regl.prop('box')},
++            depth: {enable: false},
++            blend: {enable: false}
++        });
++    }
++
++    regl.clear({color: [0, 0, 0, 0], depth: 1});
++
++    var batch = [];
++    for(var i = 0; i < snap.subplots.length; i++) {
++        var s = snap.subplots[i];
++        var xa = s.xa;
++        var ya = s.ya;
++        var x0 = xa._offset * pr;
++        var w = xa._length * pr;
++        var y0 = (fullLayout.height - ya._offset - ya._length) * pr;
++        var h = ya._length * pr;
++        var xn = rangeOf(xa);
++        var yn = rangeOf(ya);
++        var kx = (s.x[1] - s.x[0]) / (xn[1] - xn[0]);
++        var ky = (s.y[1] - s.y[0]) / (yn[1] - yn[0]);
++        batch.push({
++            tex: snap.tex,
++            src: [x0, y0, w, h],
++            dst: [
++                x0 + (s.x[0] - xn[0]) / (xn[1] - xn[0]) * w,
++                y0 + (s.y[0] - yn[0]) / (yn[1] - yn[0]) * h,
++                kx * w,
++                ky * h
++            ],
++            size: [W, H],
++            viewport: {x: 0, y: 0, width: W, height: H},
++            box: {x: Math.round(x0), y: Math.round(y0), width: Math.round(w), height: Math.round(h)}
++        });
++    }
++    snap.cmd(batch);
++};

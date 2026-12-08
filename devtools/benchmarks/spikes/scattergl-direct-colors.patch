@@ -1,0 +1,158 @@
+diff --git a/src/components/color/index.js b/src/components/color/index.js
+index 1f5647720..4f57e5284 100644
+--- a/src/components/color/index.js
++++ b/src/components/color/index.js
+@@ -467,14 +467,16 @@ const roundChannel = (v) => {
+  * the time of a plot with many points.
+  *
+  * @param {Number[]} arr - `[r, g, b, alpha]`, `r`/`g`/`b` in [0, 255], `a` in [0, 1]
++ * @param {Number[]} [out] - array to write the result into, a new one if absent
+  * @return {Number[]} `[r, g, b, a]` in [0, 1], as `normalize` returns
+  */
+-const rgbaArrayToNormalized = ([r, g, b, alpha]) => [
+-    roundChannel(r),
+-    roundChannel(g),
+-    roundChannel(b),
+-    alpha === undefined || alpha === 1 ? 1 : Math.round(clampFormat(alpha) * 100) / 100
+-];
++const rgbaArrayToNormalized = ([r, g, b, alpha], out = new Array(4)) => {
++    out[0] = roundChannel(r);
++    out[1] = roundChannel(g);
++    out[2] = roundChannel(b);
++    out[3] = alpha === undefined || alpha === 1 ? 1 : Math.round(clampFormat(alpha) * 100) / 100;
++    return out;
++};
+ 
+ /**
+  * WCAG relative luminance of a color, in [0, 1].
+diff --git a/src/components/colorscale/helpers.js b/src/components/colorscale/helpers.js
+index 8f6655cc2..82debbe9e 100644
+--- a/src/components/colorscale/helpers.js
++++ b/src/components/colorscale/helpers.js
+@@ -180,7 +180,7 @@ function linearClamp(domain, range) {
+     // Most colorscales have even stops: a first guess from the mean step is then the answer
+     var guessScale = (k - 1) / (domain[k - 1] - domain[0]) || 0;
+ 
+-    return function(x) {
++    return function(x, out) {
+         var j = 0;
+         if(k > 1) {
+             // d3.bisect(domain, x, 1, k) - 1: the last j in [1, k - 1] with domain[j] <= x, else 0.
+@@ -195,12 +195,12 @@ function linearClamp(domain, range) {
+         var t = Math.max(0, Math.min(1, (x - starts[j]) / spans[j]));
+         var a = range[j];
+         var b = range[j + 1];
+-        return [
+-            a[0] * (1 - t) + b[0] * t,
+-            a[1] * (1 - t) + b[1] * t,
+-            a[2] * (1 - t) + b[2] * t,
+-            a[3] * (1 - t) + b[3] * t
+-        ];
++        out = out || new Array(4);
++        out[0] = a[0] * (1 - t) + b[0] * t;
++        out[1] = a[1] * (1 - t) + b[1] * t;
++        out[2] = a[2] * (1 - t) + b[2] * t;
++        out[3] = a[3] * (1 - t) + b[3] * t;
++        return out;
+     };
+ }
+ 
+@@ -236,8 +236,9 @@ function makeColorScaleFunc(specs, opts) {
+             return Color.rgbaArrayToString(_sclFunc(v));
+         };
+     } else if(returnArray) {
+-        sclFunc = function(v) {
+-            if(isNumeric(v)) return _sclFunc(v);
++        // `out`, when given, takes the result of a number in place of a new array
++        sclFunc = function(v, out) {
++            if(isNumeric(v)) return _sclFunc(v, out);
+             if(Color.isValid(v)) return v;
+             return Color.defaultLine;
+         };
+diff --git a/src/lib/gl_format_color.js b/src/lib/gl_format_color.js
+index bc834621e..557ee0f8a 100644
+--- a/src/lib/gl_format_color.js
++++ b/src/lib/gl_format_color.js
+@@ -87,7 +87,44 @@ function parseColorScale(cont) {
+     });
+ }
+ 
++/**
++ * The colors of `formatColor` as bytes, the way regl-scatter2d stores a color array:
++ * each channel times 255, rounded down. It writes 4 bytes per point into `out`,
++ * starting at `offset`, with `stride` bytes from one point to the next. The color of
++ * `containerIn` must be an array and `opacityIn` a number. Points of a colorscale
++ * reuse two arrays, where `formatColor` makes four new ones for each point.
++ */
++function formatColorBytes(containerIn, opacityIn, len, out, offset, stride) {
++    var colorIn = containerIn.color;
++    if(colorIn && colorIn._inputArray) colorIn = colorIn._inputArray;
++
++    var hasColorscale = Colorscale.extractOpts(containerIn).colorscale !== undefined;
++    var sclFunc = hasColorscale ?
++        Colorscale.makeColorScaleFuncFromTrace(containerIn, {returnArray: true}) :
++        validateColor;
++    var opacity = validateOpacity(opacityIn);
++    var scaled = new Array(4);
++    var normalized = new Array(4);
++
++    for(var i = 0, j = offset; i < len; i++, j += stride) {
++        var v = colorIn[i];
++        var c;
++        if(v === undefined) c = colorDfltRgba;
++        else if(!hasColorscale) c = sclFunc(v);
++        else {
++            var ci = sclFunc(v, scaled);
++            c = typeof ci === 'string' ? Color.normalize(ci) : Color.rgbaArrayToNormalized(ci, normalized);
++        }
++        out[j] = Math.floor(c[0] * 255);
++        out[j + 1] = Math.floor(c[1] * 255);
++        out[j + 2] = Math.floor(c[2] * 255);
++        out[j + 3] = Math.floor(c[3] * opacity * 255);
++    }
++    return out;
++}
++
+ module.exports = {
+     formatColor,
++    formatColorBytes,
+     parseColorScale
+ };
+diff --git a/src/traces/scattergl/convert.js b/src/traces/scattergl/convert.js
+index 7e5f0c0f4..c595fa8a6 100644
+--- a/src/traces/scattergl/convert.js
++++ b/src/traces/scattergl/convert.js
+@@ -11,6 +11,7 @@ var Drawing = require('../../components/drawing');
+ var AxisIDs = require('../../plots/cartesian/axis_ids');
+ 
+ var formatColor = require('../../lib/gl_format_color').formatColor;
++var formatColorBytes = require('../../lib/gl_format_color').formatColorBytes;
+ var subTypes = require('../scatter/subtypes');
+ var makeBubbleSizeFn = require('../scatter/make_bubble_size_func');
+ 
+@@ -267,7 +268,24 @@ function convertMarkerStyle(gd, trace) {
+     if (!multiSymbol) isOpen = helpers.isOpenSymbol(optsIn.symbol);
+ 
+     // prepare colors
+-    if (multiSymbol || multiColor || multiLineColor || multiOpacity || multiAngle) {
++    // Only the fill color varies: give regl-scatter2d the bytes of each point, fill then border.
++    // That skips the arrays of each point here and the palette lookup of each point there.
++    // regl-splom takes no bytes, so this is for scattergl only.
++    if (trace.type === 'scattergl' && multiColor && !multiSymbol && !multiLineColor && !multiOpacity && !multiAngle && !isOpen) {
++        var colorBytes = (optsOut.colorBytes = new Uint8Array(count * 8));
++        formatColorBytes(optsIn, optsIn.opacity, count, colorBytes, 0, 8);
++        var border = formatColor(optsIn.line, optsIn.opacity, count);
++        var [br, bg, bb, ba] = border.map((v) => Math.floor(v * 255));
++        for (i = 4; i < count * 8; i += 8) {
++            colorBytes[i] = br;
++            colorBytes[i + 1] = bg;
++            colorBytes[i + 2] = bb;
++            colorBytes[i + 3] = ba;
++        }
++
++        optsOut.opacity = trace.opacity;
++        optsOut.marker = getSymbolSdf({ mx: optsIn.symbol, ma: optsIn.angle }, trace);
++    } else if (multiSymbol || multiColor || multiLineColor || multiOpacity || multiAngle) {
+         optsOut.symbols = new Array(count);
+         optsOut.angles = new Array(count);
+         optsOut.colors = new Array(count);

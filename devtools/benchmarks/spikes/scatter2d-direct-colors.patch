@@ -1,0 +1,70 @@
+--- a/bundle.js
++++ b/bundle.js
+@@ -69,7 +69,7 @@
+     uniforms: {
+       constPointSize: !!options.constPointSize,
+       opacity: regl.prop('opacity'),
+-      paletteSize: (ctx, prop) => [this.tooManyColors ? 0 : maxColors, paletteTexture.height],
++      paletteSize: (ctx, prop) => [prop.direct || this.tooManyColors ? 0 : maxColors, paletteTexture.height],
+       pixelRatio: regl.context('pixelRatio'),
+       scale: regl.prop('scale'),
+       scaleFract: regl.prop('scaleFract'),
+@@ -118,14 +118,22 @@
+       } : {
+         constant: [Math.round(prop.borderSize * 255 / this.maxSize)]
+       },
+-      colorId: (ctx, prop) => prop.color.length ? {
++      colorId: (ctx, prop) => prop.direct ? {
+         buffer: prop.colorBuffer,
++        stride: 8,
++        offset: 0
++      } : prop.color.length ? {
++        buffer: prop.colorBuffer,
+         stride: this.tooManyColors ? 8 : 4,
+         offset: 0
+       } : {
+         constant: this.tooManyColors ? palette.slice(prop.color * 4, prop.color * 4 + 4) : [prop.color]
+       },
+-      borderColorId: (ctx, prop) => prop.borderColor.length ? {
++      borderColorId: (ctx, prop) => prop.direct ? {
++        buffer: prop.colorBuffer,
++        stride: 8,
++        offset: 4
++      } : prop.borderColor.length ? {
+         buffer: prop.colorBuffer,
+         stride: this.tooManyColors ? 8 : 4,
+         offset: this.tooManyColors ? 4 : 2
+@@ -375,7 +383,8 @@
+       viewport: 'viewport viewPort viewBox viewbox',
+       opacity: 'opacity alpha transparency',
+       bounds: 'bound bounds boundaries limits',
+-      tooManyColors: 'tooManyColors palette paletteMode optimizePalette enablePalette'
++      tooManyColors: 'tooManyColors palette paletteMode optimizePalette enablePalette',
++      colorBytes: 'colorBytes'
+     });
+     if (options.positions === null) options.positions = [];
+     if (options.tooManyColors != null) this.tooManyColors = options.tooManyColors;
+@@ -672,6 +681,12 @@
+         usage: 'dynamic'
+       });
+     }
++
++    // Fill and border bytes for each point (8 per point) take the place of palette ids
++    if (options.colorBytes) {
++      group.direct = options.colorBytes;
++      hasColor++;
++    } else if ('color' in options || 'borderColor' in options) group.direct = null;
+ 
+     // update color buffer if needed
+     if (hasColor) {
+@@ -683,8 +698,9 @@
+       } = group;
+       let colors;
+ 
++      if (group.direct) colors = group.direct;
+       // if too many colors - put colors to buffer directly
+-      if (this.tooManyColors) {
++      else if (this.tooManyColors) {
+         if (color.length || borderColor.length) {
+           colors = new Uint8Array(count * 8);
+           for (let i = 0; i < count; i++) {
