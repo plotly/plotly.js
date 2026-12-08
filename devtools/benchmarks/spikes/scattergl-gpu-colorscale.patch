@@ -1,0 +1,78 @@
+diff --git a/src/lib/gl_format_color.js b/src/lib/gl_format_color.js
+index 557ee0f8a..265c42b52 100644
+--- a/src/lib/gl_format_color.js
++++ b/src/lib/gl_format_color.js
+@@ -123,8 +123,42 @@ function formatColorBytes(containerIn, opacityIn, len, out, offset, stride) {
+     return out;
+ }
+ 
++/**
++ * For a colorscale color array of finite numbers, the values as a `Float32Array` and the
++ * colorscale stops, for a vertex shader to make the colors in place of `formatColorBytes`.
++ * `colors` holds `[r, g, b, a]` per stop, `r`/`g`/`b` in [0, 255] and `a` in [0, 1].
++ * Returns null for any other color, for a value that is not a finite number, and for more
++ * than `maxStops` stops.
++ */
++function colorscaleValues(containerIn, opacityIn, len, maxStops) {
++    var colorIn = containerIn.color;
++    if(colorIn && colorIn._inputArray) colorIn = colorIn._inputArray;
++    if(!isArrayOrTypedArray(colorIn) || Colorscale.extractOpts(containerIn).colorscale === undefined) return null;
++
++    var scale = Colorscale.extractScale(containerIn);
++    var count = scale.domain.length;
++    if(count < 1 || count > maxStops || scale.range.length !== count) return null;
++
++    var values = new Float32Array(len);
++    for(var i = 0; i < len; i++) {
++        var v = colorIn[i];
++        if(typeof v !== 'number' || v - v !== 0) return null;
++        values[i] = v;
++    }
++    return {
++        values: values,
++        scale: {
++            count: count,
++            domain: scale.domain,
++            colors: scale.range.map(function(c) { return Color.rgbaArray(c); }),
++            opacity: validateOpacity(opacityIn)
++        }
++    };
++}
++
+ module.exports = {
+     formatColor,
+     formatColorBytes,
++    colorscaleValues,
+     parseColorScale
+ };
+diff --git a/src/traces/scattergl/convert.js b/src/traces/scattergl/convert.js
+index c595fa8a6..00c046599 100644
+--- a/src/traces/scattergl/convert.js
++++ b/src/traces/scattergl/convert.js
+@@ -12,6 +12,7 @@ var AxisIDs = require('../../plots/cartesian/axis_ids');
+ 
+ var formatColor = require('../../lib/gl_format_color').formatColor;
+ var formatColorBytes = require('../../lib/gl_format_color').formatColorBytes;
++var colorscaleValues = require('../../lib/gl_format_color').colorscaleValues;
+ var subTypes = require('../scatter/subtypes');
+ var makeBubbleSizeFn = require('../scatter/make_bubble_size_func');
+ 
+@@ -271,7 +272,17 @@ function convertMarkerStyle(gd, trace) {
+     // Only the fill color varies: give regl-scatter2d the bytes of each point, fill then border.
+     // That skips the arrays of each point here and the palette lookup of each point there.
+     // regl-splom takes no bytes, so this is for scattergl only.
+-    if (trace.type === 'scattergl' && multiColor && !multiSymbol && !multiLineColor && !multiOpacity && !multiAngle && !isOpen) {
++    var onlyFillVaries = trace.type === 'scattergl' && multiColor && !multiSymbol && !multiLineColor && !multiOpacity && !multiAngle && !isOpen;
++    // A colorscale of up to 32 stops: give regl-scatter2d the values, and its vertex shader makes the colors
++    var csValues = onlyFillVaries ? colorscaleValues(optsIn, optsIn.opacity, count, 32) : null;
++    if (csValues) {
++        optsOut.colorValues = csValues.values;
++        optsOut.colorscale = csValues.scale;
++        optsOut.color = [0, 0, 0, 1];
++        optsOut.borderColor = formatColor(optsIn.line, optsIn.opacity, count);
++        optsOut.opacity = trace.opacity;
++        optsOut.marker = getSymbolSdf({ mx: optsIn.symbol, ma: optsIn.angle }, trace);
++    } else if (onlyFillVaries) {
+         var colorBytes = (optsOut.colorBytes = new Uint8Array(count * 8));
+         formatColorBytes(optsIn, optsIn.opacity, count, colorBytes, 0, 8);
+         var border = formatColor(optsIn.line, optsIn.opacity, count);

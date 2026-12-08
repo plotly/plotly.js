@@ -1,0 +1,112 @@
+--- patched/scatter2d-direct.js	2026-12-08 08:21:53
++++ patched/scatter2d-sort.js	2026-12-08 11:16:35
+@@ -281,6 +281,65 @@
+     this.drawMarker(batch);
+   }
+ };
++
++// Elements are indices of points as given; with a spatial order, the buffers hold them sorted
++function mapElements(group, elements) {
++  let inverse = group.inverse;
++  if (!inverse) {
++    let order = group.order;
++    inverse = group.inverse = new Uint32Array(order.length);
++    for (let j = 0; j < order.length; j++) inverse[order[j]] = j;
++  }
++  let out = new Uint32Array(elements.length);
++  for (let k = 0; k < elements.length; k++) out[k] = inverse[elements[k]];
++  return out;
++}
++
++// One fill and outline color, one size, one marker and no direct colors: draw order does not change the image
++function isUniformStyle(group, options) {
++  let marker = 'marker' in options ? options.marker : group.marker;
++  let one = v => v == null || typeof v === 'number' || typeof v === 'string' || !v.length || typeof v[0] === 'number' && v.length <= 4;
++  // options run through updateDiff in an order this does not rely on: check what is new and what is kept
++  let get = key => key in options ? options[key] : group[key];
++  let oneColor = key => {
++    let v = get(key);
++    if (key in options && Array.isArray(v) && v.length === 1) v = v[0];
++    return one(v) || typeof v === 'string';
++  };
++  return !group.direct && !options.colorBytes &&
++    one(get('size')) && one(get('borderSize')) && oneColor('color') && oneColor('borderColor') &&
++    (!marker || typeof marker[0] === 'number');
++}
++
++// Counting sort of the points into a 64 x 64 grid over the bounds, row by row. Points keep
++// their order inside a cell. order[j] is the index, as given, of the point at j.
++function spatialOrder(hi, lo, count, bounds) {
++  let G = 64;
++  let x0 = bounds[0], y0 = bounds[1];
++  let sx = G / (bounds[2] - x0), sy = G / (bounds[3] - y0);
++  if (!isFinite(sx)) sx = 0;
++  if (!isFinite(sy)) sy = 0;
++  let cell = new Uint16Array(count);
++  let start = new Uint32Array(G * G + 1);
++  for (let i = 0; i < count; i++) {
++    let cx = (hi[2 * i] - x0) * sx | 0, cy = (hi[2 * i + 1] - y0) * sy | 0;
++    if (cx > G - 1) cx = G - 1; else if (cx < 0) cx = 0;
++    if (cy > G - 1) cy = G - 1; else if (cy < 0) cy = 0;
++    let c = cy * G + cx;
++    cell[i] = c;
++    start[c + 1]++;
++  }
++  for (let c = 0; c < G * G; c++) start[c + 1] += start[c];
++  let order = new Uint32Array(count);
++  let hi2 = new Float32Array(2 * count), lo2 = new Float32Array(2 * count);
++  for (let i = 0; i < count; i++) {
++    let j = start[cell[i]]++;
++    order[j] = i;
++    hi2[2 * j] = hi[2 * i]; hi2[2 * j + 1] = hi[2 * i + 1];
++    lo2[2 * j] = lo[2 * i]; lo2[2 * j + 1] = lo[2 * i + 1];
++  }
++  return { hi: hi2, lo: lo2, order };
++}
+ 
+ // get options for the marker ids
+ Scatter.prototype.getMarkerDrawOptions = function (markerId, group, elements) {
+@@ -296,6 +355,7 @@
+   // direct points
+   if (!tree) {
+     // if elements array - draw unclustered points
++    if (elements && group.order) elements = mapElements(group, elements);
+     if (elements) {
+       return [Object.assign({}, group, {
+         markerTexture: this.markerTextures[markerId],
+@@ -387,6 +447,11 @@
+       colorBytes: 'colorBytes'
+     });
+     if (options.positions === null) options.positions = [];
++    if (group && group.order && !('positions' in options) &&
++      ['color', 'borderColor', 'size', 'borderSize', 'marker', 'colorBytes', 'colorValues'].some(k => k in options)) {
++      // the buffers hold the points sorted: upload them again in their order before a style change
++      options.positions = group.positions;
++    }
+     if (options.tooManyColors != null) this.tooManyColors = options.tooManyColors;
+     if (!group) {
+       groups[i] = group = {
+@@ -576,6 +641,23 @@
+           if (group.elements) group.elements(opts);else group.elements = regl.elements(opts);
+         }
+ 
++        // Spatial order: the GPU draws points much faster when near points come one after another.
++        // This changes the draw order, so it is only for points that all look the same. The sort
++        // runs after this task, so the first frame does not wait for it.
++        group.order = null;
++        group.inverse = null;
++        let sortToken = group.sortToken = (group.sortToken || 0) + 1;
++        if (count >= 65536 && !group.tree && bounds && isUniformStyle(group, options)) {
++          let hi = float_data, lo = frac_data;
++          setTimeout(() => {
++            if (group.sortToken !== sortToken || !isUniformStyle(group, {})) return;
++            let sorted = spatialOrder(hi, lo, count, bounds);
++            group.positionBuffer({ data: sorted.hi, usage: 'dynamic' });
++            group.positionFractBuffer({ data: sorted.lo, usage: 'dynamic' });
++            group.order = sorted.order;
++          }, 0);
++        }
++
+         // update position buffers
+         positionBuffer({
+           data: float_data,

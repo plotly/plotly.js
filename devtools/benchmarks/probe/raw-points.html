@@ -1,0 +1,76 @@
+<!doctype html><html><body><canvas id="c" width="1800" height="1040" style="width:900px;height:520px"></canvas><script>
+// Draw n points with shader variants, from bare minimum to what regl-scatter2d does, and time each draw with a pixel read.
+window.runRaw = (n, variant, reps = 5, size = 1) => {
+  const cv = document.getElementById('c');
+  const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: true, depth: true });
+  let s = 5; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const hi = new Float32Array(2 * n), lo = new Float32Array(2 * n);
+  for (let i = 0; i < 2 * n; i++) { const v = r(); hi[i] = v; lo[i] = v - Math.fround(v); }
+  const mk = (data) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW); return b; };
+  const bHi = mk(hi), bLo = mk(lo), bAct = mk(new Uint8Array(n).fill(1)), bCol = mk(new Uint8Array(8 * n).fill(200));
+  const inv = variant.includes('inv') ? 'invariant gl_Position;\n' : '';
+  const emu = variant.includes('emu');
+  const vs = `precision highp float;\nattribute float x, y, xFract, yFract; attribute float isActive; attribute vec4 colorId, borderColorId; attribute float size, borderSize;\n${inv}
+    uniform vec2 scale, scaleFract, translate, translateFract; uniform float zDepth, pointScale; varying vec4 fragColor;
+    void main() { ${variant.includes('act') ? 'if (isActive == 0.) return;' : ''}
+      vec2 position = vec2(x, y); vec2 positionFract = vec2(xFract, yFract);
+      vec2 pos = ${emu ? '(position + translate) * scale + (positionFract + translateFract) * scale + (position + translate) * scaleFract + (positionFract + translateFract) * scaleFract' : '(position + translate) * scale'};
+      gl_Position = vec4(pos * 2. - 1., zDepth, 1.); gl_PointSize = pointScale * ${size.toFixed(1)} * (size + borderSize + 1.);
+      fragColor = ${variant.includes('col') ? 'colorId / 255. + borderColorId * 0.' : 'vec4(.2, .3, .8, 1.)'}; }`;
+  const fs = variant.includes('circ') ? `precision highp float; varying vec4 fragColor;
+    void main() { float delta = 1. / 12.; float radius = length(2.0 * gl_PointCoord.xy - 1.0);
+      if (radius > 1.0 + delta) { ${variant.includes('disc') ? 'discard;' : 'gl_FragColor = vec4(0.); return;'} }
+      float alpha = 1.0 - smoothstep(1.0 - delta, 1.0 + delta, radius);
+      gl_FragColor = vec4(fragColor.rgb, alpha); }` :
+    `precision highp float; varying vec4 fragColor; void main() { gl_FragColor = vec4(fragColor.rgb, 1.); }`;
+  const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); gl.useProgram(p);
+  const attr = (name, buf, comps, type, norm, stride, off) => { const l = gl.getAttribLocation(p, name); if (l < 0) return; if (!buf) { gl.disableVertexAttribArray(l); return; } gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, comps, type, norm, stride, off); };
+  attr('x', bHi, 1, gl.FLOAT, false, 8, 0); attr('y', bHi, 1, gl.FLOAT, false, 8, 4);
+  if (variant.includes('fract')) { attr('xFract', bLo, 1, gl.FLOAT, false, 8, 0); attr('yFract', bLo, 1, gl.FLOAT, false, 8, 4); } else { attr('xFract', null); attr('yFract', null); }
+  if (variant.includes('act')) attr('isActive', bAct, 1, gl.UNSIGNED_BYTE, false, 1, 0); else attr('isActive', null);
+  if (variant.includes('col')) { attr('colorId', bCol, 4, gl.UNSIGNED_BYTE, false, 8, 0); attr('borderColorId', bCol, 4, gl.UNSIGNED_BYTE, false, 8, 4); } else { attr('colorId', null); attr('borderColorId', null); }
+  attr('size', null); attr('borderSize', null);
+  gl.uniform2f(gl.getUniformLocation(p, 'scale'), 1, 1); gl.uniform2f(gl.getUniformLocation(p, 'translate'), 0, 0);
+  gl.viewport(0, 0, cv.width, cv.height);
+  const fsCore = `precision highp float; varying vec4 fragColor; void main() { gl_FragColor = vec4(fragColor.rgb, 1.); }`;
+  let pCore = null;
+  if (variant.includes('core')) { pCore = gl.createProgram(); gl.attachShader(pCore, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pCore, sh(gl.FRAGMENT_SHADER, fsCore)); gl.bindAttribLocation(pCore, gl.getAttribLocation(p, 'x'), 'x'); gl.bindAttribLocation(pCore, gl.getAttribLocation(p, 'y'), 'y'); gl.linkProgram(pCore); }
+  gl.uniform1f(gl.getUniformLocation(p, 'pointScale'), 1);
+  const prim = variant.includes('tri') ? gl.TRIANGLES : variant.includes('lines') ? gl.LINES : gl.POINTS;
+  if (variant.includes('cull')) gl.uniform2f(gl.getUniformLocation(p, 'translate'), 5, 5);
+  if (variant.includes('tiny')) gl.uniform2f(gl.getUniformLocation(p, 'scale'), 0.001, 0.001);
+  if (variant.includes('quarter')) gl.uniform2f(gl.getUniformLocation(p, 'scale'), 0.25, 0.25);
+  if (variant.includes('sorted')) { const idx = new Uint32Array(n); for (let i = 0; i < n; i++) idx[i] = i; idx.sort((a, b) => (Math.floor(hi[2*a+1]*1040)*1800 + Math.floor(hi[2*a]*1800)) - (Math.floor(hi[2*b+1]*1040)*1800 + Math.floor(hi[2*b]*1800))); const h2 = new Float32Array(2*n); for (let i = 0; i < n; i++) { h2[2*i] = hi[2*idx[i]]; h2[2*i+1] = hi[2*idx[i]+1]; } gl.bindBuffer(gl.ARRAY_BUFFER, bHi); gl.bufferData(gl.ARRAY_BUFFER, h2, gl.STATIC_DRAW); }
+  const bm = variant.match(/bucket(\d+)/);
+  if (bm) {
+    // counting sort into T x T device pixel tiles, row major; original order inside a tile
+    const T = +bm[1], W = cv.width, H = cv.height, cols = Math.ceil(W / T), nb = cols * Math.ceil(H / T);
+    const t0 = performance.now();
+    const key = new Uint32Array(n), cnt = new Uint32Array(nb + 1);
+    for (let i = 0; i < n; i++) { const k = Math.floor(hi[2*i+1] * H / T) * cols + Math.floor(hi[2*i] * W / T); key[i] = k; cnt[k + 1]++; }
+    for (let k = 0; k < nb; k++) cnt[k + 1] += cnt[k];
+    const h2 = new Float32Array(2 * n);
+    for (let i = 0; i < n; i++) { const j = cnt[key[i]]++; h2[2*j] = hi[2*i]; h2[2*j+1] = hi[2*i+1]; }
+    window.__sortMs = performance.now() - t0;
+    gl.bindBuffer(gl.ARRAY_BUFFER, bHi); gl.bufferData(gl.ARRAY_BUFFER, h2, gl.STATIC_DRAW);
+  }
+  const px = new Uint8Array(4); const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  if (variant.includes('blend')) { gl.enable(gl.BLEND); if (variant.includes('pblend')) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE_MINUS_DST_ALPHA, gl.ONE); else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
+  gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(prim, 0, n); sync();
+  const drawAll = () => {
+    if (!pCore) { gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(prim, 0, n); return; }
+    // pass 1: the opaque square inside each circle, no blend, writes depth 0
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
+    gl.useProgram(pCore); gl.uniform1f(gl.getUniformLocation(pCore, 'pointScale'), Math.SQRT1_2 * 0.98); gl.uniform1f(gl.getUniformLocation(pCore, 'zDepth'), -0.5);
+    gl.uniform2f(gl.getUniformLocation(pCore, 'scale'), 1, 1); gl.uniform2f(gl.getUniformLocation(pCore, 'translate'), 0, 0);
+    gl.drawArrays(gl.POINTS, 0, n);
+    // pass 2: the smooth circles, blended, tested against the cores, no depth write
+    gl.useProgram(p); gl.uniform1f(gl.getUniformLocation(p, 'zDepth'), 0.); gl.depthMask(false); gl.enable(gl.BLEND);
+    gl.drawArrays(gl.POINTS, 0, n); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
+  };
+  const t = []; for (let k = 0; k < reps; k++) { const t0 = performance.now(); drawAll(); sync(); t.push(performance.now() - t0); }
+  [bHi, bLo, bAct, bCol].forEach((b) => gl.deleteBuffer(b)); gl.deleteProgram(p);
+  return t.sort((a, b) => a - b)[reps >> 1];
+};
+</script></body></html>

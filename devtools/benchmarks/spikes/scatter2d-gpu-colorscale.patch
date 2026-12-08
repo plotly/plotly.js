@@ -1,0 +1,164 @@
+--- patched/scatter2d-sort.js	2026-12-08 11:16:35
++++ patched/scatter2d-cscale.js	2026-12-08 11:16:35
+@@ -76,7 +76,73 @@
+       translate: regl.prop('translate'),
+       translateFract: regl.prop('translateFract'),
+       markerTexture: regl.prop('markerTexture'),
+-      paletteTexture: paletteTexture
++      paletteTexture: paletteTexture,
++      csCount: (ctx, prop) => prop.cs ? prop.cs.count : 0,
++      csOpacity: (ctx, prop) => prop.cs ? prop.cs.opacity : 1,
++      'csDomain[0]': (ctx, prop) => prop.cs && prop.cs.domain[0] || 0,
++      'csColor[0]': (ctx, prop) => prop.cs && prop.cs.colors[0] || [0, 0, 0, 0],
++      'csDomain[1]': (ctx, prop) => prop.cs && prop.cs.domain[1] || 0,
++      'csColor[1]': (ctx, prop) => prop.cs && prop.cs.colors[1] || [0, 0, 0, 0],
++      'csDomain[2]': (ctx, prop) => prop.cs && prop.cs.domain[2] || 0,
++      'csColor[2]': (ctx, prop) => prop.cs && prop.cs.colors[2] || [0, 0, 0, 0],
++      'csDomain[3]': (ctx, prop) => prop.cs && prop.cs.domain[3] || 0,
++      'csColor[3]': (ctx, prop) => prop.cs && prop.cs.colors[3] || [0, 0, 0, 0],
++      'csDomain[4]': (ctx, prop) => prop.cs && prop.cs.domain[4] || 0,
++      'csColor[4]': (ctx, prop) => prop.cs && prop.cs.colors[4] || [0, 0, 0, 0],
++      'csDomain[5]': (ctx, prop) => prop.cs && prop.cs.domain[5] || 0,
++      'csColor[5]': (ctx, prop) => prop.cs && prop.cs.colors[5] || [0, 0, 0, 0],
++      'csDomain[6]': (ctx, prop) => prop.cs && prop.cs.domain[6] || 0,
++      'csColor[6]': (ctx, prop) => prop.cs && prop.cs.colors[6] || [0, 0, 0, 0],
++      'csDomain[7]': (ctx, prop) => prop.cs && prop.cs.domain[7] || 0,
++      'csColor[7]': (ctx, prop) => prop.cs && prop.cs.colors[7] || [0, 0, 0, 0],
++      'csDomain[8]': (ctx, prop) => prop.cs && prop.cs.domain[8] || 0,
++      'csColor[8]': (ctx, prop) => prop.cs && prop.cs.colors[8] || [0, 0, 0, 0],
++      'csDomain[9]': (ctx, prop) => prop.cs && prop.cs.domain[9] || 0,
++      'csColor[9]': (ctx, prop) => prop.cs && prop.cs.colors[9] || [0, 0, 0, 0],
++      'csDomain[10]': (ctx, prop) => prop.cs && prop.cs.domain[10] || 0,
++      'csColor[10]': (ctx, prop) => prop.cs && prop.cs.colors[10] || [0, 0, 0, 0],
++      'csDomain[11]': (ctx, prop) => prop.cs && prop.cs.domain[11] || 0,
++      'csColor[11]': (ctx, prop) => prop.cs && prop.cs.colors[11] || [0, 0, 0, 0],
++      'csDomain[12]': (ctx, prop) => prop.cs && prop.cs.domain[12] || 0,
++      'csColor[12]': (ctx, prop) => prop.cs && prop.cs.colors[12] || [0, 0, 0, 0],
++      'csDomain[13]': (ctx, prop) => prop.cs && prop.cs.domain[13] || 0,
++      'csColor[13]': (ctx, prop) => prop.cs && prop.cs.colors[13] || [0, 0, 0, 0],
++      'csDomain[14]': (ctx, prop) => prop.cs && prop.cs.domain[14] || 0,
++      'csColor[14]': (ctx, prop) => prop.cs && prop.cs.colors[14] || [0, 0, 0, 0],
++      'csDomain[15]': (ctx, prop) => prop.cs && prop.cs.domain[15] || 0,
++      'csColor[15]': (ctx, prop) => prop.cs && prop.cs.colors[15] || [0, 0, 0, 0],
++      'csDomain[16]': (ctx, prop) => prop.cs && prop.cs.domain[16] || 0,
++      'csColor[16]': (ctx, prop) => prop.cs && prop.cs.colors[16] || [0, 0, 0, 0],
++      'csDomain[17]': (ctx, prop) => prop.cs && prop.cs.domain[17] || 0,
++      'csColor[17]': (ctx, prop) => prop.cs && prop.cs.colors[17] || [0, 0, 0, 0],
++      'csDomain[18]': (ctx, prop) => prop.cs && prop.cs.domain[18] || 0,
++      'csColor[18]': (ctx, prop) => prop.cs && prop.cs.colors[18] || [0, 0, 0, 0],
++      'csDomain[19]': (ctx, prop) => prop.cs && prop.cs.domain[19] || 0,
++      'csColor[19]': (ctx, prop) => prop.cs && prop.cs.colors[19] || [0, 0, 0, 0],
++      'csDomain[20]': (ctx, prop) => prop.cs && prop.cs.domain[20] || 0,
++      'csColor[20]': (ctx, prop) => prop.cs && prop.cs.colors[20] || [0, 0, 0, 0],
++      'csDomain[21]': (ctx, prop) => prop.cs && prop.cs.domain[21] || 0,
++      'csColor[21]': (ctx, prop) => prop.cs && prop.cs.colors[21] || [0, 0, 0, 0],
++      'csDomain[22]': (ctx, prop) => prop.cs && prop.cs.domain[22] || 0,
++      'csColor[22]': (ctx, prop) => prop.cs && prop.cs.colors[22] || [0, 0, 0, 0],
++      'csDomain[23]': (ctx, prop) => prop.cs && prop.cs.domain[23] || 0,
++      'csColor[23]': (ctx, prop) => prop.cs && prop.cs.colors[23] || [0, 0, 0, 0],
++      'csDomain[24]': (ctx, prop) => prop.cs && prop.cs.domain[24] || 0,
++      'csColor[24]': (ctx, prop) => prop.cs && prop.cs.colors[24] || [0, 0, 0, 0],
++      'csDomain[25]': (ctx, prop) => prop.cs && prop.cs.domain[25] || 0,
++      'csColor[25]': (ctx, prop) => prop.cs && prop.cs.colors[25] || [0, 0, 0, 0],
++      'csDomain[26]': (ctx, prop) => prop.cs && prop.cs.domain[26] || 0,
++      'csColor[26]': (ctx, prop) => prop.cs && prop.cs.colors[26] || [0, 0, 0, 0],
++      'csDomain[27]': (ctx, prop) => prop.cs && prop.cs.domain[27] || 0,
++      'csColor[27]': (ctx, prop) => prop.cs && prop.cs.colors[27] || [0, 0, 0, 0],
++      'csDomain[28]': (ctx, prop) => prop.cs && prop.cs.domain[28] || 0,
++      'csColor[28]': (ctx, prop) => prop.cs && prop.cs.colors[28] || [0, 0, 0, 0],
++      'csDomain[29]': (ctx, prop) => prop.cs && prop.cs.domain[29] || 0,
++      'csColor[29]': (ctx, prop) => prop.cs && prop.cs.colors[29] || [0, 0, 0, 0],
++      'csDomain[30]': (ctx, prop) => prop.cs && prop.cs.domain[30] || 0,
++      'csColor[30]': (ctx, prop) => prop.cs && prop.cs.colors[30] || [0, 0, 0, 0],
++      'csDomain[31]': (ctx, prop) => prop.cs && prop.cs.domain[31] || 0,
++      'csColor[31]': (ctx, prop) => prop.cs && prop.cs.colors[31] || [0, 0, 0, 0]
+     },
+     attributes: {
+       // FIXME: optimize these parts
+@@ -140,6 +206,13 @@
+       } : {
+         constant: this.tooManyColors ? palette.slice(prop.borderColor * 4, prop.borderColor * 4 + 4) : [prop.borderColor]
+       },
++      colorValue: (ctx, prop) => prop.cs ? {
++        buffer: prop.valueBuffer,
++        stride: 4,
++        offset: 0
++      } : {
++        constant: [0]
++      },
+       isActive: (ctx, prop) => prop.activation === true ? {
+         constant: [1]
+       } : prop.activation ? prop.activation : {
+@@ -177,13 +250,13 @@
+   // draw sdf-marker
+   let markerOptions = Object.assign({}, shaderOptions);
+   markerOptions.frag = glslify(["precision highp float;\n#define GLSLIFY 1\n\nuniform float opacity;\nuniform sampler2D markerTexture;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragWidth, fragBorderColorLevel, fragColorLevel;\n\nfloat smoothStep(float x, float y) {\n  return 1.0 / (1.0 + exp(50.0*(x - y)));\n}\n\nvoid main() {\n  float dist = texture2D(markerTexture, gl_PointCoord).r, delta = fragWidth;\n\n  // max-distance alpha\n  if (dist < 0.003) {\n    gl_FragColor = vec4(0.);\n    return;\n  }\n\n  // null-border case\n  if (fragBorderColorLevel == fragColorLevel || fragBorderColor.a == 0.) {\n    float colorAmt = smoothstep(.5 - delta, .5 + delta, dist);\n    gl_FragColor = vec4(fragColor.rgb, colorAmt * fragColor.a * opacity);\n  }\n  else {\n    float borderColorAmt = smoothstep(fragBorderColorLevel - delta, fragBorderColorLevel + delta, dist);\n    float colorAmt = smoothstep(fragColorLevel - delta, fragColorLevel + delta, dist);\n\n    vec4 color = fragBorderColor;\n    color.a *= borderColorAmt;\n    color = mix(color, fragColor, colorAmt);\n    color.a *= opacity;\n\n    gl_FragColor = color;\n  }\n\n}\n"]);
+-  markerOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 scale, scaleFract, translate, translateFract, paletteSize;\nuniform sampler2D paletteTexture;\n\nconst float maxSize = 100.;\nconst float borderLevel = .5;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragPointSize, fragBorderRadius, fragWidth, fragBorderColorLevel, fragColorLevel;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = 2. * size * pointSizeScale;\n  fragPointSize = size * pixelRatio;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., 0., 1.);\n\n  fragColor = color;\n  fragBorderColor = borderColor;\n  fragWidth = 1. / gl_PointSize;\n\n  fragBorderColorLevel = clamp(borderLevel - borderLevel * borderSize / size, 0., 1.);\n  fragColorLevel = clamp(borderLevel + (1. - borderLevel) * borderSize / size, 0., 1.);\n}\n"]);
++  markerOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 scale, scaleFract, translate, translateFract, paletteSize;\nuniform sampler2D paletteTexture;\nattribute float colorValue;\nuniform float csCount, csOpacity;\nuniform float csDomain[32];\nuniform vec4 csColor[32];\n\n// The colorscale color of a value as plotly makes it: clamped linear segments between the stops,\n// then channels rounded to whole bytes and alpha to hundredths, times the marker opacity\nvec4 scaleColor(float v) {\n  vec4 c = csColor[0];\n  for (int j = 0; j < 31; j++) {\n    if (float(j) >= csCount - 1.) break;\n    if (v >= csDomain[j]) {\n      float span = csDomain[j + 1] - csDomain[j];\n      float t = span > 0. ? clamp((v - csDomain[j]) / span, 0., 1.) : 0.;\n      c = mix(csColor[j], csColor[j + 1], t);\n    }\n  }\n  return vec4(floor(c.rgb + .5) / 255., floor(floor(c.a * 100. + .5) / 100. * csOpacity * 255.) / 255.);\n}\n\nconst float maxSize = 100.;\nconst float borderLevel = .5;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragPointSize, fragBorderRadius, fragWidth, fragBorderColorLevel, fragColorLevel;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = csCount > 0. ? scaleColor(colorValue) : getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = 2. * size * pointSizeScale;\n  fragPointSize = size * pixelRatio;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., 0., 1.);\n\n  fragColor = color;\n  fragBorderColor = borderColor;\n  fragWidth = 1. / gl_PointSize;\n\n  fragBorderColorLevel = clamp(borderLevel - borderLevel * borderSize / size, 0., 1.);\n  fragColorLevel = clamp(borderLevel + (1. - borderLevel) * borderSize / size, 0., 1.);\n}\n"]);
+   this.drawMarker = regl(markerOptions);
+ 
+   // draw circle
+   let circleOptions = Object.assign({}, shaderOptions);
+   circleOptions.frag = glslify(["precision highp float;\n#define GLSLIFY 1\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragBorderRadius, fragWidth;\n\nuniform float opacity;\n\nfloat smoothStep(float edge0, float edge1, float x) {\n\tfloat t;\n\tt = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);\n\treturn t * t * (3.0 - 2.0 * t);\n}\n\nvoid main() {\n\tfloat radius, alpha = 1.0, delta = fragWidth;\n\n\tradius = length(2.0 * gl_PointCoord.xy - 1.0);\n\n\tif (radius > 1.0 + delta) {\n\t\tgl_FragColor = vec4(0.);\n\t\treturn;\n\t}\n\n\talpha -= smoothstep(1.0 - delta, 1.0 + delta, radius);\n\n\tfloat borderRadius = fragBorderRadius;\n\tfloat ratio = smoothstep(borderRadius - delta, borderRadius + delta, radius);\n\tvec4 color = mix(fragColor, fragBorderColor, ratio);\n\tcolor.a *= alpha * opacity;\n\tgl_FragColor = color;\n}\n"]);
+-  circleOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 paletteSize, scale, scaleFract, translate, translateFract;\nuniform sampler2D paletteTexture;\n\nconst float maxSize = 100.;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragBorderRadius, fragWidth;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = (size + borderSize) * pointSizeScale;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., 0., 1.);\n\n  fragBorderRadius = 1. - 2. * borderSize / (size + borderSize);\n  fragColor = color;\n  fragBorderColor = borderColor.a == 0. || borderSize == 0. ? vec4(color.rgb, 0.) : borderColor;\n  fragWidth = 1. / gl_PointSize;\n}\n"]);
++  circleOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 paletteSize, scale, scaleFract, translate, translateFract;\nuniform sampler2D paletteTexture;\nattribute float colorValue;\nuniform float csCount, csOpacity;\nuniform float csDomain[32];\nuniform vec4 csColor[32];\n\n// The colorscale color of a value as plotly makes it: clamped linear segments between the stops,\n// then channels rounded to whole bytes and alpha to hundredths, times the marker opacity\nvec4 scaleColor(float v) {\n  vec4 c = csColor[0];\n  for (int j = 0; j < 31; j++) {\n    if (float(j) >= csCount - 1.) break;\n    if (v >= csDomain[j]) {\n      float span = csDomain[j + 1] - csDomain[j];\n      float t = span > 0. ? clamp((v - csDomain[j]) / span, 0., 1.) : 0.;\n      c = mix(csColor[j], csColor[j + 1], t);\n    }\n  }\n  return vec4(floor(c.rgb + .5) / 255., floor(floor(c.a * 100. + .5) / 100. * csOpacity * 255.) / 255.);\n}\n\nconst float maxSize = 100.;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragBorderRadius, fragWidth;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = csCount > 0. ? scaleColor(colorValue) : getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = (size + borderSize) * pointSizeScale;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., 0., 1.);\n\n  fragBorderRadius = 1. - 2. * borderSize / (size + borderSize);\n  fragColor = color;\n  fragBorderColor = borderColor.a == 0. || borderSize == 0. ? vec4(color.rgb, 0.) : borderColor;\n  fragWidth = 1. / gl_PointSize;\n}\n"]);
+   this.drawCircle = regl(circleOptions);
+ }
+ 
+@@ -306,7 +379,7 @@
+     if (key in options && Array.isArray(v) && v.length === 1) v = v[0];
+     return one(v) || typeof v === 'string';
+   };
+-  return !group.direct && !options.colorBytes &&
++  return !group.direct && !options.colorBytes && !options.colorValues && !group.cs &&
+     one(get('size')) && one(get('borderSize')) && oneColor('color') && oneColor('borderColor') &&
+     (!marker || typeof marker[0] === 'number');
+ }
+@@ -444,7 +517,9 @@
+       opacity: 'opacity alpha transparency',
+       bounds: 'bound bounds boundaries limits',
+       tooManyColors: 'tooManyColors palette paletteMode optimizePalette enablePalette',
+-      colorBytes: 'colorBytes'
++      colorBytes: 'colorBytes',
++      colorValues: 'colorValues',
++      colorscale: 'colorscale'
+     });
+     if (options.positions === null) options.positions = [];
+     if (group && group.order && !('positions' in options) &&
+@@ -486,6 +561,12 @@
+           type: 'float'
+         }),
+         positionFractBuffer: regl.buffer({
++          data: new Uint8Array(0),
++          usage: 'dynamic',
++          type: 'float'
++        }),
++        // one float per point for a colorscale looked up in the vertex shader
++        valueBuffer: regl.buffer({
+           data: new Uint8Array(0),
+           usage: 'dynamic',
+           type: 'float'
+@@ -770,6 +851,15 @@
+       hasColor++;
+     } else if ('color' in options || 'borderColor' in options) group.direct = null;
+ 
++    // Colorscale values: the vertex shader makes the fill color of each point
++    if (options.colorValues) {
++      group.cs = options.colorscale;
++      group.valueBuffer({
++        data: options.colorValues,
++        usage: 'dynamic'
++      });
++    } else if ('color' in options || 'colorBytes' in options) group.cs = null;
++
+     // update color buffer if needed
+     if (hasColor) {
+       let {
+@@ -971,6 +1061,7 @@
+     group.sizeBuffer.destroy();
+     group.positionBuffer.destroy();
+     group.positionFractBuffer.destroy();
++    group.valueBuffer.destroy();
+     group.colorBuffer.destroy();
+     group.activation.forEach(b => b && b.destroy && b.destroy());
+     group.selectionBuffer.destroy();
