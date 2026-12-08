@@ -57,6 +57,7 @@ module.exports = function select(searchInfo, selectionTester) {
             var unselOpts = new Array(scene.count);
             unselOpts[index] = scene.markerUnselectedOptions[index];
             scatter2d.update.apply(scatter2d, unselOpts);
+            scene.markerStylesChanged = true;
         }
     }
 

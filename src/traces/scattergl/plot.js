@@ -115,7 +115,8 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
             }
         }
         if(scene.line2d) {
-            scene.line2d.update(scene.lineOptions);
+            // Trim the undefined points at both ends, then upload the lines once.
+            // Copy the positions only when there is something to trim.
             scene.lineOptions = scene.lineOptions.map(function(lineOptions) {
                 if(lineOptions && lineOptions.positions) {
                     var srcPos = lineOptions.positions;
@@ -128,7 +129,9 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
                     while(lastptdef > firstptdef && (isNaN(srcPos[lastptdef]) || isNaN(srcPos[lastptdef + 1]))) {
                         lastptdef -= 2;
                     }
-                    lineOptions.positions = srcPos.slice(firstptdef, lastptdef + 2);
+                    if(firstptdef > 0 || lastptdef + 2 < srcPos.length) {
+                        lineOptions.positions = srcPos.slice(firstptdef, lastptdef + 2);
+                    }
                 }
                 return lineOptions;
             });
@@ -331,6 +334,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
                     {};
             }
             scene.scatter2d.update(unselOpts);
+            scene.markerStylesChanged = true;
         }
 
         // use selected style on 'focus' canvas
@@ -349,10 +353,14 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
         }
     } else {
         // reset 'context' scatter2d opts to base opts,
-        // thus unsetting markerUnselectedOptions from selection
-        if(scene.scatter2d) {
+        // thus unsetting markerUnselectedOptions from selection.
+        // Only do it after a selection changed the styles: the dirty pass above
+        // already set the base opts, and an update with marker options makes
+        // regl-scatter2d process and upload every position again.
+        if(scene.scatter2d && scene.markerStylesChanged) {
             scene.scatter2d.update(scene.markerOptions);
         }
+        scene.markerStylesChanged = false;
     }
 
     // provide viewport and range
