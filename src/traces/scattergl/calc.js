@@ -1,7 +1,5 @@
 'use strict';
 
-var cluster = require('@plotly/point-cluster');
-
 var Lib = require('../../lib');
 var AxisIDs = require('../../plots/cartesian/axis_ids');
 var findExtremes = require('../../plots/cartesian/autorange').findExtremes;
@@ -66,16 +64,9 @@ module.exports = function calc(gd, trace) {
         }
     }
 
-    // we don't build a tree for log axes since it takes long to convert log2px
-    // and it is also
-    if(hasTooManyPoints && (xa.type !== 'log' && ya.type !== 'log')) {
-        // Building the tree takes a long time for large traces, and only hover
-        // uses it, so build it on the first hover instead of before the first draw.
-        stash.getTree = () => {
-            if(!stash.tree) stash.tree = cluster(positions);
-            return stash.tree;
-        };
-    } else {
+    // Hover scans the positions of large traces for the points near the mouse (see hover.js).
+    // Smaller traces, and traces on log axes, keep a list of all the ids instead.
+    if(!hasTooManyPoints || xa.type === 'log' || ya.type === 'log') {
         var _ids = new Array(len);
         for(i = 0; i < len; i++) _ids[i] = i;
         stash.ids = _ids;

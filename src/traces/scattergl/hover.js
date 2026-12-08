@@ -19,25 +19,20 @@ function hoverPoints(pointData, xval, yval, hovermode) {
     var ids;
 
     // FIXME: make sure this is a proper way to calc search radius
-    // scattergl builds its tree on the first hover, scatterpolargl when it plots
-    const tree = stash.getTree ? stash.getTree() : stash.tree;
-    if(tree) {
+    // scatterpolargl builds a tree when it plots. Large scattergl traces have no tree and no ids:
+    // scanning their positions for the box takes a few ms, and building a tree takes hundreds.
+    const tree = stash.tree;
+    if(tree || !stash.ids) {
         var xl = xa.p2c(xpx - maxDistance);
         var xr = xa.p2c(xpx + maxDistance);
         var yl = ya.p2c(ypx - maxDistance);
         var yr = ya.p2c(ypx + maxDistance);
+        var bx0 = Math.min(xl, xr);
+        var bx1 = Math.max(xl, xr);
+        var by0 = hovermode === 'x' ? Math.min(ya._rl[0], ya._rl[1]) : Math.min(yl, yr);
+        var by1 = hovermode === 'x' ? Math.max(ya._rl[0], ya._rl[1]) : Math.max(yl, yr);
 
-        if(hovermode === 'x') {
-            ids = tree.range(
-                Math.min(xl, xr), Math.min(ya._rl[0], ya._rl[1]),
-                Math.max(xl, xr), Math.max(ya._rl[0], ya._rl[1])
-            );
-        } else {
-            ids = tree.range(
-                Math.min(xl, xr), Math.min(yl, yr),
-                Math.max(xl, xr), Math.max(yl, yr)
-            );
-        }
+        ids = tree ? tree.range(bx0, by0, bx1, by1) : idsInBox(stash.positions, bx0, by0, bx1, by1);
     } else {
         ids = stash.ids;
     }
@@ -110,6 +105,20 @@ function hoverPoints(pointData, xval, yval, hovermode) {
     if(closestId === undefined) return [pointData];
 
     return [calcHover(pointData, x, y, trace)];
+}
+
+// The indices of the points in the box, edges included, in drawing order.
+// positions: x0 y0 x1 y1 ..., in the coordinates of the axes, with NaN for missing values.
+function idsInBox(positions, x0, y0, x1, y1) {
+    var ids = [];
+    for(var i = 0, n = positions.length; i < n; i += 2) {
+        var px = positions[i];
+        if(px >= x0 && px <= x1) {
+            var py = positions[i + 1];
+            if(py >= y0 && py <= y1) ids.push(i >> 1);
+        }
+    }
+    return ids;
 }
 
 function calcHover(pointData, x, y, trace) {
