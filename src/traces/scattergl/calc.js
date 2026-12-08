@@ -51,14 +51,12 @@ module.exports = function calc(gd, trace) {
     }
 
     // we need hi-precision for scatter2d,
-    // regl-scatter2d uses NaNs for bad/missing values
-    var positions = new Array(len2);
-    var _ids = new Array(len);
+    // regl-scatter2d uses NaNs for bad/missing values.
+    // A Float64Array is faster to fill, and the regl components copy it with one native call.
+    var positions = new Float64Array(len2);
     for(i = 0; i < len; i++) {
         positions[i * 2] = x[i] === BADNUM ? NaN : x[i];
         positions[i * 2 + 1] = y[i] === BADNUM ? NaN : y[i];
-        // Pre-compute ids.
-        _ids[i] = i;
     }
 
     if(xa.type === 'log') {
@@ -82,6 +80,8 @@ module.exports = function calc(gd, trace) {
             return stash.tree;
         };
     } else {
+        var _ids = new Array(len);
+        for(i = 0; i < len; i++) _ids[i] = i;
         stash.ids = _ids;
     }
 

@@ -167,6 +167,8 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
 
                 var pos = [];
                 var srcPos = (lineOptions && lineOptions.positions) || stash.positions;
+                // The fill code below concatenates plain arrays.
+                if(!Array.isArray(srcPos)) srcPos = Array.from(srcPos);
                 var firstptdef, lastptdef;
 
                 if(trace.fill === 'tozeroy') {
@@ -245,6 +247,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
                 // detect prev trace positions to exclude from current fill
                 if(trace._prevtrace && trace._prevtrace.fill === 'tonext') {
                     var prevLinePos = scene.lineOptions[i - 1].positions;
+                    if(!Array.isArray(prevLinePos)) prevLinePos = Array.from(prevLinePos);
 
                     // FIXME: likely this logic should be tested better
                     var offset = pos.length / 2;

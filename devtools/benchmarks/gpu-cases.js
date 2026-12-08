@@ -39,15 +39,16 @@
     const pairs = (d) => d.x.map((x, i) => [x, d.y[i]]);
     const points = (d) => d.x.map((x, i) => ({ x, y: d.y[i] }));
 
-    function plotlyRenderer(gl) {
+    // typed: pass the data as Float64Arrays, as plotly.py and Dash send numpy arrays.
+    function plotlyRenderer(gl, typed) {
         return {
             lib: 'plotly',
             tech: gl ? 'WebGL' : 'SVG',
             prep: (d, kind) => ({
                 type: gl ? 'scattergl' : 'scatter',
                 mode: kind === 'scatter' ? 'markers' : 'lines',
-                x: d.x,
-                y: d.y,
+                x: typed ? Float64Array.from(d.x) : d.x,
+                y: typed ? Float64Array.from(d.y) : d.y,
                 marker: { size: 3 },
                 line: { width: 1 }
             }),
@@ -263,6 +264,7 @@
     const RENDERERS = {
         'plotly-svg': { label: 'plotly.js SVG', maxScatter: 1e5, ...plotlyRenderer(false) },
         'plotly-webgl': { label: 'plotly.js WebGL', ...plotlyRenderer(true) },
+        'plotly-webgl-typed': { label: 'plotly.js WebGL, typed arrays', ...plotlyRenderer(true, true) },
         chartjs: { label: 'Chart.js', ...chartjs },
         'echarts-canvas': { label: 'ECharts canvas', ...echartsRenderer('canvas') },
         'echarts-svg': { label: 'ECharts SVG', maxScatter: 1e5, ...echartsRenderer('svg') },
