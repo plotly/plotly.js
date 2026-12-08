@@ -2,6 +2,7 @@
 
 var subTypes = require('../scatter/subtypes');
 var styleTextSelection = require('./edit_style').styleTextSelection;
+var BADNUM = require('../../constants/numerical').BADNUM;
 
 module.exports = function select(searchInfo, selectionTester) {
     var cd = searchInfo.cd;
@@ -30,8 +31,27 @@ module.exports = function select(searchInfo, selectionTester) {
     // degenerate polygon does not enable selection
     // filter out points by visible scatter ones
     if(selectionTester !== false && !selectionTester.degenerate) {
+        var xpx = stash.xpx;
+        var ypx = stash.ypx;
+        // A single polygon (a box or a lasso) has its points in pts.
+        // Its contains() starts with this bounding box test, so do it here first.
+        // In a box that test is all of contains().
+        var isPolygon = selectionTester.pts && selectionTester.pts.length > 0;
+        var isRect = isPolygon && selectionTester.isRect;
+        var xmin = selectionTester.xmin;
+        var xmax = selectionTester.xmax;
+        var ymin = selectionTester.ymin;
+        var ymax = selectionTester.ymax;
+
         for(var i = 0; i < len; i++) {
-            if(selectionTester.contains([stash.xpx[i], stash.ypx[i]], false, i, searchInfo)) {
+            var px = xpx[i];
+            var py = ypx[i];
+            var inside;
+            if(isPolygon && (px < xmin || px > xmax || py < ymin || py > ymax)) inside = false;
+            else if(isRect) inside = px !== BADNUM && py !== BADNUM;
+            else inside = selectionTester.contains([px, py], false, i, searchInfo);
+
+            if(inside) {
                 els.push(i);
                 selection.push({
                     pointNumber: i,
