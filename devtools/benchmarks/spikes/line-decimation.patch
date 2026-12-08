@@ -1,0 +1,146 @@
+diff --git a/src/traces/scattergl/plot.js b/src/traces/scattergl/plot.js
+index 7853fc871..9f4b98bdf 100644
+--- a/src/traces/scattergl/plot.js
++++ b/src/traces/scattergl/plot.js
+@@ -42,6 +42,111 @@ function getViewport(fullLayout, xaxis, yaxis, plotGlPixelRatio) {
+     ];
+ }
+ 
++// A line with increasing x draws the same pixels from the first, lowest, highest and last point
++// of each column of device pixels. For long lines that is far less GPU work. Only plain lines:
++// markers, text, fills, error bars, dashes and line shapes keep every point.
++var DECIMATE_MIN = 1 << 14;
++
++function canDecimate(trace) {
++    return trace.mode === 'lines' &&
++        trace.line.shape === 'linear' &&
++        (!trace.line.dash || trace.line.dash === 'solid') &&
++        trace.fill === 'none' &&
++        !trace._nexttrace &&
++        !(trace.error_x && trace.error_x.visible) &&
++        !(trace.error_y && trace.error_y.visible);
++}
++
++// Width of one device pixel in position units along x.
++function pixelWidth(xaxis, viewport) {
++    var rl = xaxis._rl || xaxis.range;
++    return Math.abs(rl[1] - rl[0]) / Math.max(1, viewport[2] - viewport[0]);
++}
++
++// Keep the first, lowest, highest and last point of each bucket of width bw, in their order.
++// A NaN pair stays as one gap. Returns null if x ever decreases.
++function decimateLine(pos, bw) {
++    var n = pos.length;
++    var cap = 4096;
++    var out = new Float64Array(cap);
++    var k = 0;
++    var cur = NaN;
++    var first = -1;
++    var lo = -1;
++    var hi = -1;
++    var last = -1;
++    var loY = 0;
++    var hiY = 0;
++    var prevX = -Infinity;
++
++    for(var i = 0; i <= n; i += 2) {
++        var end = i === n;
++        var x = end ? NaN : pos[i];
++        var y = end ? NaN : pos[i + 1];
++        var gap = x !== x || y !== y;
++        var b = gap ? NaN : Math.floor(x / bw);
++        if(!gap) {
++            if(x < prevX) return null;
++            prevX = x;
++        }
++        if(!gap && b === cur) {
++            if(y < loY) { loY = y; lo = i; }
++            if(y > hiY) { hiY = y; hi = i; }
++            last = i;
++            continue;
++        }
++        if(k + 10 > cap) {
++            var grown = new Float64Array(cap *= 2);
++            grown.set(out);
++            out = grown;
++        }
++        if(first >= 0) {
++            var a = lo < hi ? lo : hi;
++            var c = lo < hi ? hi : lo;
++            out[k++] = pos[first]; out[k++] = pos[first + 1];
++            if(a !== first) { out[k++] = pos[a]; out[k++] = pos[a + 1]; }
++            if(c !== a && c !== first) { out[k++] = pos[c]; out[k++] = pos[c + 1]; }
++            if(last !== c && last !== a && last !== first) { out[k++] = pos[last]; out[k++] = pos[last + 1]; }
++        }
++        if(gap) {
++            first = -1;
++            cur = NaN;
++            if(!end && k > 0 && out[k - 2] === out[k - 2]) { out[k++] = NaN; out[k++] = NaN; }
++            continue;
++        }
++        cur = b;
++        first = lo = hi = last = i;
++        loY = hiY = y;
++    }
++    return out.slice(0, k);
++}
++
++// Decimate the lines that allow it, for the current zoom. Pans keep the result: the buckets
++// sit on a grid in data space. It runs again when the zoom changes by more than 2 times.
++// Returns the batch for line2d.update, or null if no line changed.
++function decimateLines(scene, cdata, xaxis, viewport) {
++    var batch = null;
++    var px = pixelWidth(xaxis, viewport);
++    if(!(px > 0) || !isFinite(px)) return null;
++    for(var i = 0; i < scene.count; i++) {
++        var lineOptions = scene.lineOptions[i];
++        if(!lineOptions || !lineOptions._fullPositions) continue;
++        var bw = lineOptions._decimateWidth;
++        if(bw && bw <= px && bw >= px / 4) continue;
++        bw = px / 2;
++        var full = lineOptions._fullPositions;
++        var dec = full.length / 2 > 8 * (viewport[2] - viewport[0]) ? decimateLine(full, bw) : null;
++        lineOptions._decimateWidth = bw;
++        var next = dec || full;
++        if(next === lineOptions.positions) continue;
++        lineOptions.positions = next;
++        if(!batch) batch = new Array(scene.count);
++        // line2d keeps one color per point, so a new point count needs the color again
++        batch[i] = {positions: next, color: lineOptions.color};
++    }
++    return batch;
++}
++
+ var exports = module.exports = function plot(gd, subplot, cdata) {
+     if(!cdata.length) return;
+ 
+@@ -135,6 +240,16 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
+                 }
+                 return lineOptions;
+             });
++            var lineViewport = getViewport(fullLayout, xaxis, yaxis, gd._context.plotGlPixelRatio);
++            for(i = 0; i < count; i++) {
++                var lineOpts = scene.lineOptions[i];
++                var lineCd = cdata[i] && cdata[i][0];
++                if(lineOpts && lineOpts.positions && lineCd && lineOpts.positions.length / 2 >= DECIMATE_MIN && canDecimate(lineCd.trace)) {
++                    lineOpts._fullPositions = lineOpts.positions;
++                    lineOpts._decimateWidth = 0;
++                }
++            }
++            decimateLines(scene, cdata, xaxis, lineViewport);
+             scene.line2d.update(scene.lineOptions);
+         }
+         if(scene.error2d) {
+@@ -379,6 +494,12 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
+     };
+     var vpRange = Lib.repeat(vpRange0, scene.count);
+ 
++    // a zoom can need new decimated lines
++    if(scene.line2d && !scene.dirty) {
++        var lineBatch = decimateLines(scene, cdata, xaxis, vpRange0.viewport);
++        if(lineBatch) scene.line2d.update(lineBatch);
++    }
++
+     // upload viewport/range data to GPU
+     if(scene.fill2d) {
+         scene.fill2d.update(vpRange);
