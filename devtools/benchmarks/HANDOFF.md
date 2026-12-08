@@ -96,7 +96,7 @@ git checkout d67c0d3e -- ../../src/lib/prepare_regl.js ../../src/traces/scatterg
 node build-plotly.mjs libs/plotly-current.min.js
 ```
 
-For readable names in profiles, build an unminified copy too. `build-plotly.mjs` has an option for this; read the script.
+For readable names in profiles, also build an unminified copy: `node build-plotly.mjs libs/plotly-current-dev.js --no-minify`.
 
 Serve the folder:
 
