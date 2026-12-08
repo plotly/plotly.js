@@ -1,9 +1,15 @@
 --- patched/scatter2d-direct.js	2026-12-08 08:21:53
-+++ patched/scatter2d-sort.js	2026-12-08 11:16:35
-@@ -281,6 +281,65 @@
++++ patched/scatter2d-sort.js	2026-12-08 11:40:27
+@@ -281,7 +281,77 @@
      this.drawMarker(batch);
    }
  };
++
++// Runs fn once the page is idle, so a sort after the first frame waits for the plot call to end
++function whenIdle(fn, opts) {
++  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, opts);
++  else setTimeout(fn, 50);
++}
 +
 +// Elements are indices of points as given; with a spatial order, the buffers hold them sorted
 +function mapElements(group, elements) {
@@ -18,22 +24,27 @@
 +  return out;
 +}
 +
-+// One fill and outline color, one size, one marker and no direct colors: draw order does not change the image
-+function isUniformStyle(group, options) {
++// One fill color, one size, one marker and no visible outline: draw order does not change the image.
++// An outline of another color would show where a later point covers an earlier one.
++function isUniformStyle(group, options, scatter) {
 +  let marker = 'marker' in options ? options.marker : group.marker;
-+  let one = v => v == null || typeof v === 'number' || typeof v === 'string' || !v.length || typeof v[0] === 'number' && v.length <= 4;
-+  // options run through updateDiff in an order this does not rely on: check what is new and what is kept
 +  let get = key => key in options ? options[key] : group[key];
++  let one = v => v == null || typeof v === 'number' || typeof v === 'string' || !v.length || typeof v[0] === 'number' && v.length <= 4;
 +  let oneColor = key => {
 +    let v = get(key);
 +    if (key in options && Array.isArray(v) && v.length === 1) v = v[0];
-+    return one(v) || typeof v === 'string';
++    return one(v);
 +  };
-+  return !group.direct && !options.colorBytes &&
-+    one(get('size')) && one(get('borderSize')) && oneColor('color') && oneColor('borderColor') &&
-+    (!marker || typeof marker[0] === 'number');
++  if (group.direct || options.colorBytes || options.colorValues || group.cs) return false;
++  if (!one(get('size')) || !one(get('borderSize')) || !oneColor('color') || !oneColor('borderColor')) return false;
++  if (marker && typeof marker[0] !== 'number') return false;
++  let borderSize = get('borderSize');
++  if (!borderSize || +borderSize === 0) return true;
++  let borderColor = 'borderColor' in options ? scatter.updateColor(options.borderColor) : group.borderColor;
++  let color = 'color' in options ? scatter.updateColor(options.color) : group.color;
++  return typeof borderColor === 'number' && (borderColor === color || scatter.palette[borderColor * 4 + 3] === 0);
 +}
-+
+ 
 +// Counting sort of the points into a 64 x 64 grid over the bounds, row by row. Points keep
 +// their order inside a cell. order[j] is the index, as given, of the point at j.
 +function spatialOrder(hi, lo, count, bounds) {
@@ -63,10 +74,11 @@
 +  }
 +  return { hi: hi2, lo: lo2, order };
 +}
- 
++
  // get options for the marker ids
  Scatter.prototype.getMarkerDrawOptions = function (markerId, group, elements) {
-@@ -296,6 +355,7 @@
+   let {
+@@ -296,6 +366,7 @@
    // direct points
    if (!tree) {
      // if elements array - draw unclustered points
@@ -74,7 +86,7 @@
      if (elements) {
        return [Object.assign({}, group, {
          markerTexture: this.markerTextures[markerId],
-@@ -387,6 +447,11 @@
+@@ -387,6 +458,11 @@
        colorBytes: 'colorBytes'
      });
      if (options.positions === null) options.positions = [];
@@ -86,25 +98,25 @@
      if (options.tooManyColors != null) this.tooManyColors = options.tooManyColors;
      if (!group) {
        groups[i] = group = {
-@@ -576,6 +641,23 @@
+@@ -576,6 +652,23 @@
            if (group.elements) group.elements(opts);else group.elements = regl.elements(opts);
          }
  
 +        // Spatial order: the GPU draws points much faster when near points come one after another.
 +        // This changes the draw order, so it is only for points that all look the same. The sort
-+        // runs after this task, so the first frame does not wait for it.
++        // runs when the page is idle, so the first frame does not wait for it.
 +        group.order = null;
 +        group.inverse = null;
 +        let sortToken = group.sortToken = (group.sortToken || 0) + 1;
-+        if (count >= 65536 && !group.tree && bounds && isUniformStyle(group, options)) {
++        if (count >= 65536 && !group.tree && bounds && isUniformStyle(group, options, this)) {
 +          let hi = float_data, lo = frac_data;
-+          setTimeout(() => {
-+            if (group.sortToken !== sortToken || !isUniformStyle(group, {})) return;
++          whenIdle(() => {
++            if (group.sortToken !== sortToken || !isUniformStyle(group, {}, this)) return;
 +            let sorted = spatialOrder(hi, lo, count, bounds);
 +            group.positionBuffer({ data: sorted.hi, usage: 'dynamic' });
 +            group.positionFractBuffer({ data: sorted.lo, usage: 'dynamic' });
 +            group.order = sorted.order;
-+          }, 0);
++          }, { timeout: 2000 });
 +        }
 +
          // update position buffers

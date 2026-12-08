@@ -1,5 +1,5 @@
---- patched/scatter2d-sort.js	2026-12-08 11:16:35
-+++ patched/scatter2d-cscale.js	2026-12-08 11:16:35
+--- patched/scatter2d-sort.js	2026-12-08 11:40:27
++++ patched/scatter2d-cscale.js	2026-12-08 11:40:27
 @@ -76,7 +76,73 @@
        translate: regl.prop('translate'),
        translateFract: regl.prop('translateFract'),
@@ -105,16 +105,7 @@
    this.drawCircle = regl(circleOptions);
  }
  
-@@ -306,7 +379,7 @@
-     if (key in options && Array.isArray(v) && v.length === 1) v = v[0];
-     return one(v) || typeof v === 'string';
-   };
--  return !group.direct && !options.colorBytes &&
-+  return !group.direct && !options.colorBytes && !options.colorValues && !group.cs &&
-     one(get('size')) && one(get('borderSize')) && oneColor('color') && oneColor('borderColor') &&
-     (!marker || typeof marker[0] === 'number');
- }
-@@ -444,7 +517,9 @@
+@@ -455,7 +528,9 @@
        opacity: 'opacity alpha transparency',
        bounds: 'bound bounds boundaries limits',
        tooManyColors: 'tooManyColors palette paletteMode optimizePalette enablePalette',
@@ -125,7 +116,7 @@
      });
      if (options.positions === null) options.positions = [];
      if (group && group.order && !('positions' in options) &&
-@@ -486,6 +561,12 @@
+@@ -497,6 +572,12 @@
            type: 'float'
          }),
          positionFractBuffer: regl.buffer({
@@ -138,7 +129,7 @@
            data: new Uint8Array(0),
            usage: 'dynamic',
            type: 'float'
-@@ -770,6 +851,15 @@
+@@ -781,6 +862,15 @@
        hasColor++;
      } else if ('color' in options || 'borderColor' in options) group.direct = null;
  
@@ -154,7 +145,7 @@
      // update color buffer if needed
      if (hasColor) {
        let {
-@@ -971,6 +1061,7 @@
+@@ -982,6 +1072,7 @@
      group.sizeBuffer.destroy();
      group.positionBuffer.destroy();
      group.positionFractBuffer.destroy();

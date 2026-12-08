@@ -1,0 +1,160 @@
+--- patched/scatter2d-cscale.js	2026-12-08 11:40:27
++++ patched/scatter2d-core.js	2026-12-08 11:40:27
+@@ -78,6 +78,7 @@
+       markerTexture: regl.prop('markerTexture'),
+       paletteTexture: paletteTexture,
+       csCount: (ctx, prop) => prop.cs ? prop.cs.count : 0,
++      zDepth: (ctx, prop) => prop.zDepth || 0,
+       csOpacity: (ctx, prop) => prop.cs ? prop.cs.opacity : 1,
+       'csDomain[0]': (ctx, prop) => prop.cs && prop.cs.domain[0] || 0,
+       'csColor[0]': (ctx, prop) => prop.cs && prop.cs.colors[0] || [0, 0, 0, 0],
+@@ -239,7 +240,9 @@
+       enable: false
+     },
+     depth: {
+-      enable: false
++      enable: (ctx, prop) => !!prop.depthTest,
++      mask: (ctx, prop) => !!prop.depthWrite,
++      func: 'less'
+     },
+     elements: regl.prop('elements'),
+     count: regl.prop('count'),
+@@ -250,14 +253,23 @@
+   // draw sdf-marker
+   let markerOptions = Object.assign({}, shaderOptions);
+   markerOptions.frag = glslify(["precision highp float;\n#define GLSLIFY 1\n\nuniform float opacity;\nuniform sampler2D markerTexture;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragWidth, fragBorderColorLevel, fragColorLevel;\n\nfloat smoothStep(float x, float y) {\n  return 1.0 / (1.0 + exp(50.0*(x - y)));\n}\n\nvoid main() {\n  float dist = texture2D(markerTexture, gl_PointCoord).r, delta = fragWidth;\n\n  // max-distance alpha\n  if (dist < 0.003) {\n    gl_FragColor = vec4(0.);\n    return;\n  }\n\n  // null-border case\n  if (fragBorderColorLevel == fragColorLevel || fragBorderColor.a == 0.) {\n    float colorAmt = smoothstep(.5 - delta, .5 + delta, dist);\n    gl_FragColor = vec4(fragColor.rgb, colorAmt * fragColor.a * opacity);\n  }\n  else {\n    float borderColorAmt = smoothstep(fragBorderColorLevel - delta, fragBorderColorLevel + delta, dist);\n    float colorAmt = smoothstep(fragColorLevel - delta, fragColorLevel + delta, dist);\n\n    vec4 color = fragBorderColor;\n    color.a *= borderColorAmt;\n    color = mix(color, fragColor, colorAmt);\n    color.a *= opacity;\n\n    gl_FragColor = color;\n  }\n\n}\n"]);
+-  markerOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 scale, scaleFract, translate, translateFract, paletteSize;\nuniform sampler2D paletteTexture;\nattribute float colorValue;\nuniform float csCount, csOpacity;\nuniform float csDomain[32];\nuniform vec4 csColor[32];\n\n// The colorscale color of a value as plotly makes it: clamped linear segments between the stops,\n// then channels rounded to whole bytes and alpha to hundredths, times the marker opacity\nvec4 scaleColor(float v) {\n  vec4 c = csColor[0];\n  for (int j = 0; j < 31; j++) {\n    if (float(j) >= csCount - 1.) break;\n    if (v >= csDomain[j]) {\n      float span = csDomain[j + 1] - csDomain[j];\n      float t = span > 0. ? clamp((v - csDomain[j]) / span, 0., 1.) : 0.;\n      c = mix(csColor[j], csColor[j + 1], t);\n    }\n  }\n  return vec4(floor(c.rgb + .5) / 255., floor(floor(c.a * 100. + .5) / 100. * csOpacity * 255.) / 255.);\n}\n\nconst float maxSize = 100.;\nconst float borderLevel = .5;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragPointSize, fragBorderRadius, fragWidth, fragBorderColorLevel, fragColorLevel;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = csCount > 0. ? scaleColor(colorValue) : getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = 2. * size * pointSizeScale;\n  fragPointSize = size * pixelRatio;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., 0., 1.);\n\n  fragColor = color;\n  fragBorderColor = borderColor;\n  fragWidth = 1. / gl_PointSize;\n\n  fragBorderColorLevel = clamp(borderLevel - borderLevel * borderSize / size, 0., 1.);\n  fragColorLevel = clamp(borderLevel + (1. - borderLevel) * borderSize / size, 0., 1.);\n}\n"]);
++  markerOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 scale, scaleFract, translate, translateFract, paletteSize;\nuniform sampler2D paletteTexture;\nuniform float zDepth;\nattribute float colorValue;\nuniform float csCount, csOpacity;\nuniform float csDomain[32];\nuniform vec4 csColor[32];\n\n// The colorscale color of a value as plotly makes it: clamped linear segments between the stops,\n// then channels rounded to whole bytes and alpha to hundredths, times the marker opacity\nvec4 scaleColor(float v) {\n  vec4 c = csColor[0];\n  for (int j = 0; j < 31; j++) {\n    if (float(j) >= csCount - 1.) break;\n    if (v >= csDomain[j]) {\n      float span = csDomain[j + 1] - csDomain[j];\n      float t = span > 0. ? clamp((v - csDomain[j]) / span, 0., 1.) : 0.;\n      c = mix(csColor[j], csColor[j + 1], t);\n    }\n  }\n  return vec4(floor(c.rgb + .5) / 255., floor(floor(c.a * 100. + .5) / 100. * csOpacity * 255.) / 255.);\n}\n\nconst float maxSize = 100.;\nconst float borderLevel = .5;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragPointSize, fragBorderRadius, fragWidth, fragBorderColorLevel, fragColorLevel;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = csCount > 0. ? scaleColor(colorValue) : getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = 2. * size * pointSizeScale;\n  fragPointSize = size * pixelRatio;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., zDepth, 1.);\n\n  fragColor = color;\n  fragBorderColor = borderColor;\n  fragWidth = 1. / gl_PointSize;\n\n  fragBorderColorLevel = clamp(borderLevel - borderLevel * borderSize / size, 0., 1.);\n  fragColorLevel = clamp(borderLevel + (1. - borderLevel) * borderSize / size, 0., 1.);\n}\n"]);
+   this.drawMarker = regl(markerOptions);
+ 
+   // draw circle
+   let circleOptions = Object.assign({}, shaderOptions);
+   circleOptions.frag = glslify(["precision highp float;\n#define GLSLIFY 1\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragBorderRadius, fragWidth;\n\nuniform float opacity;\n\nfloat smoothStep(float edge0, float edge1, float x) {\n\tfloat t;\n\tt = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0);\n\treturn t * t * (3.0 - 2.0 * t);\n}\n\nvoid main() {\n\tfloat radius, alpha = 1.0, delta = fragWidth;\n\n\tradius = length(2.0 * gl_PointCoord.xy - 1.0);\n\n\tif (radius > 1.0 + delta) {\n\t\tgl_FragColor = vec4(0.);\n\t\treturn;\n\t}\n\n\talpha -= smoothstep(1.0 - delta, 1.0 + delta, radius);\n\n\tfloat borderRadius = fragBorderRadius;\n\tfloat ratio = smoothstep(borderRadius - delta, borderRadius + delta, radius);\n\tvec4 color = mix(fragColor, fragBorderColor, ratio);\n\tcolor.a *= alpha * opacity;\n\tgl_FragColor = color;\n}\n"]);
+-  circleOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 paletteSize, scale, scaleFract, translate, translateFract;\nuniform sampler2D paletteTexture;\nattribute float colorValue;\nuniform float csCount, csOpacity;\nuniform float csDomain[32];\nuniform vec4 csColor[32];\n\n// The colorscale color of a value as plotly makes it: clamped linear segments between the stops,\n// then channels rounded to whole bytes and alpha to hundredths, times the marker opacity\nvec4 scaleColor(float v) {\n  vec4 c = csColor[0];\n  for (int j = 0; j < 31; j++) {\n    if (float(j) >= csCount - 1.) break;\n    if (v >= csDomain[j]) {\n      float span = csDomain[j + 1] - csDomain[j];\n      float t = span > 0. ? clamp((v - csDomain[j]) / span, 0., 1.) : 0.;\n      c = mix(csColor[j], csColor[j + 1], t);\n    }\n  }\n  return vec4(floor(c.rgb + .5) / 255., floor(floor(c.a * 100. + .5) / 100. * csOpacity * 255.) / 255.);\n}\n\nconst float maxSize = 100.;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragBorderRadius, fragWidth;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = csCount > 0. ? scaleColor(colorValue) : getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = (size + borderSize) * pointSizeScale;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., 0., 1.);\n\n  fragBorderRadius = 1. - 2. * borderSize / (size + borderSize);\n  fragColor = color;\n  fragBorderColor = borderColor.a == 0. || borderSize == 0. ? vec4(color.rgb, 0.) : borderColor;\n  fragWidth = 1. / gl_PointSize;\n}\n"]);
++  circleOptions.vert = glslify(["precision highp float;\n#define GLSLIFY 1\n\nattribute float x, y, xFract, yFract;\nattribute float size, borderSize;\nattribute vec4 colorId, borderColorId;\nattribute float isActive;\n\n// `invariant` effectively turns off optimizations for the position.\n// We need this because -fast-math on M1 Macs is re-ordering\n// floating point operations in a way that causes floating point\n// precision limits to put points in the wrong locations.\ninvariant gl_Position;\n\nuniform bool constPointSize;\nuniform float pixelRatio;\nuniform vec2 paletteSize, scale, scaleFract, translate, translateFract;\nuniform sampler2D paletteTexture;\nuniform float zDepth;\nattribute float colorValue;\nuniform float csCount, csOpacity;\nuniform float csDomain[32];\nuniform vec4 csColor[32];\n\n// The colorscale color of a value as plotly makes it: clamped linear segments between the stops,\n// then channels rounded to whole bytes and alpha to hundredths, times the marker opacity\nvec4 scaleColor(float v) {\n  vec4 c = csColor[0];\n  for (int j = 0; j < 31; j++) {\n    if (float(j) >= csCount - 1.) break;\n    if (v >= csDomain[j]) {\n      float span = csDomain[j + 1] - csDomain[j];\n      float t = span > 0. ? clamp((v - csDomain[j]) / span, 0., 1.) : 0.;\n      c = mix(csColor[j], csColor[j + 1], t);\n    }\n  }\n  return vec4(floor(c.rgb + .5) / 255., floor(floor(c.a * 100. + .5) / 100. * csOpacity * 255.) / 255.);\n}\n\nconst float maxSize = 100.;\n\nvarying vec4 fragColor, fragBorderColor;\nvarying float fragBorderRadius, fragWidth;\n\nfloat pointSizeScale = (constPointSize) ? 2. : pixelRatio;\n\nbool isDirect = (paletteSize.x < 1.);\n\nvec4 getColor(vec4 id) {\n  return isDirect ? id / 255. : texture2D(paletteTexture,\n    vec2(\n      (id.x + .5) / paletteSize.x,\n      (id.y + .5) / paletteSize.y\n    )\n  );\n}\n\nvoid main() {\n  // ignore inactive points\n  if (isActive == 0.) return;\n\n  vec2 position = vec2(x, y);\n  vec2 positionFract = vec2(xFract, yFract);\n\n  vec4 color = csCount > 0. ? scaleColor(colorValue) : getColor(colorId);\n  vec4 borderColor = getColor(borderColorId);\n\n  float size = size * maxSize / 255.;\n  float borderSize = borderSize * maxSize / 255.;\n\n  gl_PointSize = (size + borderSize) * pointSizeScale;\n\n  vec2 pos = (position + translate) * scale\n      + (positionFract + translateFract) * scale\n      + (position + translate) * scaleFract\n      + (positionFract + translateFract) * scaleFract;\n\n  gl_Position = vec4(pos * 2. - 1., zDepth, 1.);\n\n  fragBorderRadius = 1. - 2. * borderSize / (size + borderSize);\n  fragColor = color;\n  fragBorderColor = borderColor.a == 0. || borderSize == 0. ? vec4(color.rgb, 0.) : borderColor;\n  fragWidth = 1. / gl_PointSize;\n}\n"]);
+   this.drawCircle = regl(circleOptions);
++
++  // The opaque square inside each circle, for the depth pre-pass. Its side keeps its corners
++  // inside the part of the circle that the smooth edge leaves fully opaque.
++  let coreOptions = Object.assign({}, shaderOptions, {
++    blend: { enable: false },
++    vert: circleOptions.vert.replace('fragWidth = 1. / gl_PointSize;', 'fragWidth = 1. / gl_PointSize;\n  gl_PointSize = max(gl_PointSize - 2., 0.) * 0.7;'),
++    frag: 'precision highp float;\nvarying vec4 fragColor;\nvoid main() {\n  gl_FragColor = vec4(fragColor.rgb, 1.);\n}\n'
++  });
++  this.drawCircleCore = regl(coreOptions);
+ }
+ 
+ // single pass defaults
+@@ -341,7 +353,14 @@
+   // draw circles
+   if (group.activation[0]) {
+     // TODO: optimize this performance by making groups and regl.this props
+-    this.drawCircle(this.getMarkerDrawOptions(0, group, els));
++    let opts = this.getMarkerDrawOptions(0, group, els);
++    if (!els && group.order && this.isOpaqueCircle(group)) {
++      // Depth pre-pass: opaque cores first, then the smooth circles skip what a core covers.
++      // One opaque color: a pixel under any core ends up that color, in any order.
++      this.regl.clear({ depth: 1 });
++      this.drawCircleCore(opts.map(o => Object.assign({}, o, { depthTest: true, depthWrite: true, zDepth: -0.5 })));
++      this.drawCircle(opts.map(o => Object.assign({}, o, { depthTest: true, depthWrite: false })));
++    } else this.drawCircle(opts);
+   }
+ 
+   // draw all other available markers
+@@ -374,6 +393,19 @@
+   return out;
+ }
+ 
++// The style fields of an update, as the group will hold them, for isOpaqueCircle before they are set
++function pickStyle(options, scatter) {
++  let out = {};
++  if ('opacity' in options) out.opacity = parseFloat(options.opacity);
++  if ('size' in options) out.size = options.size;
++  if ('borderSize' in options) out.borderSize = options.borderSize;
++  if ('color' in options) out.color = scatter.updateColor(options.color);
++  if ('borderColor' in options) out.borderColor = scatter.updateColor(options.borderColor);
++  if ('colorBytes' in options) out.direct = options.colorBytes;
++  if ('colorValues' in options) out.cs = options.colorscale;
++  return out;
++}
++
+ // One fill color, one size, one marker and no visible outline: draw order does not change the image.
+ // An outline of another color would show where a later point covers an earlier one.
+ function isUniformStyle(group, options, scatter) {
+@@ -396,35 +428,46 @@
+ }
+ 
+ // Counting sort of the points into a 64 x 64 grid over the bounds, row by row. Points keep
+-// their order inside a cell. order[j] is the index, as given, of the point at j.
++// their order inside a cell. order[j] is the index, as given, of the point at j. The values
++// move as 32-bit integers: a float32 load and store would convert each one.
+ function spatialOrder(hi, lo, count, bounds) {
+   let G = 64;
+   let x0 = bounds[0], y0 = bounds[1];
+   let sx = G / (bounds[2] - x0), sy = G / (bounds[3] - y0);
+   if (!isFinite(sx)) sx = 0;
+   if (!isFinite(sy)) sy = 0;
+-  let cell = new Uint16Array(count);
+-  let start = new Uint32Array(G * G + 1);
+-  for (let i = 0; i < count; i++) {
++  let cellOf = i => {
+     let cx = (hi[2 * i] - x0) * sx | 0, cy = (hi[2 * i + 1] - y0) * sy | 0;
+     if (cx > G - 1) cx = G - 1; else if (cx < 0) cx = 0;
+     if (cy > G - 1) cy = G - 1; else if (cy < 0) cy = 0;
+-    let c = cy * G + cx;
+-    cell[i] = c;
+-    start[c + 1]++;
+-  }
++    return cy * G + cx;
++  };
++  let start = new Uint32Array(G * G + 1);
++  for (let i = 0; i < count; i++) start[cellOf(i) + 1]++;
+   for (let c = 0; c < G * G; c++) start[c + 1] += start[c];
+   let order = new Uint32Array(count);
+-  let hi2 = new Float32Array(2 * count), lo2 = new Float32Array(2 * count);
++  let hiIn = new Uint32Array(hi.buffer, hi.byteOffset, 2 * count), loIn = new Uint32Array(lo.buffer, lo.byteOffset, 2 * count);
++  let hiOut = new Uint32Array(2 * count), loOut = new Uint32Array(2 * count);
+   for (let i = 0; i < count; i++) {
+-    let j = start[cell[i]]++;
++    let j = start[cellOf(i)]++;
+     order[j] = i;
+-    hi2[2 * j] = hi[2 * i]; hi2[2 * j + 1] = hi[2 * i + 1];
+-    lo2[2 * j] = lo[2 * i]; lo2[2 * j + 1] = lo[2 * i + 1];
++    hiOut[2 * j] = hiIn[2 * i]; hiOut[2 * j + 1] = hiIn[2 * i + 1];
++    loOut[2 * j] = loIn[2 * i]; loOut[2 * j + 1] = loIn[2 * i + 1];
+   }
+-  return { hi: hi2, lo: lo2, order };
++  return { hi: new Float32Array(hiOut.buffer), lo: new Float32Array(loOut.buffer), order };
+ }
+ 
++// One fill color with full alpha, opacity 1 and no visible outline
++Scatter.prototype.isOpaqueCircle = function (group) {
++  if (group.opacity !== 1 || group.cs || group.direct || this.tooManyColors) return false;
++  if (typeof group.color !== 'number' || this.palette[group.color * 4 + 3] !== 255) return false;
++  let noBorder = !group.borderSize || typeof group.borderColor === 'number' && this.palette[group.borderColor * 4 + 3] === 0;
++  return noBorder && typeof group.size === 'number' && group.size * this.pixelRatioGuess() >= 4;
++};
++Scatter.prototype.pixelRatioGuess = function () {
++  return typeof window !== 'undefined' && window.devicePixelRatio || 1;
++};
++
+ // get options for the marker ids
+ Scatter.prototype.getMarkerDrawOptions = function (markerId, group, elements) {
+   let {
+@@ -739,7 +782,15 @@
+         group.order = null;
+         group.inverse = null;
+         let sortToken = group.sortToken = (group.sortToken || 0) + 1;
+-        if (count >= 65536 && !group.tree && bounds && isUniformStyle(group, options, this)) {
++        if (split && split.order) {
++          // plotly sent the points sorted: keep that order, or undo it for a style it does not fit
++          if (!group.tree && isUniformStyle(group, options, this)) group.order = split.order;
++          else {
++            float_data = new Float32Array(positions);
++            frac_data = new Float32Array(positions.length);
++            for (let i = 0; i < positions.length; i++) frac_data[i] = positions[i] - float_data[i];
++          }
++        } else if (count >= 65536 && !group.tree && bounds && isUniformStyle(group, options, this)) {
+           let hi = float_data, lo = frac_data;
+           whenIdle(() => {
+             if (group.sortToken !== sortToken || !isUniformStyle(group, {}, this)) return;
