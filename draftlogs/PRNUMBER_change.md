@@ -2,6 +2,7 @@
 - Draw bar traces with many bars faster: the zero-bar direction is now computed once per trace instead of once per bar [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw figures faster: cache parsed colors and the data array attributes of each trace type, and build reverse fill paths only when another trace fills to them [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scattergl` traces with 100,000 or more points faster, and show the first hover on them sooner: hover now scans the positions near the mouse, and no search tree is built. On a hover with `hovermode: 'x'` where several points are at the same pixel distance, the point drawn last now wins [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw and rotate `scatterpolargl` traces with fewer than 100,000 points faster: the search tree is no longer built on each plot, as hover scans the positions near the mouse [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Pan and zoom `scattergl` traces faster: a redraw no longer uploads the marker positions again, and lines upload their positions once per update [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scattergl` traces with many points faster: the positions are kept in a `Float64Array`, and number data skips the string cleanup [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Remove the `maplibre-gl` stylesheet (72 kB) from the partial bundles without map traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

@@ -62,11 +62,14 @@ module.exports = function plot(gd, subplot, cdata) {
             y[i] = positions[i * 2 + 1] = yy;
         }
 
-        stash.tree = cluster(positions);
+        // Hover scans the positions for the points near the mouse (see scattergl/hover.js).
+        // Only large traces need a tree, which regl-scatter2d uses to draw fewer points.
+        stash.positions = positions;
+        stash.tree = null;
 
         // FIXME: see scattergl.js#109
         if(opts.marker && len >= TOO_MANY_POINTS) {
-            opts.marker.cluster = stash.tree;
+            opts.marker.cluster = stash.tree = cluster(positions);
         }
 
         if(opts.marker) {
