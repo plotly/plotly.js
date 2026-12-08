@@ -1,0 +1,40 @@
+--- a/bundle.js
++++ b/bundle.js
+@@ -764,6 +764,26 @@
+ };
+ 
+ // register color to palette, return it's index or list of indexes
++// color-normalize(color, 'uint8') for a plain array, into out
++const uint8Scratch = new Uint8Array(4);
++function toUint8(color, out) {
++  let c0 = color[0],
++    c1 = color[1],
++    c2 = color[2],
++    c3 = color[3];
++  if ((c0 > 1 || c0 === 0) && (c1 > 1 || c1 === 0) && (c2 > 1 || c2 === 0) && (!c3 || c3 > 1)) {
++    out[0] = c0;
++    out[1] = c1;
++    out[2] = c2;
++    out[3] = c3 != null ? c3 : 255;
++    return out;
++  }
++  out[0] = Math.min(Math.max(Math.floor(c0 * 255), 0), 255);
++  out[1] = Math.min(Math.max(Math.floor(c1 * 255), 0), 255);
++  out[2] = Math.min(Math.max(Math.floor(c2 * 255), 0), 255);
++  out[3] = c3 == null ? 255 : Math.min(Math.max(Math.floor(c3 * 255), 0), 255);
++  return out;
++}
+ Scatter.prototype.updateColor = function (colors) {
+   let {
+     paletteIds,
+@@ -791,7 +811,9 @@
+   }
+   for (let i = 0; i < colors.length; i++) {
+     let color = colors[i];
+-    color = rgba(color, 'uint8');
++    // A plain array takes the rules of color-normalize, written into one reused array:
++    // a new Uint8Array for each of many points was most of the time here.
++    color = Array.isArray(color) && color.length ? toUint8(color, uint8Scratch) : rgba(color, 'uint8');
+     let id = colorId(color, false);
+ 
+     // if new color - save it
