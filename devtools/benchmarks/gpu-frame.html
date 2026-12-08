@@ -1,0 +1,111 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>GPU benchmark frame</title>
+<style>html, body { margin: 0; background: #fff; overflow: hidden; } #root { width: 900px; height: 520px; }</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="data.js"></script>
+<script src="gpu-cases.js"></script>
+<script>
+// Runs one case in a fresh page and posts the result to the parent (gpu.html).
+// first frame: from the draw call until two animation frames later, so the frame
+// that shows the chart has been painted. pan: the x range moves once per frame.
+{
+    const raf = () => new Promise((r) => requestAnimationFrame(r));
+    const median = (a) => {
+        const s = [...a].sort((x, y) => x - y);
+        return s.length ? s[s.length >> 1] : null;
+    };
+    const post = (msg) => parent.postMessage({ gpuBench: true, ...msg }, '*');
+
+    function load(tag, src) {
+        return new Promise((resolve, reject) => {
+            const e = document.createElement(tag);
+            if (tag === 'link') {
+                e.rel = 'stylesheet';
+                e.href = src;
+            } else e.src = src;
+            e.onload = resolve;
+            e.onerror = () => reject(new Error('failed to load ' + src));
+            document.head.appendChild(e);
+        });
+    }
+
+    function extent(a) {
+        let lo = Infinity;
+        let hi = -Infinity;
+        for (let i = 0; i < a.length; i++) {
+            if (a[i] < lo) lo = a[i];
+            if (a[i] > hi) hi = a[i];
+        }
+        const pad = (hi - lo) * 0.05 || 1;
+        return [lo - pad, hi + pad];
+    }
+
+    async function run({ renderer, kind, n, pan, panMs }) {
+        const G = window.GpuBench;
+        const R = G.RENDERERS[renderer];
+        const lib = G.LIBS[R.lib];
+        const t0 = performance.now();
+        for (const src of lib.css || []) await load('link', src);
+        for (const src of lib.js) await load('script', src);
+        const out = { loadMs: performance.now() - t0 };
+
+        const D = window.BenchData;
+        const d = kind === 'scatter' ? D.cloud(n, 7) : D.walk(n, 1);
+        const xr = extent(d.x);
+        const yr = extent(d.y);
+        const p = R.prep(d, kind);
+        const el = document.getElementById('root');
+
+        await raf();
+        let t = performance.now();
+        await R.render(el, p, kind, xr, yr);
+        out.jsMs = performance.now() - t;
+        await raf();
+        await raf();
+        out.firstFrameMs = performance.now() - t;
+        out.nodes = el.getElementsByTagName('*').length;
+
+        if (pan) {
+            const w = xr[1] - xr[0];
+            const steps = [];
+            const js = [];
+            const start = performance.now();
+            let last = start;
+            let i = 0;
+            while ((performance.now() - start < panMs || i < 3) && i < 1000) {
+                i++;
+                const s = 0.1 * w * Math.sin(i / 8);
+                t = performance.now();
+                await R.pan(el, [xr[0] + s, xr[1] + s]);
+                js.push(performance.now() - t);
+                await raf();
+                const now = performance.now();
+                steps.push(now - last);
+                last = now;
+            }
+            out.panFrames = i;
+            out.panFps = (i * 1000) / (last - start);
+            out.panFrameMs = median(steps);
+            out.panJsMs = median(js);
+        }
+        return out;
+    }
+
+    addEventListener('message', (e) => {
+        if (!e.data || !e.data.gpuBenchRun) return;
+        run(e.data.gpuBenchRun).then(
+            (result) => post({ result }),
+            (err) => post({ error: String((err && err.stack) || err) })
+        );
+    });
+    addEventListener('error', (e) => post({ error: String(e.message) }));
+    post({ ready: true });
+}
+</script>
+</body>
+</html>

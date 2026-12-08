@@ -51,6 +51,18 @@ node equivalence.mjs libs/plotly-baseline.min.js libs/plotly-current.min.js --pn
 - `update`, `stream`, and `resize` report the median time per step over many steps on one chart.
 - Plotly's resize scenario calls `Plotly.relayout` with explicit sizes. `Plotly.Plots.resize` waits out a fixed 100 ms debounce before it redraws, and that wait is not drawing work.
 
+## GPU page
+
+`gpu.html` runs in a normal browser on a machine with a real GPU. It draws the same scatter and line data with plotly.js (SVG and WebGL), Chart.js, ECharts (canvas and SVG) and uPlot. For each case it records the time to the first painted frame and the frame rate while the x axis pans. Each case runs in a fresh `gpu-frame.html`, and the page shows the results as two tables and as JSON.
+
+```bash
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open `http://localhost:8765/gpu.html` from this folder. On localhost, the page loads the local builds, including `libs/plotly-current.min.js`. From any other host, it loads pinned releases from CDNs.
+
+Keep the tab in front and the laptop on power while it runs. The browser caps the frame rate at the display's refresh rate, and first-frame times move in steps of one display frame.
+
 ## Caveats
 
 - Headless Chromium has no GPU here. WebGL runs on SwiftShader, a software renderer, so WebGL results (plotly's `scattergl`) are much slower than on a real GPU. Canvas libraries are also rasterized on the CPU, but they lose less.

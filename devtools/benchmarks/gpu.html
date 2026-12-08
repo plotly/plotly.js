@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU chart benchmark</title>
+<meta name="claude:search" content="A benchmark page that draws the same scatter and line data with plotly.js (SVG and WebGL), Chart.js, ECharts (canvas and SVG) and uPlot on the visitor's own GPU. Press Run to time the first frame and the frame rate while panning, then copy the results as JSON. It looks like a lab instrument: a live chart stage on top and two result tables below.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab bench, plain and exact; the numbers are the point.
+   IDEA: a newspaper graphics desk's results page: one live stage, then the tables.
+   PICTURE: the stage itself, where each chart draws while it is timed.
+   COLOUR and TYPE: white and ink, red for the run control and the fastest cell, slate for notes; Source Serif 4 titles, Inter text.
+   LAYOUT: title and controls, stage, two tables side by side when wide, then notes and JSON. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--quiet:light-dark(#55606a,#9fb0bb);--rule:light-dark(#d5dde2,#2a3a44);--panel:light-dark(#e3ecf0,#172630);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb6d1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,40px)}h2{font-size:22px;margin-bottom:8px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:2px 8px;margin-bottom:10px}
+.lede{color:var(--quiet);max-width:70ch;margin:8px 0 0}
+.env{font-size:13px;color:var(--quiet);margin-top:10px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0 12px}
+.controls label{font-size:14px;display:inline-flex;gap:6px;align-items:center;min-height:44px}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 12px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled{opacity:.5}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.libs{display:flex;flex-wrap:wrap;gap:0 14px}
+#status{font-size:14px;color:var(--slate);min-height:22px}
+.stage{overflow:auto;border:1px solid var(--rule);background:#fff;width:fit-content;max-width:100%}
+.stage iframe{display:block;border:0;width:900px;height:520px}
+.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:600;color:var(--quiet);font-size:13px}
+td small{display:block;color:var(--quiet);font-size:12px}
+td.best{color:var(--red);font-weight:600}
+.notes{background:var(--panel);padding:16px 20px;font-size:15px}
+.notes li{margin:4px 0}
+pre{background:var(--panel);padding:12px;max-height:260px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="band">
+  <span class="tab">plotly.js research</span>
+  <h1>SVG, canvas and WebGL on this machine's GPU</h1>
+  <p class="lede">Each library draws the same random scatter and random-walk line with fixed axes. The page times the first frame, then pans the x axis once per frame for two seconds. Every case runs in a fresh frame.</p>
+  <div class="env" id="env">Reading the GPU…</div>
+  <div class="controls">
+    <label>Cases <select id="preset"><option value="quick">Quick: 3 sizes, about 1 minute</option><option value="full">Full: 7 sizes, about 5 minutes</option></select></label>
+    <label>Runs <select id="runs"><option>3</option><option selected>5</option><option>7</option></select></label>
+    <button class="go" id="run">Run</button>
+    <button id="copy" disabled>Copy JSON</button>
+  </div>
+  <div class="libs" id="libs"></div>
+  <div id="status" data-state="idle">Keep this tab in front and the laptop on power while it runs.</div>
+</div>
+<div class="band" style="padding-top:0">
+  <div class="stage" id="stage"></div>
+</div>
+<div class="band tables">
+  <div><h2>First frame</h2><p class="lede">Median ms from the draw call to the painted frame. Small print: elements on the page.</p><div class="scroll"><table id="t-first"></table></div></div>
+  <div><h2>Panning</h2><p class="lede">Frames per second while the x range moves every frame. Small print: median library time per step.</p><div class="scroll"><table id="t-pan"></table></div></div>
+</div>
+<div class="band">
+  <div class="notes">
+    <ul>
+      <li>Red marks the fastest renderer in each row. A browser caps the frame rate at the display's refresh rate, so several renderers can tie at the top.</li>
+      <li>First-frame times move in steps of one display frame (about 17 ms at 60 Hz). Compare cases that differ by more than that.</li>
+      <li>The SVG renderers skip scatter cases above 100,000 points, and uPlot draws lines only.</li>
+      <li>Chart.js runs with animation off, <code>parsing: false</code> and <code>normalized: true</code>, as its performance guide suggests. ECharts runs with <code>large</code> scatter and progressive drawing off.</li>
+      <li>This hosted copy loads plotly.js 4.3.1, Chart.js 4.6.3, ECharts 6.1.0 and uPlot 1.6.32 from CDNs. Served from <code>devtools/benchmarks</code> on localhost, it uses the local builds instead, including plotly.js built from the research branch.</li>
+      <li>For an agent: press Run, wait until the status line reads "Done", then press Copy JSON or read the two tables.</li>
+    </ul>
+  </div>
+  <h2 style="margin-top:24px">Results as JSON</h2>
+  <pre id="json">No results yet.</pre>
+</div>
+<script src="gpu-cases.js"></script>
+<script>
+{
+    const G = window.GpuBench;
+    const $ = (id) => document.getElementById(id);
+    const raf = () => new Promise((r) => requestAnimationFrame(r));
+    const median = (a) => {
+        const s = a.filter((v) => v != null).sort((x, y) => x - y);
+        return s.length ? s[s.length >> 1] : null;
+    };
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+    const fmtN = (n) => (n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'k' : String(n));
+    const caseName = (kind, n) => (kind === 'scatter' ? 'Scatter, ' : 'Line, ') + fmtN(n) + ' points';
+    const state = { env: {}, results: [] };
+    window.gpuBenchState = state;
+
+    $('libs').innerHTML = Object.entries(G.RENDERERS)
+        .map(([id, r]) => `<label><input type="checkbox" value="${id}" checked> ${esc(r.label)}</label>`)
+        .join('');
+
+    async function readEnv() {
+        let gpu = 'no WebGL';
+        try {
+            const gl = document.createElement('canvas').getContext('webgl');
+            const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+            if (gl) gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        } catch (e) {
+            gpu = 'unknown';
+        }
+        const ts = [];
+        let last = await raf();
+        for (let i = 0; i < 30; i++) {
+            const t = await raf();
+            ts.push(t - last);
+            last = t;
+        }
+        state.env = {
+            gpu,
+            refreshHz: Math.round(1000 / median(ts)),
+            devicePixelRatio: window.devicePixelRatio,
+            cores: navigator.hardwareConcurrency,
+            userAgent: navigator.userAgent,
+            libs: Object.fromEntries(Object.entries(G.LIBS).map(([k, v]) => [k, v.version]))
+        };
+        $('env').textContent = `GPU: ${gpu} · display ${state.env.refreshHz} Hz · pixel ratio ${state.env.devicePixelRatio} · ${state.env.cores} cores · plotly.js ${state.env.libs.plotly}`;
+    }
+
+    function runInFrame(c) {
+        return new Promise((resolve) => {
+            const f = document.createElement('iframe');
+            f.src = 'gpu-frame.html';
+            f.title = 'Benchmark stage';
+            let timer = null;
+            const done = (r) => {
+                clearTimeout(timer);
+                removeEventListener('message', onMsg);
+                resolve(r);
+            };
+            const onMsg = (e) => {
+                if (e.source !== f.contentWindow || !e.data || !e.data.gpuBench) return;
+                if (e.data.ready) {
+                    f.contentWindow.postMessage({ gpuBenchRun: c }, '*');
+                    timer = setTimeout(() => done({ error: 'timeout after 120 s' }), 120000);
+                } else done(e.data.error ? { error: e.data.error } : e.data.result);
+            };
+            addEventListener('message', onMsg);
+            $('stage').replaceChildren(f);
+        });
+    }
+
+    function table(id, chosen, cell, better) {
+        const cases = G.CASES[state.preset];
+        const head = `<thead><tr><th>Case</th>${chosen.map((r) => `<th>${esc(G.RENDERERS[r].label)}</th>`).join('')}</tr></thead>`;
+        const rows = cases.map(([kind, n]) => {
+            const found = chosen.map((r) => state.results.find((x) => x.renderer === r && x.kind === kind && x.n === n));
+            const vals = found.map((x) => (x && !x.error ? cell(x).v : null));
+            const best = vals.filter((v) => v != null).reduce((b, v) => (b == null || better(v, b) ? v : b), null);
+            const tds = found.map((x, i) => {
+                if (!x) return '<td>·</td>';
+                if (x.skipped) return '<td><small>n/a</small></td>';
+                if (x.error) return `<td title="${esc(x.error)}">error</td>`;
+                const c = cell(x);
+                return `<td class="${vals.at(i) === best ? 'best' : ''}">${c.main}<small>${c.sub}</small></td>`;
+            });
+            return `<tr><td>${caseName(kind, n)}</td>${tds.join('')}</tr>`;
+        });
+        $(id).innerHTML = head + '<tbody>' + rows.join('') + '</tbody>';
+    }
+
+    function render(chosen) {
+        table(
+            't-first',
+            chosen,
+            (x) => ({ v: Math.round(x.firstFrameMs), main: Math.round(x.firstFrameMs) + ' ms', sub: x.nodes == null ? '' : x.nodes.toLocaleString('en-US') + ' el' }),
+            (a, b) => a < b
+        );
+        table(
+            't-pan',
+            chosen,
+            (x) => ({ v: x.panFps == null ? null : Math.round(x.panFps), main: x.panFps == null ? '·' : Math.round(x.panFps) + ' fps', sub: x.panJsMs == null ? '' : x.panJsMs.toFixed(1) + ' ms' }),
+            (a, b) => a > b
+        );
+        $('json').textContent = JSON.stringify({ date: new Date().toString(), preset: state.preset, runs: state.runs, env: state.env, results: state.results }, (k, v) => (typeof v === 'number' ? Math.round(v * 10) / 10 : v));
+    }
+
+    async function runAll() {
+        const chosen = [...document.querySelectorAll('#libs input:checked')].map((i) => i.value);
+        state.preset = $('preset').value;
+        state.runs = +$('runs').value;
+        state.results = [];
+        $('run').disabled = $('copy').disabled = true;
+        const plan = [];
+        for (const [kind, n] of G.CASES[state.preset]) for (const r of chosen) plan.push({ renderer: r, kind, n });
+        const warmed = new Set();
+        let k = 0;
+        for (const c of plan) {
+            k++;
+            const R = G.RENDERERS[c.renderer];
+            if (!G.supports(R, c.kind, c.n)) {
+                state.results.push({ ...c, skipped: true });
+                continue;
+            }
+            const label = `${k} of ${plan.length}: ${R.label}, ${caseName(c.kind, c.n)}`;
+            $('status').dataset.state = 'running';
+            if (!warmed.has(R.lib)) {
+                $('status').textContent = label + ' (warm-up)';
+                await runInFrame({ ...c, n: Math.min(c.n, 1e4), pan: false });
+                warmed.add(R.lib);
+            }
+            const runs = [];
+            for (let i = 0; i < state.runs; i++) {
+                const pan = i === state.runs - 1;
+                $('status').textContent = `${label}, run ${i + 1} of ${state.runs}${pan ? ' with panning' : ''}`;
+                runs.push(await runInFrame({ ...c, pan, panMs: 2000 }));
+            }
+            const ok = runs.filter((r) => !r.error);
+            const panRun = ok.find((r) => r.panFps != null);
+            state.results.push(
+                ok.length
+                    ? {
+                          ...c,
+                          tech: R.tech,
+                          firstFrameMs: median(ok.map((r) => r.firstFrameMs)),
+                          jsMs: median(ok.map((r) => r.jsMs)),
+                          nodes: ok.at(0).nodes,
+                          panFps: panRun ? panRun.panFps : null,
+                          panFrameMs: panRun ? panRun.panFrameMs : null,
+                          panJsMs: panRun ? panRun.panJsMs : null,
+                          runs
+                      }
+                    : { ...c, error: runs.at(0).error }
+            );
+            render(chosen);
+        }
+        render(chosen);
+        $('stage').replaceChildren();
+        $('status').dataset.state = 'done';
+        $('status').textContent = `Done: ${state.results.length} cases. Copy the JSON below to keep the results.`;
+        $('run').disabled = $('copy').disabled = false;
+    }
+
+    $('run').addEventListener('click', () => runAll());
+    $('copy').addEventListener('click', () => {
+        navigator.clipboard.writeText($('json').textContent).then(
+            () => ($('status').textContent = 'Copied the JSON.'),
+            () => {
+                getSelection().selectAllChildren($('json'));
+                $('status').textContent = 'Copy was blocked. The JSON is selected: press Cmd+C.';
+            }
+        );
+    });
+    readEnv().then(() => {
+        if (location.hash === '#autorun') runAll();
+    });
+}
+</script>
+</body>
+</html>
