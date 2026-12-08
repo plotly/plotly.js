@@ -8,7 +8,8 @@ var alignPeriod = require('../../plots/cartesian/align_period');
 var BADNUM = require('../../constants/numerical').BADNUM;
 
 var subTypes = require('./subtypes');
-var BR_TAG_ALL = require('../../lib/svg_text_utils').BR_TAG_ALL;
+var svgTextUtils = require('../../lib/svg_text_utils');
+var Drawing = require('../../components/drawing');
 var calcColorscale = require('./colorscale_calc');
 var arraysToCalcdata = require('./arrays_to_calcdata');
 var calcSelection = require('./calc_selection');
@@ -180,7 +181,7 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
     }
 
     // make room beside the line ends for the end labels that *auto* text stacks there
-    var endPad = endLabelPadding(trace, xa, x, y, ppad);
+    var endPad = endLabelPadding(gd, trace, xa, x, y, ppad);
     if(endPad) {
         xOptions.ppadplus = endPad.plus;
         xOptions.ppadminus = endPad.minus;
@@ -222,7 +223,11 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
     }
 
     // N.B. asymmetric splom traces call this with blank {} xa or ya
-    if(xId) trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
+    if(xId) {
+        trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
+        // the room for an end label replaces the 5% padding on its side of the range
+        if(endPad) dropExtraPad(trace._extremes[xId], endPad.ends);
+    }
     if(yId) trace._extremes[yId] = Axes.findExtremes(ya, y, yOptions);
 }
 
@@ -241,9 +246,10 @@ var END_LABEL_GAP = 6;
  * on the right gets the estimated label width as padding on the right, and the first point on
  * the left gets it on the left. The other points keep the marker padding `ppad`.
  *
- * @returns `{plus, minus}`, arrays of pixel padding to the right and to the left of each point, or undefined
+ * @returns `{plus, minus, ends}`: arrays of pixel padding to the right and to the left of each point,
+ *   and the x values of the points that got room for a label; or undefined
  */
-function endLabelPadding(trace, xa, x, y, ppad) {
+function endLabelPadding(gd, trace, xa, x, y, ppad) {
     if(!subTypes.hasLines(trace) || !subTypes.hasText(trace) || trace.cliponaxis !== false) return;
 
     var first = -1;
@@ -274,25 +280,71 @@ function endLabelPadding(trace, xa, x, y, ppad) {
     var plus = new Array(x.length);
     var minus = new Array(x.length);
     for(i = 0; i < x.length; i++) plus[i] = minus[i] = base(i);
-    if(isAuto(right)) plus[right] += estimateLabelWidth(trace, right) + END_LABEL_GAP;
-    if(isAuto(left)) minus[left] += estimateLabelWidth(trace, left) + END_LABEL_GAP;
-    return {plus: plus, minus: minus};
+    // an end without text keeps its usual padding
+    var ends = [];
+    var rightWidth = isAuto(right) ? labelWidth(gd, trace, right) : 0;
+    var leftWidth = isAuto(left) ? labelWidth(gd, trace, left) : 0;
+    if(rightWidth) {
+        plus[right] += rightWidth + END_LABEL_GAP;
+        ends.push(x[right]);
+    }
+    if(leftWidth) {
+        minus[left] += leftWidth + END_LABEL_GAP;
+        ends.push(x[left]);
+    }
+    if(!ends.length) return;
+    return {plus: plus, minus: minus, ends: ends};
 }
 
-// the width in px of the text of point `i`, from its longest line, before it is drawn
-function estimateLabelWidth(trace, i) {
-    var pick = function(v) { return Lib.isArrayOrTypedArray(v) ? v[i] : v; };
-    var text = pick(trace.texttemplate) || pick(trace.text);
-    if(text === undefined || text === null || text === '') return 0;
+// turn off the 5% padding of the extremes at the given values
+function dropExtraPad(extremes, vals) {
+    var lists = [extremes.min, extremes.max];
+    for(var k = 0; k < lists.length; k++) {
+        for(var j = 0; j < lists[k].length; j++) {
+            if(vals.indexOf(lists[k][j].val) !== -1) lists[k][j].extrapad = false;
+        }
+    }
+}
 
-    var lines = String(text).split(BR_TAG_ALL);
+/**
+ * The width in px of the text of point `i`, measured in the tester like the drawn label.
+ * A `texttemplate` is not filled in yet, and MathJax renders later, so those are estimated
+ * from their longest line.
+ */
+function labelWidth(gd, trace, i) {
+    var pick = function(v) { return Lib.isArrayOrTypedArray(v) ? v[i] : v; };
+    var template = pick(trace.texttemplate);
+    var text = template || pick(trace.text);
+    if(text === undefined || text === null || text === '') return 0;
+    text = String(text);
+
+    var font = trace.textfont || {};
+    var size = pick(font.size);
+    size = isNumeric(size) ? +size : 12;
+
+    if(!template && Drawing.tester && !svgTextUtils.matchTex(text)) {
+        var node = Drawing.tester.append('text')
+            .call(Drawing.font, {
+                family: pick(font.family),
+                size: size,
+                weight: pick(font.weight),
+                style: pick(font.style),
+                variant: pick(font.variant)
+            })
+            .text(text)
+            .call(svgTextUtils.convertToTspans, gd);
+        var width = Drawing.bBox(node.node(), true).width;
+        node.remove();
+        return width;
+    }
+
+    var lines = text.split(svgTextUtils.BR_TAG_ALL);
     var chars = 0;
     for(var k = 0; k < lines.length; k++) {
         if(typeof lines[k] !== 'string') continue;
         chars = Math.max(chars, lines[k].replace(/<[^>]*>/g, '').length);
     }
-    var size = pick((trace.textfont || {}).size);
-    return chars * (isNumeric(size) ? +size : 12) * CHAR_WIDTH;
+    return chars * size * CHAR_WIDTH;
 }
 
 function calcMarkerSize(trace, serieslen) {
