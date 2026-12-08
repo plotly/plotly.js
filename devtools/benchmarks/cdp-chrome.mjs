@@ -2,7 +2,9 @@
 // with the WebSocket client built into Node 22 and no npm packages. Used by gpu-drive.mjs and gpu-profile.mjs.
 // Chrome runs with a throwaway profile and with background throttling off, so a covered window still paints.
 // `caffeinate -d` keeps the display awake while the script works.
-import { spawn } from 'child_process';
+// On macOS it starts Chrome with `open -g`, so the window does not come to the front and take the
+// keyboard. Set BENCH_FOREGROUND=1 to start it the old way.
+import { spawn, spawnSync } from 'child_process';
 import fs from 'fs';
 import http from 'http';
 import os from 'os';
@@ -67,9 +69,7 @@ export async function launchChrome({
 } = {}) {
     const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'gpu-chrome-'));
     const caffeinate = spawn('caffeinate', ['-d'], { stdio: 'ignore' });
-    const chrome = spawn(
-        chromePath,
-        [
+    const args = [
             `--remote-debugging-port=${port}`,
             `--user-data-dir=${profile}`,
             '--no-first-run',
@@ -80,11 +80,18 @@ export async function launchChrome({
             '--window-size=1280,1000',
             ...extraArgs,
             'about:blank'
-        ],
-        { stdio: 'ignore' }
-    );
+    ];
+    const appPath = chromePath.replace(/\.app\/.*$/, '.app');
+    const background = process.platform === 'darwin' && !process.env.BENCH_FOREGROUND && appPath.endsWith('.app');
+    // `open -g -n` starts a new Chrome process without making it the active app. It returns at once,
+    // so this Chrome is found and stopped by its profile folder, which no other Chrome uses.
+    const chrome = background
+        ? spawn('open', ['-g', '-n', '-a', appPath, '--args', ...args], { stdio: 'ignore' })
+        : spawn(chromePath, args, { stdio: 'ignore' });
+    const stopBackground = () => spawnSync('pkill', ['-f', '--', `--user-data-dir=${profile}`]);
     const kill = () => {
-        chrome.kill();
+        if (background) stopBackground();
+        else chrome.kill();
         caffeinate.kill();
     };
     process.on('exit', kill);
@@ -162,9 +169,14 @@ export async function launchChrome({
     };
     const close = async () => {
         ws.close();
-        const exited = new Promise((r) => chrome.once('exit', r));
-        kill();
-        await Promise.race([exited, sleep(5000)]);
+        if (background) {
+            kill();
+            for (let i = 0; i < 50 && spawnSync('pgrep', ['-f', '--', `--user-data-dir=${profile}`]).status === 0; i++) await sleep(100);
+        } else {
+            const exited = new Promise((r) => chrome.once('exit', r));
+            kill();
+            await Promise.race([exited, sleep(5000)]);
+        }
         fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
     };
     return { send, rawSend, evaluate, navigate, once, startTrace, endTrace, close };
