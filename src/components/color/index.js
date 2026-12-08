@@ -449,6 +449,25 @@ const rgbaArray = (cstr) => {
  */
 const rgbaArrayToString = ([r, g, b, alpha]) => formatRgb({ mode: 'rgb', r: r / 255, g: g / 255, b: b / 255, alpha });
 
+// The rounding of the culori `rgb()` formatter: a channel to 8 bits, alpha to two decimals.
+const clampFormat = (v) => Math.max(0, Math.min(1, v || 0));
+const roundChannel = (v) => Math.round(clampFormat(snap01(v / 255)) * 255) / 255;
+
+/**
+ * `normalize(rgbaArrayToString(arr))` without the string. The WebGL traces call
+ * this once per point of a colorscale, where the string round trip was most of
+ * the time of a plot with many points.
+ *
+ * @param {Number[]} arr - `[r, g, b, alpha]`, `r`/`g`/`b` in [0, 255], `a` in [0, 1]
+ * @return {Number[]} `[r, g, b, a]` in [0, 1], as `normalize` returns
+ */
+const rgbaArrayToNormalized = ([r, g, b, alpha]) => [
+    roundChannel(r),
+    roundChannel(g),
+    roundChannel(b),
+    alpha === undefined || alpha === 1 ? 1 : Math.round(clampFormat(alpha) * 100) / 100
+];
+
 /**
  * WCAG relative luminance of a color, in [0, 1].
  *
@@ -485,6 +504,7 @@ module.exports = {
     parse,
     rgb,
     rgbaArray,
+    rgbaArrayToNormalized,
     rgbaArrayToString,
     rgbaString,
     stroke,
