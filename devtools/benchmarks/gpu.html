@@ -99,6 +99,7 @@ pre{background:var(--panel);padding:12px;max-height:260px;overflow:auto;font-siz
     window.gpuBenchState = state;
 
     $('libs').innerHTML = Object.entries(G.RENDERERS)
+        .filter(([, r]) => !r.hidden)
         .map(([id, r]) => `<label><input type="checkbox" value="${id}" checked> ${esc(r.label)}</label>`)
         .join('');
 

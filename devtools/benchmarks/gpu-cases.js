@@ -63,6 +63,43 @@
         };
     }
 
+    // k plotly WebGL plots on one page, each with all n points, as on a dashboard.
+    // Browsers keep about 16 WebGL contexts per page, so 20 plots also show what happens past that.
+    // k plots in a grid. The pan moves every plot, or only the first one when panOne is set.
+    function plotlyGrid(k, panOne) {
+        const base = plotlyRenderer(true, true);
+        const cols = Math.ceil(Math.sqrt(k));
+        const rows = Math.ceil(k / cols);
+        return {
+            ...base,
+            render: async (el, trace, kind, xr, yr) => {
+                el.style.cssText = 'display:grid;grid-template-columns:repeat(' + cols + ',1fr)';
+                el._plots = [];
+                for (let i = 0; i < k; i++) {
+                    const d = document.createElement('div');
+                    el.appendChild(d);
+                    el._plots.push(d);
+                    await Plotly.newPlot(
+                        d,
+                        [trace],
+                        {
+                            width: Math.floor(W / cols),
+                            height: Math.floor(H / rows),
+                            margin: { l: 30, r: 5, t: 5, b: 20 },
+                            showlegend: false,
+                            xaxis: { range: xr },
+                            yaxis: { range: yr }
+                        },
+                        {}
+                    );
+                }
+            },
+            pan: async (el, xr) => {
+                for (const d of panOne ? el._plots.slice(0, 1) : el._plots) await Plotly.relayout(d, { 'xaxis.range': xr });
+            }
+        };
+    }
+
     const chartjs = {
         lib: 'chartjs',
         tech: 'Canvas',
@@ -265,6 +302,10 @@
         'plotly-svg': { label: 'plotly.js SVG', maxScatter: 1e5, ...plotlyRenderer(false) },
         'plotly-webgl': { label: 'plotly.js WebGL', ...plotlyRenderer(true) },
         'plotly-webgl-typed': { label: 'plotly.js WebGL, typed arrays', ...plotlyRenderer(true, true) },
+        'plotly-webgl-grid4': { label: 'plotly.js WebGL, 4 plots', hidden: true, ...plotlyGrid(4) },
+        'plotly-webgl-grid9': { label: 'plotly.js WebGL, 9 plots', hidden: true, ...plotlyGrid(9) },
+        'plotly-webgl-grid20': { label: 'plotly.js WebGL, 20 plots', hidden: true, ...plotlyGrid(20) },
+        'plotly-webgl-grid20-one': { label: 'plotly.js WebGL, 20 plots, pan one', hidden: true, ...plotlyGrid(20, true) },
         chartjs: { label: 'Chart.js', ...chartjs },
         'echarts-canvas': { label: 'ECharts canvas', ...echartsRenderer('canvas') },
         'echarts-svg': { label: 'ECharts SVG', maxScatter: 1e5, ...echartsRenderer('svg') },

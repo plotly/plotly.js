@@ -1,0 +1,352 @@
+{
+  "note": "Shared WebGL context spike. calc2 = branch with the three dep patches, no sharing; shared = v1 (drawImage copy); shared2 = v2 (transferToImageBitmap), the saved patch. One entry per renderer.",
+  "byRenderer": {
+    "plotly-webgl-grid4": {
+      "date": "Mon Dec 07 2026 23:19:08 GMT-0800 (Pacific Standard Time)",
+      "runs": 5,
+      "rounds": 2,
+      "rows": [
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 58.299999952316284,
+          "firstFrameMs": 66.5,
+          "panFps": 60.043668124401876,
+          "panJsMs": 2.100000023841858,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 43.299999952316284,
+          "firstFrameMs": 58.40000009536743,
+          "panFps": 60.028774121713354,
+          "panJsMs": 2.5,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 36.699999928474426,
+          "firstFrameMs": 49.10000002384186,
+          "panFps": 60.007934934254465,
+          "panJsMs": 2.1999999284744263,
+          "runs": 10
+        },
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 70.10000002384186,
+          "firstFrameMs": 80.19999992847443,
+          "panFps": 60.03770963651454,
+          "panJsMs": 1.899999976158142,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 59.60000002384186,
+          "firstFrameMs": 74.30000007152557,
+          "panFps": 59.99700015285324,
+          "panJsMs": 2.100000023841858,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 48.89999997615814,
+          "firstFrameMs": 60.199999928474426,
+          "panFps": 60.001983535936446,
+          "panJsMs": 1.8000000715255737,
+          "runs": 10
+        }
+      ]
+    },
+    "plotly-webgl-grid9": {
+      "date": "Mon Dec 07 2026 23:19:47 GMT-0800 (Pacific Standard Time)",
+      "runs": 5,
+      "rounds": 2,
+      "rows": [
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 130.19999992847443,
+          "firstFrameMs": 139.39999997615814,
+          "panFps": 60.267968320529064,
+          "panJsMs": 2.799999952316284,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 70.29999995231628,
+          "firstFrameMs": 81.5,
+          "panFps": 60.031752334652246,
+          "panJsMs": 3.399999976158142,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 64.5,
+          "firstFrameMs": 82.20000004768372,
+          "panFps": 60.016864242135355,
+          "panJsMs": 2.700000047683716,
+          "runs": 10
+        },
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 147.60000002384186,
+          "firstFrameMs": 158.70000004768372,
+          "panFps": 58.29305963759164,
+          "panJsMs": 2.600000023841858,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 92.80000007152557,
+          "firstFrameMs": 108.60000002384186,
+          "panFps": 43.923134514599454,
+          "panJsMs": 3.1999999284744263,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 85.60000002384186,
+          "firstFrameMs": 97.09999990463257,
+          "panFps": 55.89938111332963,
+          "panJsMs": 2.600000023841858,
+          "runs": 10
+        }
+      ]
+    },
+    "plotly-webgl-grid20": {
+      "date": "Mon Dec 07 2026 23:20:35 GMT-0800 (Pacific Standard Time)",
+      "runs": 5,
+      "rounds": 2,
+      "rows": [
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 264.40000009536743,
+          "firstFrameMs": 275.2999999523163,
+          "panFps": 60.175054706022166,
+          "panJsMs": 5.299999952316284,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 156.79999995231628,
+          "firstFrameMs": 164,
+          "panFps": 59.99700014927732,
+          "panJsMs": 6.600000023841858,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 126.39999997615814,
+          "firstFrameMs": 142.10000002384186,
+          "panFps": 38.10183581392762,
+          "panJsMs": 4.899999976158142,
+          "runs": 10
+        },
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 322.2000000476837,
+          "firstFrameMs": 342.89999997615814,
+          "panFps": 27.70220133564185,
+          "panJsMs": 5.100000023841858,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 182.10000002384186,
+          "firstFrameMs": 193.69999992847443,
+          "panFps": 18.617412179489552,
+          "panJsMs": 6.700000047683716,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 178.69999992847443,
+          "firstFrameMs": 191.30000007152557,
+          "panFps": 22.11193553116447,
+          "panJsMs": 5.399999976158142,
+          "runs": 10
+        }
+      ]
+    },
+    "plotly-webgl-grid20-one": {
+      "date": "Mon Dec 07 2026 23:24:13 GMT-0800 (Pacific Standard Time)",
+      "runs": 5,
+      "rounds": 2,
+      "rows": [
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 257.2999999523163,
+          "firstFrameMs": 272.10000002384186,
+          "panFps": 60.11227581810684,
+          "panJsMs": 2.100000023841858,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 118,
+          "firstFrameMs": 132.09999990463257,
+          "panFps": 59.99603331798331,
+          "panJsMs": 1.5,
+          "runs": 10
+        },
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 299.5,
+          "firstFrameMs": 317.5,
+          "panFps": 59.99700015285324,
+          "panJsMs": 1,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 100000,
+          "jsMs": 164.89999997615814,
+          "firstFrameMs": 176.39999997615814,
+          "panFps": 59.99700015285324,
+          "panJsMs": 2.200000047683716,
+          "runs": 10
+        }
+      ]
+    },
+    "plotly-webgl-typed": {
+      "date": "Mon Dec 07 2026 23:21:29 GMT-0800 (Pacific Standard Time)",
+      "runs": 5,
+      "rounds": 2,
+      "rows": [
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 20.299999952316284,
+          "firstFrameMs": 30.300000071525574,
+          "panFps": 60.01091107616007,
+          "panJsMs": 1.5,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 20.299999952316284,
+          "firstFrameMs": 28.600000023841858,
+          "panFps": 59.99100135122761,
+          "panJsMs": 1.399999976158142,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 1000,
+          "jsMs": 19,
+          "firstFrameMs": 31.700000047683716,
+          "panFps": 60.04664780833129,
+          "panJsMs": 2.1999999284744263,
+          "runs": 10
+        },
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "scatter",
+          "n": 1000000,
+          "jsMs": 46.60000002384186,
+          "firstFrameMs": 54.800000071525574,
+          "panFps": 55.79912315862448,
+          "panJsMs": 1.7000000476837158,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "scatter",
+          "n": 1000000,
+          "jsMs": 47,
+          "firstFrameMs": 60.39999997615814,
+          "panFps": 39.45068664169788,
+          "panJsMs": 2.399999976158142,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "scatter",
+          "n": 1000000,
+          "jsMs": 46.799999952316284,
+          "firstFrameMs": 56.299999952316284,
+          "panFps": 55.5362721264203,
+          "panJsMs": 2.5,
+          "runs": 10
+        },
+        {
+          "build": "libs/calc2.min.js",
+          "kind": "line",
+          "n": 1000000,
+          "jsMs": 69.80000007152557,
+          "firstFrameMs": 77.89999997615814,
+          "panFps": 60,
+          "panJsMs": 1.899999976158142,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared.min.js",
+          "kind": "line",
+          "n": 1000000,
+          "jsMs": 73.69999992847443,
+          "firstFrameMs": 87.39999997615814,
+          "panFps": 59.97301214524957,
+          "panJsMs": 2.200000047683716,
+          "runs": 10
+        },
+        {
+          "build": "libs/shared2.min.js",
+          "kind": "line",
+          "n": 1000000,
+          "jsMs": 70.59999990463257,
+          "firstFrameMs": 80.5,
+          "panFps": 60,
+          "panJsMs": 2.200000047683716,
+          "runs": 10
+        }
+      ]
+    }
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36"
+}

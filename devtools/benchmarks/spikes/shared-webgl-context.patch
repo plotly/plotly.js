@@ -1,0 +1,132 @@
+diff --git a/src/lib/clear_gl_canvases.js b/src/lib/clear_gl_canvases.js
+index 234ed82a9..1570a47f8 100644
+--- a/src/lib/clear_gl_canvases.js
++++ b/src/lib/clear_gl_canvases.js
+@@ -12,6 +12,7 @@ module.exports = function clearGlCanvases(gd) {
+ 
+     if(fullLayout._glcanvas && fullLayout._glcanvas.size()) {
+         fullLayout._glcanvas.each(function(d) {
++            if(d.sharedCanvas) require('./prepare_regl').sizeShared(this);
+             if(d.regl) d.regl.clear({color: true, depth: true});
+         });
+     }
+diff --git a/src/lib/prepare_regl.js b/src/lib/prepare_regl.js
+index f3fb0042e..c37f6e811 100644
+--- a/src/lib/prepare_regl.js
++++ b/src/lib/prepare_regl.js
+@@ -8,6 +8,51 @@ var showNoWebGlMsg = require('./show_no_webgl_msg');
+ // regl and all its bytes.
+ var createRegl = require('@plotly/regl');
+ 
++// SPIKE: one WebGL context for every scattergl plot on the page.
++// The context draws on a detached canvas, and each plot copies its region
++// into a 2D canvas after each redraw (see `blitShared` in subroutines.js).
++// Shaders then compile once per page, and the page never runs out of contexts.
++let shared = null;
++let prepareReglSizeShared;
++
++function sharedRegl(gd, canvas, d, extensions, reglPrecompiled) {
++    const pixelRatio = gd._context.plotGlPixelRatio || global.devicePixelRatio;
++    if(shared && shared.pixelRatio !== pixelRatio) return null;
++    if(!shared) {
++        // v2: an OffscreenCanvas, so each plot takes its frame with transferToImageBitmap, without a copy.
++        const sharedCanvas = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(canvas.width, canvas.height) : document.createElement('canvas');
++        let regl;
++        try {
++            regl = createRegl({
++                canvas: sharedCanvas,
++                attributes: { antialias: true, preserveDrawingBuffer: true },
++                pixelRatio,
++                extensions: extensions || [],
++                cachedCode: reglPrecompiled || {}
++            });
++        } catch(e) {
++            return null;
++        }
++        regl._shared = true;
++        shared = { canvas: sharedCanvas, regl, pixelRatio };
++    }
++    d.regl = shared.regl;
++    d.sharedCanvas = shared.canvas;
++    d.bitmapCtx = d.bitmapCtx || canvas.getContext('bitmaprenderer');
++    prepareReglSizeShared(canvas);
++    return shared.regl;
++}
++
++// Size the shared canvas to this plot before a draw sequence (see clear_gl_canvases.js).
++prepareReglSizeShared = function(canvas) {
++    if(!shared) return;
++    if(shared.canvas.width !== canvas.width || shared.canvas.height !== canvas.height) {
++        shared.canvas.width = canvas.width;
++        shared.canvas.height = canvas.height;
++        shared.regl.poll();
++    }
++};
++
+ function createLayerRegl(gd, canvas, d, extensions, reglPrecompiled) {
+     const fullLayout = gd._fullLayout;
+     let regl;
+@@ -62,11 +107,15 @@ function prepareRegl(gd, extensions, reglPrecompiled) {
+     var hasParcoords = fullLayout._has('parcoords');
+     var success = true;
+ 
++    const canShare = !hasParcoords && !fullLayout._has('splom');
++
+     fullLayout._glcanvas.each(function(d) {
+         if(d.regl) {
++            if(d.sharedCanvas) sharedRegl(gd, this, d, extensions, reglPrecompiled);
+             d.regl.preloadCachedCode(reglPrecompiled);
+             return;
+         }
++        if(d.key === 'contextLayer' && canShare && sharedRegl(gd, this, d, extensions, reglPrecompiled)) return;
+         // only parcoords needs pick layer
+         if(d.pick && !hasParcoords) return;
+ 
+@@ -100,4 +149,6 @@ prepareRegl.focus = (gd) => {
+     return createLayerRegl(gd, canvas, d, extensions, reglPrecompiled);
+ };
+ 
++prepareRegl.sizeShared = (canvas) => prepareReglSizeShared(canvas);
++
+ module.exports = prepareRegl;
+diff --git a/src/plot_api/plot_api.js b/src/plot_api/plot_api.js
+index 5eea5fc48..ddc157b67 100644
+--- a/src/plot_api/plot_api.js
++++ b/src/plot_api/plot_api.js
+@@ -267,7 +267,7 @@ function _doPlot(gd, data, layout, config) {
+                 .style('height', fullLayout.height + 'px');
+ 
+             var regl = fullLayout._glcanvas.data()[0].regl;
+-            if (regl) {
++            if (regl && !regl._shared) {
+                 // Unfortunately, this can happen when relayouting to large
+                 // width/height on some browsers.
+                 if (
+diff --git a/src/plot_api/subroutines.js b/src/plot_api/subroutines.js
+index 464bc4bc0..bb1e2f61f 100644
+--- a/src/plot_api/subroutines.js
++++ b/src/plot_api/subroutines.js
+@@ -809,8 +809,23 @@ exports.redrawReglTraces = function(gd) {
+             if(sp._scene) sp._scene.draw();
+         }
+     }
++    blitShared(gd);
+ };
+ 
++// SPIKE: copy this plot's region of the shared WebGL canvas into its own canvas.
++// WebGL viewports start at the bottom left, so the region is the bottom-left corner.
++function blitShared(gd) {
++    var glcanvas = gd._fullLayout._glcanvas;
++    if(!glcanvas) return;
++    glcanvas.each(function(d) {
++        if(!d.sharedCanvas || !d.bitmapCtx) return;
++        if(d.sharedCanvas.transferToImageBitmap) {
++            d.bitmapCtx.transferFromImageBitmap(d.sharedCanvas.transferToImageBitmap());
++        }
++    });
++}
++exports.blitShared = blitShared;
++
+ exports.doAutoRangeAndConstraints = function(gd) {
+     var axList = Axes.list(gd, '', true);
+     var ax;
