@@ -1,0 +1,75 @@
+diff --git a/src/traces/scattergl/split_positions.js b/src/traces/scattergl/split_positions.js
+index 0af148881..d165deb33 100644
+--- a/src/traces/scattergl/split_positions.js
++++ b/src/traces/scattergl/split_positions.js
+@@ -64,6 +64,7 @@ var SCATTER_BYTES = new Uint8Array([
+ ]);
+ var GRID = 32;
+ var BIG_MEMORY = 64 * 1024 * 1024;
++var SORT_MAX_BYTES = 1024 * 1024 * 1024;
+ var CHUNK = 65536;
+ var wasm;
+ 
+@@ -97,6 +98,9 @@ module.exports = function splitPositions(x, y, len, sort) {
+     if(typeof WebAssembly === 'undefined') return null;
+     var w = getWasm();
+     if(!w) return null;
++    // The sort needs all points in wasm memory at once, about 68 bytes each, and a wasm memory
++    // stops at 4 GB. Without it, the split runs in chunks through a small memory.
++    if(!sort || len * 68 > SORT_MAX_BYTES) return splitInChunks(w, x, y, len);
+ 
+     var xp = 40;
+     var yp = xp + len * 8;
+@@ -166,3 +170,52 @@ module.exports = function splitPositions(x, y, len, sort) {
+     if(end > BIG_MEMORY) wasm = undefined;
+     return positions;
+ };
++
++// The split of `len` points in chunks of CHUNK through a memory of about 3 MB. The positions and
++// the high parts go straight into arrays of their own, with no copy of the whole input in wasm memory.
++function splitInChunks(w, x, y, len) {
++    var xp = 40;
++    var yp = xp + CHUNK * 8;
++    var pp = yp + CHUNK * 8;
++    var hp = pp + CHUNK * 16;
++    var lp = hp + CHUNK * 8;
++    var need = Math.ceil((lp + CHUNK * 8) / 65536) - w.memory.buffer.byteLength / 65536;
++    if(need > 0) w.memory.grow(need);
++    var buf = w.memory.buffer;
++    var xIn = new Float64Array(buf, xp, CHUNK);
++    var yIn = new Float64Array(buf, yp, CHUNK);
++    var pOut = new Float64Array(buf, pp, CHUNK * 2);
++    var hOut = new Float32Array(buf, hp, CHUNK * 2);
++    var b = new Float64Array(buf, 0, 4);
++    var nanCount = new Int32Array(buf, 32, 1);
++
++    var positions = new Float64Array(len * 2);
++    var hi = new Float32Array(len * 2);
++    var nan = 0;
++    var x0 = Infinity;
++    var y0 = Infinity;
++    var x1 = -Infinity;
++    var y1 = -Infinity;
++    for(var o = 0; o < len; o += CHUNK) {
++        var m = Math.min(CHUNK, len - o);
++        xIn.set(x.subarray ? x.subarray(o, o + m) : Array.prototype.slice.call(x, o, o + m));
++        yIn.set(y.subarray ? y.subarray(o, o + m) : Array.prototype.slice.call(y, o, o + m));
++        w.split(xp, yp, m, pp, hp, lp);
++        positions.set(m === CHUNK ? pOut : pOut.subarray(0, m * 2), o * 2);
++        hi.set(m === CHUNK ? hOut : hOut.subarray(0, m * 2), o * 2);
++        if(b[0] < x0) x0 = b[0];
++        if(b[1] < y0) y0 = b[1];
++        if(b[2] > x1) x1 = b[2];
++        if(b[3] > y1) y1 = b[3];
++        nan += nanCount[0];
++    }
++    positions._split = {
++        hi: hi,
++        // regl-scatter2d makes the low parts from positions when a view needs them
++        lo: null,
++        order: null,
++        bounds: [x0, y0, x1, y1],
++        nan: nan
++    };
++    return positions;
++}

@@ -1,0 +1,29 @@
+diff --git a/src/traces/scattergl/split_positions.js b/src/traces/scattergl/split_positions.js
+index 532de051d..0af148881 100644
+--- a/src/traces/scattergl/split_positions.js
++++ b/src/traces/scattergl/split_positions.js
+@@ -63,6 +63,7 @@ var SCATTER_BYTES = new Uint8Array([
+     0x08, 0x6a, 0x21, 0x01, 0x20, 0x0b, 0x41, 0x01, 0x6a, 0x21, 0x0b, 0x0c, 0x00, 0x0b, 0x0b, 0x0b
+ ]);
+ var GRID = 32;
++var BIG_MEMORY = 64 * 1024 * 1024;
+ var CHUNK = 65536;
+ var wasm;
+ 
+@@ -153,11 +154,15 @@ module.exports = function splitPositions(x, y, len, sort) {
+     // regl-scatter2d reads these instead of computing them again.
+     positions._split = {
+         hi: new Float32Array(buf, hp, len * 2).slice(),
+-        lo: new Float32Array(buf, lp, len * 2).slice(),
++        // regl-scatter2d makes the low parts from positions when a view needs them
++        lo: null,
+         order: order,
+         bounds: [x0, y0, x1, y1],
+         // the number of points with a NaN in x or y
+         nan: nan
+     };
++    // A wasm memory cannot shrink: after a large split, let it go, so it does not keep
++    // dozens of bytes per point for the life of the page
++    if(end > BIG_MEMORY) wasm = undefined;
+     return positions;
+ };
