@@ -19,6 +19,15 @@ const MAX_SHRINK_LABELS = 2000;
 // above this many labels on traces without lines, the labels keep their data order
 const MAX_HULL_POINTS = 2000;
 
+// px between the end of a line and its stacked end label
+const END_GAP = 4;
+
+// a line end this many font sizes short of the farthest line end still joins the stack of end labels
+const END_REACH = 2;
+
+// px of space between two stacked end labels
+const END_SPACING = 1;
+
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
  *
@@ -30,12 +39,16 @@ const MAX_HULL_POINTS = 2000;
  * Among labels of equal `textrank`, the ends, peaks, and troughs of lines and the outer points
  * of point clouds go first.
  *
+ * On a trace with lines and `cliponaxis: false`, the labels of the first and last points of the line
+ * are end labels: they stack in a column beside the line ends, in the order of the lines,
+ * with a leader line when a label moves off its line end. They can extend into the margin.
+ *
  * A cartesian `plot` call draws one zorder group, one carpet, or one overlaid subplot.
  * So the pass covers every scatter trace in the plot area of `plotinfo`,
  * with the axes of its own subplot. The pass of the last group sees all traces,
  * and `_tpAuto` keeps the labels of the earlier passes in place where it can.
  *
- * Sets `_tpAuto`, `_tpAutoGap`, `_tpAutoLeader`, `_tpAutoRadius`, and `_tpAutoSize` on every calcdata point
+ * Sets `_tpAuto`, `_tpAutoGap`, `_tpAutoLeader`, `_tpAutoRadius`, `_tpAutoSize`, and `_tpAutoDy` on every calcdata point
  * with an *auto* position and repositions its `<text>` node. Does nothing
  * when no trace of the plot area uses *auto*, or in the plot of a range slider,
  * where labels are never placed.
@@ -63,6 +76,9 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
     const textTraces = [];
     // Read the axis text before the label measurements, which write to the tester and force a layout each
     const fixed = axisTextBoxes(area.axisLayers, traceGroups.node());
+    // End labels can leave the plot area, so they also stay clear of the tick labels outside it
+    const hasEnds = area.traces.some(({ cd }) => subTypes.hasLines(cd[0].trace) && cd[0].trace.cliponaxis === false);
+    const tickBoxes = hasEnds && area.cartesian ? axisTextBoxes(outsideAxisLayers(gd, xa, ya), traceGroups.node()) : [];
     const labels = [];
     let pending = false;
 
@@ -86,6 +102,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
 
         if (!subTypes.hasText(trace)) return;
         textTraces.push({ trace, cd, xaxis, yaxis, hasLines: subTypes.hasLines(trace) });
+        const ends = lineEnds(cd, trace, xaxis);
 
         // a label without a marker or a line can also sit on its point
         const onPoint = !hasMarkers && !subTypes.hasLines(trace);
@@ -130,7 +147,8 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
                 onPoint,
                 // `_tpAuto` survives a relayout, so a pan or zoom keeps the labels in place where it can
                 prefer: d._tpAuto || undefined,
-                preferGap: d._tpAutoGap
+                preferGap: d._tpAutoGap,
+                end: ends && (d === ends.right ? 'right' : d === ends.left ? 'left' : null)
             };
 
             if (pos === 'auto') {
@@ -151,21 +169,33 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         label.sizes = canShrink ? fontSizes(label.fontSize, label.minSize) : [label.fontSize];
         label.rect = labelRect(label.owner, label.trace, label.x, label.y, label.bb, label.fontSize);
     }
+
+    // The end labels stack first, and block the other labels with their boxes and leader lines
+    const stacked = stackEndLabels(labels, xa._length, ya._length, tickBoxes);
+    for (const out of stacked.values()) {
+        fixed.push(out.box);
+        if (out.leader) lines.push({ x0: out.leader[0], y0: out.leader[1], x1: out.leader[2], y1: out.leader[3] });
+    }
+    const free = labels.filter((label) => !stacked.has(label));
+
     const axisLines = area.cartesian ? zeroLines(gd, xa, ya) : [];
-    const results = Lib.placeLabels({
+    const placed = Lib.placeLabels({
         width: xa._length,
         height: ya._length,
         markers,
         fixed,
         lines,
         axisLines,
-        labels
+        labels: free
     });
+    const results = new Map(free.map((label, i) => [label, placed[i]]));
+    for (const [label, out] of stacked) results.set(label, out);
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
         const d = label.owner;
-        const out = results[i];
+        const out = results.get(label);
+        d._tpAutoDy = out ? out.dy : undefined;
         d._tpAuto = out ? out.position : null;
         d._tpAutoGap = out ? out.gap : 0;
         // in the plot frame, so the leader does not depend on the `<text>` node in mid-transition
@@ -444,6 +474,220 @@ function hullDepth(pts) {
         left = left.filter((i) => !hull.has(i));
     }
     return depth;
+}
+
+/**
+ * The first and last points of the line of a trace whose labels may leave the plot area,
+ * as `left` and `right` by their position on the x axis, or null for any other trace.
+ */
+function lineEnds(cd, trace, xaxis) {
+    if (!subTypes.hasLines(trace) || trace.cliponaxis !== false) return null;
+    let first;
+    let last;
+    for (const d of cd) {
+        if (!isNumeric(d.x) || !isNumeric(d.y)) continue;
+        if (!first) first = d;
+        last = d;
+    }
+    if (!first || first === last) return null;
+    return xaxis.c2p(last.x) >= xaxis.c2p(first.x) ? { left: first, right: last } : { left: last, right: first };
+}
+
+/**
+ * Stack the end labels of each side in a column beside the line ends.
+ * A column takes the line ends within END_REACH font sizes of the farthest one, and only points inside the area.
+ * Each label moves up or down as little as it can, the labels keep the order of their line ends,
+ * and the column stays inside the area height when it fits there.
+ * Tick labels in the path of the column block their spans of it, so the labels pack into the gaps.
+ * The labels of a column share one size, the largest down to their `textminsize` that fits the height.
+ *
+ * @param tickBoxes - the boxes of the tick labels outside the area, in the plot frame
+ * @returns a Map from label to its placement: `{position, gap, dy, leader, size, box}`
+ */
+function stackEndLabels(labels, width, height, tickBoxes) {
+    const out = new Map();
+    for (const side of ['left', 'right']) {
+        const sign = side === 'right' ? 1 : -1;
+        const ends = labels.filter((l) => l.end === side && l.x >= 0 && l.x <= width && l.y >= 0 && l.y <= height);
+        if (!ends.length) continue;
+        const far = sign * Math.max(...ends.map((l) => sign * l.x));
+        const column = ends.filter((l) => sign * (far - l.x) <= END_REACH * l.fontSize);
+
+        // where the column starts: past the widest marker reach, plus a small gap
+        const reach = (l) => (l.radius ? l.radius * 1.25 + 1 : 0);
+        const start = sign * Math.max(...column.map((l) => sign * l.x + reach(l))) + sign * END_GAP;
+
+        // the tick labels in the path of the column, at its widest
+        const wide = Math.max(...column.map((l) => l.bb.width));
+        const cx0 = side === 'right' ? start : start - wide;
+        let blocked = tickBoxes.filter((b) => b.x1 > cx0 && b.x0 < cx0 + wide).map((b) => [b.y0, b.y1]);
+        const spans = freeSpans(blocked, height);
+
+        // the largest shared shrink at which the column fits between the tick labels,
+        // counting whole labels per gap, or else the plain height with the tick labels ignored
+        const maxShrink = Math.min(...column.map((l) => l.fontSize - l.minSize));
+        const rowAt = (k) =>
+            Math.max(...column.map((l) => (l.bb.height * (l.fontSize - k)) / l.fontSize + END_SPACING));
+        const fitsAt = (k, around) => {
+            const row = rowAt(k);
+            const rows = around
+                ? spans.reduce((n, [a, b]) => n + Math.floor((b - a) / row), 0)
+                : Math.floor(height / row);
+            return rows >= column.length;
+        };
+        let shrink = 0;
+        if (blocked.length) {
+            while (shrink < maxShrink && !fitsAt(shrink, true)) shrink++;
+            if (!fitsAt(shrink, true)) {
+                blocked = [];
+                shrink = 0;
+            }
+        }
+        while (shrink < maxShrink && !fitsAt(shrink, false)) shrink++;
+
+        const items = column.map((l) => {
+            const size = l.fontSize - shrink;
+            const k = size / l.fontSize;
+            return { label: l, size, k, target: l.y, h: l.bb.height * k + END_SPACING };
+        });
+        stackAround(items, blocked, height);
+
+        for (const it of items) {
+            const l = it.label;
+            const dy = it.center - l.y;
+            const gap = sign * (start - l.x) - reach(l);
+            const w = l.bb.width * it.k;
+            const x0 = side === 'right' ? start : start - w;
+            let leader = null;
+            if (Math.abs(dy) > 1.5 || gap > END_GAP * 2) {
+                // from the marker edge, or the line end, to the side of the label
+                const ax = start - sign * 2;
+                const len = Math.hypot(ax - l.x, it.center - l.y) || 1;
+                const r0 = (l.radius || 0) + 1;
+                leader = [l.x + ((ax - l.x) / len) * r0, l.y + ((it.center - l.y) / len) * r0, ax, it.center];
+            }
+            out.set(l, {
+                position: side === 'right' ? 'middle right' : 'middle left',
+                gap: Math.max(0, gap),
+                dy,
+                leader,
+                size: it.size,
+                box: { x0, x1: x0 + w, y0: it.center - it.h / 2, y1: it.center + it.h / 2, owner: l.owner }
+            });
+        }
+    }
+    return out;
+}
+
+/**
+ * Stack items as `stackColumn` does, then slide them off the `blocked` spans:
+ * a sweep down pushes each item below the spans and items it would overlap, a sweep up pulls
+ * each item back toward its target and inside `height` where there is room, and a last sweep
+ * down settles any overlap that the sweep up left. The items keep the order of their targets.
+ */
+function stackAround(items, blocked, height) {
+    stackColumn(items, 0, height);
+    if (!blocked.length) return;
+
+    const spans = blocked.map(([a, b]) => [a - END_SPACING, b + END_SPACING]).sort((a, b) => a[0] - b[0]);
+    const below = (top, h) => {
+        for (const [a, b] of spans) if (top + h > a && top < b) top = b;
+        return top;
+    };
+    const above = (top, h) => {
+        for (let k = spans.length - 1; k >= 0; k--) {
+            const [a, b] = spans[k];
+            if (top + h > a && top < b) top = a - h;
+        }
+        return top;
+    };
+    const tops = items.map((it) => it.center - it.h / 2);
+    const sweepDown = () => {
+        let floor = -Infinity;
+        items.forEach((it, i) => {
+            tops[i] = below(Math.max(tops[i], floor), it.h);
+            floor = tops[i] + it.h;
+        });
+    };
+    sweepDown();
+    let ceiling = height;
+    for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        // up toward the target, but not into the item above, which the sweep down already settled
+        const floor = i ? tops[i - 1] + items[i - 1].h : -Infinity;
+        const want = Math.min(ceiling - it.h, Math.max(it.target - it.h / 2, floor));
+        if (want < tops[i]) tops[i] = above(want, it.h);
+        ceiling = tops[i];
+    }
+    sweepDown();
+    items.forEach((it, i) => {
+        it.center = tops[i] + it.h / 2;
+    });
+}
+
+// the spans of 0 to `height` that the blocked spans leave free, top to bottom
+function freeSpans(blocked, height) {
+    const sorted = blocked
+        .map(([a, b]) => [Math.max(0, a - END_SPACING), Math.min(height, b + END_SPACING)])
+        .filter(([a, b]) => b > a)
+        .sort((a, b) => a[0] - b[0]);
+    const out = [];
+    let y = 0;
+    for (const [a, b] of sorted) {
+        if (a > y) out.push([y, a]);
+        y = Math.max(y, b);
+    }
+    if (y < height) out.push([y, height]);
+    return out;
+}
+
+/**
+ * Give each item a `center` near its `target`, with no two items overlapping, in the order of the targets.
+ * Overlapping items merge into a block centered on the mean of their targets, which minimizes the squared moves.
+ * When all items fit between `lo` and `hi`, the blocks stay inside them.
+ */
+function stackColumn(items, lo, hi) {
+    items.sort((a, b) => a.target - b.target);
+    const total = items.reduce((h, it) => h + it.h, 0);
+    const fits = total <= hi - lo;
+    const clamp = (top, h) => (fits ? Math.max(lo, Math.min(top, hi - h)) : top);
+    const blocks = [];
+    for (const it of items) {
+        const block = { items: [it], h: it.h, sum: it.target - it.h / 2 };
+        block.top = clamp(block.sum, block.h);
+        blocks.push(block);
+        while (blocks.length > 1) {
+            const a = blocks[blocks.length - 2];
+            const b = blocks[blocks.length - 1];
+            if (a.top + a.h <= b.top) break;
+            // the top of a merged block is the mean of the tops its items want
+            for (const x of b.items) {
+                a.sum += x.target - x.h / 2 - a.h;
+                a.h += x.h;
+                a.items.push(x);
+            }
+            a.top = clamp(a.sum / a.items.length, a.h);
+            blocks.pop();
+        }
+    }
+    for (const block of blocks) {
+        let y = block.top;
+        for (const it of block.items) {
+            it.center = y + it.h / 2;
+            y += it.h;
+        }
+    }
+}
+
+// the layers of the tick labels of the axes of a cartesian plot area, outside the area
+function outsideAxisLayers(gd, xa, ya) {
+    const plots = gd._fullLayout._plots;
+    const layers = [];
+    const xp = plots[xa._mainSubplot];
+    const yp = plots[ya._mainSubplot];
+    if (xp && xp.xaxislayer) layers.push(xp.xaxislayer);
+    if (yp && yp.yaxislayer) layers.push(yp.yaxislayer);
+    return layers;
 }
 
 // the zero lines that the axes draw across the plot area, in px
