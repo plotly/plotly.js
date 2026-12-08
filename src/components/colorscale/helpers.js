@@ -177,19 +177,19 @@ function linearClamp(domain, range) {
         starts.push(domain[j - 1]);
         spans.push(span || 1 / span);
     }
+    // Most colorscales have even stops: a first guess from the mean step is then the answer
+    var guessScale = (k - 1) / (domain[k - 1] - domain[0]) || 0;
 
     return function(x) {
         var j = 0;
         if(k > 1) {
-            // d3.bisect(domain, x, 1, k) - 1
-            var lo = 1;
-            var hi = k;
-            while(lo < hi) {
-                var mid = (lo + hi) >>> 1;
-                if(domain[mid] > x) hi = mid;
-                else lo = mid + 1;
-            }
-            j = lo - 1;
+            // d3.bisect(domain, x, 1, k) - 1: the last j in [1, k - 1] with domain[j] <= x, else 0.
+            // A binary search on random values mispredicts most branches, so walk from the guess.
+            j = Math.floor((x - domain[0]) * guessScale);
+            if(!(j < k - 1)) j = k - 1;
+            else if(j < 0) j = 0;
+            while(j < k - 1 && domain[j + 1] <= x) j++;
+            while(j > 0 && domain[j] > x) j--;
         }
 
         var t = Math.max(0, Math.min(1, (x - starts[j]) / spans[j]));

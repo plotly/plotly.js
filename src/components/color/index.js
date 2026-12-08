@@ -451,7 +451,15 @@ const rgbaArrayToString = ([r, g, b, alpha]) => formatRgb({ mode: 'rgb', r: r / 
 
 // The rounding of the culori `rgb()` formatter: a channel to 8 bits, alpha to two decimals.
 const clampFormat = (v) => Math.max(0, Math.min(1, v || 0));
-const roundChannel = (v) => Math.round(clampFormat(snap01(v / 255)) * 255) / 255;
+const roundChannel = (v) => {
+    // Inside (0, 255] and away from a tie at .5, the snap and the clamp change nothing.
+    // A colorscale calls this three times for each point, so skip them there.
+    if (v > 0 && v <= 255) {
+        const m = Math.round(v);
+        if (Math.abs(v - m) < 0.4999) return m / 255;
+    }
+    return Math.round(clampFormat(snap01(v / 255)) * 255) / 255;
+};
 
 /**
  * `normalize(rgbaArrayToString(arr))` without the string. The WebGL traces call

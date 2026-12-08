@@ -27,9 +27,16 @@ exports.aggNums = function(f, v, a, len) {
         a = b;
     }
 
+    // For a number, `isNumeric` is `n - n < 1`: test that inline. Once `f` has been more
+    // than one function, a call through it cannot inline, so call Math.min and Math.max directly.
+    var isMin = f === Math.min;
+    var isMax = f === Math.max;
     for(i = 0; i < len; i++) {
-        if(!isNumeric(v)) v = a[i];
-        else if(isNumeric(a[i])) v = f(+v, +a[i]);
+        var ai = a[i];
+        if(!(typeof v === 'number' ? v - v < 1 : isNumeric(v))) v = ai;
+        else if(typeof ai === 'number' ? ai - ai < 1 : isNumeric(ai)) {
+            v = isMin ? Math.min(+v, +ai) : isMax ? Math.max(+v, +ai) : f(+v, +ai);
+        }
     }
     return v;
 };
