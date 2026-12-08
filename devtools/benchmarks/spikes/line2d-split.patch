@@ -1,0 +1,237 @@
+--- a/index.js
++++ b/index.js
+@@ -13,6 +13,62 @@
+ const parseRect = require('parse-rect')
+ const findIndex = require('array-find-index')
+ 
++// SPIKE: scale the positions to 0..1 and split them into float32 high and low parts in one pass of
++// a small wasm kernel (normBytes in plotly.js devtools/benchmarks/spikes/wasm-split-kernel.mjs).
++// Cold JavaScript loops run slowly on a first plot; the wasm baseline compiler gives fast code at
++// once, and the kernel runs in chunks so that later chunks use the optimized tier.
++const NORM_BYTES = new Uint8Array([
++	0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x0c, 0x01, 0x60, 0x08, 0x7f, 0x7f, 0x7c,
++	0x7c, 0x7c, 0x7c, 0x7f, 0x7f, 0x00, 0x02, 0x0a, 0x01, 0x01, 0x6d, 0x03, 0x6d, 0x65, 0x6d, 0x02,
++	0x00, 0x01, 0x03, 0x02, 0x01, 0x00, 0x07, 0x08, 0x01, 0x04, 0x6e, 0x6f, 0x72, 0x6d, 0x00, 0x00,
++	0x0a, 0xbf, 0x01, 0x01, 0xbc, 0x01, 0x02, 0x01, 0x7f, 0x01, 0x7c, 0x20, 0x00, 0x20, 0x01, 0x41,
++	0x04, 0x74, 0x6a, 0x21, 0x08, 0x02, 0x40, 0x03, 0x40, 0x20, 0x00, 0x20, 0x08, 0x4f, 0x0d, 0x01,
++	0x20, 0x00, 0x2b, 0x03, 0x00, 0x21, 0x09, 0x20, 0x09, 0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
++	0xe0, 0x3f, 0x20, 0x09, 0x20, 0x02, 0xa1, 0x20, 0x04, 0xa3, 0x20, 0x04, 0x44, 0x00, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0x00, 0x61, 0x1b, 0x20, 0x09, 0x20, 0x09, 0x62, 0x1b, 0x21, 0x09, 0x20,
++	0x06, 0x20, 0x09, 0xb6, 0x38, 0x02, 0x00, 0x20, 0x07, 0x20, 0x09, 0x20, 0x09, 0xb6, 0xbb, 0xa1,
++	0xb6, 0x38, 0x02, 0x00, 0x20, 0x00, 0x2b, 0x03, 0x08, 0x21, 0x09, 0x20, 0x09, 0x44, 0x00, 0x00,
++	0x00, 0x00, 0x00, 0x00, 0xe0, 0x3f, 0x20, 0x09, 0x20, 0x03, 0xa1, 0x20, 0x05, 0xa3, 0x20, 0x05,
++	0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x61, 0x1b, 0x20, 0x09, 0x20, 0x09, 0x62,
++	0x1b, 0x21, 0x09, 0x20, 0x06, 0x20, 0x09, 0xb6, 0x38, 0x02, 0x04, 0x20, 0x07, 0x20, 0x09, 0x20,
++	0x09, 0xb6, 0xbb, 0xa1, 0xb6, 0x38, 0x02, 0x04, 0x20, 0x00, 0x41, 0x10, 0x6a, 0x21, 0x00, 0x20,
++	0x06, 0x41, 0x08, 0x6a, 0x21, 0x06, 0x20, 0x07, 0x41, 0x08, 0x6a, 0x21, 0x07, 0x0c, 0x00, 0x0b,
++	0x0b, 0x0b
++])
++const NORM_CHUNK = 65536
++const NORM_MIN = 1 << 14
++let normWasm
++function getNorm () {
++	if (normWasm === undefined) {
++		try {
++			let memory = new WebAssembly.Memory({initial: 1})
++			let instance = new WebAssembly.Instance(new WebAssembly.Module(NORM_BYTES), {m: {mem: memory}})
++			normWasm = {memory, norm: instance.exports.norm}
++		} catch (e) {
++			normWasm = null
++		}
++	}
++	return normWasm
++}
++// The float32 high and low parts of the scaled positions, at offset 2 of arrays of count * 2 + 6
++// values, as the position buffers hold them. Null without wasm. The arrays are views of the wasm
++// memory: upload them before the next call.
++function normSplit (positions, count, minX, minY, rangeX, rangeY) {
++	if (count < NORM_MIN || typeof WebAssembly === 'undefined') return null
++	let w = getNorm()
++	if (!w) return null
++	let len = count * 2 + 6
++	let hp = count * 16, lp = hp + len * 4
++	let need = Math.ceil((lp + len * 4) / 65536) - w.memory.buffer.byteLength / 65536
++	if (need > 0) w.memory.grow(need)
++	let buf = w.memory.buffer
++	new Float64Array(buf, 0, count * 2).set(positions.length === count * 2 ? positions : positions.subarray(0, count * 2))
++	for (let o = 0; o < count; o += NORM_CHUNK) {
++		w.norm(o * 16, Math.min(NORM_CHUNK, count - o), minX, minY, rangeX, rangeY, hp + 8 + o * 8, lp + 8 + o * 8)
++	}
++	return {hi: new Float32Array(buf, hp, len), lo: new Float32Array(buf, lp, len)}
++}
++
+ // Normalize x,y pairs into out, with the formula of array-normalize for finite bounds.
+ // A small function, so V8 optimizes the loop; NaN stays NaN.
+ function normalizeInto (out, src, l, minX, minY, rangeX, rangeY) {
+@@ -890,7 +946,8 @@
+ 				count = state.count = Math.floor(positions.length / 2)
+ 			}
+ 
+-			let bounds = state.bounds = getBounds(positions, 2)
++			// SPIKE: plotly.js found the bounds in its wasm pass already.
++			let bounds = state.bounds = positions._split ? positions._split.bounds.slice() : getBounds(positions, 2)
+ 
+ 			// Normalize positions against the view range when available,
+ 			// falling back to data bounds, and remember the basis so later
+@@ -988,65 +1045,112 @@
+ 				}
+ 			}
+ 
+-			// update position buffers
+-			// Normalize straight into the buffer data, with the formula of array-normalize.
+-			let positionData = new Float64Array(count * 2 + 6)
+-			let npos = positionData.subarray(2, 2 + count * 2)
+ 			let minX = normBounds[0], minY = normBounds[1], maxX = normBounds[2], maxY = normBounds[3]
+-			if (isFinite(minX) && isFinite(minY) && isFinite(maxX) && isFinite(maxY)) {
+-				normalizeInto(npos, positions, count * 2, minX, minY, maxX - minX, maxY - minY)
+-			}
+-			else {
+-				npos.set(positions.subarray ? positions.subarray(0, count * 2) : positions.slice(0, count * 2))
+-				normalize(npos, 2, normBounds)
+-			}
+-
+-			// rotate first segment join
+-			if (state.close) {
+-				if (positions[0] === positions[count*2 - 2] &&
+-					positions[1] === positions[count*2 - 1]) {
+-					positionData[0] = npos[count*2 - 4]
+-					positionData[1] = npos[count*2 - 3]
++			let ns = isFinite(minX) && isFinite(minY) && isFinite(maxX) && isFinite(maxY) &&
++				normSplit(positions, count, minX, minY, maxX - minX, maxY - minY)
++			if (ns) {
++				// The first and last entries, as in the JavaScript path below.
++				let nv = (i) => {
++					let v = positions[i]
++					let min = i & 1 ? minY : minX
++					let r = i & 1 ? maxY - minY : maxX - minX
++					return v !== v ? v : r === 0 ? .5 : (v - min) / r
+ 				}
+-				else {
+-					positionData[0] = npos[count*2 - 2]
+-					positionData[1] = npos[count*2 - 1]
++				let put = (k, v) => {
++					let h = Math.fround(v)
++					ns.hi[k] = h
++					ns.lo[k] = Math.fround(v - h)
+ 				}
+-			}
+-			else {
+-				positionData[0] = npos[0]
+-				positionData[1] = npos[1]
++				let n2 = count * 2
++				let coincide = positions[0] === positions[n2 - 2] && positions[1] === positions[n2 - 1]
++				if (state.close) {
++					put(0, nv(coincide ? n2 - 4 : n2 - 2))
++					put(1, nv(coincide ? n2 - 3 : n2 - 1))
++					if (coincide) {
++						put(n2 + 2, nv(2))
++						put(n2 + 3, nv(3))
++						put(n2 + 4, 0)
++						put(n2 + 5, 0)
++						state.count -= 1
++					}
++					else {
++						put(n2 + 2, nv(0))
++						put(n2 + 3, nv(1))
++						put(n2 + 4, nv(2))
++						put(n2 + 5, nv(3))
++					}
++				}
++				else {
++					put(0, nv(0))
++					put(1, nv(1))
++					put(n2 + 2, nv(n2 - 2))
++					put(n2 + 3, nv(n2 - 1))
++					put(n2 + 4, nv(n2 - 2))
++					put(n2 + 5, nv(n2 - 1))
++				}
++				state.positionBuffer(ns.hi)
++				state.positionFractBuffer(ns.lo)
+ 			}
++			else {
++				// update position buffers
++				// Normalize straight into the buffer data, with the formula of array-normalize.
++				let positionData = new Float64Array(count * 2 + 6)
++				let npos = positionData.subarray(2, 2 + count * 2)
++				if (isFinite(minX) && isFinite(minY) && isFinite(maxX) && isFinite(maxY)) {
++					normalizeInto(npos, positions, count * 2, minX, minY, maxX - minX, maxY - minY)
++				}
++				else {
++					npos.set(positions.subarray ? positions.subarray(0, count * 2) : positions.slice(0, count * 2))
++					normalize(npos, 2, normBounds)
++				}
+ 
++				// rotate first segment join
++				if (state.close) {
++					if (positions[0] === positions[count*2 - 2] &&
++						positions[1] === positions[count*2 - 1]) {
++						positionData[0] = npos[count*2 - 4]
++						positionData[1] = npos[count*2 - 3]
++					}
++					else {
++						positionData[0] = npos[count*2 - 2]
++						positionData[1] = npos[count*2 - 1]
++					}
++				}
++				else {
++					positionData[0] = npos[0]
++					positionData[1] = npos[1]
++				}
+ 
+-			// add last segment
+-			if (state.close) {
+-				// ignore coinciding start/end
+-				if (positions[0] === positions[count*2 - 2] &&
+-					positions[1] === positions[count*2 - 1]) {
+-					positionData[count*2 + 2] = npos[2]
+-					positionData[count*2 + 3] = npos[3]
+-					state.count -= 1
++
++				// add last segment
++				if (state.close) {
++					// ignore coinciding start/end
++					if (positions[0] === positions[count*2 - 2] &&
++						positions[1] === positions[count*2 - 1]) {
++						positionData[count*2 + 2] = npos[2]
++						positionData[count*2 + 3] = npos[3]
++						state.count -= 1
++					}
++					else {
++						positionData[count*2 + 2] = npos[0]
++						positionData[count*2 + 3] = npos[1]
++						positionData[count*2 + 4] = npos[2]
++						positionData[count*2 + 5] = npos[3]
++					}
+ 				}
++				// add stub
+ 				else {
+-					positionData[count*2 + 2] = npos[0]
+-					positionData[count*2 + 3] = npos[1]
+-					positionData[count*2 + 4] = npos[2]
+-					positionData[count*2 + 5] = npos[3]
++					positionData[count*2 + 2] = npos[count*2 - 2]
++					positionData[count*2 + 3] = npos[count*2 - 1]
++					positionData[count*2 + 4] = npos[count*2 - 2]
++					positionData[count*2 + 5] = npos[count*2 - 1]
+ 				}
+-			}
+-			// add stub
+-			else {
+-				positionData[count*2 + 2] = npos[count*2 - 2]
+-				positionData[count*2 + 3] = npos[count*2 - 1]
+-				positionData[count*2 + 4] = npos[count*2 - 2]
+-				positionData[count*2 + 5] = npos[count*2 - 1]
+-			}
+ 
+-			var float_data = float32(positionData)
+-			state.positionBuffer(float_data)
+-			var frac_data = fract32(positionData, float_data)
+-			state.positionFractBuffer(frac_data)
++				var float_data = float32(positionData)
++				state.positionBuffer(float_data)
++				var frac_data = fract32(positionData, float_data)
++				state.positionFractBuffer(frac_data)
++			}
+ 		}
+ 
+ 		if (o.range) {

@@ -1,5 +1,5 @@
 {
-  "note": "WebAssembly split kernel spike. all = branch with the dep patches; wasm = kernel; wasm2 = kernel plus axis range from its bounds (the saved patch).",
+  "note": "WebAssembly split kernel spike. all = branch with the dep patches; wasm = kernel; wasm2 = kernel plus axis range from its bounds (the saved patch). wasm3 = wasm2 plus the NaN count and the line2d kernel.",
   "byRenderer": {
     "plotly-webgl": [
       {
@@ -72,6 +72,33 @@
             "firstFrameMs": 46.700000047683716,
             "panFps": 59.06586588783676,
             "panJsMs": 2.299999952316284,
+            "runs": 15
+          }
+        ]
+      },
+      {
+        "date": "Mon Dec 07 2026 23:57:51 GMT-0800 (Pacific Standard Time)",
+        "runs": 5,
+        "rounds": 3,
+        "rows": [
+          {
+            "build": "libs/all.min.js",
+            "kind": "line",
+            "n": 1000000,
+            "jsMs": 75.59999990463257,
+            "firstFrameMs": 86.29999995231628,
+            "panFps": 59.99305865507975,
+            "panJsMs": 2.4000000953674316,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm3.min.js",
+            "kind": "line",
+            "n": 1000000,
+            "jsMs": 59.5,
+            "firstFrameMs": 64.09999990463257,
+            "panFps": 59.99900828298283,
+            "panJsMs": 2.399999976158142,
             "runs": 15
           }
         ]
@@ -188,6 +215,103 @@
             "firstFrameMs": 38.60000002384186,
             "panFps": 59.22165820713246,
             "panJsMs": 2.3000000715255737,
+            "runs": 15
+          }
+        ]
+      },
+      {
+        "date": "Mon Dec 07 2026 23:57:31 GMT-0800 (Pacific Standard Time)",
+        "runs": 5,
+        "rounds": 3,
+        "rows": [
+          {
+            "build": "libs/all.min.js",
+            "kind": "line",
+            "n": 100000,
+            "jsMs": 28.799999952316284,
+            "firstFrameMs": 39,
+            "panFps": 59.99100135122761,
+            "panJsMs": 2.399999976158142,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm2.min.js",
+            "kind": "line",
+            "n": 100000,
+            "jsMs": 27.600000023841858,
+            "firstFrameMs": 38,
+            "panFps": 59.99700015285324,
+            "panJsMs": 2.100000023841858,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm3.min.js",
+            "kind": "line",
+            "n": 100000,
+            "jsMs": 24.200000047683716,
+            "firstFrameMs": 31.200000047683716,
+            "panFps": 60,
+            "panJsMs": 2.600000023841858,
+            "runs": 15
+          },
+          {
+            "build": "libs/all.min.js",
+            "kind": "line",
+            "n": 1000000,
+            "jsMs": 65.39999997615814,
+            "firstFrameMs": 77.39999997615814,
+            "panFps": 60.004959087527894,
+            "panJsMs": 2.299999952316284,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm2.min.js",
+            "kind": "line",
+            "n": 1000000,
+            "jsMs": 62.59999990463257,
+            "firstFrameMs": 75.09999990463257,
+            "panFps": 59.99008428358949,
+            "panJsMs": 2.200000047683716,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm3.min.js",
+            "kind": "line",
+            "n": 1000000,
+            "jsMs": 51.199999928474426,
+            "firstFrameMs": 59.10000002384186,
+            "panFps": 59.99100134765241,
+            "panJsMs": 2.299999952316284,
+            "runs": 15
+          },
+          {
+            "build": "libs/all.min.js",
+            "kind": "scatter",
+            "n": 1000000,
+            "jsMs": 42.10000002384186,
+            "firstFrameMs": 54.89999997615814,
+            "panFps": 58.98525368657835,
+            "panJsMs": 2.399999976158142,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm2.min.js",
+            "kind": "scatter",
+            "n": 1000000,
+            "jsMs": 30.600000023841858,
+            "firstFrameMs": 41.5,
+            "panFps": 59.05707196029777,
+            "panJsMs": 2.5,
+            "runs": 15
+          },
+          {
+            "build": "libs/wasm3.min.js",
+            "kind": "scatter",
+            "n": 1000000,
+            "jsMs": 30.800000071525574,
+            "firstFrameMs": 39.09999990463257,
+            "panFps": 58.994100588534614,
+            "panJsMs": 2.399999976158142,
             "runs": 15
           }
         ]
