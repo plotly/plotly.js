@@ -228,8 +228,10 @@ function calcPickColor(i, rgbIndex) {
     return (i >>> 8 * rgbIndex) % 256 / 255;
 }
 
+// The points and the attribute arrays go to float buffers, so Float32Arrays give the same data
+// without the copy that regl makes of plain arrays.
 function makePoints(sampleCount, dims, color) {
-    var points = new Array(sampleCount * (maxDim + 4));
+    var points = new Float32Array(sampleCount * (maxDim + 4));
     var n = 0;
     for(var i = 0; i < sampleCount; i++) {
         for(var k = 0; k < maxDim; k++) {
@@ -244,7 +246,7 @@ function makePoints(sampleCount, dims, color) {
 }
 
 function makeVecAttr(vecIndex, sampleCount, points) {
-    var pointPairs = new Array(sampleCount * 8);
+    var pointPairs = new Float32Array(sampleCount * 8);
     var n = 0;
     for(var i = 0; i < sampleCount; i++) {
         for(var j = 0; j < 2; j++) {
