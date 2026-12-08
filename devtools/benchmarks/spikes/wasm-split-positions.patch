@@ -1,0 +1,164 @@
+diff --git a/src/traces/scatter/calc.js b/src/traces/scatter/calc.js
+index 619d3b83a..f0828cfdb 100644
+--- a/src/traces/scatter/calc.js
++++ b/src/traces/scatter/calc.js
+@@ -156,7 +156,9 @@ function calc(gd, trace) {
+     return cd;
+ }
+ 
+-function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
++// bnds (optional): {x: [min, max], y: [min, max]} of the data, used in place of x and y to find
++// the extremes when every point has the same padding.
++function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad, bnds) {
+     var serieslen = trace._length;
+     var fullLayout = gd._fullLayout;
+     var xId = xa._id;
+@@ -216,8 +218,8 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
+     }
+ 
+     // N.B. asymmetric splom traces call this with blank {} xa or ya
+-    if(xId) trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
+-    if(yId) trace._extremes[yId] = Axes.findExtremes(ya, y, yOptions);
++    if(xId) trace._extremes[xId] = Axes.findExtremes(xa, bnds ? bnds.x : x, xOptions);
++    if(yId) trace._extremes[yId] = Axes.findExtremes(ya, bnds ? bnds.y : y, yOptions);
+ }
+ 
+ function calcMarkerSize(trace, serieslen) {
+diff --git a/src/traces/scattergl/calc.js b/src/traces/scattergl/calc.js
+index 41ed45566..b6a3e087a 100644
+--- a/src/traces/scattergl/calc.js
++++ b/src/traces/scattergl/calc.js
+@@ -16,7 +16,10 @@ var convert = require('./convert');
+ var sceneUpdate = require('./scene_update');
+ 
+ var BADNUM = require('../../constants/numerical').BADNUM;
++var FP_SAFE = require('../../constants/numerical').FP_SAFE;
+ var TOO_MANY_POINTS = require('./constants').TOO_MANY_POINTS;
++var splitPositions = require('./split_positions');
++var SPLIT_MIN = 1 << 14;
+ 
+ module.exports = function calc(gd, trace) {
+     var fullLayout = gd._fullLayout;
+@@ -53,7 +56,8 @@ module.exports = function calc(gd, trace) {
+     // we need hi-precision for scatter2d,
+     // regl-scatter2d uses NaNs for bad/missing values.
+     // A Float64Array is faster to fill, and the regl components copy it with one native call.
+-    var positions = interleave(x, y, len);
++    var positions = (len >= SPLIT_MIN && xa.type !== 'log' && ya.type !== 'log' && splitPositions(x, y, len)) ||
++        interleave(x, y, len);
+ 
+     if(xa.type === 'log') {
+         for(i = 0; i < len2; i += 2) {
+@@ -96,7 +100,17 @@ module.exports = function calc(gd, trace) {
+     } else if(opts.marker) {
+         ppad = opts.marker.sizeAvg || Math.max(opts.marker.size, 3);
+     }
+-    calcAxisExpansion(gd, trace, xa, ya, x, y, ppad);
++    // The wasm pass found the bounds already. They give the same extremes when the padding is the
++    // same for every point, and when no value is beyond FP_SAFE, which findExtremes leaves out.
++    var bnds;
++    var split = positions._split;
++    if(split && !Array.isArray(ppad)) {
++        var b = split.bounds;
++        if(b[0] > -FP_SAFE && b[2] < FP_SAFE && b[1] > -FP_SAFE && b[3] < FP_SAFE) {
++            bnds = {x: [b[0], b[2]], y: [b[1], b[3]]};
++        }
++    }
++    calcAxisExpansion(gd, trace, xa, ya, x, y, ppad, bnds);
+     if(opts.errorX) expandForErrorBars(trace, xa, opts.errorX);
+     if(opts.errorY) expandForErrorBars(trace, ya, opts.errorY);
+ 
+diff --git a/src/traces/scattergl/split_positions.js b/src/traces/scattergl/split_positions.js
+new file mode 100644
+index 000000000..c6d9d94ea
+--- /dev/null
++++ b/src/traces/scattergl/split_positions.js
+@@ -0,0 +1,88 @@
++'use strict';
++
++// SPIKE: pair x and y, split each value into its float32 high and low parts, and find the
++// bounds, in one pass of a small WebAssembly kernel. Cold JavaScript loops run slowly on the
++// first plot of a page. The wasm baseline compiler gives fast code at once, and the kernel runs
++// in chunks so that later chunks use the optimized tier when it is ready.
++// The source of the bytes is devtools/benchmarks/spikes/wasm-split-kernel.mjs.
++var BYTES = new Uint8Array([
++    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x0a, 0x01, 0x60, 0x06, 0x7f, 0x7f, 0x7f,
++    0x7f, 0x7f, 0x7f, 0x00, 0x02, 0x0a, 0x01, 0x01, 0x6d, 0x03, 0x6d, 0x65, 0x6d, 0x02, 0x00, 0x01,
++    0x03, 0x02, 0x01, 0x00, 0x07, 0x09, 0x01, 0x05, 0x73, 0x70, 0x6c, 0x69, 0x74, 0x00, 0x00, 0x0a,
++    0x83, 0x02, 0x01, 0x80, 0x02, 0x02, 0x01, 0x7f, 0x06, 0x7c, 0x44, 0x00, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0xf0, 0x7f, 0x21, 0x09, 0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0x7f, 0x21, 0x0a,
++    0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xf0, 0xff, 0x21, 0x0b, 0x44, 0x00, 0x00, 0x00, 0x00,
++    0x00, 0x00, 0xf0, 0xff, 0x21, 0x0c, 0x20, 0x00, 0x20, 0x02, 0x41, 0x03, 0x74, 0x6a, 0x21, 0x06,
++    0x02, 0x40, 0x03, 0x40, 0x20, 0x00, 0x20, 0x06, 0x4f, 0x0d, 0x01, 0x20, 0x00, 0x2b, 0x03, 0x00,
++    0x21, 0x07, 0x20, 0x01, 0x2b, 0x03, 0x00, 0x21, 0x08, 0x20, 0x03, 0x20, 0x07, 0x39, 0x03, 0x00,
++    0x20, 0x03, 0x20, 0x08, 0x39, 0x03, 0x08, 0x20, 0x04, 0x20, 0x07, 0xb6, 0x38, 0x02, 0x00, 0x20,
++    0x04, 0x20, 0x08, 0xb6, 0x38, 0x02, 0x04, 0x20, 0x05, 0x20, 0x07, 0x20, 0x07, 0xb6, 0xbb, 0xa1,
++    0xb6, 0x38, 0x02, 0x00, 0x20, 0x05, 0x20, 0x08, 0x20, 0x08, 0xb6, 0xbb, 0xa1, 0xb6, 0x38, 0x02,
++    0x04, 0x20, 0x07, 0x20, 0x09, 0x20, 0x07, 0x20, 0x09, 0x63, 0x1b, 0x21, 0x09, 0x20, 0x08, 0x20,
++    0x0a, 0x20, 0x08, 0x20, 0x0a, 0x63, 0x1b, 0x21, 0x0a, 0x20, 0x07, 0x20, 0x0b, 0x20, 0x07, 0x20,
++    0x0b, 0x64, 0x1b, 0x21, 0x0b, 0x20, 0x08, 0x20, 0x0c, 0x20, 0x08, 0x20, 0x0c, 0x64, 0x1b, 0x21,
++    0x0c, 0x20, 0x00, 0x41, 0x08, 0x6a, 0x21, 0x00, 0x20, 0x01, 0x41, 0x08, 0x6a, 0x21, 0x01, 0x20,
++    0x03, 0x41, 0x10, 0x6a, 0x21, 0x03, 0x20, 0x04, 0x41, 0x08, 0x6a, 0x21, 0x04, 0x20, 0x05, 0x41,
++    0x08, 0x6a, 0x21, 0x05, 0x0c, 0x00, 0x0b, 0x0b, 0x41, 0x00, 0x20, 0x09, 0x39, 0x03, 0x00, 0x41,
++    0x00, 0x20, 0x0a, 0x39, 0x03, 0x08, 0x41, 0x00, 0x20, 0x0b, 0x39, 0x03, 0x10, 0x41, 0x00, 0x20,
++    0x0c, 0x39, 0x03, 0x18, 0x0b]);
++var CHUNK = 65536;
++var wasm;
++
++// One module, one instance and one memory for the page. A page can hold only a limited number of
++// wasm memories, because the browser reserves a large address range for each one.
++function getWasm() {
++    if(wasm === undefined) {
++        try {
++            var memory = new WebAssembly.Memory({initial: 1});
++            var instance = new WebAssembly.Instance(new WebAssembly.Module(BYTES), {m: {mem: memory}});
++            wasm = {memory: memory, split: instance.exports.split};
++        } catch(e) {
++            wasm = null;
++        }
++    }
++    return wasm;
++}
++
++// x and y: arrays of numbers, with BADNUM (undefined) for bad values, which become NaN.
++// Returns null when WebAssembly is not available.
++module.exports = function splitPositions(x, y, len) {
++    if(typeof WebAssembly === 'undefined') return null;
++    var w = getWasm();
++    if(!w) return null;
++
++    var xp = 32;
++    var yp = xp + len * 8;
++    var pp = yp + len * 8;
++    var hp = pp + len * 16;
++    var lp = hp + len * 8;
++    var need = Math.ceil((lp + len * 8) / 65536) - w.memory.buffer.byteLength / 65536;
++    if(need > 0) w.memory.grow(need);
++    var buf = w.memory.buffer;
++
++    new Float64Array(buf, xp, len).set(x.length === len ? x : Array.prototype.slice.call(x, 0, len));
++    new Float64Array(buf, yp, len).set(y.length === len ? y : Array.prototype.slice.call(y, 0, len));
++
++    var b = new Float64Array(buf, 0, 4);
++    var x0 = Infinity;
++    var y0 = Infinity;
++    var x1 = -Infinity;
++    var y1 = -Infinity;
++    for(var o = 0; o < len; o += CHUNK) {
++        w.split(xp + o * 8, yp + o * 8, Math.min(CHUNK, len - o), pp + o * 16, hp + o * 8, lp + o * 8);
++        if(b[0] < x0) x0 = b[0];
++        if(b[1] < y0) y0 = b[1];
++        if(b[2] > x1) x1 = b[2];
++        if(b[3] > y1) y1 = b[3];
++    }
++
++    // Copy the results out, as the next trace reuses the memory.
++    var positions = new Float64Array(buf, pp, len * 2).slice();
++    // regl-scatter2d reads these instead of computing them again.
++    positions._split = {
++        hi: new Float32Array(buf, hp, len * 2).slice(),
++        lo: new Float32Array(buf, lp, len * 2).slice(),
++        bounds: [x0, y0, x1, y1]
++    };
++    return positions;
++};

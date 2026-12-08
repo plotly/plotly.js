@@ -1,0 +1,18 @@
+--- a/bundle.js
++++ b/bundle.js
+@@ -516,10 +516,11 @@
+ 
+         // One pass for the bounds and the float32 low parts of the positions.
+         // NaN fails every comparison, so it does not move the bounds, as in array-bounds.
+-        var float_data = new Float32Array(positions);
+-        var frac_data = new Float32Array(positions.length);
+-        let bounds = null;
+-        if (count) {
++        let split = positions._split;
++        var float_data = split ? split.hi : new Float32Array(positions);
++        var frac_data = split ? split.lo : new Float32Array(positions.length);
++        let bounds = split && count ? split.bounds : null;
++        if (count && !split) {
+           let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+           for (let i = 0, l = positions.length; i < l; i += 2) {
+             let x = positions[i], y = positions[i + 1];
