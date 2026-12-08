@@ -42,6 +42,37 @@ exports.aggNums = function(f, v, a, len) {
 };
 
 /**
+ * The min and max of `a` in one pass, as `aggNums(Math.min, null, a)` and
+ * `aggNums(Math.max, null, a)` would give them. It handles a flat array of numbers
+ * only: it returns null for any other value, and for an array with no finite number.
+ * Then the caller must use `aggNums`.
+ *
+ * @param {Array} a - array of numbers or typed array
+ * @param {Number} [len] - maximum length of a to look at
+ * @return {Number[]|null} - `[min, max]`
+ */
+exports.minMax = function(a, len) {
+    if(!len || len > a.length) len = a.length;
+    var lo = 0;
+    var hi = 0;
+    var found = false;
+    for(var i = 0; i < len; i++) {
+        var ai = a[i];
+        if(typeof ai !== 'number') return null;
+        // NaN and infinities are not numeric to aggNums
+        if(ai - ai !== 0) continue;
+        if(found) {
+            lo = Math.min(lo, ai);
+            hi = Math.max(hi, ai);
+        } else {
+            lo = hi = ai;
+            found = true;
+        }
+    }
+    return found ? [lo, hi] : null;
+};
+
+/**
  * mean & std dev functions using aggNums, so it handles non-numerics nicely
  * even need to use aggNums instead of .length, to toss out non-numerics
  */
