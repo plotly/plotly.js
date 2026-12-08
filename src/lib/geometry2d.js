@@ -281,8 +281,8 @@ const REPAIR_MAX_HIDDEN = 300;
  * Place labels around their points, so that no label covers a marker,
  * another label, or a leader line, and every label stays inside the area.
  *
- * Labels are placed in order of decreasing `priority`, then in the given
- * order, so an earlier label wins a contested spot. Every label takes the
+ * Labels are placed in order of decreasing `priority`, then of decreasing `importance`,
+ * then in the given order, so an earlier label wins a contested spot. Every label takes the
  * first free candidate: the eight positions next to the point first, then
  * the same positions farther out with a leader line back to the point.
  * The positions are tried in the order that points away from the markers
@@ -307,6 +307,7 @@ const REPAIR_MAX_HIDDEN = 300;
  *   `maxLeader` - the longest gap in px between the label and its point, so the longest leader line;
  *     0 keeps every label next to its point; LEADER_RINGS font sizes when absent;
  *   `priority` - a number, higher first, 0 when absent;
+ *   `importance` - a number that orders labels of equal priority, higher first, 0 when absent;
  *   `onPoint` - true when the label may also sit on its point;
  *   `prefer`, `preferGap` - the position and gap the label had before: the label goes back next to
  *     its point at that position when it can, else it stays where it was, and only then it searches again;
@@ -352,13 +353,12 @@ exports.placeLabels = function placeLabels(opts) {
         insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, AXIS_LINE));
     }
 
-    const X = (typeof window !== 'undefined' && window.__autoTextExp) || {}; // EXPERIMENT
+    // Place every label at its smallest size first, so the most labels fit,
+    // then let each placed label grow back toward its font size where it still fits
     const fullSizes = labels.map((l) => l.sizes);
-    // EXPERIMENT: place every label at its smallest size first, then grow the placed ones
-    if (X.grow)
-        labels.forEach((l) => {
-            if (l.sizes && l.sizes.length > 1) l.sizes = [l.sizes[l.sizes.length - 1]];
-        });
+    labels.forEach((l) => {
+        if (l.sizes && l.sizes.length > 1) l.sizes = [l.sizes[l.sizes.length - 1]];
+    });
 
     const results = new Array(labels.length);
     const order = sortLabels(labels);
@@ -370,36 +370,48 @@ exports.placeLabels = function placeLabels(opts) {
     // On a dense plot, most hidden labels have no spot that one move can free, so the repair would only cost time
     if (hidden && hidden <= REPAIR_MAX_HIDDEN) repair(index, labels, order, results);
 
-    if (X.grow) {
-        labels.forEach((l, i) => {
-            l.sizes = fullSizes[i];
-        });
-        for (const i of order) {
-            const out = results[i];
-            const label = labels[i];
-            if (!out || !label.sizes || out.size >= label.sizes[0]) continue;
-            const owner = label.owner === undefined ? label : label.owner;
-            const step = LEADER_STEP * label.fontSize;
-            const maxLeader = label.maxLeader === undefined ? LEADER_RINGS * step : label.maxLeader;
-            const rings = step ? Math.min(LEADER_RINGS, Math.floor(maxLeader / step)) : 0;
-            out.items.forEach((ob) => remove(index, ob));
-            const bigger = label.sizes.filter((sz) => sz > out.size);
-            let grown = null;
-            for (const sz of bigger) {
-                grown = tryCandidate(index, label, owner, out.position, out.gap, rings, sz);
-                if (grown) break;
-            }
-            if (!grown) {
-                label.sizes = bigger;
-                grown = placeOne(index, label);
-                label.sizes = fullSizes[i];
-            }
-            if (grown) results[i] = grown;
-            else out.items.forEach((ob) => insert(index, ob));
-        }
-    }
+    labels.forEach((l, i) => {
+        l.sizes = fullSizes[i];
+    });
+    grow(index, labels, order, results);
     return results;
 };
+
+/**
+ * Grow each placed label, in placement order, to the largest of its `sizes` that fits:
+ * at the same position and gap first, then anywhere a full search finds.
+ * A label that cannot grow keeps the smaller size and spot it had.
+ */
+function grow(index, labels, order, results) {
+    for (const i of order) {
+        const out = results[i];
+        const label = labels[i];
+        if (!out || !label.sizes || out.size >= label.sizes[0]) continue;
+        const owner = label.owner === undefined ? label : label.owner;
+        const sizes = label.sizes;
+        const bigger = sizes.filter((size) => size > out.size);
+        out.items.forEach((ob) => remove(index, ob));
+        let grown = null;
+        for (const size of bigger) {
+            grown = tryCandidate(index, label, owner, out.position, out.gap, ringsOf(label), size);
+            if (grown) break;
+        }
+        if (!grown) {
+            label.sizes = bigger;
+            grown = placeOne(index, label);
+            label.sizes = sizes;
+        }
+        if (grown) results[i] = grown;
+        else out.items.forEach((ob) => insert(index, ob));
+    }
+}
+
+// the number of leader rings a label may use, from its font size and `maxLeader`
+function ringsOf(label) {
+    const step = LEADER_STEP * label.fontSize;
+    const maxLeader = label.maxLeader === undefined ? LEADER_RINGS * step : label.maxLeader;
+    return step ? Math.min(LEADER_RINGS, Math.floor(maxLeader / step)) : 0;
+}
 
 /**
  * One-step repair of a greedy placement. A hidden label takes a spot that exactly one

@@ -16,13 +16,19 @@ const DEFAULT_SHRINK = 2;
 // because trying them for every hidden label costs more than the few labels they show
 const MAX_SHRINK_LABELS = 2000;
 
+// above this many labels on traces without lines, the labels keep their data order
+const MAX_HULL_POINTS = 2000;
+
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
  *
  * Every drawn marker, every data line, every zero line, and every label with a fixed position blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
- * A label that fits nowhere at its font size tries 1 px smaller at a time, down to its `textminsize`.
+ * Labels are placed at their `textminsize` first, so that the most fit, and then each
+ * grows back toward its font size where it still fits.
+ * Among labels of equal `textrank`, the ends, peaks, and troughs of lines and the outer points
+ * of point clouds go first.
  *
  * A cartesian `plot` call draws one zorder group, one carpet, or one overlaid subplot.
  * So the pass covers every scatter trace in the plot area of `plotinfo`,
@@ -138,9 +144,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         });
     });
 
-    // EXPERIMENT: which labels go first among labels of equal rank
-    const X = (typeof window !== 'undefined' && window.__autoTextExp) || {};
-    if (X.importance) assignImportance(labels, textTraces, markers, X.importance);
+    assignImportance(labels, textTraces);
 
     const canShrink = labels.length <= MAX_SHRINK_LABELS;
     for (const label of labels) {
@@ -279,173 +283,165 @@ function axisTextBoxes(layers, frame) {
     return boxes;
 }
 
-// EXPERIMENT: importance of each label among labels of equal rank, as a rank fraction in [0, 1]
-// Line traces: Visvalingam effective area, so the vertices that shape the line (extremes, ends) go first.
-// Marker traces: 'extrema' peels convex hulls, outermost first; 'isolation' uses the distance to the nearest marker.
-function assignImportance(labels, textTraces, markers, mode) {
+/**
+ * Set `importance` on the labels, which orders the labels of equal `textrank`, so the
+ * labels a reader looks for first are placed first and are hidden last.
+ *
+ * On a trace with lines, a point ranks by its Visvalingam-Whyatt effective area, which
+ * is high for the ends of the line and for the peaks and troughs that shape it.
+ * On the traces without lines, a point ranks by its convex hull layer, outermost first,
+ * so the edges of a point cloud go first. Inside a layer, a point farther from the center goes first.
+ * Each group gets ranks from 0 to 1, so the groups mix evenly.
+ */
+function assignImportance(labels, textTraces) {
     const byOwner = new Map(labels.map((l) => [l.owner, l]));
-    const rankInto = (items) => {
-        // items: [label, score]; highest score gets 1
-        items.sort((a, b) => a[1] - b[1]);
-        const n = items.length;
-        items.forEach(([label], k) => {
-            label.importance = n > 1 ? k / (n - 1) : 1;
-        });
-    };
-    const scatterPts = [];
-    for (const { trace, cd, xaxis, yaxis, hasLines } of textTraces) {
-        if (hasLines) {
-            const pts = [];
+    const cloud = [];
+
+    for (const { cd, xaxis, yaxis, hasLines } of textTraces) {
+        if (!hasLines) {
             for (const d of cd) {
-                if (!isNumeric(d.x) || !isNumeric(d.y)) continue;
-                pts.push([xaxis.c2p(d.x), yaxis.c2p(d.y), d]);
+                const label = byOwner.get(d);
+                if (label) cloud.push(label);
             }
-            const area = visvalingam(pts);
-            const items = [];
-            pts.forEach((p, k) => {
-                const l = byOwner.get(p[2]);
-                if (l) items.push([l, area[k]]);
-            });
-            rankInto(items);
-        } else {
-            for (const d of cd) {
-                const l = byOwner.get(d);
-                if (l) scatterPts.push(l);
-            }
+            continue;
         }
-    }
-    if (!scatterPts.length) return;
-    if (mode === 'isolation') {
-        const centers = markers.map((m) => [(m.x0 + m.x1) / 2, (m.y0 + m.y1) / 2, m.owner]);
-        rankInto(
-            scatterPts.map((l) => {
-                let best = Infinity;
-                for (const c of centers) {
-                    if (c[2] === l.owner) continue;
-                    const dd = (c[0] - l.x) ** 2 + (c[1] - l.y) ** 2;
-                    if (dd < best) best = dd;
-                }
-                return [l, Math.sqrt(best)];
-            })
-        );
-    } else {
-        const depth = hullDepth(scatterPts.map((l) => [l.x, l.y]));
-        let cx = 0,
-            cy = 0;
-        scatterPts.forEach((l) => {
-            cx += l.x;
-            cy += l.y;
+        const pts = [];
+        for (const d of cd) {
+            if (isNumeric(d.x) && isNumeric(d.y)) pts.push([xaxis.c2p(d.x), yaxis.c2p(d.y), d]);
+        }
+        const area = visvalingam(pts);
+        const scored = [];
+        pts.forEach((p, k) => {
+            const label = byOwner.get(p[2]);
+            if (label) scored.push([label, area[k]]);
         });
-        cx /= scatterPts.length;
-        cy /= scatterPts.length;
-        const far = Math.max(1, ...scatterPts.map((l) => Math.hypot(l.x - cx, l.y - cy)));
-        // outer hulls first; inside a hull, farther from the center first
-        rankInto(scatterPts.map((l, k) => [l, -depth[k] + Math.hypot(l.x - cx, l.y - cy) / far / 2]));
+        rankImportance(scored);
     }
+
+    // peeling hulls costs about one sort per layer, so a huge cloud keeps its data order
+    if (!cloud.length || cloud.length > MAX_HULL_POINTS) return;
+    const depth = hullDepth(cloud.map((l) => [l.x, l.y]));
+    let cx = 0;
+    let cy = 0;
+    for (const l of cloud) {
+        cx += l.x / cloud.length;
+        cy += l.y / cloud.length;
+    }
+    const far = Math.max(1, ...cloud.map((l) => Math.hypot(l.x - cx, l.y - cy)));
+    rankImportance(cloud.map((l, k) => [l, -depth[k] + Math.hypot(l.x - cx, l.y - cy) / far / 2]));
 }
 
-// Visvalingam-Whyatt effective area of each vertex of a polyline; the ends get Infinity
+// set `importance` from 0 to 1 by score, highest score 1
+function rankImportance(scored) {
+    scored.sort((a, b) => a[1] - b[1]);
+    const n = scored.length;
+    scored.forEach(([label], k) => {
+        label.importance = n > 1 ? k / (n - 1) : 1;
+    });
+}
+
+/**
+ * The Visvalingam-Whyatt effective area of each vertex of a polyline: the area of the
+ * triangle it makes with its neighbors when it is removed, after the vertices of smaller
+ * area are removed first. The two ends get Infinity.
+ */
 function visvalingam(pts) {
     const n = pts.length;
-    const eff = new Float64Array(n).fill(Infinity);
-    if (n < 3) return eff;
-    const prev = new Int32Array(n),
-        next = new Int32Array(n),
-        ver = new Int32Array(n);
+    const area = new Float64Array(n).fill(Infinity);
+    if (n < 3) return area;
+
+    const prev = new Int32Array(n);
+    const next = new Int32Array(n);
+    const version = new Int32Array(n);
     for (let i = 0; i < n; i++) {
         prev[i] = i - 1;
         next[i] = i + 1;
     }
-    const tri = (i) =>
-        Math.abs(
-            (pts[prev[i]][0] - pts[i][0]) * (pts[next[i]][1] - pts[i][1]) -
-                (pts[next[i]][0] - pts[i][0]) * (pts[prev[i]][1] - pts[i][1])
-        ) / 2;
+    const triangle = (i) => {
+        const a = pts[prev[i]];
+        const b = pts[i];
+        const c = pts[next[i]];
+        return Math.abs((a[0] - b[0]) * (c[1] - b[1]) - (c[0] - b[0]) * (a[1] - b[1])) / 2;
+    };
+
+    // a binary min-heap of [area, vertex, version]; an entry with an old version is stale
     const heap = [];
-    const push = (e) => {
-        heap.push(e);
+    const push = (entry) => {
+        heap.push(entry);
         let i = heap.length - 1;
         while (i > 0) {
-            const p = (i - 1) >> 1;
-            if (heap[p][0] <= heap[i][0]) break;
-            [heap[p], heap[i]] = [heap[i], heap[p]];
-            i = p;
+            const parent = (i - 1) >> 1;
+            if (heap[parent][0] <= heap[i][0]) break;
+            [heap[parent], heap[i]] = [heap[i], heap[parent]];
+            i = parent;
         }
     };
     const pop = () => {
-        const top = heap[0],
-            last = heap.pop();
+        const top = heap[0];
+        const last = heap.pop();
         if (heap.length) {
             heap[0] = last;
             let i = 0;
             for (;;) {
-                const l = 2 * i + 1,
-                    r = l + 1;
-                let m = i;
-                if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
-                if (r < heap.length && heap[r][0] < heap[m][0]) m = r;
-                if (m === i) break;
-                [heap[m], heap[i]] = [heap[i], heap[m]];
-                i = m;
+                const l = 2 * i + 1;
+                const r = l + 1;
+                let min = i;
+                if (l < heap.length && heap[l][0] < heap[min][0]) min = l;
+                if (r < heap.length && heap[r][0] < heap[min][0]) min = r;
+                if (min === i) break;
+                [heap[min], heap[i]] = [heap[i], heap[min]];
+                i = min;
             }
         }
         return top;
     };
-    for (let i = 1; i < n - 1; i++) push([tri(i), i, 0]);
+
+    for (let i = 1; i < n - 1; i++) push([triangle(i), i, 0]);
+    // the effective area never drops below the area of a vertex removed earlier
     let floor = 0;
     while (heap.length) {
         const [a, i, v] = pop();
-        if (v !== ver[i]) continue;
+        if (v !== version[i]) continue;
         floor = Math.max(floor, a);
-        eff[i] = floor;
-        const p = prev[i],
-            q = next[i];
+        area[i] = floor;
+        const p = prev[i];
+        const q = next[i];
         next[p] = q;
         prev[q] = p;
-        if (p > 0) {
-            ver[p]++;
-            push([tri(p), p, ver[p]]);
-        }
-        if (q < n - 1) {
-            ver[q]++;
-            push([tri(q), q, ver[q]]);
-        }
+        if (p > 0) push([triangle(p), p, ++version[p]]);
+        if (q < n - 1) push([triangle(q), q, ++version[q]]);
     }
-    return eff;
+    return area;
 }
 
-// convex hull peeling depth of each point, 0 for the outer hull
+// The convex hull layer of each point, 0 for the outer hull, from repeated hull peeling
 function hullDepth(pts) {
     const depth = new Int32Array(pts.length);
+    const cross = (o, a, b) =>
+        (pts[a][0] - pts[o][0]) * (pts[b][1] - pts[o][1]) - (pts[a][1] - pts[o][1]) * (pts[b][0] - pts[o][0]);
     let left = pts.map((p, i) => i);
-    let level = 0;
-    while (left.length) {
+
+    for (let level = 0; left.length; level++) {
         if (left.length < 3) {
-            left.forEach((i) => {
-                depth[i] = level;
-            });
+            for (const i of left) depth[i] = level;
             break;
         }
-        const idx = left.slice().sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
-        const cross = (o, a, b) =>
-            (pts[a][0] - pts[o][0]) * (pts[b][1] - pts[o][1]) - (pts[a][1] - pts[o][1]) * (pts[b][0] - pts[o][0]);
-        const lower = [],
-            upper = [];
-        for (const i of idx) {
+        // Andrew's monotone chain
+        const sorted = left.slice().sort((a, b) => pts[a][0] - pts[b][0] || pts[a][1] - pts[b][1]);
+        const lower = [];
+        const upper = [];
+        for (const i of sorted) {
             while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], i) <= 0) lower.pop();
             lower.push(i);
         }
-        for (let k = idx.length - 1; k >= 0; k--) {
-            const i = idx[k];
+        for (let k = sorted.length - 1; k >= 0; k--) {
+            const i = sorted[k];
             while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], i) <= 0) upper.pop();
             upper.push(i);
         }
         const hull = new Set(lower.concat(upper));
-        hull.forEach((i) => {
-            depth[i] = level;
-        });
+        for (const i of hull) depth[i] = level;
         left = left.filter((i) => !hull.has(i));
-        level++;
     }
     return depth;
 }

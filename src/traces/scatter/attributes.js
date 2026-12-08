@@ -682,7 +682,9 @@ module.exports = {
             'Labels are placed in the order of `textrank`.',
             'Auto placement considers markers, lines, zero lines, text labels, and the axis labels',
             'that sit inside the plot area.',
-            'A label that fits nowhere at its font size gets smaller, down to `textminsize`.',
+            'A label that does not fit at its font size can get smaller, down to `textminsize`.',
+            'Among labels of equal `textrank`, the ends, peaks, and troughs of a line',
+            'and the outer points of a point cloud are placed first.',
             'It does not avoid annotations, shapes, images, or the legend.'
         ].join(' ')
     },
@@ -710,8 +712,8 @@ module.exports = {
         editType: 'calc',
         description: [
             'Sets the smallest font size, in px, of a `text` element with `textposition` *auto*.',
-            'A label that fits nowhere at its font size gets 1 px smaller at a time, down to this size,',
-            'before it is hidden. Labels that fit keep their font size.',
+            'Labels are placed at this size first, so that the most of them fit,',
+            'and then each grows back, 1 px at a time, toward its font size where it still fits.',
             'Defaults to 2 px less than the font size. Set it to the font size to keep every label at its size.'
         ].join(' ')
     },
