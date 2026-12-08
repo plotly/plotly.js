@@ -25,7 +25,15 @@
             js: [npm('uplot@1.6.32', 'dist/uPlot.iife.min.js')],
             css: [npm('uplot@1.6.32', 'dist/uPlot.min.css')],
             version: '1.6.32'
-        }
+        },
+        highcharts: { js: [npm('highcharts@13.1.1', 'highcharts.js')], version: '13.1.1' },
+        // The Boost module draws series with WebGL. A separate lib, so the SVG cases never load it.
+        'highcharts-boost': {
+            js: [npm('highcharts@13.1.1', 'highcharts.js'), npm('highcharts@13.1.1', 'modules/boost.js')],
+            version: '13.1.1'
+        },
+        agcharts: { js: [npm('ag-charts-community@14.3.0', 'dist/umd/ag-charts-community.min.js')], version: '14.3.0' },
+        vega: { js: [npm('vega@6.4.0', 'build/vega.min.js')], version: '6.4.0' }
     };
 
     const pairs = (d) => d.x.map((x, i) => [x, d.y[i]]);
@@ -139,13 +147,131 @@
         pan: (el, xr) => el._chart.setScale('x', { min: xr[0], max: xr[1] })
     };
 
+    function highchartsRenderer(boost) {
+        return {
+            lib: boost ? 'highcharts-boost' : 'highcharts',
+            tech: boost ? 'WebGL' : 'SVG',
+            prep: pairs,
+            render: (el, data, kind, xr, yr) => {
+                const scatter = kind === 'scatter';
+                el._chart = Highcharts.chart(el, {
+                    chart: { type: scatter ? 'scatter' : 'line', animation: false, width: W, height: H },
+                    title: { text: undefined },
+                    credits: { enabled: false },
+                    legend: { enabled: false },
+                    accessibility: { enabled: false },
+                    // Boost every series, also small ones, as plotly's scattergl always uses WebGL.
+                    boost: boost ? { useGPUTranslations: true, seriesThreshold: 1 } : undefined,
+                    xAxis: { min: xr[0], max: xr[1], startOnTick: false, endOnTick: false },
+                    yAxis: { min: yr[0], max: yr[1], startOnTick: false, endOnTick: false, title: { text: undefined } },
+                    plotOptions: {
+                        series: {
+                            animation: false,
+                            turboThreshold: 0,
+                            boostThreshold: boost ? 1 : 0,
+                            lineWidth: scatter ? 0 : 1,
+                            marker: { enabled: scatter, radius: 1.5 },
+                            states: { inactive: { enabled: false } }
+                        }
+                    },
+                    series: [{ data }]
+                });
+            },
+            pan: (el, xr) => el._chart.xAxis[0].setExtremes(xr[0], xr[1], true, false)
+        };
+    }
+
+    // AG Charts draws on a canvas and renders asynchronously, so render and pan wait for the update.
+    // By default a scatter series merges markers into blobs above 2000 points. maxRenderedItems turns
+    // that off, so AG Charts draws every marker like the other libraries. A line series always reduces
+    // the data to a min and max per pixel above 1000 points, and has no option to turn that off.
+    const agcharts = {
+        lib: 'agcharts',
+        tech: 'Canvas',
+        prep: points,
+        render: async (el, data, kind, xr, yr) => {
+            const scatter = kind === 'scatter';
+            el._chart = agCharts.AgCharts.create({
+                container: el,
+                width: W,
+                height: H,
+                animation: { enabled: false },
+                legend: { enabled: false },
+                data,
+                axes: {
+                    x: { type: 'number', position: 'bottom', min: xr[0], max: xr[1], nice: false },
+                    y: { type: 'number', position: 'left', min: yr[0], max: yr[1], nice: false }
+                },
+                series: [
+                    scatter
+                        ? { type: 'scatter', xKey: 'x', yKey: 'y', size: 3, maxRenderedItems: 1e9 }
+                        : { type: 'line', xKey: 'x', yKey: 'y', strokeWidth: 1, marker: { enabled: false } }
+                ]
+            });
+            await el._chart.waitForUpdate();
+        },
+        pan: (el, xr) => el._chart.updateDelta({ axes: { x: { min: xr[0], max: xr[1] } } })
+    };
+
+    // Vega, with the x domain in a signal so a pan only re-runs the scale and the marks.
+    // Vega-Lite compiles to this kind of spec, so this times the runtime without the compile step.
+    function vegaRenderer(renderer) {
+        return {
+            lib: 'vega',
+            tech: renderer === 'svg' ? 'SVG' : 'Canvas',
+            prep: points,
+            render: (el, values, kind, xr, yr) => {
+                const scatter = kind === 'scatter';
+                const spec = {
+                    width: W,
+                    height: H,
+                    autosize: { type: 'fit', contains: 'padding' },
+                    signals: [{ name: 'xdom', value: xr }],
+                    data: [{ name: 'd', values }],
+                    scales: [
+                        { name: 'x', type: 'linear', domain: { signal: 'xdom' }, range: 'width', zero: false, nice: false },
+                        { name: 'y', type: 'linear', domain: yr, range: 'height', zero: false, nice: false }
+                    ],
+                    axes: [
+                        { orient: 'bottom', scale: 'x' },
+                        { orient: 'left', scale: 'y' }
+                    ],
+                    marks: [
+                        {
+                            type: scatter ? 'symbol' : 'line',
+                            from: { data: 'd' },
+                            clip: true,
+                            encode: {
+                                update: {
+                                    x: { scale: 'x', field: 'x' },
+                                    y: { scale: 'y', field: 'y' },
+                                    ...(scatter
+                                        ? { size: { value: 7 }, fill: { value: '#1f77b4' } }
+                                        : { stroke: { value: '#1f77b4' }, strokeWidth: { value: 1 } })
+                                }
+                            }
+                        }
+                    ]
+                };
+                el._view = new vega.View(vega.parse(spec), { renderer, container: el, hover: false });
+                return el._view.runAsync();
+            },
+            pan: (el, xr) => el._view.signal('xdom', xr).runAsync()
+        };
+    }
+
     const RENDERERS = {
         'plotly-svg': { label: 'plotly.js SVG', maxScatter: 1e5, ...plotlyRenderer(false) },
         'plotly-webgl': { label: 'plotly.js WebGL', ...plotlyRenderer(true) },
         chartjs: { label: 'Chart.js', ...chartjs },
         'echarts-canvas': { label: 'ECharts canvas', ...echartsRenderer('canvas') },
         'echarts-svg': { label: 'ECharts SVG', maxScatter: 1e5, ...echartsRenderer('svg') },
-        uplot: { label: 'uPlot', ...uplot }
+        uplot: { label: 'uPlot', ...uplot },
+        'highcharts-svg': { label: 'Highcharts SVG', maxN: 1e5, ...highchartsRenderer(false) },
+        'highcharts-boost': { label: 'Highcharts Boost', ...highchartsRenderer(true) },
+        agcharts: { label: 'AG Charts', ...agcharts },
+        'vega-canvas': { label: 'Vega canvas', ...vegaRenderer('canvas') },
+        'vega-svg': { label: 'Vega SVG', maxScatter: 1e5, ...vegaRenderer('svg') }
     };
 
     const CASES = {
@@ -169,6 +295,7 @@
     function supports(r, kind, n) {
         if (r.kinds && !r.kinds.includes(kind)) return false;
         if (kind === 'scatter' && r.maxScatter && n > r.maxScatter) return false;
+        if (r.maxN && n > r.maxN) return false;
         return true;
     }
 

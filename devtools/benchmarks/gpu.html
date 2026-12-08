@@ -72,9 +72,10 @@ pre{background:var(--panel);padding:12px;max-height:260px;overflow:auto;font-siz
     <ul>
       <li>Red marks the fastest renderer in each row. A browser caps the frame rate at the display's refresh rate, so several renderers can tie at the top.</li>
       <li>First-frame times move in steps of one display frame (about 17 ms at 60 Hz). Compare cases that differ by more than that.</li>
-      <li>The SVG renderers skip scatter cases above 100,000 points, and uPlot draws lines only.</li>
+      <li>The SVG renderers skip scatter cases above 100,000 points, Highcharts SVG skips every case above 100,000 points, and uPlot draws lines only.</li>
       <li>Chart.js runs with animation off, <code>parsing: false</code> and <code>normalized: true</code>, as its performance guide suggests. ECharts runs with <code>large</code> scatter and progressive drawing off.</li>
-      <li>This hosted copy loads plotly.js 4.3.1, Chart.js 4.6.3, ECharts 6.1.0 and uPlot 1.6.32 from CDNs. Served from <code>devtools/benchmarks</code> on localhost, it uses the local builds instead, including plotly.js built from the research branch.</li>
+      <li>Highcharts Boost is the Highcharts WebGL module, set to boost every series. AG Charts scatter runs with <code>maxRenderedItems</code> raised, so it draws every marker instead of merging them. AG Charts lines always reduce to a minimum and maximum per pixel above 1,000 points, and the library has no option to turn that off. Vega runs a hand-written Vega spec, so the times leave out the Vega-Lite compile step.</li>
+      <li>This hosted copy loads plotly.js 4.3.1, Chart.js 4.6.3, ECharts 6.1.0, uPlot 1.6.32, Highcharts 13.1.1, AG Charts Community 14.3.0 and Vega 6.4.0 from CDNs. Served from <code>devtools/benchmarks</code> on localhost, it uses the local builds instead, including plotly.js built from the research branch.</li>
       <li>For an agent: press Run, wait until the status line reads "Done", then press Copy JSON or read the two tables.</li>
     </ul>
   </div>
