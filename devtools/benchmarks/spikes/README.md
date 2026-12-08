@@ -32,6 +32,8 @@ These patches are experiments. They are not for release. Apply one with `git app
 
 ## Tried on the M1 with no gain
 
+- The strict bundle's precompiled regl procedures, to skip the `Function` eval of regl's generated code on a first plot. With `regl-source-key.patch` in both, 1k scattergl cold, 11 runs: to first chart 129.1 ms for `lib/index.js` against 144.4 ms for `lib/index-strict.js`. The precompiled cache is keyed by sha256, which costs more than the eval it saves. From the 16 ms hash cost at 1k, the eval itself is about 4 to 5 ms, so a cheaper key would gain little.
+- What a cold script load costs: of 149 ms to load the 4.8 MB bundle, the main thread runs about 32 ms (20 ms of module setup). The rest is the fetch and V8's background parse. Only a smaller bundle cuts it, as in `esm-lazy-core.patch` and the partial bundles.
 - One reused `[x, y]` array for the select test in `scattergl/select.js`, instead of a new array per point. On a 1M marker box select, the time in `_doSelect` went from 441 to 388 ms, but garbage collection went from about 100 to 180 ms, so the sum did not move. A box select on 1M markers spends about 75 ms per drag step, in the per-point test and in the event data for every selected point (`makeEventData`), which also sets `selectedpoints`.
 - `preserveDrawingBuffer: false` on the shared context above: the 20-plot pan stays at 38 fps.
 - `preserveDrawingBuffer: false` in `src/lib/prepare_regl.js`. 1M markers pan at 53.6 fps with it on and 53.8 fps with it off, 12 runs. Not worth the risk to image export.
