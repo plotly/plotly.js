@@ -1,0 +1,80 @@
+diff --git a/src/lib/prepare_regl.js b/src/lib/prepare_regl.js
+index f3fb0042e..01e0b4090 100644
+--- a/src/lib/prepare_regl.js
++++ b/src/lib/prepare_regl.js
+@@ -16,7 +16,7 @@ function createLayerRegl(gd, canvas, d, extensions, reglPrecompiled) {
+         regl = createRegl({
+             canvas,
+             attributes: {
+-                antialias: !d.pick,
++                antialias: !d.pick && d.antialias !== false,
+                 preserveDrawingBuffer: true
+             },
+             pixelRatio: gd._context.plotGlPixelRatio || global.devicePixelRatio,
+diff --git a/src/plot_api/plot_api.js b/src/plot_api/plot_api.js
+index 5eea5fc48..3ca92cabb 100644
+--- a/src/plot_api/plot_api.js
++++ b/src/plot_api/plot_api.js
+@@ -56,6 +56,27 @@ var numericNameWarningCountLimit = 5;
+  *      object containing `data`, `layout`, `config`, and `frames` members
+  *
+  */
++/**
++ * Whether the WebGL traces need a multisampled context.
++ * Markers smooth their own edges, so plots that draw only markers do not need it.
++ * On tile-based GPUs, multisampling costs about half of the GPU time of a marker frame.
++ */
++function needsGlAntialias(fullData) {
++    for (var i = 0; i < fullData.length; i++) {
++        var trace = fullData[i];
++        if (trace.visible !== true || !Registry.traceIs(trace, 'regl')) continue;
++        if (trace.type === 'splom') continue;
++        if (trace.type !== 'scattergl' && trace.type !== 'scatterpolargl') return true;
++        if (
++            trace.mode.indexOf('lines') !== -1 ||
++            (trace.fill && trace.fill !== 'none') ||
++            (trace.error_x && trace.error_x.visible) ||
++            (trace.error_y && trace.error_y.visible)
++        ) return true;
++    }
++    return false;
++}
++
+ function _doPlot(gd, data, layout, config) {
+     var frames;
+ 
+@@ -219,18 +240,32 @@ function _doPlot(gd, data, layout, config) {
+             }
+         }
+ 
++        // Multisampling is a context attribute, so it cannot change on a live context.
++        // When the traces change what they need, plot again on new canvases.
++        var glAntialias = fullLayout._has('gl') && needsGlAntialias(gd._fullData);
++        if (fullLayout._glcanvas && fullLayout._glcanvas.data()[0].antialias !== glAntialias && !drawFrameworkCalls) {
++            Plots.cleanPlot([], {}, gd._fullData, fullLayout);
++            Plots.supplyDefaults(gd);
++            fullLayout = gd._fullLayout;
++            Plots.doCalcdata(gd);
++            drawFrameworkCalls++;
++            return drawFramework();
++        }
++
+         if (!fullLayout._glcanvas && fullLayout._has('gl')) {
+             fullLayout._glcanvas = fullLayout._glcontainer.selectAll('.gl-canvas').data(
+                 [
+                     {
+                         key: 'contextLayer',
+                         context: true,
+-                        pick: false
++                        pick: false,
++                        antialias: glAntialias
+                     },
+                     {
+                         key: 'focusLayer',
+                         context: false,
+-                        pick: false
++                        pick: false,
++                        antialias: glAntialias
+                     },
+                     {
+                         key: 'pickLayer',

@@ -1,0 +1,67 @@
+# plotly.js part (apply from the repository root)
+diff --git a/src/traces/scattergl/scene_update.js b/src/traces/scattergl/scene_update.js
+index 080c52452..d17300ab9 100644
+--- a/src/traces/scattergl/scene_update.js
++++ b/src/traces/scattergl/scene_update.js
+@@ -74,6 +74,14 @@ module.exports = function sceneUpdate(gd, subplot) {
+             var selectBatch = scene.selectBatch;
+             var unselectBatch = scene.unselectBatch;
+ 
++            // The draws below share one regl instance, and only regl commands run between them.
++            // Reset the GL state once here, instead of before each trace.
++            var regl = (scatter2d || line2d || fill2d || error2d || {}).regl;
++            if(regl) {
++                regl._refresh();
++                regl._skipRefresh = true;
++            }
++
+             for(var i = 0; i < count; i++) {
+                 if(fill2d && scene.fillOrder[i]) {
+                     fill2d.draw(scene.fillOrder[i]);
+@@ -99,6 +107,8 @@ module.exports = function sceneUpdate(gd, subplot) {
+                 }
+             }
+ 
++            if(regl) regl._skipRefresh = false;
++
+             if(select2d) {
+                 select2d.draw(selectBatch);
+             }
+
+# @plotly/regl (dist/regl.unchecked.js), on top of regl-source-key.patch
+--- regl-srckey.js	2026-12-07 22:06:49
++++ regl-srckey-nr.js	2026-12-08 00:52:49
+@@ -9507,6 +9507,7 @@
+     // Direct GL state manipulation
+     _gl: gl,
+     _refresh: refresh,
++    _refreshTextures: textureState.refresh,
+ 
+     poll: function () {
+       poll()
+
+# regl-scatter2d, on top of scatter2d-fast
+--- scatter2d-fast.js	2026-12-07 22:40:21
++++ scatter2d-norefresh.js	2026-12-08 00:52:49
+@@ -221,7 +221,7 @@
+   }
+ 
+   // FIXME: remove once https://github.com/regl-project/regl/issues/474 resolved
+-  this.regl._refresh();
++  if (this.regl._skipRefresh) this.regl._refreshTextures(); else this.regl._refresh();
+   if (args.length) {
+     for (let i = 0; i < args.length; i++) {
+       this.drawItem(i, args[i]);
+
+# regl-line2d, on top of line2d-fast
+--- line2d-fast.js	2026-12-07 22:58:27
++++ line2d-norefresh.js	2026-12-08 00:52:49
+@@ -732,7 +732,7 @@
+ 
+ 		if (!(s && s.count > 1 && s.opacity)) return
+ 
+-		this.regl._refresh()
++		if (this.regl._skipRefresh) this.regl._refreshTextures(); else this.regl._refresh()
+ 
+ 		if (s.fill && s.triangles && s.triangles.length > 2) {
+ 			this.shaders.fill(s)

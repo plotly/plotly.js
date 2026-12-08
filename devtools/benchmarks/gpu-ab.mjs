@@ -4,7 +4,9 @@
 //
 // Usage:
 //   node gpu-ab.mjs --builds libs/a.min.js,libs/b.min.js [--cases scatter:1e3,scatter:1e6]
-//                   [--runs 5] [--rounds 3] [--renderer plotly-webgl] [--out ab.json]
+//                   [--runs 5] [--rounds 3] [--renderer plotly-webgl] [--out ab.json] [--gpu-sync]
+// --gpu-sync waits for the GPU after the draw and after each pan step (see gpu-frame.html).
+// It adds the gpu column: the draw call plus the wait for the GPU.
 import fs from 'fs';
 import path from 'path';
 import { arg, serve, launchChrome } from './cdp-chrome.mjs';
@@ -21,6 +23,7 @@ const runs = +arg('runs', 5);
 const rounds = +arg('rounds', 3);
 const renderer = arg('renderer', 'plotly-webgl');
 const out = arg('out');
+const gpuSync = process.argv.includes('--gpu-sync');
 
 const chrome = await launchChrome({ port: +arg('port', 9336) });
 const { evaluate } = chrome;
@@ -28,7 +31,7 @@ const runOnce = async (plotly, c, pan) => {
     await chrome.navigate(`${BASE}/gpu-frame.html?plotly=${encodeURIComponent(plotly)}`);
     return evaluate(`new Promise((resolve) => {
         addEventListener('message', (e) => { if (e.data && (e.data.result || e.data.error)) resolve(e.data.result || { error: e.data.error }); });
-        postMessage({ gpuBenchRun: { renderer: ${JSON.stringify(renderer)}, kind: '${c.kind}', n: ${c.n}, pan: ${pan}, panMs: 2000 } }, '*');
+        postMessage({ gpuBenchRun: { renderer: ${JSON.stringify(renderer)}, kind: '${c.kind}', n: ${c.n}, pan: ${pan}, panMs: 2000, gpuSync: ${gpuSync} } }, '*');
     })`);
 };
 
@@ -37,7 +40,7 @@ const gpu = await evaluate(
 );
 if (/SwiftShader|llvmpipe/i.test(gpu)) throw new Error('No hardware GPU: ' + gpu);
 const ua = await evaluate('navigator.userAgent');
-console.log(`GPU: ${gpu}, ${ua.match(/Chrome\/[\d.]+/)}, ${renderer}, ${runs} runs x ${rounds} rounds`);
+console.log(`GPU: ${gpu}, ${ua.match(/Chrome\/[\d.]+/)}, ${renderer}, ${runs} runs x ${rounds} rounds${gpuSync ? ', GPU sync' : ''}`);
 
 const raw = {};
 for (const b of builds) await runOnce(b, { kind: 'scatter', n: 1e4 }, false); // warm-up
@@ -72,20 +75,21 @@ for (const c of cases) {
             n: c.n,
             jsMs: med(rs.map((x) => x.jsMs)),
             firstFrameMs: med(rs.map((x) => x.firstFrameMs)),
+            gpuDoneMs: med(rs.map((x) => x.gpuDoneMs)),
             panFps: med(rs.map((x) => x.panFps)),
             panJsMs: med(rs.map((x) => x.panJsMs)),
             runs: rs.length
         };
         rows.push(row);
         console.log(
-            `  ${b.padEnd(36)} js ${row.jsMs.toFixed(1).padStart(6)}  first ${row.firstFrameMs.toFixed(1).padStart(6)}  pan ${row.panFps.toFixed(1).padStart(5)} fps (js ${row.panJsMs.toFixed(1)})  n=${row.runs}`
+            `  ${b.padEnd(36)} js ${row.jsMs.toFixed(1).padStart(6)}  first ${row.firstFrameMs.toFixed(1).padStart(6)}${gpuSync ? `  gpu ${row.gpuDoneMs.toFixed(1).padStart(6)}` : ''}  pan ${row.panFps.toFixed(1).padStart(5)} fps (js ${row.panJsMs.toFixed(1)})  n=${row.runs}`
         );
     }
 }
 if (out) {
     fs.writeFileSync(
         out,
-        JSON.stringify({ date: new Date().toString(), gpu, userAgent: ua, renderer, runs, rounds, rows, raw }, null, 1)
+        JSON.stringify({ date: new Date().toString(), gpu, userAgent: ua, renderer, runs, rounds, gpuSync, rows, raw }, null, 1)
     );
     console.log('\nresults:', path.resolve(out));
 }

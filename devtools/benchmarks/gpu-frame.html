@@ -13,7 +13,28 @@
 // Runs one case in a fresh page and posts the result to the parent (gpu.html).
 // first frame: from the draw call until two animation frames later, so the frame
 // that shows the chart has been painted. pan: the x range moves once per frame.
+// Animation frames do not wait for the GPU: a chart can post frames faster than the GPU draws them.
+// With gpuSync, the run also reads one pixel of each canvas after the draw and after each pan step,
+// which waits until the GPU has drawn everything so far. gpuDoneMs is the draw call plus that wait.
+// The pan then gives one frame per finished GPU frame.
+const gpuContexts = [];
 {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+        const ctx = getContext.apply(this, args);
+        if (ctx && !gpuContexts.includes(ctx)) gpuContexts.push(ctx);
+        return ctx;
+    };
+}
+{
+    const pixel = new Uint8Array(4);
+    const gpuSync = () => {
+        for (const ctx of gpuContexts) {
+            if (!ctx.canvas.isConnected) continue;
+            if (ctx.readPixels) ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, pixel);
+            else if (ctx.getImageData) ctx.getImageData(0, 0, 1, 1);
+        }
+    };
     const raf = () => new Promise((r) => requestAnimationFrame(r));
     const median = (a) => {
         const s = [...a].sort((x, y) => x - y);
@@ -45,7 +66,7 @@
         return [lo - pad, hi + pad];
     }
 
-    async function run({ renderer, kind, n, pan, panMs }) {
+    async function run({ renderer, kind, n, pan, panMs, gpuSync: sync }) {
         const G = window.GpuBench;
         const R = G.RENDERERS[renderer];
         const lib = G.LIBS[R.lib];
@@ -65,6 +86,10 @@
         let t = performance.now();
         await R.render(el, p, kind, xr, yr);
         out.jsMs = performance.now() - t;
+        if (sync) {
+            gpuSync();
+            out.gpuDoneMs = performance.now() - t;
+        }
         await raf();
         await raf();
         out.firstFrameMs = performance.now() - t;
@@ -83,6 +108,7 @@
                 t = performance.now();
                 await R.pan(el, [xr[0] + s, xr[1] + s]);
                 js.push(performance.now() - t);
+                if (sync) gpuSync();
                 await raf();
                 const now = performance.now();
                 steps.push(now - last);

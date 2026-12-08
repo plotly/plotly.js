@@ -1,0 +1,517 @@
+{
+ "date": "Tue Dec 08 2026 01:26:12 GMT-0800 (Pacific Standard Time)",
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "renderer": "plotly-webgl",
+ "runs": 3,
+ "rounds": 2,
+ "gpuSync": true,
+ "rows": [
+  {
+   "build": "libs/sel3.min.js",
+   "kind": "scatter",
+   "n": 10000,
+   "jsMs": 22.5,
+   "firstFrameMs": 33.5,
+   "gpuDoneMs": 25.799999952316284,
+   "panFps": 59.99400060208534,
+   "panJsMs": 2.700000047683716,
+   "runs": 6
+  },
+  {
+   "build": "libs/aa2.min.js",
+   "kind": "scatter",
+   "n": 10000,
+   "jsMs": 20.199999928474426,
+   "firstFrameMs": 34,
+   "gpuDoneMs": 21.600000023841858,
+   "panFps": 60.05260807058999,
+   "panJsMs": 2.6999999284744263,
+   "runs": 6
+  },
+  {
+   "build": "libs/sel3.min.js",
+   "kind": "scatter",
+   "n": 100000,
+   "jsMs": 24.299999952316284,
+   "firstFrameMs": 44.799999952316284,
+   "gpuDoneMs": 32.59999990463257,
+   "panFps": 60,
+   "panJsMs": 2,
+   "runs": 6
+  },
+  {
+   "build": "libs/aa2.min.js",
+   "kind": "scatter",
+   "n": 100000,
+   "jsMs": 24.799999952316284,
+   "firstFrameMs": 33,
+   "gpuDoneMs": 28.299999952316284,
+   "panFps": 60.007934934254465,
+   "panJsMs": 2.600000023841858,
+   "runs": 6
+  },
+  {
+   "build": "libs/sel3.min.js",
+   "kind": "scatter",
+   "n": 1000000,
+   "jsMs": 53.700000047683716,
+   "firstFrameMs": 97.90000009536743,
+   "gpuDoneMs": 90.10000002384186,
+   "panFps": 37.136066549584854,
+   "panJsMs": 3,
+   "runs": 6
+  },
+  {
+   "build": "libs/aa2.min.js",
+   "kind": "scatter",
+   "n": 1000000,
+   "jsMs": 51.699999928474426,
+   "firstFrameMs": 81.5,
+   "gpuDoneMs": 71.60000002384186,
+   "panFps": 59.99400059850978,
+   "panJsMs": 2.100000023841858,
+   "runs": 6
+  },
+  {
+   "build": "libs/sel3.min.js",
+   "kind": "scatter",
+   "n": 3000000,
+   "jsMs": 116.30000007152557,
+   "firstFrameMs": 202,
+   "gpuDoneMs": 191.90000009536743,
+   "panFps": 14.226844583321832,
+   "panJsMs": 3.299999952316284,
+   "runs": 6
+  },
+  {
+   "build": "libs/aa2.min.js",
+   "kind": "scatter",
+   "n": 3000000,
+   "jsMs": 121.69999992847443,
+   "firstFrameMs": 174,
+   "gpuDoneMs": 162.39999997615814,
+   "panFps": 27.787426190306658,
+   "panJsMs": 3.0999999046325684,
+   "runs": 6
+  }
+ ],
+ "raw": {
+  "libs/sel3.min.js|scatter|10000": [
+   {
+    "loadMs": 92.20000004768372,
+    "jsMs": 22.5,
+    "gpuDoneMs": 26.40000009536743,
+    "firstFrameMs": 30,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.89999997615814,
+    "jsMs": 24.699999928474426,
+    "gpuDoneMs": 28.59999990463257,
+    "firstFrameMs": 33.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.79999995231628,
+    "jsMs": 20.200000047683716,
+    "gpuDoneMs": 23.100000023841858,
+    "firstFrameMs": 29.100000023841858,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.99400060208534,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.600000023841858
+   },
+   {
+    "loadMs": 102.29999995231628,
+    "jsMs": 22.5,
+    "gpuDoneMs": 25.799999952316284,
+    "firstFrameMs": 39.299999952316284,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 19.899999976158142,
+    "gpuDoneMs": 22.899999976158142,
+    "firstFrameMs": 33.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.39999997615814,
+    "jsMs": 20,
+    "gpuDoneMs": 23.09999990463257,
+    "firstFrameMs": 27.799999952316284,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.95203836859044,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 2.700000047683716
+   }
+  ],
+  "libs/aa2.min.js|scatter|10000": [
+   {
+    "loadMs": 105.5,
+    "jsMs": 25,
+    "gpuDoneMs": 26.700000047683716,
+    "firstFrameMs": 43.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.80000007152557,
+    "jsMs": 19,
+    "gpuDoneMs": 20.5,
+    "firstFrameMs": 29.399999976158142,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.79999995231628,
+    "jsMs": 19.399999976158142,
+    "gpuDoneMs": 20.899999976158142,
+    "firstFrameMs": 34,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 60,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.6999999284744263
+   },
+   {
+    "loadMs": 104.69999992847443,
+    "jsMs": 20.199999928474426,
+    "gpuDoneMs": 21.600000023841858,
+    "firstFrameMs": 27.899999976158142,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.10000002384186,
+    "jsMs": 19.40000009536743,
+    "gpuDoneMs": 20.700000047683716,
+    "firstFrameMs": 34.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.09999990463257,
+    "jsMs": 22.5,
+    "gpuDoneMs": 24.09999990463257,
+    "firstFrameMs": 32.5,
+    "nodes": 185,
+    "panFrames": 121,
+    "panFps": 60.05260807058999,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.600000023841858
+   }
+  ],
+  "libs/sel3.min.js|scatter|100000": [
+   {
+    "loadMs": 106.10000002384186,
+    "jsMs": 30.299999952316284,
+    "gpuDoneMs": 39.200000047683716,
+    "firstFrameMs": 45.299999952316284,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.89999997615814,
+    "jsMs": 24.299999952316284,
+    "gpuDoneMs": 32.59999990463257,
+    "firstFrameMs": 43.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.80000007152557,
+    "jsMs": 23.700000047683716,
+    "gpuDoneMs": 32.10000002384186,
+    "firstFrameMs": 37.300000071525574,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 60,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 1.399999976158142
+   },
+   {
+    "loadMs": 103.60000002384186,
+    "jsMs": 23.399999976158142,
+    "gpuDoneMs": 32.39999997615814,
+    "firstFrameMs": 42.10000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.80000007152557,
+    "jsMs": 25.799999952316284,
+    "gpuDoneMs": 34.199999928474426,
+    "firstFrameMs": 44.799999952316284,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.90000009536743,
+    "jsMs": 23.5,
+    "gpuDoneMs": 32,
+    "firstFrameMs": 46.199999928474426,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 60,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2
+   }
+  ],
+  "libs/aa2.min.js|scatter|100000": [
+   {
+    "loadMs": 105.79999995231628,
+    "jsMs": 24.799999952316284,
+    "gpuDoneMs": 28.299999952316284,
+    "firstFrameMs": 44.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.39999997615814,
+    "jsMs": 23.100000023841858,
+    "gpuDoneMs": 26.600000023841858,
+    "firstFrameMs": 33,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.59999990463257,
+    "jsMs": 24.899999976158142,
+    "gpuDoneMs": 28.299999952316284,
+    "firstFrameMs": 32.199999928474426,
+    "nodes": 185,
+    "panFrames": 121,
+    "panFps": 60.007934934254465,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.399999976158142
+   },
+   {
+    "loadMs": 103.10000002384186,
+    "jsMs": 25.199999928474426,
+    "gpuDoneMs": 28.59999990463257,
+    "firstFrameMs": 41.09999990463257,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.19999992847443,
+    "jsMs": 22.600000023841858,
+    "gpuDoneMs": 26,
+    "firstFrameMs": 30,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.39999997615814,
+    "jsMs": 22.700000047683716,
+    "gpuDoneMs": 26.100000023841858,
+    "firstFrameMs": 29.100000023841858,
+    "nodes": 185,
+    "panFrames": 121,
+    "panFps": 60.007934934254465,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.600000023841858
+   }
+  ],
+  "libs/sel3.min.js|scatter|1000000": [
+   {
+    "loadMs": 106.5,
+    "jsMs": 61.699999928474426,
+    "gpuDoneMs": 93.5,
+    "firstFrameMs": 108.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 91.19999992847443,
+    "jsMs": 52.800000071525574,
+    "gpuDoneMs": 85.5,
+    "firstFrameMs": 93,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.79999995231628,
+    "jsMs": 53.700000047683716,
+    "gpuDoneMs": 88,
+    "firstFrameMs": 91.90000009536743,
+    "nodes": 185,
+    "panFrames": 75,
+    "panFps": 37.136066549584854,
+    "panFrameMs": 26.90000009536743,
+    "panJsMs": 2.700000047683716
+   },
+   {
+    "loadMs": 102.29999995231628,
+    "jsMs": 53,
+    "gpuDoneMs": 85.20000004768372,
+    "firstFrameMs": 89.20000004768372,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89,
+    "jsMs": 53.700000047683716,
+    "gpuDoneMs": 90.10000002384186,
+    "firstFrameMs": 97.90000009536743,
+    "nodes": 185
+   },
+   {
+    "loadMs": 91.70000004768372,
+    "jsMs": 56.799999952316284,
+    "gpuDoneMs": 91.69999992847443,
+    "firstFrameMs": 109.29999995231628,
+    "nodes": 185,
+    "panFrames": 74,
+    "panFps": 36.78846631866766,
+    "panFrameMs": 27.200000047683716,
+    "panJsMs": 3
+   }
+  ],
+  "libs/aa2.min.js|scatter|1000000": [
+   {
+    "loadMs": 101.19999992847443,
+    "jsMs": 52.200000047683716,
+    "gpuDoneMs": 72.80000007152557,
+    "firstFrameMs": 89.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.29999995231628,
+    "jsMs": 51.10000002384186,
+    "gpuDoneMs": 72,
+    "firstFrameMs": 80.20000004768372,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.69999992847443,
+    "jsMs": 51.5,
+    "gpuDoneMs": 70.60000002384186,
+    "firstFrameMs": 77.10000002384186,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.98800240023507,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.100000023841858
+   },
+   {
+    "loadMs": 100.89999997615814,
+    "jsMs": 51.5,
+    "gpuDoneMs": 69.19999992847443,
+    "firstFrameMs": 81.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.19999992847443,
+    "jsMs": 51.699999928474426,
+    "gpuDoneMs": 71.60000002384186,
+    "firstFrameMs": 77.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.5,
+    "jsMs": 51.699999928474426,
+    "gpuDoneMs": 71.39999997615814,
+    "firstFrameMs": 86.09999990463257,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.99400059850978,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.5
+   }
+  ],
+  "libs/sel3.min.js|scatter|3000000": [
+   {
+    "loadMs": 103.79999995231628,
+    "jsMs": 119.39999997615814,
+    "gpuDoneMs": 198,
+    "firstFrameMs": 202.10000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.60000002384186,
+    "jsMs": 126.29999995231628,
+    "gpuDoneMs": 207.5,
+    "firstFrameMs": 212.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 91.29999995231628,
+    "jsMs": 115.10000002384186,
+    "gpuDoneMs": 191.19999992847443,
+    "firstFrameMs": 199.19999992847443,
+    "nodes": 185,
+    "panFrames": 28,
+    "panFps": 13.846990752025054,
+    "panFrameMs": 72,
+    "panJsMs": 3.299999952316284
+   },
+   {
+    "loadMs": 101.5,
+    "jsMs": 116.30000007152557,
+    "gpuDoneMs": 191.90000009536743,
+    "firstFrameMs": 202,
+    "nodes": 185
+   },
+   {
+    "loadMs": 92.80000007152557,
+    "jsMs": 114.20000004768372,
+    "gpuDoneMs": 187.10000002384186,
+    "firstFrameMs": 202,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.59999990463257,
+    "jsMs": 111.89999997615814,
+    "gpuDoneMs": 184.19999992847443,
+    "firstFrameMs": 199.89999997615814,
+    "nodes": 185,
+    "panFrames": 29,
+    "panFps": 14.226844583321832,
+    "panFrameMs": 69.89999997615814,
+    "panJsMs": 3.200000047683716
+   }
+  ],
+  "libs/aa2.min.js|scatter|3000000": [
+   {
+    "loadMs": 103.29999995231628,
+    "jsMs": 160.80000007152557,
+    "gpuDoneMs": 207.40000009536743,
+    "firstFrameMs": 213.30000007152557,
+    "nodes": 185
+   },
+   {
+    "loadMs": 93.89999997615814,
+    "jsMs": 133.79999995231628,
+    "gpuDoneMs": 182.79999995231628,
+    "firstFrameMs": 193,
+    "nodes": 185
+   },
+   {
+    "loadMs": 92.20000004768372,
+    "jsMs": 115.89999997615814,
+    "gpuDoneMs": 157.79999995231628,
+    "firstFrameMs": 161.29999995231628,
+    "nodes": 185,
+    "panFrames": 51,
+    "panFps": 25.251274941226878,
+    "panFrameMs": 39.09999990463257,
+    "panJsMs": 2.899999976158142
+   },
+   {
+    "loadMs": 103.09999990463257,
+    "jsMs": 113,
+    "gpuDoneMs": 154.30000007152557,
+    "firstFrameMs": 160.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.70000004768372,
+    "jsMs": 121.69999992847443,
+    "gpuDoneMs": 162.39999997615814,
+    "firstFrameMs": 174,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.60000002384186,
+    "jsMs": 114.70000004768372,
+    "gpuDoneMs": 157.5,
+    "firstFrameMs": 168.10000002384186,
+    "nodes": 185,
+    "panFrames": 56,
+    "panFps": 27.787426190306658,
+    "panFrameMs": 36.39999997615814,
+    "panJsMs": 3.0999999046325684
+   }
+  ]
+ }
+}
