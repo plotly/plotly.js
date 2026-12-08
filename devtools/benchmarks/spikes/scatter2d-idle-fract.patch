@@ -1,0 +1,87 @@
+--- patched/scatter2d-f32.js	2026-12-08 12:53:29
++++ patched/scatter2d-idlefract.js	2026-12-08 13:05:37
+@@ -390,16 +390,45 @@
+   let errX = Math.max(Math.abs(b[0]), Math.abs(b[2])) * ulp / Math.abs(r[2] - r[0]) * vp.width;
+   let errY = Math.max(Math.abs(b[1]), Math.abs(b[3])) * ulp / Math.abs(r[3] - r[1]) * vp.height;
+   if (!(errX > 1 / 512 || errY > 1 / 512)) return;
+-  let pos = group.fracSource, order = group.order, n = group.count;
+-  let lo = new Float32Array(2 * n);
+-  for (let j = 0; j < n; j++) {
++  let f = group.fracWork;
++  if (!f || f.src !== group.fracSource || f.order !== group.order) f = group.fracWork = newFractWork(group);
++  fractChunk(group, f, group.count);
++  group.positionFractBuffer({ data: f.lo, usage: 'dynamic' });
++  group.fracReady = true;
++  group.fracWork = null;
++}
++
++function newFractWork(group) {
++  return { src: group.fracSource, order: group.order, lo: null, done: 0 };
++}
++
++// Make the low parts of up to k more points, in the order of the buffers. Going through the
++// spatial order reads the positions out of order, about 18 ns a point on an M1.
++function fractChunk(group, f, k) {
++  let pos = f.src, order = f.order, n = group.count;
++  if (!f.lo) f.lo = new Float32Array(2 * n);
++  let lo = f.lo, end = Math.min(f.done + k, n);
++  for (let j = f.done; j < end; j++) {
+     let i = order ? order[j] : j;
+     let x = pos[2 * i], y = pos[2 * i + 1];
+     lo[2 * j] = x - Math.fround(x);
+     lo[2 * j + 1] = y - Math.fround(y);
+   }
+-  group.positionFractBuffer({ data: lo, usage: 'dynamic' });
+-  group.fracReady = true;
++  f.done = end;
++}
++
++// Make the low parts in slices when the page is idle, so that the first deep zoom only uploads
++// them. Costs 8 bytes a point of JS memory until then.
++function scheduleFract(group) {
++  if (group.fracReady || !group.fracSource || group.count < 65536) return;
++  let f = group.fracWork = newFractWork(group);
++  let step = (deadline) => {
++    if (group.fracWork !== f || group.fracReady) return;
++    do fractChunk(group, f, 1 << 18);
++    while (f.done < group.count && deadline && deadline.timeRemaining() > 2);
++    if (f.done < group.count) whenIdle(step);
++  };
++  whenIdle(step);
+ }
+ 
+ // Elements are indices of points as given; with a spatial order, the buffers hold them sorted
+@@ -806,6 +835,7 @@
+         group.order = null;
+         group.inverse = null;
+         let sortToken = group.sortToken = (group.sortToken || 0) + 1;
++        let idleSort = false;
+         if (split && split.order) {
+           // plotly sent the points sorted: keep that order, or undo it for a style it does not fit
+           if (!group.tree && isUniformStyle(group, options, this)) group.order = split.order;
+@@ -815,6 +845,7 @@
+             for (let i = 0; i < positions.length; i++) frac_data[i] = positions[i] - float_data[i];
+           }
+         } else if (count >= 65536 && !group.tree && bounds && isUniformStyle(group, options, this)) {
++          idleSort = true;
+           let hi = float_data, lo = frac_data;
+           whenIdle(() => {
+             if (group.sortToken !== sortToken || !isUniformStyle(group, {}, this)) return;
+@@ -822,6 +853,7 @@
+             group.positionBuffer({ data: sorted.hi, usage: 'dynamic' });
+             if (sorted.lo) group.positionFractBuffer({ data: sorted.lo, usage: 'dynamic' });
+             group.order = sorted.order;
++            scheduleFract(group);
+           }, { timeout: 2000 });
+         }
+ 
+@@ -836,6 +868,9 @@
+           data: frac_data,
+           usage: 'dynamic'
+         });
++        group.fracWork = null;
++        // with an idle sort to come, the sort schedules the low parts in its new order
++        if (!idleSort) scheduleFract(group);
+ 
+         // expand selectionBuffer
+         selectionBuffer({

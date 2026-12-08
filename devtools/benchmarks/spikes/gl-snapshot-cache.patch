@@ -1,0 +1,64 @@
+diff --git a/src/plots/cartesian/gl_snapshot.js b/src/plots/cartesian/gl_snapshot.js
+index 0535c3f76..80740a3c4 100644
+--- a/src/plots/cartesian/gl_snapshot.js
++++ b/src/plots/cartesian/gl_snapshot.js
+@@ -53,9 +53,34 @@ exports.prep = function(gd) {
+     }
+     if(!subplots.length) return null;
+ 
+-    return {regl: regl, subplots: subplots, tex: null, cmd: null};
++    return {regl: regl, subplots: subplots, tex: null, cmd: getCommand(regl)};
+ };
+ 
++// One command for each regl. It compiles at its first draw, which takes about 180 ms on an M1
++// with 10M points on the plot, so the drag start draws it once with no instances.
++function getCommand(regl) {
++    if(regl._glSnapCmd) return regl._glSnapCmd;
++    var cmd = regl._glSnapCmd = regl({
++        vert: VERT,
++        frag: FRAG,
++        attributes: {p: [0, 0, 1, 0, 0, 1, 1, 1]},
++        primitive: 'triangle strip',
++        count: 4,
++        uniforms: {
++            tex: regl.prop('tex'),
++            dst: regl.prop('dst'),
++            src: regl.prop('src'),
++            size: regl.prop('size')
++        },
++        viewport: regl.prop('viewport'),
++        scissor: {enable: true, box: regl.prop('box')},
++        depth: {enable: false},
++        blend: {enable: false}
++    });
++    cmd([]);
++    return cmd;
++}
++
+ exports.draw = function(gd, snap) {
+     var fullLayout = gd._fullLayout;
+     var regl = snap.regl;
+@@ -75,23 +100,6 @@ exports.draw = function(gd, snap) {
+             tex({copy: true, width: W, height: H, min: 'nearest', mag: 'nearest'});
+         });
+         snap.tex = tex;
+-        snap.cmd = regl({
+-            vert: VERT,
+-            frag: FRAG,
+-            attributes: {p: [0, 0, 1, 0, 0, 1, 1, 1]},
+-            primitive: 'triangle strip',
+-            count: 4,
+-            uniforms: {
+-                tex: regl.prop('tex'),
+-                dst: regl.prop('dst'),
+-                src: regl.prop('src'),
+-                size: regl.prop('size')
+-            },
+-            viewport: regl.prop('viewport'),
+-            scissor: {enable: true, box: regl.prop('box')},
+-            depth: {enable: false},
+-            blend: {enable: false}
+-        });
+     }
+ 
+     regl.clear({color: [0, 0, 0, 0], depth: 1});
