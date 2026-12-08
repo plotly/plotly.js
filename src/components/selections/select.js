@@ -354,7 +354,8 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
                 throttleID,
                 constants.SELECTDELAY,
                 function() {
-                    selection = _doSelect(selectionTesters, searchTraces);
+                    // reselect above already ran the testers on these traces
+                    selection = eventData ? eventData.points : _doSelect(selectionTesters, searchTraces);
 
                     var newPoints = selection.slice();
 
