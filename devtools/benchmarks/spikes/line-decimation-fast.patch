@@ -1,0 +1,96 @@
+diff --git a/src/traces/scattergl/plot.js b/src/traces/scattergl/plot.js
+index 9f4b98bdf..b821c8a52 100644
+--- a/src/traces/scattergl/plot.js
++++ b/src/traces/scattergl/plot.js
+@@ -70,53 +70,48 @@ function decimateLine(pos, bw) {
+     var cap = 4096;
+     var out = new Float64Array(cap);
+     var k = 0;
+-    var cur = NaN;
+-    var first = -1;
+-    var lo = -1;
+-    var hi = -1;
+-    var last = -1;
+-    var loY = 0;
+-    var hiY = 0;
++    var i = 0;
+     var prevX = -Infinity;
+-
+-    for(var i = 0; i <= n; i += 2) {
+-        var end = i === n;
+-        var x = end ? NaN : pos[i];
+-        var y = end ? NaN : pos[i + 1];
+-        var gap = x !== x || y !== y;
+-        var b = gap ? NaN : Math.floor(x / bw);
+-        if(!gap) {
+-            if(x < prevX) return null;
+-            prevX = x;
+-        }
+-        if(!gap && b === cur) {
+-            if(y < loY) { loY = y; lo = i; }
+-            if(y > hiY) { hiY = y; hi = i; }
+-            last = i;
++    while(i < n) {
++        var x = pos[i];
++        var y = pos[i + 1];
++        if(x !== x || y !== y) {
++            // a gap: one NaN pair in the output, after a point
++            if(k > 0 && out[k - 2] === out[k - 2]) {
++                if(k + 2 > cap) { var g0 = new Float64Array(cap *= 2); g0.set(out); out = g0; }
++                out[k++] = NaN; out[k++] = NaN;
++            }
++            i += 2;
+             continue;
+         }
+-        if(k + 10 > cap) {
+-            var grown = new Float64Array(cap *= 2);
+-            grown.set(out);
+-            out = grown;
+-        }
+-        if(first >= 0) {
+-            var a = lo < hi ? lo : hi;
+-            var c = lo < hi ? hi : lo;
+-            out[k++] = pos[first]; out[k++] = pos[first + 1];
+-            if(a !== first) { out[k++] = pos[a]; out[k++] = pos[a + 1]; }
+-            if(c !== a && c !== first) { out[k++] = pos[c]; out[k++] = pos[c + 1]; }
+-            if(last !== c && last !== a && last !== first) { out[k++] = pos[last]; out[k++] = pos[last + 1]; }
+-        }
+-        if(gap) {
+-            first = -1;
+-            cur = NaN;
+-            if(!end && k > 0 && out[k - 2] === out[k - 2]) { out[k++] = NaN; out[k++] = NaN; }
+-            continue;
++        if(x < prevX) return null;
++        // a new bucket: the points with floor(x / bw) equal to this one have x / bw below end
++        var end = Math.floor(x / bw) + 1;
++        var first = i;
++        var lo = i;
++        var hi = i;
++        var loY = y;
++        var hiY = y;
++        var j = i + 2;
++        for(; j < n; j += 2) {
++            var xj = pos[j];
++            var yj = pos[j + 1];
++            if(!(xj / bw < end) || yj !== yj) break;
++            if(xj < x) return null;
++            x = xj;
++            if(yj < loY) { loY = yj; lo = j; } else if(yj > hiY) { hiY = yj; hi = j; }
+         }
+-        cur = b;
+-        first = lo = hi = last = i;
+-        loY = hiY = y;
++        // j stops at a NaN x too: !(NaN < end) is true
++        var last = j - 2;
++        prevX = x;
++        if(k + 8 > cap) { var g = new Float64Array(cap *= 2); g.set(out); out = g; }
++        var a = lo < hi ? lo : hi;
++        var c = lo < hi ? hi : lo;
++        out[k++] = pos[first]; out[k++] = pos[first + 1];
++        if(a !== first) { out[k++] = pos[a]; out[k++] = pos[a + 1]; }
++        if(c !== a && c !== first) { out[k++] = pos[c]; out[k++] = pos[c + 1]; }
++        if(last !== c && last !== a && last !== first) { out[k++] = pos[last]; out[k++] = pos[last + 1]; }
++        i = j;
+     }
+     return out.slice(0, k);
+ }
