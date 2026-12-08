@@ -166,10 +166,10 @@ function clear(regl, x, y, width, height) {
 function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item) {
     var rafKey = item.key;
 
-    function render(blockNumber) {
-        var count = Math.min(blockLineCount, sampleCount - blockNumber * blockLineCount);
+    function render(start, blockSize, prevTime) {
+        var count = Math.min(blockSize, sampleCount - start);
 
-        if(blockNumber === 0) {
+        if(start === 0) {
             // stop drawing possibly stale glyphs before clearing
             window.cancelAnimationFrame(renderState.currentRafs[rafKey]);
             delete renderState.currentRafs[rafKey];
@@ -181,12 +181,15 @@ function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item
         }
 
         item.count = 2 * count;
-        item.offset = 2 * blockNumber * blockLineCount;
+        item.offset = 2 * start;
         glAes(item);
 
-        if(blockNumber * blockLineCount + count < sampleCount) {
-            renderState.currentRafs[rafKey] = window.requestAnimationFrame(function() {
-                render(blockNumber + 1);
+        if(start + count < sampleCount) {
+            renderState.currentRafs[rafKey] = window.requestAnimationFrame(function(now) {
+                // While the frames keep up, double the block, so that a fast GPU
+                // does not take one frame for each few thousand lines.
+                var nextSize = now - prevTime < 25 ? 2 * blockSize : blockSize;
+                render(start + count, nextSize, now);
             });
         }
 
@@ -201,7 +204,7 @@ function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item
     }
 
     // start with rendering item 0; recursion handles the rest
-    render(0);
+    render(0, blockLineCount, performance.now());
 }
 
 function adjustDepth(d) {
