@@ -53,11 +53,7 @@ module.exports = function calc(gd, trace) {
     // we need hi-precision for scatter2d,
     // regl-scatter2d uses NaNs for bad/missing values.
     // A Float64Array is faster to fill, and the regl components copy it with one native call.
-    var positions = new Float64Array(len2);
-    for(i = 0; i < len; i++) {
-        positions[i * 2] = x[i] === BADNUM ? NaN : x[i];
-        positions[i * 2 + 1] = y[i] === BADNUM ? NaN : y[i];
-    }
+    var positions = interleave(x, y, len);
 
     if(xa.type === 'log') {
         for(i = 0; i < len2; i += 2) {
@@ -134,6 +130,19 @@ module.exports = function calc(gd, trace) {
 
     return [{x: false, y: false, t: stash, trace: trace}];
 };
+
+// Pair x and y into one array, with NaN for bad values. A small function of
+// its own, so V8 optimizes the loop instead of running it inside calc.
+function interleave(x, y, len) {
+    var positions = new Float64Array(len * 2);
+    for(var i = 0; i < len; i++) {
+        var xi = x[i];
+        var yi = y[i];
+        positions[i * 2] = xi === BADNUM ? NaN : xi;
+        positions[i * 2 + 1] = yi === BADNUM ? NaN : yi;
+    }
+    return positions;
+}
 
 function expandForErrorBars(trace, ax, opts) {
     var extremes = trace._extremes[ax._id];
