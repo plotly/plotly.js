@@ -1,0 +1,162 @@
+diff --git a/src/components/selections/select.js b/src/components/selections/select.js
+index a1697b027..34e5e2dba 100644
+--- a/src/components/selections/select.js
++++ b/src/components/selections/select.js
+@@ -38,6 +38,7 @@ var getFromId = require('../../plots/cartesian/axis_ids').getFromId;
+ var clearGlCanvases = require('../../lib/clear_gl_canvases');
+ 
+ var redrawReglTraces = require('../../plot_api/subroutines').redrawReglTraces;
++var subTypes = require('../../traces/scatter/subtypes');
+ 
+ var constants = require('./constants');
+ var MINSELECT = constants.MINSELECT;
+@@ -167,6 +168,8 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+     // Mouse up then makes the event data once, from the last polygon.
+     var pointsLater = false;
+     var lastPoly;
++    // A box select drag over scattergl only: the vertex shader picks the style of each point
++    var boxOnGpu = false;
+ 
+     // find the traces to search for selection points
+     var searchTraces = determineSearchTraces(gd, dragOptions.xaxes,
+@@ -344,6 +347,12 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+             var extraPoints = _res.eventData ? _res.eventData.points.slice() : [];
+ 
+             pointsLater = !extraPoints.length && !hasListeners(gd, 'plotly_selecting');
++            if(pointsLater && gpuBoxSelect(gd, searchTraces, selectionTesters, dragOptions)) {
++                // the GPU drew the box: mouse up selects the points
++                boxOnGpu = true;
++                lastPoly = castMultiPolygon(mergedPolygons);
++                return;
++            }
+             _res = reselect(gd, false, selectionTesters, searchTraces, dragOptions, pointsLater);
+             selectionTesters = _res.selectionTesters;
+             eventData = _res.eventData;
+@@ -490,7 +499,14 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+                 clearSelectionsCache(dragOptions, immediateSelect);
+             }
+ 
+-            if(pointsLater && isSelectMode) {
++            if(boxOnGpu) {
++                clearGpuBoxSelect(searchTraces);
++                boxOnGpu = false;
++                eventData = reselect(gd, false, selectionTesters, searchTraces, dragOptions).eventData;
++                selection = eventData.points;
++                fillRangeItems(eventData, lastPoly);
++                pointsLater = false;
++            } else if(pointsLater && isSelectMode) {
+                 // the last move already set selectedpoints and redrew the selection
+                 eventData = reselect(gd, false, selectionTesters, searchTraces, dragOptions, false, true).eventData;
+                 selection = eventData.points;
+@@ -1583,6 +1599,53 @@ function getFillRangeItems(dragOptions) {
+     );
+ }
+ 
++// For a box select drag over scattergl traces with markers only, give each scene the box
++// in viewport units in place of a selection. The scene draws the points in the box with the
++// selected style and the rest with the unselected style. Returns false, and changes
++// nothing, for any other drag.
++function gpuBoxSelect(gd, searchTraces, tester, dragOptions) {
++    if(!tester || !tester.isRect || tester.degenerate || !searchTraces.length) return false;
++    if(dragOptions.selectionDefs && dragOptions.selectionDefs.length) return false;
++    var i, cd0, trace, scene;
++    for(i = 0; i < searchTraces.length; i++) {
++        cd0 = searchTraces[i].cd[0];
++        trace = cd0.trace;
++        scene = cd0.t && cd0.t._scene;
++        if(searchTraces[i]._module.name !== 'scattergl' || !scene || !scene.select2d ||
++            trace.visible !== true || !subTypes.hasMarkers(trace) || subTypes.hasText(trace)) return false;
++    }
++    for(i = 0; i < searchTraces.length; i++) {
++        var searchInfo = searchTraces[i];
++        var stash = searchInfo.cd[0].t;
++        var index = stash.index;
++        scene = stash._scene;
++        var xLen = searchInfo.xaxis._length;
++        var yLen = searchInfo.yaxis._length;
++        if(!scene.gpuSelect) scene.gpuSelect = [];
++        scene.gpuSelect[index] = [
++            tester.xmin / xLen, 1 - tester.ymax / yLen,
++            tester.xmax / xLen, 1 - tester.ymin / yLen
++        ];
++        if(!scene.selectBatch[index].length && !scene.unselectBatch[index].length) {
++            // set the unselected style on the 'context' canvas, as scattergl select does
++            var unselOpts = new Array(scene.count);
++            unselOpts[index] = scene.markerUnselectedOptions[index];
++            scene.scatter2d.update.apply(scene.scatter2d, unselOpts);
++            scene.markerStylesChanged = true;
++        }
++    }
++    clearGlCanvases(gd);
++    redrawReglTraces(gd);
++    return true;
++}
++
++function clearGpuBoxSelect(searchTraces) {
++    for(var i = 0; i < searchTraces.length; i++) {
++        var stash = searchTraces[i].cd[0].t;
++        if(stash && stash._scene) stash._scene.gpuSelect = null;
++    }
++}
++
+ function hasListeners(gd, event) {
+     return !!((gd._ev && gd._ev.listenerCount(event)) || (gd._internalEv && gd._internalEv.listenerCount(event)));
+ }
+diff --git a/src/traces/scattergl/scene_update.js b/src/traces/scattergl/scene_update.js
+index 080c52452..bbc29c565 100644
+--- a/src/traces/scattergl/scene_update.js
++++ b/src/traces/scattergl/scene_update.js
+@@ -73,6 +73,7 @@ module.exports = function sceneUpdate(gd, subplot) {
+             var select2d = scene.select2d;
+             var selectBatch = scene.selectBatch;
+             var unselectBatch = scene.unselectBatch;
++            var gpuSelect = scene.gpuSelect;
+ 
+             for(var i = 0; i < count; i++) {
+                 if(fill2d && scene.fillOrder[i]) {
+@@ -86,7 +87,10 @@ module.exports = function sceneUpdate(gd, subplot) {
+                     if(scene.errorYOptions[i]) error2d.draw(i + count);
+                 }
+                 if(scatter2d && scene.markerOptions[i]) {
+-                    if(unselectBatch[i].length) {
++                    if(gpuSelect && gpuSelect[i]) {
++                        // a box select drag: the shader keeps the points out of the box
++                        drawWithBox(scatter2d, i, gpuSelect[i], 2, i);
++                    } else if(unselectBatch[i].length) {
+                         var arg = Lib.repeat([], scene.count);
+                         arg[i] = unselectBatch[i];
+                         scatter2d.draw(arg);
+@@ -100,12 +104,32 @@ module.exports = function sceneUpdate(gd, subplot) {
+             }
+ 
+             if(select2d) {
+-                select2d.draw(selectBatch);
++                if(gpuSelect) {
++                    // null draws every point of a trace: the shader keeps those in the box
++                    var selArg = selectBatch.slice();
++                    for(i = 0; i < count; i++) if(gpuSelect[i]) selArg[i] = null;
++                    drawWithBox(select2d, -1, gpuSelect, 1, selArg);
++                } else select2d.draw(selectBatch);
+             }
+ 
+             scene.dirty = false;
+         };
+ 
++        // Draw with the box test of the vertex shader on: `boxes` is the box of trace `index`,
++        // or with index -1 the boxes of all traces. Mode 1 keeps the points in a box, 2 those out.
++        function drawWithBox(plot, index, boxes, mode, arg) {
++            var groups = plot.groups;
++            for(var j = 0; j < groups.length; j++) {
++                var box = index === -1 ? boxes[j] : (j === index ? boxes : null);
++                if(groups[j] && box) {
++                    groups[j].selectBox = box;
++                    groups[j].selectMode = mode;
++                }
++            }
++            plot.draw(arg);
++            for(j = 0; j < groups.length; j++) if(groups[j]) groups[j].selectMode = 0;
++        }
++
+         // remove scene resources
+         scene.destroy = function destroy() {
+             if(scene.fill2d && scene.fill2d.destroy) scene.fill2d.destroy();
