@@ -3077,7 +3077,8 @@ plots.reselect = function(gd) {
     var mayEmitSelected = fullLayout._reselect ||
         JSON.stringify(A) !== JSON.stringify(B);
 
-    Registry.getComponentMethod('selections', 'reselect')(gd, mayEmitSelected);
+    // The last argument says that only the selected state is needed, not the event data.
+    Registry.getComponentMethod('selections', 'reselect')(gd, mayEmitSelected, undefined, undefined, undefined, true);
 };
 
 plots.generalUpdatePerTraceModule = function(gd, subplot, subplotCalcData, subplotLayout) {

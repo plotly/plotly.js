@@ -965,7 +965,8 @@ function updateSelectedState(gd, searchTraces, eventData) {
             var pointIndex = pt.pointIndex;
             var pointIndices = pt.pointIndices;
             if(pointIndices) {
-                [].push.apply(data.selectedpoints, pointIndices);
+                // a loop, as push.apply can overflow the stack with many indices
+                for(var m = 0; m < pointIndices.length; m++) data.selectedpoints.push(pointIndices[m]);
             } else {
                 data.selectedpoints.push(pointIndex);
             }
@@ -1067,7 +1068,9 @@ function convertPoly(polygonsIn, isOpenMode) { // add M and L command to draft p
     return polygonsOut;
 }
 
-function _doSelect(selectionTesters, searchTraces) {
+// With skipEventData, a trace type without an eventData method gives one item
+// with the fields that updateSelectedState reads, instead of one item per point.
+function _doSelect(selectionTesters, searchTraces, skipEventData) {
     var allSelections = [];
 
     var thisSelection;
@@ -1079,7 +1082,15 @@ function _doSelect(selectionTesters, searchTraces) {
         traceSelection = searchInfo._module.selectPoints(searchInfo, selectionTesters);
         traceSelections.push(traceSelection);
 
-        thisSelection = fillSelectionItem(traceSelection, searchInfo);
+        if(skipEventData && Array.isArray(traceSelection) && !searchInfo._module.eventData) {
+            var pointIndices = new Array(traceSelection.length);
+            for(var j = 0; j < traceSelection.length; j++) {
+                pointIndices[j] = traceSelection[j].pointNumber;
+            }
+            thisSelection = [{data: searchInfo.cd[0].trace._input, pointIndices: pointIndices}];
+        } else {
+            thisSelection = fillSelectionItem(traceSelection, searchInfo);
+        }
 
         allSelections = allSelections.concat(thisSelection);
     }
@@ -1087,7 +1098,8 @@ function _doSelect(selectionTesters, searchTraces) {
     return allSelections;
 }
 
-function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptions) {
+// selectedOnly: the caller does not use the returned event data.
+function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptions, selectedOnly) {
     var hadSearchTraces = !!searchTraces;
     var plotinfo, xRef, yRef;
     if(dragOptions) {
@@ -1150,6 +1162,14 @@ function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptio
 
     epmtySplomSelectionBatch(gd);
 
+    var clickmode = fullLayout.clickmode;
+    var sendEvents = clickmode.indexOf('event') > -1 && mayEmitSelected;
+
+    // Without an event to emit, only selectedpoints uses the selection.
+    // This is so on the plot after a drag adds a selection: the drag emits its own event.
+    var willEmit = sendEvents && (!fullLayout._noEmitSelectedAtStart || fullLayout._deselect);
+    var skipEventData = selectedOnly && !plotinfo && !willEmit;
+
     var seenSplom = {};
 
     for(var i = 0; i < subplots.length; i++) {
@@ -1199,7 +1219,7 @@ function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptio
                     }
                 }
             }
-            var selection = _doSelect(_selectionTesters, _searchTraces);
+            var selection = _doSelect(_selectionTesters, _searchTraces, skipEventData);
 
             allSelections = allSelections.concat(selection);
             allSearchTraces = allSearchTraces.concat(_searchTraces);
@@ -1208,9 +1228,6 @@ function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptio
 
     var eventData = {points: allSelections};
     updateSelectedState(gd, allSearchTraces, eventData);
-
-    var clickmode = fullLayout.clickmode;
-    var sendEvents = clickmode.indexOf('event') > -1 && mayEmitSelected;
 
     if(
         !plotinfo && // get called from plot_api & plots
