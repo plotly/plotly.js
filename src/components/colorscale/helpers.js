@@ -157,6 +157,53 @@ function flipScale(scl) {
  *
  * @return {function}
  */
+// The same numbers as d3.scale.linear().domain(domain).range(range).clamp(true)
+// in d3 v3, for a range of [r, g, b, a] arrays, but without the d3 closures for
+// each value. Plots call it once per point or per cell. Unlike d3, it returns a
+// new array on each call.
+function linearClamp(domain, range) {
+    domain = domain.map(Number);
+    var k = Math.min(domain.length, range.length) - 1;
+    // d3 uses its polylinear scale for more than 2 points, which reverses a decreasing domain
+    if(k > 1 && domain[k] < domain[0]) {
+        domain = domain.slice().reverse();
+        range = range.slice().reverse();
+    }
+
+    var starts = [];
+    var spans = [];
+    for(var j = 1; j <= k; j++) {
+        var span = domain[j] - domain[j - 1];
+        starts.push(domain[j - 1]);
+        spans.push(span || 1 / span);
+    }
+
+    return function(x) {
+        var j = 0;
+        if(k > 1) {
+            // d3.bisect(domain, x, 1, k) - 1
+            var lo = 1;
+            var hi = k;
+            while(lo < hi) {
+                var mid = (lo + hi) >>> 1;
+                if(domain[mid] > x) hi = mid;
+                else lo = mid + 1;
+            }
+            j = lo - 1;
+        }
+
+        var t = Math.max(0, Math.min(1, (x - starts[j]) / spans[j]));
+        var a = range[j];
+        var b = range[j + 1];
+        return [
+            a[0] * (1 - t) + b[0] * t,
+            a[1] * (1 - t) + b[1] * t,
+            a[2] * (1 - t) + b[2] * t,
+            a[3] * (1 - t) + b[3] * t
+        ];
+    };
+}
+
 function makeColorScaleFunc(specs, opts) {
     opts = opts || {};
 
@@ -169,17 +216,21 @@ function makeColorScaleFunc(specs, opts) {
         _range[i] = Color.rgbaArray(range[i]);
     }
 
-    var _sclFunc = d3.scale.linear()
+    // colorbar draw reads the domain of this d3 scale
+    var d3Scale = d3.scale.linear()
         .domain(domain)
         .range(_range)
         .clamp(true);
+    var _sclFunc = Math.min(domain.length, N) > 1 ? linearClamp(domain, _range) : d3Scale;
 
     var noNumericCheck = opts.noNumericCheck;
     var returnArray = opts.returnArray;
     var sclFunc;
 
     if(noNumericCheck && returnArray) {
-        sclFunc = _sclFunc;
+        sclFunc = function(v) {
+            return _sclFunc(v);
+        };
     } else if(noNumericCheck) {
         sclFunc = function(v) {
             return Color.rgbaArrayToString(_sclFunc(v));
@@ -199,7 +250,7 @@ function makeColorScaleFunc(specs, opts) {
     }
 
     // colorbar draw looks into the d3 scale closure for domain and range
-    sclFunc.domain = _sclFunc.domain;
+    sclFunc.domain = d3Scale.domain;
     sclFunc.range = function() { return range; };
 
     return sclFunc;
