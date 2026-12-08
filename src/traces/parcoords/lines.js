@@ -146,7 +146,6 @@ var depthLimitEpsilon = 1e-6;
 // precision of multiselect is the full range divided into this many parts
 var maskHeight = 2048;
 
-var dummyPixel = new Uint8Array(4);
 var dataPixel = new Uint8Array(4);
 
 var paletteTextureConfig = {
@@ -156,16 +155,6 @@ var paletteTextureConfig = {
     mag: 'nearest',
     min: 'nearest'
 };
-
-function ensureDraw(regl) {
-    regl.read({
-        x: 0,
-        y: 0,
-        width: 1,
-        height: 1,
-        data: dummyPixel
-    });
-}
 
 function clear(regl, x, y, width, height) {
     var gl = regl._gl;
@@ -205,7 +194,9 @@ function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item
     }
 
     if(!renderState.drawCompleted) {
-        ensureDraw(regl);
+        // Sync the GL state that regl tracks. A one-pixel read did this before,
+        // but it also made the main thread wait for the GPU.
+        regl.poll();
         renderState.drawCompleted = true;
     }
 
