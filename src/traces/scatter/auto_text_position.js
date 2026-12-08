@@ -34,8 +34,8 @@ const END_SPACING = 1;
  * Every drawn marker, every data line, every zero line, and every label with a fixed position blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
- * Labels are placed at their `textminsize` first, so that the most fit, and then each
- * grows back toward its font size where it still fits.
+ * When a label does not fit, every *auto* label of the plot area gets 1 px smaller at a time,
+ * down to its `textminsize`, and the largest size that shows the most labels wins.
  * Among labels of equal `textrank`, the ends, peaks, and troughs of lines and the outer points
  * of point clouds go first.
  *
@@ -164,32 +164,50 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
 
     assignImportance(labels, textTraces);
 
-    const canShrink = labels.length <= MAX_SHRINK_LABELS;
-    for (const label of labels) {
-        label.sizes = canShrink ? fontSizes(label.fontSize, label.minSize) : [label.fontSize];
-        label.rect = labelRect(label.owner, label.trace, label.x, label.y, label.bb, label.fontSize);
-    }
-
-    // The end labels stack first, and block the other labels with their boxes and leader lines
-    const stacked = stackEndLabels(labels, xa._length, ya._length, tickBoxes);
-    for (const out of stacked.values()) {
-        fixed.push(out.box);
-        if (out.leader) lines.push({ x0: out.leader[0], y0: out.leader[1], x1: out.leader[2], y1: out.leader[3] });
-    }
-    const free = labels.filter((label) => !stacked.has(label));
-
     const axisLines = area.cartesian ? zeroLines(gd, xa, ya) : [];
-    const placed = Lib.placeLabels({
-        width: xa._length,
-        height: ya._length,
-        markers,
-        fixed,
-        lines,
-        axisLines,
-        labels: free
-    });
-    const results = new Map(free.map((label, i) => [label, placed[i]]));
-    for (const [label, out] of stacked) results.set(label, out);
+
+    // All labels keep their font size unless some label does not fit. Then all labels get
+    // 1 px smaller at a time, down to their `textminsize`, and the largest size that shows
+    // the most labels wins, so every label of the plot area shrinks by the same amount.
+    const maxShrink = labels.length > MAX_SHRINK_LABELS ? 0 : Math.max(0, ...labels.map((l) => l.fontSize - l.minSize));
+    let best;
+    for (let shrink = 0; shrink <= maxShrink; shrink++) {
+        const sizeOf = (l) => Math.max(l.minSize, l.fontSize - shrink);
+        for (const label of labels) {
+            const bb = scaleBox(label.bb, sizeOf(label) / label.fontSize);
+            label.rect = labelRect(label.owner, label.trace, label.x, label.y, bb);
+        }
+
+        // The end labels stack first, and block the other labels with their boxes and leader lines
+        const { placements: stacked, misfit } = stackEndLabels(labels, xa._length, ya._length, tickBoxes, sizeOf);
+        const passFixed = fixed.slice();
+        const passLines = lines.slice();
+        for (const out of stacked.values()) {
+            passFixed.push(out.box);
+            if (out.leader) {
+                passLines.push({ x0: out.leader[0], y0: out.leader[1], x1: out.leader[2], y1: out.leader[3] });
+            }
+        }
+        const free = labels.filter((label) => !stacked.has(label));
+        const placed = Lib.placeLabels({
+            width: xa._length,
+            height: ya._length,
+            markers,
+            fixed: passFixed,
+            lines: passLines,
+            axisLines,
+            labels: free
+        });
+
+        const hidden = placed.filter((out) => !out).length + misfit;
+        if (!best || hidden < best.hidden) {
+            const results = new Map(free.map((label, i) => [label, placed[i]]));
+            for (const [label, out] of stacked) results.set(label, out);
+            best = { hidden, results, sizeOf };
+        }
+        if (!hidden) break;
+    }
+    const results = best.results;
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
@@ -202,9 +220,10 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         d._tpAutoLeader = out ? out.leader : null;
         // The marker radius of the leader, which a later draw can change with another marker size
         d._tpAutoRadius = label.radius;
-        d._tpAutoSize = out && out.size < label.fontSize ? out.size : undefined;
-        const size = (d._tpAutoSize || label.fontSize) + 'px';
-        if (label.tx.node().style.fontSize !== size) label.tx.style('font-size', size);
+        const size = best.sizeOf(label);
+        d._tpAutoSize = size < label.fontSize ? size : undefined;
+        const css = (d._tpAutoSize || label.fontSize) + 'px';
+        if (label.tx.node().style.fontSize !== css) label.tx.style('font-size', css);
     }
     // Measure every shown label after all the size writes and before the position writes,
     // so the browser lays out the page once rather than once per label
@@ -499,13 +518,16 @@ function lineEnds(cd, trace, xaxis) {
  * Each label moves up or down as little as it can, the labels keep the order of their line ends,
  * and the column stays inside the area height when it fits there.
  * Tick labels in the path of the column block their spans of it, so the labels pack into the gaps.
- * The labels of a column share one size, the largest down to their `textminsize` that fits the height.
+ * When the column does not fit between the tick labels, it ignores them, and when it does not fit
+ * the height, it runs past it; either way its labels count as `misfit`, so a smaller size is tried.
  *
  * @param tickBoxes - the boxes of the tick labels outside the area, in the plot frame
- * @returns a Map from label to its placement: `{position, gap, dy, leader, size, box}`
+ * @param sizeOf - the font size of a label in this pass
+ * @returns `placements`, a Map from label to `{position, gap, dy, leader, box}`, and `misfit`
  */
-function stackEndLabels(labels, width, height, tickBoxes) {
+function stackEndLabels(labels, width, height, tickBoxes, sizeOf) {
     const out = new Map();
+    let misfit = 0;
     for (const side of ['left', 'right']) {
         const sign = side === 'right' ? 1 : -1;
         const ends = labels.filter((l) => l.end === side && l.x >= 0 && l.x <= width && l.y >= 0 && l.y <= height);
@@ -523,33 +545,20 @@ function stackEndLabels(labels, width, height, tickBoxes) {
         let blocked = tickBoxes.filter((b) => b.x1 > cx0 && b.x0 < cx0 + wide).map((b) => [b.y0, b.y1]);
         const spans = freeSpans(blocked, height);
 
-        // the largest shared shrink at which the column fits between the tick labels,
-        // counting whole labels per gap, or else the plain height with the tick labels ignored
-        const maxShrink = Math.min(...column.map((l) => l.fontSize - l.minSize));
-        const rowAt = (k) =>
-            Math.max(...column.map((l) => (l.bb.height * (l.fontSize - k)) / l.fontSize + END_SPACING));
-        const fitsAt = (k, around) => {
-            const row = rowAt(k);
-            const rows = around
-                ? spans.reduce((n, [a, b]) => n + Math.floor((b - a) / row), 0)
-                : Math.floor(height / row);
-            return rows >= column.length;
-        };
-        let shrink = 0;
-        if (blocked.length) {
-            while (shrink < maxShrink && !fitsAt(shrink, true)) shrink++;
-            if (!fitsAt(shrink, true)) {
-                blocked = [];
-                shrink = 0;
-            }
-        }
-        while (shrink < maxShrink && !fitsAt(shrink, false)) shrink++;
-
         const items = column.map((l) => {
-            const size = l.fontSize - shrink;
-            const k = size / l.fontSize;
-            return { label: l, size, k, target: l.y, h: l.bb.height * k + END_SPACING };
+            const k = sizeOf(l) / l.fontSize;
+            return { label: l, k, target: l.y, h: l.bb.height * k + END_SPACING };
         });
+
+        // count whole labels per gap between the tick labels, and per plot height
+        const row = Math.max(...items.map((it) => it.h));
+        const around = spans.reduce((n, [a, b]) => n + Math.floor((b - a) / row), 0);
+        if (blocked.length && around < column.length) {
+            blocked = [];
+            misfit += column.length;
+        } else if (!blocked.length && Math.floor(height / row) < column.length) {
+            misfit += column.length;
+        }
         stackAround(items, blocked, height);
 
         for (const it of items) {
@@ -571,12 +580,11 @@ function stackEndLabels(labels, width, height, tickBoxes) {
                 gap: Math.max(0, gap),
                 dy,
                 leader,
-                size: it.size,
                 box: { x0, x1: x0 + w, y0: it.center - it.h / 2, y1: it.center + it.h / 2, owner: l.owner }
             });
         }
     }
-    return out;
+    return { placements: out, misfit };
 }
 
 /**
@@ -710,14 +718,6 @@ function minFontSize(trace, fontSize) {
     return Math.max(1, Math.min(fontSize, min));
 }
 
-// the font sizes to try, from the font size down to the floor, 1 px at a time
-function fontSizes(fontSize, minSize) {
-    const out = [fontSize];
-    for (let size = fontSize - 1; size > minSize; size--) out.push(size);
-    if (minSize < fontSize) out.push(minSize);
-    return out;
-}
-
 // a text box from `Drawing.textPointBBox`, at `k` times its size
 function scaleBox(bb, k) {
     if (k === 1) return bb;
@@ -792,13 +792,8 @@ function boxAt(x, y, bb, offset) {
 }
 
 // The box of an *auto* label at a given position, gap, and font size. `bb` is the box at `fontSize`.
-function labelRect(d, trace, x, y, bb, fontSize) {
+function labelRect(d, trace, x, y, bb) {
     // a symbol name is looked up once here, not once per candidate
     const symbol = d.mrc ? Drawing.symbolNumber(d.mx || (trace.marker || {}).symbol) : 0;
-    const boxes = new Map([[fontSize, bb]]);
-    return (pos, gap, size = fontSize) => {
-        let b = boxes.get(size);
-        if (!b) boxes.set(size, (b = scaleBox(bb, size / fontSize)));
-        return boxAt(x, y, b, Drawing.textPointBoxOffset(pos, d.mrc, symbol, b, gap));
-    };
+    return (pos, gap) => boxAt(x, y, bb, Drawing.textPointBoxOffset(pos, d.mrc, symbol, bb, gap));
 }
