@@ -41,6 +41,9 @@ export default async function _bundle(pathToIndex, pathToBundle, opts, cb) {
 
     if (opts.noPlugins) config.plugins = [];
 
+    // Extra esbuild options, such as `alias`, for benchmark builds.
+    if (opts.esbuild) Object.assign(config, opts.esbuild);
+
     await build(config);
 
     // Compile the modules that run at load eagerly, on the script streaming thread.
