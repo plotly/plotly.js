@@ -13,7 +13,11 @@
         local ? `node_modules/${pkg.split('@')[0]}/${file}` : `https://cdn.jsdelivr.net/npm/${pkg}/${file}`;
     // On localhost, `?plotly=libs/other.min.js` picks another local build, for A/B runs.
     const pick = new URLSearchParams(location.search).get('plotly');
-    const plotlyFile = local && /^libs\/[\w.-]+\.js$/.test(pick || '') ? pick : 'libs/plotly-current.min.js';
+    // A build in a subfolder of libs/ works too. A pick that is not a path under libs/
+    // stops the page, so an A/B run never measures the default build by mistake.
+    const validPick = /^libs\/[\w.\/-]+\.js$/.test(pick || '') && !pick.includes('..');
+    if (local && pick && !validPick) throw new Error(`?plotly=${pick} is not a .js file under libs/`);
+    const plotlyFile = local && pick ? pick : 'libs/plotly-current.min.js';
     const LIBS = {
         plotly: {
             js: [local ? plotlyFile : 'https://cdn.plot.ly/plotly-4.3.1.min.js'],

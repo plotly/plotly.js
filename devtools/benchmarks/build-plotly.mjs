@@ -18,5 +18,9 @@ const args = argv.filter((a, i) => !a.startsWith('--') && argv[i - 1] !== '--ali
 const out = path.resolve(args[0] || 'libs/plotly-current.min.js');
 const entry = path.join(root, args[1] || 'lib/index.js');
 
-await _bundle(entry, out, { minify: !argv.includes('--no-minify'), esbuild: { alias } });
+// Pass esbuild options only for aliases: older bundle wrappers replace the alias
+// map of esbuild-config.js with this one, which drops regl -> @plotly/regl.
+const opts = { minify: !argv.includes('--no-minify') };
+if (Object.keys(alias).length) opts.esbuild = { alias };
+await _bundle(entry, out, opts);
 console.log('built', out);

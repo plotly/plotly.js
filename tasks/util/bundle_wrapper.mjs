@@ -41,8 +41,20 @@ export default async function _bundle(pathToIndex, pathToBundle, opts, cb) {
 
     if (opts.noPlugins) config.plugins = [];
 
-    // Extra esbuild options, such as `alias`, for benchmark builds.
-    if (opts.esbuild) Object.assign(config, opts.esbuild);
+    // Extra esbuild options, such as `alias`, for benchmark builds. Extra aliases are
+    // added to the ones in esbuild-config.js, and a base alias that points at a
+    // swapped package (regl -> @plotly/regl) follows the swap.
+    if (opts.esbuild) {
+        const { alias, ...rest } = opts.esbuild;
+        Object.assign(config, rest);
+        if (alias) {
+            const merged = { ...config.alias, ...alias };
+            for (const [name, target] of Object.entries(merged)) {
+                if (alias[target]) merged[name] = alias[target];
+            }
+            config.alias = merged;
+        }
+    }
 
     await build(config);
 
