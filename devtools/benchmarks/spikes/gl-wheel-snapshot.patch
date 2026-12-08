@@ -1,0 +1,25 @@
+diff --git a/src/plots/cartesian/dragbox.js b/src/plots/cartesian/dragbox.js
+index 19bdb8c2c..a1ac80243 100644
+--- a/src/plots/cartesian/dragbox.js
++++ b/src/plots/cartesian/dragbox.js
+@@ -464,9 +464,6 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+     var mainplot = plotinfo.mainplot ? gd._fullLayout._plots[plotinfo.mainplot] : plotinfo;
+ 
+     function zoomWheel(e) {
+-        // wheel zoom redraws the data on each step
+-        glSnap = null;
+-
+         // deactivate mousewheel scrolling on embedded graphs
+         // devs can override this with layout._enablescrollzoom,
+         // but _ ensures this setting won't leave their page
+@@ -485,6 +482,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
+ 
+         recomputeAxisLists();
+ 
++        // The first step of a wheel zoom copies the WebGL frame. The steps draw that copy scaled,
++        // and the relayout after the last step draws the data again.
++        if(!glSnap && hasScatterGl && !hasSplom) glSnap = glSnapshot.prep(gd);
++
+         clearTimeout(redrawTimer);
+ 
+         var wheelDelta = -e.deltaY;
