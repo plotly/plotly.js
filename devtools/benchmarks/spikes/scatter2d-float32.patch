@@ -1,0 +1,14 @@
+--- patched/scatter2d-lean.js	2026-12-08 12:43:09
++++ patched/scatter2d-f32.js	2026-12-08 12:53:29
+@@ -741,8 +741,9 @@
+           group.count = Math.max(group.xAttr.count, group.yAttr.count);
+           return positions;
+         }
+-        // A Float64Array is used as is: nothing below writes to it.
+-        if (!(positions instanceof Float64Array)) positions = flatten(positions, 'float64');
++        // A Float64Array is used as is: nothing below writes to it. So is an array that plotly split
++        // already: for float32 input, plotly sends the float32 high parts as the positions.
++        if (!(positions instanceof Float64Array) && !positions._split) positions = flatten(positions, 'float64');
+         let count = group.count = Math.floor(positions.length / 2);
+ 
+         // One pass for the bounds and the float32 low parts of the positions.

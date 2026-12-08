@@ -1,0 +1,46 @@
+diff --git a/src/traces/scattergl/split_positions.js b/src/traces/scattergl/split_positions.js
+index d165deb33..9e42245e3 100644
+--- a/src/traces/scattergl/split_positions.js
++++ b/src/traces/scattergl/split_positions.js
+@@ -95,6 +95,8 @@ function getWasm() {
+ // much faster, and _split.order[j] is the index of the point at j. Only for markers that look
+ // the same in any order.
+ module.exports = function splitPositions(x, y, len, sort) {
++    // Float32 input is exact in float32: the high parts are the positions, and there are no low parts.
++    if(x instanceof Float32Array && y instanceof Float32Array) return splitFloat32(x, y, len);
+     if(typeof WebAssembly === 'undefined') return null;
+     var w = getWasm();
+     if(!w) return null;
+@@ -219,3 +221,32 @@ function splitInChunks(w, x, y, len) {
+     };
+     return positions;
+ }
++
++// One array for float32 input: x0 y0 x1 y1 ..., with NaN for missing values. It is both the positions
++// and the high parts, so there is no float64 copy.
++function splitFloat32(x, y, len) {
++    var hi = new Float32Array(len * 2);
++    var nan = 0;
++    var x0 = Infinity;
++    var y0 = Infinity;
++    var x1 = -Infinity;
++    var y1 = -Infinity;
++    for(var i = 0; i < len; i++) {
++        var a = x[i];
++        var b = y[i];
++        if(a - a !== 0 || b - b !== 0) {
++            hi[i * 2] = a - a === 0 ? a : NaN;
++            hi[i * 2 + 1] = b - b === 0 ? b : NaN;
++            nan++;
++        } else {
++            hi[i * 2] = a;
++            hi[i * 2 + 1] = b;
++        }
++        if(a < x0) x0 = a;
++        if(a > x1) x1 = a;
++        if(b < y0) y0 = b;
++        if(b > y1) y1 = b;
++    }
++    hi._split = {hi: hi, lo: null, order: null, bounds: [x0, y0, x1, y1], nan: nan};
++    return hi;
++}
