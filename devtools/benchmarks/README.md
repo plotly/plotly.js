@@ -65,6 +65,14 @@ To compare two plotly.js builds, add `?plotly=libs/<file>.js` to the URL. For ex
 
 `gpu-results/` keeps the medians from runs on real machines.
 
+To run the page without a person at the keyboard, use `gpu-drive.mjs`. It opens a headed Google Chrome with a throwaway profile, drives the page over the DevTools protocol, and needs no npm packages. Chrome runs with background throttling off, and `caffeinate -d` keeps the display awake. The script stops if the GPU is SwiftShader.
+
+```bash
+node gpu-drive.mjs --plotly libs/plotly-baseline.min.js --preset full --runs 5 --libs plotly-webgl --out baseline.json
+```
+
+`--cases scatter:1e3,scatter:1e6` runs a custom list of cases. `--trace trace.json` records a Chrome trace of the run with GPU process events. Open the trace in the DevTools Performance panel or in Perfetto.
+
 Keep the tab in front and the laptop on power while it runs. The browser caps the frame rate at the display's refresh rate, and first-frame times move in steps of one display frame.
 
 ## Caveats
