@@ -1,0 +1,58 @@
+--- a/index.js
++++ b/index.js
+@@ -12,6 +12,16 @@
+ const WeakMap = require('es6-weak-map')
+ const parseRect = require('parse-rect')
+ const findIndex = require('array-find-index')
++
++// Normalize x,y pairs into out, with the formula of array-normalize for finite bounds.
++// A small function, so V8 optimizes the loop; NaN stays NaN.
++function normalizeInto (out, src, l, minX, minY, rangeX, rangeY) {
++	for (let i = 0; i < l; i += 2) {
++		let x = src[i], y = src[i + 1]
++		out[i] = x !== x ? x : rangeX === 0 ? .5 : (x - minX) / rangeX
++		out[i + 1] = y !== y ? y : rangeY === 0 ? .5 : (y - minY) / rangeY
++	}
++}
+ 
+ const rectVert = `
+ precision highp float;
+@@ -875,7 +885,8 @@
+ 				}
+ 			}
+ 			else {
+-				positions = flatten(o.positions, 'float64')
++				// A Float64Array is used as is: nothing below writes to it.
++				positions = o.positions instanceof Float64Array ? o.positions : flatten(o.positions, 'float64')
+ 				count = state.count = Math.floor(positions.length / 2)
+ 			}
+ 
+@@ -978,10 +989,17 @@
+ 			}
+ 
+ 			// update position buffers
+-			let npos = new Float64Array(positions)
+-			normalize(npos, 2, normBounds)
+-
++			// Normalize straight into the buffer data, with the formula of array-normalize.
+ 			let positionData = new Float64Array(count * 2 + 6)
++			let npos = positionData.subarray(2, 2 + count * 2)
++			let minX = normBounds[0], minY = normBounds[1], maxX = normBounds[2], maxY = normBounds[3]
++			if (isFinite(minX) && isFinite(minY) && isFinite(maxX) && isFinite(maxY)) {
++				normalizeInto(npos, positions, count * 2, minX, minY, maxX - minX, maxY - minY)
++			}
++			else {
++				npos.set(positions.subarray ? positions.subarray(0, count * 2) : positions.slice(0, count * 2))
++				normalize(npos, 2, normBounds)
++			}
+ 
+ 			// rotate first segment join
+ 			if (state.close) {
+@@ -1000,7 +1018,6 @@
+ 				positionData[1] = npos[1]
+ 			}
+ 
+-			positionData.set(npos, 2)
+ 
+ 			// add last segment
+ 			if (state.close) {

@@ -1,0 +1,48 @@
+--- a/dist/regl.unchecked.js
++++ b/dist/regl.unchecked.js
+@@ -4954,6 +4954,15 @@
+  * They take string arguments and return either hex or base-64 encoded strings
+  */
+ function hex_sha256(s)    { return rstr2hex(rstr_sha256(str2rstr_utf8(s))); }
++
++// True when the cache holds a procedure keyed by a sha256 hex digest.
++var SHA_KEY = /^[0-9a-f]{64}$/
++function hasPrecompiled (cache) {
++  for (var k in cache) {
++    if (k.length === 64 && SHA_KEY.test(k)) return true
++  }
++  return false
++}
+ /*
+  * Calculate the sha256 of a raw string
+  */
+@@ -5398,19 +5407,23 @@
+       .replace(/}/g, '}\n')
+       .replace(/{/g, '{\n')
+ 
+-    var key
++    // Look the procedure up by its source, which V8 hashes natively. Only hash it with
++    // sha256 when the cache holds precompiled procedures, which are keyed by that hash.
+     if (cache) {
+-      key = hex_sha256(src);
+-
+-      if (cache[key]) {
+-        return cache[key].apply(null, linkedValues)
++      var hit = cache[src]
++      if (!hit && hasPrecompiled(cache)) {
++        hit = cache[hex_sha256(src)]
++        if (hit) cache[src] = hit
+       }
++      if (hit) {
++        return hit.apply(null, linkedValues)
++      }
+     }
+ 
+     var proc = Function.apply(null, linkedNames.concat(src))
+ 
+     if (cache) {
+-      cache[key] = proc
++      cache[src] = proc
+     }
+     return proc.apply(null, linkedValues)
+   }
