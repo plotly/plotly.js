@@ -5,3 +5,4 @@
 - Remove the `maplibre-gl` stylesheet (72 kB) from the partial bundles without map traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw legends with many items faster: measure all the item texts in one layout pass, and style each item only for its trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scatter` markers faster: style each marker once on the first draw instead of twice, and keep the parsed attribute strings that `coerce` uses for each trace [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw tick labels faster: check the tick label overflow once per axis, not once per label [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

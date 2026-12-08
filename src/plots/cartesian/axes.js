@@ -3821,8 +3821,9 @@ axes.drawLabels = function(gd, ax, opts) {
                         positionLabels(thisLabel, tickAngle);
                     }));
                 } else {
-                    // sync label: just position it now.
-                    positionLabels(thisLabel, tickAngle);
+                    // sync label: just position it now. The overflow check
+                    // waits for the positionLabels call on all labels below.
+                    positionLabels(thisLabel, tickAngle, true);
                 }
             });
 
@@ -3837,7 +3838,9 @@ axes.drawLabels = function(gd, ax, opts) {
         });
     }
 
-    function positionLabels(s, angle) {
+    function positionLabels(s, angle, skipOverflowCheck) {
+        var adjustOverflow = false;
+
         s.each(function(d) {
             var thisLabel = d3.select(this);
             var mathjaxGroup = thisLabel.select('.text-math-group');
@@ -3867,15 +3870,20 @@ axes.drawLabels = function(gd, ax, opts) {
 
                 thisText.style('display', null); // visible
 
-                if(ax._adjustTickLabelsOverflow) {
-                    ax._adjustTickLabelsOverflow();
-                }
+                adjustOverflow = !skipOverflowCheck;
             } else {
                 var mjWidth = Drawing.bBox(mathjaxGroup.node()).width;
                 var mjShift = mjWidth * {end: -0.5, start: 0.5}[anchor];
                 mathjaxGroup.attr('transform', transform + strTranslate(mjShift, 0));
             }
         });
+
+        // Check the overflow once, after all labels have their position.
+        // Checking it after each label made the browser compute the layout
+        // again for every label.
+        if(adjustOverflow && ax._adjustTickLabelsOverflow) {
+            ax._adjustTickLabelsOverflow();
+        }
     }
 
     ax._adjustTickLabelsOverflow = function() {
