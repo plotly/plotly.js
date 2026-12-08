@@ -1,6 +1,7 @@
 'use strict';
 
 var d3 = require('@plotly/d3');
+var isNumeric = require('fast-isnumeric');
 var Lib = require('../../lib');
 var isArrayOrTypedArray = Lib.isArrayOrTypedArray;
 var numberFormat = Lib.numberFormat;
@@ -23,15 +24,22 @@ var c = require('./constants');
 var brush = require('./axisbrush');
 var lineLayerMaker = require('./lines');
 
-function findExtreme(fn, values, len) {
-    return Lib.aggNums(fn, null, values, len);
-}
-
+// Min and max in one pass. As Lib.aggNums, it skips values that are not numeric
+// (NaN and infinities too) and converts numeric strings.
 function findExtremes(values, len) {
-    return fixExtremes(
-        findExtreme(Math.min, values, len),
-        findExtreme(Math.max, values, len)
-    );
+    if(!len || len > values.length) len = values.length;
+    var lo = Infinity;
+    var hi = -Infinity;
+    for(var i = 0; i < len; i++) {
+        var v = values[i];
+        if(typeof v !== 'number') {
+            if(!isNumeric(v)) continue;
+            v = +v;
+        } else if(v - v !== 0) continue;
+        if(v < lo) lo = v;
+        if(v > hi) hi = v;
+    }
+    return fixExtremes(lo, hi);
 }
 
 function dimensionExtent(dimension) {

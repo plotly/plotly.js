@@ -246,19 +246,24 @@ function makePoints(sampleCount, dims, color) {
 }
 
 function makeVecAttr(vecIndex, sampleCount, points) {
+    // Each line gives two vertices with the same 4 values. In the first vertex,
+    // the last value of the last group (index 63) is negated.
     var pointPairs = new Float32Array(sampleCount * 8);
-    var n = 0;
-    for(var i = 0; i < sampleCount; i++) {
-        for(var j = 0; j < 2; j++) {
-            for(var k = 0; k < 4; k++) {
-                var q = vecIndex * 4 + k;
-                var v = points[i * 64 + q];
-                if(q === 63 && j === 0) {
-                    v *= -1;
-                }
-                pointPairs[n++] = v;
-            }
-        }
+    var q = vecIndex * 4;
+    var sign = q + 3 === 63 ? -1 : 1;
+    for(var i = 0, p = q, n = 0; i < sampleCount; i++, p += 64, n += 8) {
+        var a = points[p];
+        var b = points[p + 1];
+        var c = points[p + 2];
+        var d = points[p + 3];
+        pointPairs[n] = a;
+        pointPairs[n + 1] = b;
+        pointPairs[n + 2] = c;
+        pointPairs[n + 3] = sign * d;
+        pointPairs[n + 4] = a;
+        pointPairs[n + 5] = b;
+        pointPairs[n + 6] = c;
+        pointPairs[n + 7] = d;
     }
     return pointPairs;
 }
