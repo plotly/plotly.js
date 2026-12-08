@@ -1,0 +1,1612 @@
+{
+ "date": "Tue Dec 08 2026 00:19:20 GMT-0800 (Pacific Standard Time)",
+ "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+ "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+ "renderer": "plotly-webgl",
+ "runs": 5,
+ "rounds": 2,
+ "rows": [
+  {
+   "build": "libs/release-4.3.1.min.js",
+   "kind": "scatter",
+   "n": 1000,
+   "jsMs": 44.700000047683716,
+   "firstFrameMs": 57.200000047683716,
+   "panFps": 60.007934934254465,
+   "panJsMs": 1.600000023841858,
+   "runs": 10
+  },
+  {
+   "build": "libs/branch.min.js",
+   "kind": "scatter",
+   "n": 1000,
+   "jsMs": 33.5,
+   "firstFrameMs": 46.299999952316284,
+   "panFps": 60.025796211361374,
+   "panJsMs": 2.299999952316284,
+   "runs": 10
+  },
+  {
+   "build": "libs/cur.min.js",
+   "kind": "scatter",
+   "n": 1000,
+   "jsMs": 18.399999976158142,
+   "firstFrameMs": 30.100000023841858,
+   "panFps": 59.99100134765241,
+   "panJsMs": 1.399999976158142,
+   "runs": 10
+  },
+  {
+   "build": "libs/full-wasm.min.js",
+   "kind": "scatter",
+   "n": 1000,
+   "jsMs": 17.899999976158142,
+   "firstFrameMs": 28,
+   "panFps": 60.001983535936446,
+   "panJsMs": 2.200000047683716,
+   "runs": 10
+  },
+  {
+   "build": "libs/release-4.3.1.min.js",
+   "kind": "scatter",
+   "n": 100000,
+   "jsMs": 78.60000002384186,
+   "firstFrameMs": 92.69999992847443,
+   "panFps": 59.99700014927732,
+   "panJsMs": 2.8000000715255737,
+   "runs": 10
+  },
+  {
+   "build": "libs/branch.min.js",
+   "kind": "scatter",
+   "n": 100000,
+   "jsMs": 39.09999990463257,
+   "firstFrameMs": 45.799999952316284,
+   "panFps": 60.022818592901956,
+   "panJsMs": 2.600000023841858,
+   "runs": 10
+  },
+  {
+   "build": "libs/cur.min.js",
+   "kind": "scatter",
+   "n": 100000,
+   "jsMs": 25.700000047683716,
+   "firstFrameMs": 29.5,
+   "panFps": 59.99700014927732,
+   "panJsMs": 1.600000023841858,
+   "runs": 10
+  },
+  {
+   "build": "libs/full-wasm.min.js",
+   "kind": "scatter",
+   "n": 100000,
+   "jsMs": 23.100000023841858,
+   "firstFrameMs": 29.5,
+   "panFps": 60.04068873262688,
+   "panJsMs": 2.6999999284744263,
+   "runs": 10
+  },
+  {
+   "build": "libs/release-4.3.1.min.js",
+   "kind": "scatter",
+   "n": 1000000,
+   "jsMs": 317.3000000715256,
+   "firstFrameMs": 329.60000002384186,
+   "panFps": 48.060248725309265,
+   "panJsMs": 18.90000009536743,
+   "runs": 10
+  },
+  {
+   "build": "libs/branch.min.js",
+   "kind": "scatter",
+   "n": 1000000,
+   "jsMs": 69.40000009536743,
+   "firstFrameMs": 77,
+   "panFps": 55.746354088233986,
+   "panJsMs": 2.399999976158142,
+   "runs": 10
+  },
+  {
+   "build": "libs/cur.min.js",
+   "kind": "scatter",
+   "n": 1000000,
+   "jsMs": 52.199999928474426,
+   "firstFrameMs": 61.10000002384186,
+   "panFps": 59.43759052923575,
+   "panJsMs": 2.3000000715255737,
+   "runs": 10
+  },
+  {
+   "build": "libs/full-wasm.min.js",
+   "kind": "scatter",
+   "n": 1000000,
+   "jsMs": 41.700000047683716,
+   "firstFrameMs": 54,
+   "panFps": 59.716347350087084,
+   "panJsMs": 2.399999976158142,
+   "runs": 10
+  },
+  {
+   "build": "libs/release-4.3.1.min.js",
+   "kind": "line",
+   "n": 100000,
+   "jsMs": 89.10000002384186,
+   "firstFrameMs": 99.10000002384186,
+   "panFps": 59.97900734599889,
+   "panJsMs": 2.200000047683716,
+   "runs": 10
+  },
+  {
+   "build": "libs/branch.min.js",
+   "kind": "line",
+   "n": 100000,
+   "jsMs": 47.39999997615814,
+   "firstFrameMs": 61.199999928474426,
+   "panFps": 60.07049595535143,
+   "panJsMs": 2.5,
+   "runs": 10
+  },
+  {
+   "build": "libs/cur.min.js",
+   "kind": "line",
+   "n": 100000,
+   "jsMs": 30.800000071525574,
+   "firstFrameMs": 44.40000009536743,
+   "panFps": 59.99700014927732,
+   "panJsMs": 2.299999952316284,
+   "runs": 10
+  },
+  {
+   "build": "libs/full-wasm.min.js",
+   "kind": "line",
+   "n": 100000,
+   "jsMs": 29.699999928474426,
+   "firstFrameMs": 42.39999997615814,
+   "panFps": 60.001983535936446,
+   "panJsMs": 2.5,
+   "runs": 10
+  },
+  {
+   "build": "libs/release-4.3.1.min.js",
+   "kind": "line",
+   "n": 1000000,
+   "jsMs": 298.2999999523163,
+   "firstFrameMs": 314.3000000715256,
+   "panFps": 59.99700014927732,
+   "panJsMs": 2.600000023841858,
+   "runs": 10
+  },
+  {
+   "build": "libs/branch.min.js",
+   "kind": "line",
+   "n": 1000000,
+   "jsMs": 95.60000002384186,
+   "firstFrameMs": 106,
+   "panFps": 59.99400060208534,
+   "panJsMs": 2.5,
+   "runs": 10
+  },
+  {
+   "build": "libs/cur.min.js",
+   "kind": "line",
+   "n": 1000000,
+   "jsMs": 75.39999997615814,
+   "firstFrameMs": 82,
+   "panFps": 60.031752334652246,
+   "panJsMs": 2.299999952316284,
+   "runs": 10
+  },
+  {
+   "build": "libs/full-wasm.min.js",
+   "kind": "line",
+   "n": 1000000,
+   "jsMs": 58.89999997615814,
+   "firstFrameMs": 71.80000007152557,
+   "panFps": 59.99700014927732,
+   "panJsMs": 2.4000000953674316,
+   "runs": 10
+  }
+ ],
+ "raw": {
+  "libs/release-4.3.1.min.js|scatter|1000": [
+   {
+    "loadMs": 89.29999995231628,
+    "jsMs": 71.30000007152557,
+    "firstFrameMs": 81.5,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.5,
+    "jsMs": 40.90000009536743,
+    "firstFrameMs": 44.10000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85,
+    "jsMs": 42.700000047683716,
+    "firstFrameMs": 48.90000009536743,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85,
+    "jsMs": 39.799999952316284,
+    "firstFrameMs": 41.10000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.30000007152557,
+    "jsMs": 46.90000009536743,
+    "firstFrameMs": 63.10000002384186,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.600000023841858
+   },
+   {
+    "loadMs": 88.19999992847443,
+    "jsMs": 44.700000047683716,
+    "firstFrameMs": 47.5,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.5,
+    "jsMs": 42.39999997615814,
+    "firstFrameMs": 58.200000047683716,
+    "nodes": 179
+   },
+   {
+    "loadMs": 95.10000002384186,
+    "jsMs": 42.39999997615814,
+    "firstFrameMs": 57.200000047683716,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.20000004768372,
+    "jsMs": 48.700000047683716,
+    "firstFrameMs": 58.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.5,
+    "jsMs": 45.300000071525574,
+    "firstFrameMs": 54.40000009536743,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 60.007934934254465,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 1.4000000953674316
+   }
+  ],
+  "libs/branch.min.js|scatter|1000": [
+   {
+    "loadMs": 104.39999997615814,
+    "jsMs": 35.700000047683716,
+    "firstFrameMs": 47.40000009536743,
+    "nodes": 179
+   },
+   {
+    "loadMs": 99.10000002384186,
+    "jsMs": 39.39999997615814,
+    "firstFrameMs": 55.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.89999997615814,
+    "jsMs": 31.799999952316284,
+    "firstFrameMs": 42.199999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 96,
+    "jsMs": 29.700000047683716,
+    "firstFrameMs": 44.89999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 91.60000002384186,
+    "jsMs": 32.199999928474426,
+    "firstFrameMs": 46.299999952316284,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 59.98711020701492,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 2.299999952316284
+   },
+   {
+    "loadMs": 102.69999992847443,
+    "jsMs": 33.5,
+    "firstFrameMs": 42.300000071525574,
+    "nodes": 179
+   },
+   {
+    "loadMs": 91.5,
+    "jsMs": 34.59999990463257,
+    "firstFrameMs": 48.199999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 93.20000004768372,
+    "jsMs": 31,
+    "firstFrameMs": 43.89999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.10000002384186,
+    "jsMs": 35,
+    "firstFrameMs": 46.39999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89,
+    "jsMs": 31,
+    "firstFrameMs": 35.40000009536743,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 60.025796211361374,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.100000023841858
+   }
+  ],
+  "libs/cur.min.js|scatter|1000": [
+   {
+    "loadMs": 106.80000007152557,
+    "jsMs": 30.600000023841858,
+    "firstFrameMs": 43.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.5,
+    "jsMs": 17.200000047683716,
+    "firstFrameMs": 33.40000009536743,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.89999997615814,
+    "jsMs": 18.399999976158142,
+    "firstFrameMs": 30.100000023841858,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.5,
+    "jsMs": 17.5,
+    "firstFrameMs": 20.5,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.70000004768372,
+    "jsMs": 17.899999976158142,
+    "firstFrameMs": 29,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.95503372470647,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.399999976158142
+   },
+   {
+    "loadMs": 104.79999995231628,
+    "jsMs": 18.399999976158142,
+    "firstFrameMs": 28.399999976158142,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.5,
+    "jsMs": 19.59999990463257,
+    "firstFrameMs": 30.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.5,
+    "jsMs": 18,
+    "firstFrameMs": 29.899999976158142,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.29999995231628,
+    "jsMs": 22.399999976158142,
+    "firstFrameMs": 31.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.20000004768372,
+    "jsMs": 18,
+    "firstFrameMs": 22.100000023841858,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.99100134765241,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 1.3000000715255737
+   }
+  ],
+  "libs/full-wasm.min.js|scatter|1000": [
+   {
+    "loadMs": 95.20000004768372,
+    "jsMs": 17.899999976158142,
+    "firstFrameMs": 25.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.80000007152557,
+    "jsMs": 17.399999976158142,
+    "firstFrameMs": 21.899999976158142,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.60000002384186,
+    "jsMs": 17,
+    "firstFrameMs": 28,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88,
+    "jsMs": 16.899999976158142,
+    "firstFrameMs": 20.800000071525574,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.89999997615814,
+    "jsMs": 17.200000047683716,
+    "firstFrameMs": 31.799999952316284,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 59.9781897463468,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.200000047683716
+   },
+   {
+    "loadMs": 103.20000004768372,
+    "jsMs": 18.199999928474426,
+    "firstFrameMs": 25.299999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.39999997615814,
+    "jsMs": 17.600000023841858,
+    "firstFrameMs": 34.800000071525574,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.19999992847443,
+    "jsMs": 22.100000023841858,
+    "firstFrameMs": 27.899999976158142,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.70000004768372,
+    "jsMs": 18.399999976158142,
+    "firstFrameMs": 35.199999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.79999995231628,
+    "jsMs": 18.199999928474426,
+    "firstFrameMs": 32.799999952316284,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 60.001983535936446,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.200000047683716
+   }
+  ],
+  "libs/release-4.3.1.min.js|scatter|100000": [
+   {
+    "loadMs": 95.20000004768372,
+    "jsMs": 104,
+    "firstFrameMs": 106.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.80000007152557,
+    "jsMs": 93.39999997615814,
+    "firstFrameMs": 106.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.69999992847443,
+    "jsMs": 81.69999992847443,
+    "firstFrameMs": 92.10000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.69999992847443,
+    "jsMs": 79.80000007152557,
+    "firstFrameMs": 97.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.5,
+    "jsMs": 76.89999997615814,
+    "firstFrameMs": 92.59999990463257,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.700000047683716
+   },
+   {
+    "loadMs": 102.10000002384186,
+    "jsMs": 75.39999997615814,
+    "firstFrameMs": 88.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.60000002384186,
+    "jsMs": 78.60000002384186,
+    "firstFrameMs": 95.20000004768372,
+    "nodes": 185
+   },
+   {
+    "loadMs": 86.60000002384186,
+    "jsMs": 76.5,
+    "firstFrameMs": 79.30000007152557,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.09999990463257,
+    "jsMs": 78.19999992847443,
+    "firstFrameMs": 92.69999992847443,
+    "nodes": 185
+   },
+   {
+    "loadMs": 86.70000004768372,
+    "jsMs": 77.79999995231628,
+    "firstFrameMs": 80.70000004768372,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.949043315325916,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.8000000715255737
+   }
+  ],
+  "libs/branch.min.js|scatter|100000": [
+   {
+    "loadMs": 102.5,
+    "jsMs": 38.60000002384186,
+    "firstFrameMs": 49.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.59999990463257,
+    "jsMs": 38.10000002384186,
+    "firstFrameMs": 42.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.60000002384186,
+    "jsMs": 38.799999952316284,
+    "firstFrameMs": 45.799999952316284,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88,
+    "jsMs": 38,
+    "firstFrameMs": 51.199999928474426,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 38.700000047683716,
+    "firstFrameMs": 48.5,
+    "nodes": 185,
+    "panFrames": 121,
+    "panFps": 59.996033321529566,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.600000023841858
+   },
+   {
+    "loadMs": 102.89999997615814,
+    "jsMs": 41.5,
+    "firstFrameMs": 57.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.90000009536743,
+    "jsMs": 39.300000071525574,
+    "firstFrameMs": 43.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.10000002384186,
+    "jsMs": 39.09999990463257,
+    "firstFrameMs": 44.299999952316284,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.30000007152557,
+    "jsMs": 39.39999997615814,
+    "firstFrameMs": 44.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.60000002384186,
+    "jsMs": 39.10000002384186,
+    "firstFrameMs": 44,
+    "nodes": 185,
+    "panFrames": 121,
+    "panFps": 60.022818592901956,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.100000023841858
+   }
+  ],
+  "libs/cur.min.js|scatter|100000": [
+   {
+    "loadMs": 112.5,
+    "jsMs": 28.899999976158142,
+    "firstFrameMs": 36.800000071525574,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.10000002384186,
+    "jsMs": 23.100000023841858,
+    "firstFrameMs": 27.100000023841858,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88,
+    "jsMs": 25.200000047683716,
+    "firstFrameMs": 31.200000047683716,
+    "nodes": 185
+   },
+   {
+    "loadMs": 91.30000007152557,
+    "jsMs": 23.200000047683716,
+    "firstFrameMs": 24.899999976158142,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.29999995231628,
+    "jsMs": 26.399999976158142,
+    "firstFrameMs": 29.5,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.600000023841858
+   },
+   {
+    "loadMs": 90.60000002384186,
+    "jsMs": 26.799999952316284,
+    "firstFrameMs": 41.59999990463257,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.39999997615814,
+    "jsMs": 24.5,
+    "firstFrameMs": 27.699999928474426,
+    "nodes": 185
+   },
+   {
+    "loadMs": 91.60000002384186,
+    "jsMs": 29.700000047683716,
+    "firstFrameMs": 42.10000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 94.5,
+    "jsMs": 22.899999976158142,
+    "firstFrameMs": 27.199999928474426,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.20000004768372,
+    "jsMs": 25.700000047683716,
+    "firstFrameMs": 28.700000047683716,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.94005994005994,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.5
+   }
+  ],
+  "libs/full-wasm.min.js|scatter|100000": [
+   {
+    "loadMs": 105.10000002384186,
+    "jsMs": 24.40000009536743,
+    "firstFrameMs": 26.40000009536743,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.70000004768372,
+    "jsMs": 21.600000023841858,
+    "firstFrameMs": 29.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.80000007152557,
+    "jsMs": 24.600000023841858,
+    "firstFrameMs": 29.100000023841858,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.19999992847443,
+    "jsMs": 21.5,
+    "firstFrameMs": 29.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.59999990463257,
+    "jsMs": 25,
+    "firstFrameMs": 28.200000047683716,
+    "nodes": 185,
+    "panFrames": 121,
+    "panFps": 60.04068873262688,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.6999999284744263
+   },
+   {
+    "loadMs": 100.29999995231628,
+    "jsMs": 23.100000023841858,
+    "firstFrameMs": 31.200000047683716,
+    "nodes": 185
+   },
+   {
+    "loadMs": 94.5,
+    "jsMs": 24.199999928474426,
+    "firstFrameMs": 39,
+    "nodes": 185
+   },
+   {
+    "loadMs": 93.29999995231628,
+    "jsMs": 22.5,
+    "firstFrameMs": 38.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 93.89999997615814,
+    "jsMs": 22.100000023841858,
+    "firstFrameMs": 26.300000071525574,
+    "nodes": 185
+   },
+   {
+    "loadMs": 94.89999997615814,
+    "jsMs": 22.700000047683716,
+    "firstFrameMs": 35.90000009536743,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.982005401239796,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 0.8999999761581421
+   }
+  ],
+  "libs/release-4.3.1.min.js|scatter|1000000": [
+   {
+    "loadMs": 102.5,
+    "jsMs": 361.10000002384186,
+    "firstFrameMs": 364.3000000715256,
+    "nodes": 185
+   },
+   {
+    "loadMs": 86.79999995231628,
+    "jsMs": 329.3000000715256,
+    "firstFrameMs": 332.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.69999992847443,
+    "jsMs": 324.2999999523163,
+    "firstFrameMs": 334.7000000476837,
+    "nodes": 185
+   },
+   {
+    "loadMs": 86.79999995231628,
+    "jsMs": 309.89999997615814,
+    "firstFrameMs": 314.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 317.3000000715256,
+    "firstFrameMs": 319.10000002384186,
+    "nodes": 185,
+    "panFrames": 97,
+    "panFps": 48.060248725309265,
+    "panFrameMs": 19.399999976158142,
+    "panJsMs": 18.90000009536743
+   },
+   {
+    "loadMs": 96.39999997615814,
+    "jsMs": 313.5,
+    "firstFrameMs": 329.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 86.89999997615814,
+    "jsMs": 316,
+    "firstFrameMs": 325.2999999523163,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.20000004768372,
+    "jsMs": 317.7000000476837,
+    "firstFrameMs": 319.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 317,
+    "firstFrameMs": 331.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 84.40000009536743,
+    "jsMs": 310,
+    "firstFrameMs": 318.3000000715256,
+    "nodes": 185,
+    "panFrames": 96,
+    "panFps": 48,
+    "panFrameMs": 19.399999976158142,
+    "panJsMs": 18.899999976158142
+   }
+  ],
+  "libs/branch.min.js|scatter|1000000": [
+   {
+    "loadMs": 92.5,
+    "jsMs": 71.90000009536743,
+    "firstFrameMs": 76.40000009536743,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.70000004768372,
+    "jsMs": 69.40000009536743,
+    "firstFrameMs": 81.30000007152557,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.5,
+    "jsMs": 72.29999995231628,
+    "firstFrameMs": 88.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 68.70000004768372,
+    "firstFrameMs": 74.40000009536743,
+    "nodes": 185
+   },
+   {
+    "loadMs": 97.39999997615814,
+    "jsMs": 68.59999990463257,
+    "firstFrameMs": 75.69999992847443,
+    "nodes": 185,
+    "panFrames": 106,
+    "panFps": 52.833574242396104,
+    "panFrameMs": 18.399999976158142,
+    "panJsMs": 1.3000000715255737
+   },
+   {
+    "loadMs": 97.39999997615814,
+    "jsMs": 72.60000002384186,
+    "firstFrameMs": 76.30000007152557,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.39999997615814,
+    "jsMs": 68.20000004768372,
+    "firstFrameMs": 83,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.09999990463257,
+    "jsMs": 69.10000002384186,
+    "firstFrameMs": 77,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.60000002384186,
+    "jsMs": 68.70000004768372,
+    "firstFrameMs": 69.70000004768372,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.80000007152557,
+    "jsMs": 71.90000009536743,
+    "firstFrameMs": 78.90000009536743,
+    "nodes": 185,
+    "panFrames": 112,
+    "panFps": 55.746354088233986,
+    "panFrameMs": 17.300000071525574,
+    "panJsMs": 2.399999976158142
+   }
+  ],
+  "libs/cur.min.js|scatter|1000000": [
+   {
+    "loadMs": 104.09999990463257,
+    "jsMs": 52.10000002384186,
+    "firstFrameMs": 53.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.60000002384186,
+    "jsMs": 55.90000009536743,
+    "firstFrameMs": 60.800000071525574,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.90000009536743,
+    "jsMs": 52.799999952316284,
+    "firstFrameMs": 67.19999992847443,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.5,
+    "jsMs": 51.799999952316284,
+    "firstFrameMs": 55.59999990463257,
+    "nodes": 185
+   },
+   {
+    "loadMs": 91.10000002384186,
+    "jsMs": 52.299999952316284,
+    "firstFrameMs": 64,
+    "nodes": 185,
+    "panFrames": 116,
+    "panFps": 57.688482197508854,
+    "panFrameMs": 17,
+    "panJsMs": 2.100000023841858
+   },
+   {
+    "loadMs": 107.89999997615814,
+    "jsMs": 53,
+    "firstFrameMs": 54,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.20000004768372,
+    "jsMs": 52.199999928474426,
+    "firstFrameMs": 61.10000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89,
+    "jsMs": 51.60000002384186,
+    "firstFrameMs": 56.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.5,
+    "jsMs": 51.5,
+    "firstFrameMs": 68.5,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90,
+    "jsMs": 51.5,
+    "firstFrameMs": 62.60000002384186,
+    "nodes": 185,
+    "panFrames": 119,
+    "panFps": 59.43759052923575,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 2.3000000715255737
+   }
+  ],
+  "libs/full-wasm.min.js|scatter|1000000": [
+   {
+    "loadMs": 104.60000002384186,
+    "jsMs": 41.89999997615814,
+    "firstFrameMs": 56.799999952316284,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.5,
+    "jsMs": 42.300000071525574,
+    "firstFrameMs": 44.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.70000004768372,
+    "jsMs": 43.199999928474426,
+    "firstFrameMs": 47.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.60000002384186,
+    "jsMs": 45.39999997615814,
+    "firstFrameMs": 58.60000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 90.39999997615814,
+    "jsMs": 40.200000047683716,
+    "firstFrameMs": 46.800000071525574,
+    "nodes": 185,
+    "panFrames": 119,
+    "panFps": 59.24229601093997,
+    "panFrameMs": 17,
+    "panJsMs": 2.399999976158142
+   },
+   {
+    "loadMs": 106,
+    "jsMs": 41.700000047683716,
+    "firstFrameMs": 49.89999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89,
+    "jsMs": 40.299999952316284,
+    "firstFrameMs": 54.39999997615814,
+    "nodes": 185
+   },
+   {
+    "loadMs": 89.19999992847443,
+    "jsMs": 41.300000071525574,
+    "firstFrameMs": 45.10000002384186,
+    "nodes": 185
+   },
+   {
+    "loadMs": 88.29999995231628,
+    "jsMs": 40.10000002384186,
+    "firstFrameMs": 54,
+    "nodes": 185
+   },
+   {
+    "loadMs": 87,
+    "jsMs": 40.39999997615814,
+    "firstFrameMs": 55.699999928474426,
+    "nodes": 185,
+    "panFrames": 120,
+    "panFps": 59.716347350087084,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 2.399999976158142
+   }
+  ],
+  "libs/release-4.3.1.min.js|line|100000": [
+   {
+    "loadMs": 104.89999997615814,
+    "jsMs": 98.30000007152557,
+    "firstFrameMs": 99.89999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.40000009536743,
+    "jsMs": 87.19999992847443,
+    "firstFrameMs": 98,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.60000002384186,
+    "jsMs": 90.70000004768372,
+    "firstFrameMs": 99.20000004768372,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.20000004768372,
+    "jsMs": 89.10000002384186,
+    "firstFrameMs": 97.80000007152557,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.60000002384186,
+    "jsMs": 86.90000009536743,
+    "firstFrameMs": 92.60000002384186,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.97900734599889,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.399999976158142
+   },
+   {
+    "loadMs": 103.60000002384186,
+    "jsMs": 95.60000002384186,
+    "firstFrameMs": 100.39999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.19999992847443,
+    "jsMs": 90,
+    "firstFrameMs": 99.10000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 86.30000007152557,
+    "jsMs": 86.5,
+    "firstFrameMs": 98.69999992847443,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.80000007152557,
+    "jsMs": 89,
+    "firstFrameMs": 99.19999992847443,
+    "nodes": 179
+   },
+   {
+    "loadMs": 85.29999995231628,
+    "jsMs": 87.29999995231628,
+    "firstFrameMs": 92.39999997615814,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.94305409932022,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 2.200000047683716
+   }
+  ],
+  "libs/branch.min.js|line|100000": [
+   {
+    "loadMs": 100.79999995231628,
+    "jsMs": 50.200000047683716,
+    "firstFrameMs": 61.800000071525574,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.10000002384186,
+    "jsMs": 48.5,
+    "firstFrameMs": 62.10000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 91.60000002384186,
+    "jsMs": 46.39999997615814,
+    "firstFrameMs": 61.199999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.59999990463257,
+    "jsMs": 48.799999952316284,
+    "firstFrameMs": 60,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.19999992847443,
+    "jsMs": 47.60000002384186,
+    "firstFrameMs": 65,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 60.05856951620376,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.399999976158142
+   },
+   {
+    "loadMs": 103.10000002384186,
+    "jsMs": 46.60000002384186,
+    "firstFrameMs": 60.10000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.69999992847443,
+    "jsMs": 47.39999997615814,
+    "firstFrameMs": 50.39999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 46.199999928474426,
+    "firstFrameMs": 63.60000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.5,
+    "jsMs": 46.89999997615814,
+    "firstFrameMs": 61.09999990463257,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.39999997615814,
+    "jsMs": 47.300000071525574,
+    "firstFrameMs": 49.60000002384186,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 60.07049595535143,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.5
+   }
+  ],
+  "libs/cur.min.js|line|100000": [
+   {
+    "loadMs": 105.69999992847443,
+    "jsMs": 35.10000002384186,
+    "firstFrameMs": 44.40000009536743,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.40000009536743,
+    "jsMs": 36.200000047683716,
+    "firstFrameMs": 43.800000071525574,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.69999992847443,
+    "jsMs": 33.09999990463257,
+    "firstFrameMs": 41.699999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.70000004768372,
+    "jsMs": 30.399999976158142,
+    "firstFrameMs": 45.60000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87,
+    "jsMs": 29.600000023841858,
+    "firstFrameMs": 39.200000047683716,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.200000047683716
+   },
+   {
+    "loadMs": 103.20000004768372,
+    "jsMs": 30.800000071525574,
+    "firstFrameMs": 43.200000047683716,
+    "nodes": 179
+   },
+   {
+    "loadMs": 87.89999997615814,
+    "jsMs": 30.600000023841858,
+    "firstFrameMs": 46.799999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.10000002384186,
+    "jsMs": 34.300000071525574,
+    "firstFrameMs": 47,
+    "nodes": 179
+   },
+   {
+    "loadMs": 88.10000002384186,
+    "jsMs": 30.699999928474426,
+    "firstFrameMs": 47.299999952316284,
+    "nodes": 179
+   },
+   {
+    "loadMs": 89.79999995231628,
+    "jsMs": 30.5,
+    "firstFrameMs": 35.699999928474426,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.96402158561897,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.299999952316284
+   }
+  ],
+  "libs/full-wasm.min.js|line|100000": [
+   {
+    "loadMs": 104.89999997615814,
+    "jsMs": 30.600000023841858,
+    "firstFrameMs": 37.199999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 91.39999997615814,
+    "jsMs": 30,
+    "firstFrameMs": 43.60000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.79999995231628,
+    "jsMs": 27.799999952316284,
+    "firstFrameMs": 43.199999928474426,
+    "nodes": 179
+   },
+   {
+    "loadMs": 90.30000007152557,
+    "jsMs": 31.399999976158142,
+    "firstFrameMs": 44.5,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92,
+    "jsMs": 25.800000071525574,
+    "firstFrameMs": 27.5,
+    "nodes": 179,
+    "panFrames": 121,
+    "panFps": 60.001983535936446,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.3000000715255737
+   },
+   {
+    "loadMs": 102.39999997615814,
+    "jsMs": 26.899999976158142,
+    "firstFrameMs": 38.5,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.5,
+    "jsMs": 30.09999990463257,
+    "firstFrameMs": 42.39999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 96.5,
+    "jsMs": 27.399999976158142,
+    "firstFrameMs": 38.60000002384186,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.69999992847443,
+    "jsMs": 29.699999928474426,
+    "firstFrameMs": 42.89999997615814,
+    "nodes": 179
+   },
+   {
+    "loadMs": 92.30000007152557,
+    "jsMs": 27.200000047683716,
+    "firstFrameMs": 40.89999997615814,
+    "nodes": 179,
+    "panFrames": 120,
+    "panFps": 59.9370660799016,
+    "panFrameMs": 16.700000047683716,
+    "panJsMs": 2.5
+   }
+  ],
+  "libs/release-4.3.1.min.js|line|1000000": [
+   {
+    "loadMs": 98.90000009536743,
+    "jsMs": 300,
+    "firstFrameMs": 315.7000000476837,
+    "nodes": 173
+   },
+   {
+    "loadMs": 84.90000009536743,
+    "jsMs": 293.59999990463257,
+    "firstFrameMs": 294.59999990463257,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86,
+    "jsMs": 298.2999999523163,
+    "firstFrameMs": 300.39999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86.09999990463257,
+    "jsMs": 309,
+    "firstFrameMs": 318.10000002384186,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86.5,
+    "jsMs": 287.10000002384186,
+    "firstFrameMs": 304.39999997615814,
+    "nodes": 173,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.600000023841858
+   },
+   {
+    "loadMs": 99.89999997615814,
+    "jsMs": 295.89999997615814,
+    "firstFrameMs": 296.89999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86.39999997615814,
+    "jsMs": 298.8000000715256,
+    "firstFrameMs": 314.3000000715256,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86.69999992847443,
+    "jsMs": 294.8000000715256,
+    "firstFrameMs": 299.10000002384186,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87.60000002384186,
+    "jsMs": 294.5,
+    "firstFrameMs": 314.39999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 85.80000007152557,
+    "jsMs": 317.89999997615814,
+    "firstFrameMs": 333.5,
+    "nodes": 173,
+    "panFrames": 120,
+    "panFps": 59.95503372470647,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.5
+   }
+  ],
+  "libs/branch.min.js|line|1000000": [
+   {
+    "loadMs": 102.79999995231628,
+    "jsMs": 91.19999992847443,
+    "firstFrameMs": 94.29999995231628,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87.20000004768372,
+    "jsMs": 91.5,
+    "firstFrameMs": 103.09999990463257,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.89999997615814,
+    "jsMs": 93.40000009536743,
+    "firstFrameMs": 105.30000007152557,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.5,
+    "jsMs": 93,
+    "firstFrameMs": 105.89999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87.39999997615814,
+    "jsMs": 93,
+    "firstFrameMs": 109.29999995231628,
+    "nodes": 173,
+    "panFrames": 120,
+    "panFps": 59.99100135122761,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.5
+   },
+   {
+    "loadMs": 102.20000004768372,
+    "jsMs": 95.60000002384186,
+    "firstFrameMs": 96.79999995231628,
+    "nodes": 173
+   },
+   {
+    "loadMs": 90.70000004768372,
+    "jsMs": 99.90000009536743,
+    "firstFrameMs": 113.90000009536743,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.79999995231628,
+    "jsMs": 97.29999995231628,
+    "firstFrameMs": 108,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.89999997615814,
+    "jsMs": 96.5,
+    "firstFrameMs": 106.69999992847443,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.69999992847443,
+    "jsMs": 97.19999992847443,
+    "firstFrameMs": 106,
+    "nodes": 173,
+    "panFrames": 120,
+    "panFps": 59.99400060208534,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.5
+   }
+  ],
+  "libs/cur.min.js|line|1000000": [
+   {
+    "loadMs": 101.60000002384186,
+    "jsMs": 75.39999997615814,
+    "firstFrameMs": 92.39999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 90.5,
+    "jsMs": 74.89999997615814,
+    "firstFrameMs": 81,
+    "nodes": 173
+   },
+   {
+    "loadMs": 91.89999997615814,
+    "jsMs": 76.5,
+    "firstFrameMs": 81.30000007152557,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.40000009536743,
+    "jsMs": 76.5,
+    "firstFrameMs": 82,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.20000004768372,
+    "jsMs": 75.60000002384186,
+    "firstFrameMs": 89.60000002384186,
+    "nodes": 173,
+    "panFrames": 121,
+    "panFps": 60.031752334652246,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1.2000000476837158
+   },
+   {
+    "loadMs": 101.90000009536743,
+    "jsMs": 74.79999995231628,
+    "firstFrameMs": 79.89999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86.80000007152557,
+    "jsMs": 72.89999997615814,
+    "firstFrameMs": 74.69999992847443,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87.90000009536743,
+    "jsMs": 74.79999995231628,
+    "firstFrameMs": 82.5,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87.40000009536743,
+    "jsMs": 73.60000002384186,
+    "firstFrameMs": 89.5,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.70000004768372,
+    "jsMs": 75.80000007152557,
+    "firstFrameMs": 82,
+    "nodes": 173,
+    "panFrames": 121,
+    "panFps": 60.001983535936446,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 2.299999952316284
+   }
+  ],
+  "libs/full-wasm.min.js|line|1000000": [
+   {
+    "loadMs": 101.39999997615814,
+    "jsMs": 58.89999997615814,
+    "firstFrameMs": 62.89999997615814,
+    "nodes": 173
+   },
+   {
+    "loadMs": 86.69999992847443,
+    "jsMs": 61.799999952316284,
+    "firstFrameMs": 72.60000002384186,
+    "nodes": 173
+   },
+   {
+    "loadMs": 89.90000009536743,
+    "jsMs": 69.10000002384186,
+    "firstFrameMs": 84.80000007152557,
+    "nodes": 173
+   },
+   {
+    "loadMs": 91.79999995231628,
+    "jsMs": 65.5,
+    "firstFrameMs": 74,
+    "nodes": 173
+   },
+   {
+    "loadMs": 91.39999997615814,
+    "jsMs": 58.89999997615814,
+    "firstFrameMs": 71,
+    "nodes": 173,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.699999928474426,
+    "panJsMs": 1
+   },
+   {
+    "loadMs": 102.5,
+    "jsMs": 58,
+    "firstFrameMs": 66.20000004768372,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87,
+    "jsMs": 55.800000071525574,
+    "firstFrameMs": 71.80000007152557,
+    "nodes": 173
+   },
+   {
+    "loadMs": 89.10000002384186,
+    "jsMs": 58.700000047683716,
+    "firstFrameMs": 61.60000002384186,
+    "nodes": 173
+   },
+   {
+    "loadMs": 88.60000002384186,
+    "jsMs": 58.800000071525574,
+    "firstFrameMs": 67.10000002384186,
+    "nodes": 173
+   },
+   {
+    "loadMs": 87.39999997615814,
+    "jsMs": 65,
+    "firstFrameMs": 72.79999995231628,
+    "nodes": 173,
+    "panFrames": 120,
+    "panFps": 59.99700014927732,
+    "panFrameMs": 16.600000023841858,
+    "panJsMs": 2.4000000953674316
+   }
+  ]
+ }
+}
