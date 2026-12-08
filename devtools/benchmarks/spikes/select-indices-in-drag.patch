@@ -1,0 +1,141 @@
+diff --git a/src/components/selections/select.js b/src/components/selections/select.js
+index 31e2aa3e3..a1697b027 100644
+--- a/src/components/selections/select.js
++++ b/src/components/selections/select.js
+@@ -163,6 +163,10 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+ 
+     var throttleID = fullLayout._uid + constants.SELECTID;
+     var selection = [];
++    // When nothing reads the points of plotly_selecting, a drag selects point indices only.
++    // Mouse up then makes the event data once, from the last polygon.
++    var pointsLater = false;
++    var lastPoly;
+ 
+     // find the traces to search for selection points
+     var searchTraces = determineSearchTraces(gd, dragOptions.xaxes,
+@@ -339,7 +343,8 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+             var _res = reselect(gd, false);
+             var extraPoints = _res.eventData ? _res.eventData.points.slice() : [];
+ 
+-            _res = reselect(gd, false, selectionTesters, searchTraces, dragOptions);
++            pointsLater = !extraPoints.length && !hasListeners(gd, 'plotly_selecting');
++            _res = reselect(gd, false, selectionTesters, searchTraces, dragOptions, pointsLater);
+             selectionTesters = _res.selectionTesters;
+             eventData = _res.eventData;
+ 
+@@ -349,11 +354,14 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+             } else {
+                 poly = castMultiPolygon(mergedPolygons);
+             }
++            lastPoly = poly;
+ 
+             throttle.throttle(
+                 throttleID,
+                 constants.SELECTDELAY,
+                 function() {
++                    if(pointsLater) return;
++
+                     // reselect above already ran the testers on these traces
+                     selection = eventData ? eventData.points : _doSelect(selectionTesters, searchTraces);
+ 
+@@ -482,6 +490,14 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
+                 clearSelectionsCache(dragOptions, immediateSelect);
+             }
+ 
++            if(pointsLater && isSelectMode) {
++                // the last move already set selectedpoints and redrew the selection
++                eventData = reselect(gd, false, selectionTesters, searchTraces, dragOptions, false, true).eventData;
++                selection = eventData.points;
++                fillRangeItems(eventData, lastPoly);
++                pointsLater = false;
++            }
++
+             if(dragOptions.doneFnCompleted) {
+                 dragOptions.doneFnCompleted(selection);
+             }
+@@ -1079,10 +1095,13 @@ function _doSelect(selectionTesters, searchTraces, skipEventData) {
+     for(var i = 0; i < searchTraces.length; i++) {
+         var searchInfo = searchTraces[i];
+ 
+-        traceSelection = searchInfo._module.selectPoints(searchInfo, selectionTesters);
++        traceSelection = searchInfo._module.selectPoints(searchInfo, selectionTesters, skipEventData);
+         traceSelections.push(traceSelection);
+ 
+-        if(skipEventData && Array.isArray(traceSelection) && !searchInfo._module.eventData) {
++        if(skipEventData && traceSelection && traceSelection.pointIndices) {
++            // a module that was asked for indices only
++            thisSelection = [{data: searchInfo.cd[0].trace._input, pointIndices: traceSelection.pointIndices}];
++        } else if(skipEventData && Array.isArray(traceSelection) && !searchInfo._module.eventData) {
+             var pointIndices = new Array(traceSelection.length);
+             for(var j = 0; j < traceSelection.length; j++) {
+                 pointIndices[j] = traceSelection[j].pointNumber;
+@@ -1099,7 +1118,8 @@ function _doSelect(selectionTesters, searchTraces, skipEventData) {
+ }
+ 
+ // selectedOnly: the caller does not use the returned event data.
+-function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptions, selectedOnly) {
++// eventDataOnly: selectedpoints is up to date, so only make the event data.
++function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptions, selectedOnly, eventDataOnly) {
+     var hadSearchTraces = !!searchTraces;
+     var plotinfo, xRef, yRef;
+     if(dragOptions) {
+@@ -1168,7 +1188,8 @@ function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptio
+     // Without an event to emit, only selectedpoints uses the selection.
+     // This is so on the plot after a drag adds a selection: the drag emits its own event.
+     var willEmit = sendEvents && (!fullLayout._noEmitSelectedAtStart || fullLayout._deselect);
+-    var skipEventData = selectedOnly && !plotinfo && !willEmit;
++    // A drag passes selectedOnly when nothing reads the points of plotly_selecting
++    var skipEventData = selectedOnly && !willEmit;
+ 
+     var seenSplom = {};
+ 
+@@ -1227,7 +1248,7 @@ function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptio
+     }
+ 
+     var eventData = {points: allSelections};
+-    updateSelectedState(gd, allSearchTraces, eventData);
++    if(!eventDataOnly) updateSelectedState(gd, allSearchTraces, eventData);
+ 
+     if(
+         !plotinfo && // get called from plot_api & plots
+@@ -1562,6 +1583,10 @@ function getFillRangeItems(dragOptions) {
+     );
+ }
+ 
++function hasListeners(gd, event) {
++    return !!((gd._ev && gd._ev.listenerCount(event)) || (gd._internalEv && gd._internalEv.listenerCount(event)));
++}
++
+ function emitSelecting(gd, eventData) {
+     gd.emit('plotly_selecting', eventData);
+ }
+diff --git a/src/traces/scattergl/select.js b/src/traces/scattergl/select.js
+index 06a140c22..dc0880fb7 100644
+--- a/src/traces/scattergl/select.js
++++ b/src/traces/scattergl/select.js
+@@ -4,7 +4,8 @@ var subTypes = require('../scatter/subtypes');
+ var styleTextSelection = require('./edit_style').styleTextSelection;
+ var BADNUM = require('../../constants/numerical').BADNUM;
+ 
+-module.exports = function select(searchInfo, selectionTester) {
++// indicesOnly: return {pointIndices} in place of an object for each selected point
++module.exports = function select(searchInfo, selectionTester, indicesOnly) {
+     var cd = searchInfo.cd;
+     var xa = searchInfo.xaxis;
+     var ya = searchInfo.yaxis;
+@@ -53,7 +54,7 @@ module.exports = function select(searchInfo, selectionTester) {
+ 
+             if(inside) {
+                 els.push(i);
+-                selection.push({
++                if(!indicesOnly) selection.push({
+                     pointNumber: i,
+                     x: xa.c2d(x[i]),
+                     y: ya.c2d(y[i])
+@@ -88,5 +89,5 @@ module.exports = function select(searchInfo, selectionTester) {
+         styleTextSelection(cd);
+     }
+ 
+-    return selection;
++    return indicesOnly ? {pointIndices: els} : selection;
+ };
