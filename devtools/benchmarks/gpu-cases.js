@@ -9,11 +9,15 @@
     // the plotly.js bundle built from this branch. Anywhere else, it loads pinned
     // releases from CDNs, so the page works with no build step.
     const local = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-    const npm = (pkg, file) => (local ? `node_modules/${pkg.split('@')[0]}/${file}` : `https://cdn.jsdelivr.net/npm/${pkg}/${file}`);
+    const npm = (pkg, file) =>
+        local ? `node_modules/${pkg.split('@')[0]}/${file}` : `https://cdn.jsdelivr.net/npm/${pkg}/${file}`;
+    // On localhost, `?plotly=libs/other.min.js` picks another local build, for A/B runs.
+    const pick = new URLSearchParams(location.search).get('plotly');
+    const plotlyFile = local && /^libs\/[\w.-]+\.js$/.test(pick || '') ? pick : 'libs/plotly-current.min.js';
     const LIBS = {
         plotly: {
-            js: [local ? 'libs/plotly-current.min.js' : 'https://cdn.plot.ly/plotly-4.3.1.min.js'],
-            version: local ? 'branch build' : '4.3.1'
+            js: [local ? plotlyFile : 'https://cdn.plot.ly/plotly-4.3.1.min.js'],
+            version: local ? plotlyFile.replace('libs/', '') : '4.3.1'
         },
         chartjs: { js: [npm('chart.js@4.6.3', 'dist/chart.umd.min.js')], version: '4.6.3' },
         echarts: { js: [npm('echarts@6.1.0', 'dist/echarts.min.js')], version: '6.1.0' },

@@ -61,6 +61,8 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Then open `http://localhost:8765/gpu.html` from this folder. On localhost, the page loads the local builds, including `libs/plotly-current.min.js`. From any other host, it loads pinned releases from CDNs.
 
+To compare two plotly.js builds, add `?plotly=libs/<file>.js` to the URL. For example, open `gpu.html?plotly=libs/plotly-baseline.min.js` and then `gpu.html`, and compare the two JSON results.
+
 `gpu-results/` keeps the medians from runs on real machines.
 
 Keep the tab in front and the laptop on power while it runs. The browser caps the frame rate at the display's refresh rate, and first-frame times move in steps of one display frame.

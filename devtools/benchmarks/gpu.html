@@ -131,7 +131,7 @@ pre{background:var(--panel);padding:12px;max-height:260px;overflow:auto;font-siz
     function runInFrame(c) {
         return new Promise((resolve) => {
             const f = document.createElement('iframe');
-            f.src = 'gpu-frame.html';
+            f.src = `gpu-frame.html${location.search}`;
             f.title = 'Benchmark stage';
             let timer = null;
             const done = (r) => {
