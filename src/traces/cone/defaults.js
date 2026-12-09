@@ -18,9 +18,19 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
     var y = coerce('y');
     var z = coerce('z');
 
-    if(
-        !u || !u.length || !v || !v.length || !w || !w.length ||
-        !x || !x.length || !y || !y.length || !z || !z.length
+    if (
+        !u ||
+        !u.length ||
+        !v ||
+        !v.length ||
+        !w ||
+        !w.length ||
+        !x ||
+        !x.length ||
+        !y ||
+        !y.length ||
+        !z ||
+        !z.length
     ) {
         traceOut.visible = false;
         return;
@@ -40,11 +50,12 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
     coerce('lightposition.y');
     coerce('lightposition.z');
 
-    colorscaleDefaults(traceIn, traceOut, layout, coerce, {prefix: '', cLetter: 'c'});
+    colorscaleDefaults(traceIn, traceOut, layout, coerce, { prefix: '', cLetter: 'c' });
 
     coerce('text');
     coerce('hovertext');
     coerce('hovertemplate');
+    coerce('hovertemplatefallback');
     coerce('uhoverformat');
     coerce('vhoverformat');
     coerce('whoverformat');
@@ -52,6 +63,6 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
     coerce('yhoverformat');
     coerce('zhoverformat');
 
-    // disable 1D transforms (for now)
+    // Ensure _length is defined
     traceOut._length = null;
 };

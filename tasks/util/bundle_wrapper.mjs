@@ -1,10 +1,9 @@
 import fs from 'fs';
 import fsExtra from 'fs-extra';
-import prependFile from 'prepend-file';
 
 import { build } from 'esbuild';
 
-import esbuildConfig from '../../esbuild-config.js';
+import { esbuildConfig } from '../../esbuild-config.js';
 import esbuildPluginStripMeta from '../../tasks/compress_attributes.js';
 
 import common from './common.js';
@@ -35,23 +34,23 @@ export default async function _bundle(pathToIndex, pathToBundle, opts, cb) {
     config.outfile = pathToBundle;
     config.minify = !!opts.minify;
 
-    if(!opts.noCompressAttributes) {
+    if (!opts.noCompressAttributes) {
         config.plugins = basePlugins.concat([esbuildPluginStripMeta]);
     }
 
-    if(opts.noPlugins) config.plugins = [];
+    if (opts.noPlugins) config.plugins = [];
 
     await build(config);
 
     addWrapper(pathToBundle);
 
-    if(cb) cb();
+    if (cb) cb();
 }
 
 // Until https://github.com/evanw/esbuild/pull/513 is merged
 // Thanks to https://github.com/prantlf and https://github.com/birkskyum
 function addWrapper(path) {
-    prependFile.sync(
+    common.prependFile(
         path,
         [
             '(',
@@ -63,18 +62,8 @@ function addWrapper(path) {
             '  }',
             '} (typeof self !== "undefined" ? self : this, () => {',
             ''
-        ].join('\n'),
-        common.throwOnError
+        ].join('\n')
     );
 
-    fsExtra.appendFile(
-        path,
-        [
-            '',
-            'window.Plotly = Plotly;',
-            'return Plotly;',
-            '}));',
-        ].join('\n'),
-        common.throwOnError
-    );
+    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '}));'].join('\n'), common.throwOnError);
 }

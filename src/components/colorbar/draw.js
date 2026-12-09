@@ -1,7 +1,6 @@
 'use strict';
 
 var d3 = require('@plotly/d3');
-var tinycolor = require('tinycolor2');
 
 var Plots = require('../../plots/plots');
 var Registry = require('../../registry');
@@ -167,6 +166,12 @@ function makeColorBarData(gd) {
     return out;
 }
 
+// Move domain[0] toward domain[1] by delta, without crossing it
+const insetDomainStart = (domain, delta) => [Math.min(domain[0] + delta, domain[1]), domain[1]];
+
+// Move domain[1] toward domain[0] by delta, without crossing it
+const insetDomainEnd = (domain, delta) => [domain[0], Math.max(domain[1] - delta, domain[0])];
+
 function drawColorBar(g, opts, gd) {
     var isVertical = opts.orientation === 'v';
     var len = opts.len;
@@ -300,13 +305,8 @@ function drawColorBar(g, opts, gd) {
 
     // set domain after init, because we may want to
     // allow it outside [0,1]
-    ax.domain = isVertical ? [
-        vFrac + ypad / gs.h,
-        vFrac + lenFrac - ypad / gs.h
-    ] : [
-        vFrac + xpad / gs.w,
-        vFrac + lenFrac - xpad / gs.w
-    ];
+    var padFrac = isVertical ? ypad / gs.h : xpad / gs.w;
+    ax.domain = insetDomainEnd(insetDomainStart([vFrac, vFrac + lenFrac], padFrac), padFrac);
 
     ax.setScale();
 
@@ -326,21 +326,20 @@ function drawColorBar(g, opts, gd) {
     function drawTitle(titleClass, titleOpts) {
         var dfltTitleOpts = {
             propContainer: ax,
-            propName: opts._propPrefix + 'title',
+            propName: opts._propPrefix + 'title.text',
             traceIndex: opts._traceIndex,
             _meta: opts._meta,
             placeholder: fullLayout._dfltTitle.colorbar,
             containerGroup: g.select('.' + cn.cbtitle)
         };
 
-        // this class-to-rotate thing with convertToTspans is
-        // getting hackier and hackier... delete groups with the
-        // wrong class (in case earlier the colorbar was drawn on
-        // a different side, I think?)
-        var otherClass = titleClass.charAt(0) === 'h' ?
-            titleClass.substr(1) :
-            'h' + titleClass;
-        g.selectAll('.' + otherClass + ',.' + otherClass + '-math-group').remove();
+        // The title class changes with the orientation and the title side.
+        for (const prefix of ['x', 'y', 'hy', 'vx']) {
+            const otherClass = `${prefix}${opts._id}title`;
+            if (otherClass !== titleClass) {
+                g.selectAll(`.${otherClass},.${otherClass}-math-group`).remove();
+            }
+        }
 
         Titles.draw(gd, titleClass, extendFlat(dfltTitleOpts, titleOpts || {}));
     }
@@ -473,10 +472,10 @@ function drawColorBar(g, opts, gd) {
                     titleHeight += 5;
 
                     if(titleSide === 'top') {
-                        ax.domain[1] -= titleHeight / gs.h;
+                        ax.domain = insetDomainEnd(ax.domain, titleHeight / gs.h);
                         titleTrans[1] *= -1;
                     } else {
-                        ax.domain[0] += titleHeight / gs.h;
+                        ax.domain = insetDomainStart(ax.domain, titleHeight / gs.h);
                         var nlines = svgTextUtils.lineCount(titleText);
                         titleTrans[1] += (1 - nlines) * lineSize;
                     }
@@ -487,7 +486,7 @@ function drawColorBar(g, opts, gd) {
             } else { // horizontal colorbars
                 if(titleWidth) {
                     if(titleSide === 'right') {
-                        ax.domain[0] += (titleWidth + titleFontSize / 2) / gs.w;
+                        ax.domain = insetDomainStart(ax.domain, (titleWidth + titleFontSize / 2) / gs.w);
                     }
 
                     titleGroup.attr('transform', strTranslate(titleTrans[0], titleTrans[1]));
@@ -548,10 +547,9 @@ function drawColorBar(g, opts, gd) {
             if(opts._fillgradient) {
                 Drawing.gradient(fillEl, gd, opts._id, isVertical ? 'vertical' : 'horizontalreversed', opts._fillgradient, 'fill');
             } else {
-                // tinycolor can't handle exponents and
-                // at this scale, removing it makes no difference.
+                // The color library can't handle exponents and at this scale, removing it makes no difference.
                 var colorString = fillColormap(d).replace('e-', '');
-                fillEl.attr('fill', tinycolor(colorString).toHexString());
+                fillEl.attr('fill', Color.hexString(colorString));
             }
         });
 
@@ -575,7 +573,7 @@ function drawColorBar(g, opts, gd) {
         });
 
         // force full redraw of labels and ticks
-        axLayer.selectAll('g.' + ax._id + 'tick,path').remove();
+        axLayer.selectAll(`g.x${opts._id}tick,g.y${opts._id}tick,path`).remove();
 
         var shift = uPx + thickPx +
             (outlinewidth || 0) / 2 - (opts.ticks === 'outside' ? 1 : 0);
@@ -716,8 +714,8 @@ function drawColorBar(g, opts, gd) {
 
         if(!isVertical && (
             borderwidth || (
-                tinycolor(bgcolor).getAlpha() &&
-                !tinycolor.equals(fullLayout.paper_bgcolor, bgcolor)
+                Color.opacity(bgcolor) &&
+                !Color.equals(fullLayout.paper_bgcolor, bgcolor)
             )
         )) {
             // for horizontal colorbars when there is a border line or having different background color
