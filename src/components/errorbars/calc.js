@@ -31,6 +31,9 @@ function calcOneAxis(calcTrace, trace, axis, coord) {
 
     if(!isVisible) return;
 
+    // On a date axis, percent and sqrt measure from the 1970 epoch, so the bar lengths have no meaning
+    if (axis.type === 'date' && ['percent', 'sqrt'].includes(opts.type)) return;
+
     var computeError = makeComputeError(opts);
 
     for(var i = 0; i < calcTrace.length; i++) {

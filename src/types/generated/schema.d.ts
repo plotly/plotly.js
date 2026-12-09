@@ -513,7 +513,7 @@ export namespace _internal {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -798,7 +798,7 @@ export interface BarData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -4155,7 +4155,7 @@ export interface HistogramData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -7167,7 +7167,7 @@ export interface ScatterData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -7480,7 +7480,7 @@ export interface Scatter3dData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -7528,7 +7528,7 @@ export interface Scatter3dData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -8438,7 +8438,7 @@ export interface ScatterglData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
