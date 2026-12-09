@@ -5,6 +5,8 @@
 # The spikes also patch @plotly/regl, regl-scatter2d and regl-line2d. The build takes the patched
 # copies from libs/patched/, which is not in git. spikes/README.md names the patch for each.
 # src/ must have no changes. The script applies the patches, builds, and puts src/ back.
+# EXTRA="patch ..." adds more spike patches, and OUT=libs/name.min.js names another bundle.
+# The video uses EXTRA=merged-markers OUT=libs/demo-svg.min.js for its SVG scenes.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
@@ -35,9 +37,9 @@ restore() {
     git ls-files --others --exclude-standard -- src | xargs rm -f
 }
 trap restore EXIT
-for p in $STACK; do git apply "devtools/benchmarks/spikes/$p.patch"; done
+for p in $STACK ${EXTRA:-}; do git apply "devtools/benchmarks/spikes/$p.patch"; done
 cd "$here"
-node build-plotly.mjs libs/demo-after.min.js \
+node build-plotly.mjs "${OUT:-libs/demo-after.min.js}" \
     --alias @plotly/regl=libs/patched/regl-srckey.js \
     --alias regl-scatter2d=libs/patched/scatter2d-columns.js \
     --alias regl-line2d=libs/patched/line2d-split.js

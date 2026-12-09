@@ -41,11 +41,19 @@ row('cs1m', '1M points on a colorscale', (t) => fmt(mark(t, 'full')));
 row('m10', '10M points, first picture', (t) => fmt(mark(t, 'picture')));
 row('line10', '10M point line', (t) => fmt(mark(t, 'full')));
 row('pc100k', 'Parcoords, 100k lines', (t) => fmt(mark(t, 'full')));
+row('svg10k', 'SVG: 10k markers', (t) => fmt(mark(t, 'full')));
+row('svgLegend', 'SVG: 300-trace legend', (t) => fmt(mark(t, 'full')));
 row('pan1m', 'Panning 1M points', avgFps);
 row('panLine10', 'Panning a 10M point line', avgFps);
 row('sel1m', 'Box select on 1M points', avgFps);
 row('wheel10', 'Wheel zoom on 10M points', avgFps);
-row('m100', '100M points, first picture', (t) => fmt(mark(t, 'picture')));
+// From the 100 to 100M scene: the release was run up to 25M
+const step = (t, n, key) => {
+    const st = t.marks.steps.find((x) => x.n === n);
+    return st ? fmt(st[key] - st.t0) : 'not run';
+};
+row('ramp', '25M points, every point', (t) => step(t, 2.5e7, 'full'));
+row('ramp', '100M points, first picture', (t) => step(t, 1e8, 'picture'));
 
 const base = await serve(8842);
 const c = await launchChrome({ port: 9412 });

@@ -12,9 +12,27 @@ const LIBS = {
     before: process.env.BEFORE || 'libs/release-4.3.1.min.js',
     after: process.env.AFTER || 'libs/demo-after.min.js'
 };
-const ALL = ['cs1m', 'm10', 'line10', 'pc100k', 'pan1m', 'panLine10', 'sel1m', 'wheel10', 'm100'];
+const ALL = [
+    'cs1m',
+    'm10',
+    'line10',
+    'pc100k',
+    'pan1m',
+    'panLine10',
+    'sel1m',
+    'wheel10',
+    'm100',
+    'ramp',
+    'svg10k',
+    'svgPan10k',
+    'svgLegend',
+    'svgBars'
+];
+// The SVG scenes use the branch build with the merged markers spike
+const SVG_AFTER = process.env.SVG_AFTER || 'libs/demo-svg.min.js';
+const SVG = new Set(['svg10k', 'svgPan10k', 'svgLegend', 'svgBars']);
 const ONLY_AFTER = new Set(['m100']);
-const SIZE = { m100: [1240, 600] };
+const SIZE = { m100: [1240, 600], ramp: [900, 520] };
 const scenes = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 const base = await serve(8841);
 
@@ -33,7 +51,8 @@ for (const scene of scenes) {
                 deviceScaleFactor: 2,
                 mobile: false
             });
-            await c.navigate(`${base}/video/rec.html?lib=../${LIBS[side]}&scene=${scene}`);
+            const lib = side === 'after' && SVG.has(scene) ? SVG_AFTER : LIBS[side];
+            await c.navigate(`${base}/video/rec.html?lib=../${lib}&scene=${scene}&side=${side}`);
             let ready;
             for (let i = 0; i < 600 && !(ready = await c.evaluate('window.__ready || ""')); i++) await sleep(100);
             if (!ready || ready.startsWith('error')) throw new Error(ready || 'scene did not load');
@@ -59,7 +78,7 @@ for (const scene of scenes) {
             await Promise.all(writes);
             fs.writeFileSync(
                 path.join(dir, 'meta.json'),
-                JSON.stringify({ scene, side, lib: LIBS[side], version: ready, w, h, marks, frames })
+                JSON.stringify({ scene, side, lib, version: ready, w, h, marks, frames })
             );
             console.log(
                 scene,

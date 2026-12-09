@@ -61,12 +61,18 @@
     });
 
     // newPlot until the picture shows, and with the preview spike until every point shows
-    async function firstPlot(ctx, data, lay, config = {}) {
+    // The next frame after the plot call: for SVG, the style, layout and paint of the new nodes
+    const painted = () => new Promise((q) => requestAnimationFrame(() => setTimeout(q, 0)));
+
+    async function firstPlot(ctx, data, lay, config = {}, svg = false) {
         const { Plotly, gd, sync, go } = ctx;
         await go();
+        // The merged markers spike draws SVG markers as one path. Builds without it ignore the flag.
+        window.PLOTLY_SPIKE_MERGE_MARKERS = true;
         const marks = { t0: now() };
         await Plotly.newPlot(gd, data, lay, { displayModeBar: false, ...config });
         sync();
+        if (svg) await painted();
         marks.picture = now();
         const scene = gd._fullLayout._plots.xy && gd._fullLayout._plots.xy._scene;
         const groups = (scene && scene.scatter2d && scene.scatter2d.groups) || [];
@@ -152,6 +158,7 @@
 
     async function plotThenDrag(ctx, data, lay, path, T, endEvent) {
         const { Plotly, gd, sync } = ctx;
+        window.PLOTLY_SPIKE_MERGE_MARKERS = true;
         await Plotly.newPlot(gd, data, lay, { displayModeBar: false });
         sync();
         await sleep(1500);
@@ -272,6 +279,136 @@
                     2500,
                     'plotly_selected'
                 )
+        },
+        svg10k: {
+            kind: 'first',
+            svg: true,
+            title: 'SVG: 10,000 markers',
+            sub: 'A scatter trace in SVG, not WebGL. newPlot until the browser has painted it',
+            w: 900,
+            h: 560,
+            data: () => galaxy(1e4),
+            run: (ctx, d) =>
+                firstPlot(
+                    ctx,
+                    [{ type: 'scatter', mode: 'markers', x: d.x, y: d.y, marker: { size: 5, color: '#5ab8ff' } }],
+                    layout(900, 560),
+                    {},
+                    true
+                )
+        },
+        svgPan10k: {
+            kind: 'drag',
+            svg: true,
+            title: 'SVG: panning 10,000 markers',
+            sub: 'The same 3 second drag on both',
+            w: 900,
+            h: 560,
+            data: () => galaxy(1e4),
+            run: (ctx, d) =>
+                plotThenDrag(
+                    ctx,
+                    [{ type: 'scatter', mode: 'markers', x: d.x, y: d.y, marker: { size: 5, color: '#7be08f' } }],
+                    layout(900, 560, { dragmode: 'pan' }),
+                    (p) => [
+                        0.5 + 0.244 * Math.sin(2 * Math.PI * p),
+                        0.5 - 0.214 * Math.sin(2 * Math.PI * p) * Math.cos(2 * Math.PI * p)
+                    ],
+                    3000,
+                    'plotly_relayout'
+                )
+        },
+        svgLegend: {
+            kind: 'first',
+            svg: true,
+            unit: 'trace',
+            title: 'SVG: 300 traces with a legend',
+            sub: '300 line traces of 50 points, one legend item each. newPlot until painted',
+            w: 900,
+            h: 560,
+            data: () => {
+                const r = random();
+                return Array.from({ length: 300 }, (_, k) => {
+                    let v = 0;
+                    const y = Array.from({ length: 50 }, () => (v += r() - 0.5));
+                    return { type: 'scatter', mode: 'lines', name: 'series ' + (k + 1), y, line: { width: 1 } };
+                });
+            },
+            run: (ctx, traces) => firstPlot(ctx, traces, layout(900, 560, { showlegend: true }), {}, true)
+        },
+        svgBars: {
+            kind: 'first',
+            svg: true,
+            unit: 'bar',
+            title: 'SVG: 5,000 bars with labels',
+            sub: 'One bar trace, a text label on each bar. newPlot until painted',
+            w: 900,
+            h: 560,
+            data: () => {
+                const r = random();
+                const y = Array.from({ length: 5000 }, (_, i) => Math.sin(i / 300) * 50 + r() * 20);
+                return { y, text: y.map((v) => v.toFixed(0)) };
+            },
+            run: (ctx, d) =>
+                firstPlot(
+                    ctx,
+                    [{ type: 'bar', y: d.y, text: d.text, textposition: 'inside', marker: { color: '#ffb44c' } }],
+                    layout(900, 560, { bargap: 0.1 }),
+                    {},
+                    true
+                )
+        },
+        ramp: {
+            kind: 'ramp',
+            title: 'From 100 points to 100 million',
+            sub: 'One newPlot per size, back to back, on both. The release stops at 25M',
+            w: 900,
+            h: 520,
+            sizes: {
+                before: [1e2, 1e3, 1e4, 1e5, 1e6, 5e6, 1e7, 2.5e7],
+                after: [1e2, 1e3, 1e4, 1e5, 1e6, 5e6, 1e7, 2.5e7, 5e7, 1e8]
+            },
+            // the first n points of one galaxy are a galaxy of n points, as the arms are random
+            data: (side) => galaxy(side === 'before' ? 2.5e7 : 1e8, Float32Array),
+            run: async (ctx, d, side) => {
+                const { Plotly, gd, sync } = ctx;
+                window.PLOTLY_SPIKE_MERGE_MARKERS = true;
+                const steps = [];
+                const marks = { t0: now(), steps };
+                for (const n of VideoScenes.ramp.sizes[side]) {
+                    const size = n <= 1e3 ? 6 : n <= 1e4 ? 4 : n <= 1e5 ? 3 : 1.5;
+                    const step = { n, t0: now() };
+                    await Plotly.newPlot(
+                        gd,
+                        [
+                            {
+                                type: 'scattergl',
+                                mode: 'markers',
+                                x: d.x.subarray(0, n),
+                                y: d.y.subarray(0, n),
+                                marker: { size, color: '#c792ff' }
+                            }
+                        ],
+                        layout(900, 520),
+                        { displayModeBar: false }
+                    );
+                    sync();
+                    step.picture = now();
+                    const scene = gd._fullLayout._plots.xy._scene;
+                    const groups = (scene && scene.scatter2d && scene.scatter2d.groups) || [];
+                    if (groups.some((g) => g && g.preview)) {
+                        await new Promise((q) => gd.once('plotly_afterplot', q));
+                        sync();
+                    }
+                    step.full = now();
+                    steps.push(step);
+                    await sleep(700);
+                }
+                marks.full = now();
+                await sleep(800);
+                marks.end = now();
+                return marks;
+            }
         },
         pc100k: {
             kind: 'first',

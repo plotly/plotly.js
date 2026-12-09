@@ -34,8 +34,9 @@ const scene = VideoScenes[q.get('scene')];
         s.onerror = () => reject(new Error('Could not load ' + q.get('lib')));
         document.head.appendChild(s);
     });
-    const data = scene.data();
-    window.__run = () => scene.run({ Plotly, gd: document.getElementById('g'), sync, go: () => Promise.resolve() }, data);
+    const side = q.get('side');
+    const data = scene.data(side);
+    window.__run = () => scene.run({ Plotly, gd: document.getElementById('g'), sync, go: () => Promise.resolve() }, data, side);
     window.__ready = Plotly.version;
 })().catch((e) => (window.__ready = 'error: ' + e.message));
 </script>
