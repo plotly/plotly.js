@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video compositor</title>
+<style>
+/* One 1920 by 1080 frame of the video. render.mjs calls init(manifest), then render(t) for each frame. */
+:root{--bg:#070b0f;--ink:#eef3f7;--quiet:#8597a6;--faint:#3a4855;--red:#ff6b5e;--blue:#5ab8ff;--green:#6be38a;--amber:#ffc65c}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,'SF Pro Display','Helvetica Neue',Helvetica,Arial,sans-serif}
+#stage{position:absolute;inset:0}
+.tag{position:absolute;left:60px;top:44px;font-size:20px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.title{position:absolute;left:60px;top:76px;font-size:54px;font-weight:700;letter-spacing:-.01em}
+.sub{position:absolute;left:60px;top:146px;font-size:24px;color:var(--quiet)}
+.panel{position:absolute;top:222px;width:900px}
+.panel .label{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:600;margin-bottom:10px}
+.panel .label span{font-weight:400;color:var(--quiet);font-size:19px}
+.panel .label .before{color:var(--red)}
+.panel .label .after{color:var(--green)}
+.screen{position:relative;width:900px;height:560px;background:#0b1117;border-radius:10px;overflow:hidden;outline:1px solid #1a2530}
+.screen img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.readout{display:flex;align-items:baseline;gap:20px;margin-top:18px}
+.big{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:240px}
+.status{font-size:22px;color:var(--quiet);line-height:1.35}
+.status b{color:var(--ink);font-weight:600}
+.busy{position:absolute;left:18px;top:16px;font-size:18px;font-weight:600;color:#111;background:var(--amber);padding:4px 12px;border-radius:6px}
+.foot{position:absolute;left:60px;bottom:34px;font-size:18px;color:var(--faint)}
+.card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 160px}
+.card h1{font-size:96px;line-height:1.02;margin:0 0 28px;letter-spacing:-.025em}
+.card p{font-size:32px;color:var(--quiet);margin:0 0 14px;max-width:1300px;line-height:1.35}
+.card .accent{color:var(--blue)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 40px;margin-top:40px}
+.stat{border-top:2px solid #1d2a35;padding-top:18px}
+.stat .k{font-size:22px;color:var(--quiet)}
+.stat .v{font-size:46px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.stat .v s{color:var(--red);text-decoration:none;font-weight:500;font-size:30px;margin-right:12px}
+.stat .v em{color:var(--green);font-style:normal}
+svg text{font-family:inherit}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script src="scenes.js"></script>
+<script>
+let M; // manifest: { takes: {scene: {before, after}}, curves, scenes }
+const FPS = 30;
+const fmt = (ms) => (ms < 10 ? ms.toFixed(1) + ' ms' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(2) + ' s');
+const fmtTick = (ms) => (ms < 1000 ? ms + ' ms' : ms / 1000 + ' s');
+const fmtN = (n) => (n >= 1e6 ? n / 1e6 + 'M' : n >= 1e3 ? n / 1e3 + 'k' : String(n));
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (p) => 1 - Math.pow(1 - clamp(p), 3);
+const stage = document.getElementById('stage');
+const imgCache = new Map();
+
+// The segments of the video, with their lengths in seconds
+let segments = [];
+function init(manifest) {
+    M = { ...manifest, scenes: VideoScenes };
+    segments = [{ kind: 'title', dur: 4.5 }];
+    for (const id of ['cs1m', 'm10', 'line10', 'pan1m', 'wheel10']) {
+        const t = M.takes[id];
+        if (!t || !t.before || !t.after) continue;
+        const end = Math.max(rel(t.before, 'end'), rel(t.after, 'end')) / 1000;
+        segments.push({ kind: 'compare', id, lead: 0.8, dur: 0.8 + end });
+    }
+    if (M.takes.m100 && M.takes.m100.after) segments.push({ kind: 'single', id: 'm100', lead: 0.8, dur: 0.8 + rel(M.takes.m100.after, 'end') / 1000 });
+    segments.push({ kind: 'chart', id: 'first', dur: 7 });
+    segments.push({ kind: 'chart', id: 'pan', dur: 6 });
+    segments.push({ kind: 'end', dur: 6 });
+    return segments.reduce((a, s) => a + s.dur, 0);
+}
+const rel = (take, key) => take.marks[key] - take.marks.t0;
+
+function at(t) {
+    let s = 0;
+    for (const seg of segments) {
+        if (t < s + seg.dur) return { seg, local: t - s };
+        s += seg.dur;
+    }
+    const last = segments[segments.length - 1];
+    return { seg: last, local: last.dur };
+}
+
+let shown = null;
+async function render(t) {
+    const { seg, local } = at(t);
+    if (shown !== seg) {
+        stage.innerHTML = '';
+        shown = seg;
+        build[seg.kind](seg);
+    }
+    await update[seg.kind](seg, local);
+    // fade in and out at segment edges
+    stage.style.opacity = clamp(Math.min(local / 0.3, (seg.dur - local) / 0.3)).toFixed(3);
+}
+
+const el = (html) => {
+    const d = document.createElement('div');
+    d.innerHTML = html.trim();
+    return d.firstChild;
+};
+const head = (title, sub) => {
+    stage.appendChild(el(`<div class="tag">plotly.js · WebGL research</div>`));
+    stage.appendChild(el(`<div class="title">${title}</div>`));
+    stage.appendChild(el(`<div class="sub">${sub}</div>`));
+    stage.appendChild(el(`<div class="foot">Screen recordings, real time. MacBook Air (M1), Chrome. Each side recorded alone, in a fresh browser.</div>`));
+};
+
+function panel(x, side, take, w = 900, h = 560) {
+    const label =
+        side === 'before'
+            ? `<span class="before">BEFORE</span><span>plotly.js ${take.version}</span>`
+            : `<span class="after">AFTER</span><span>research branch</span>`;
+    const p = el(`<div class="panel" style="left:${x}px;width:${w}px"><div class="label">${label}</div>
+        <div class="screen" style="width:${w}px;height:${h}px"><img alt=""><div class="busy" style="display:none">Page frozen: JavaScript running</div></div>
+        <div class="readout"><div class="big">0 ms</div><div class="status"></div></div></div>`);
+    stage.appendChild(p);
+    return { p, img: p.querySelector('img'), busy: p.querySelector('.busy'), big: p.querySelector('.big'), status: p.querySelector('.status'), take, side };
+}
+
+// The last filmed frame at or before scene time tau (ms from t0)
+async function show(pn, tau) {
+    const { take } = pn;
+    const ts = take.marks.t0 + tau;
+    let i = -1;
+    for (let k = 0; k < take.frames.length && take.frames[k].ts <= ts; k++) i = k;
+    if (i < 0) {
+        pn.img.style.visibility = 'hidden';
+        return 0;
+    }
+    const src = `out/rec/${take.scene}/${take.side}/${take.frames[i].file}`;
+    pn.img.style.visibility = 'visible';
+    if (pn.img.getAttribute('src') !== src) {
+        pn.img.src = src;
+        await pn.img.decode().catch(() => {});
+    }
+    return i;
+}
+const updates = (n) => `${n} update${n === 1 ? '' : 's'}`;
+const framesBetween = (take, a, b) => take.frames.filter((f) => f.ts > take.marks.t0 + a && f.ts <= take.marks.t0 + b).length;
+
+let panels = [];
+const build = {
+    title() {
+        stage.appendChild(
+            el(`<div class="card"><div class="tag" style="position:static;margin-bottom:26px">plotly.js · WebGL research</div>
+            <h1>Same chart.<br><span class="accent">Millions</span> more points.</h1>
+            <p>plotly.js 4.3.1 on the left, our WebGL research branch on the right. Same data, same chart code.</p>
+            <p>Real screen recordings on a MacBook Air (M1) in Chrome.</p></div>`)
+        );
+    },
+    compare(seg) {
+        const s = M.scenes[seg.id];
+        head(s.title, s.sub);
+        const t = M.takes[seg.id];
+        panels = [panel(50, 'before', t.before), panel(970, 'after', t.after)];
+    },
+    single(seg) {
+        const s = M.scenes[seg.id];
+        head(s.title, s.sub);
+        const t = M.takes[seg.id].after;
+        panels = [panel((1920 - t.w) / 2, 'after', t, t.w, t.h)];
+    },
+    chart(seg) {
+        const c = M.curves[seg.id];
+        head(c.title, c.sub);
+        stage.appendChild(el(`<svg id="chart" width="1920" height="1080" style="position:absolute;left:0;top:0"></svg>`));
+    },
+    end() {
+        const s = M.summary;
+        stage.appendChild(
+            el(`<div class="card"><div class="tag" style="position:static;margin-bottom:26px">plotly.js · WebGL research</div>
+            <h1 style="font-size:72px">Before and after</h1>
+            <div class="grid">${s.map((r) => `<div class="stat"><div class="k">${r.k}</div><div class="v"><s>${r.before}</s><em>${r.after}</em></div></div>`).join('')}</div>
+            <p style="margin-top:48px;font-size:26px">Research work, not in a plotly.js release yet. Timings are from the recordings in this video.</p></div>`)
+        );
+    }
+};
+
+const update = {
+    title() {},
+    end() {},
+    async compare(seg, local) {
+        const tau = (local - seg.lead) * 1000;
+        for (const pn of panels) {
+            await show(pn, tau);
+            readout[M.scenes[seg.id].kind](pn, tau);
+        }
+    },
+    async single(seg, local) {
+        return update.compare(seg, local);
+    },
+    chart(seg, local) {
+        drawChart(M.curves[seg.id], ease(local / 2.6), clamp((local - 2.4) / 0.6));
+    }
+};
+
+const readout = {
+    first(pn, tau) {
+        const m = pn.take.marks;
+        const pic = m.picture - m.t0;
+        const full = m.full - m.t0;
+        pn.busy.style.display = tau >= 0 && tau < pic ? 'block' : 'none';
+        if (tau < 0) {
+            pn.big.textContent = '0 ms';
+            pn.big.style.color = 'var(--faint)';
+            pn.status.innerHTML = 'newPlot…';
+        } else if (tau < full) {
+            pn.big.textContent = fmt(tau);
+            pn.big.style.color = 'var(--amber)';
+            pn.status.innerHTML = tau < pic ? 'Drawing' : `<b>Picture at ${fmt(pic)}</b><br>loading every point`;
+        } else {
+            pn.big.textContent = fmt(full);
+            pn.big.style.color = pn.side === 'after' ? 'var(--green)' : 'var(--ink)';
+            pn.status.innerHTML = full - pic > 5 ? `<b>Picture at ${fmt(pic)}</b><br>every point at ${fmt(full)}` : '<b>Every point drawn</b>';
+        }
+    },
+    pan(pn, tau) {
+        const m = pn.take.marks;
+        const drag = m.dragEnd - m.t0;
+        const n = framesBetween(pn.take, 0, Math.min(Math.max(tau, 0), drag));
+        pn.busy.style.display = 'none';
+        pn.big.textContent = updates(n);
+        pn.big.style.color = tau < 0 ? 'var(--faint)' : tau < drag ? 'var(--amber)' : pn.side === 'after' ? 'var(--green)' : 'var(--ink)';
+        pn.status.innerHTML = `picture updates in the 3 s drag<br><b>${fmt(m.moveMs)}</b> per mouse move`;
+    },
+    wheel(pn, tau) {
+        const m = pn.take.marks;
+        const end = m.full - m.t0;
+        const n = framesBetween(pn.take, 0, Math.min(Math.max(tau, 0), end));
+        pn.busy.style.display = 'none';
+        pn.big.textContent = updates(n);
+        pn.big.style.color = tau < 0 ? 'var(--faint)' : tau < end ? 'var(--amber)' : pn.side === 'after' ? 'var(--green)' : 'var(--ink)';
+        pn.status.innerHTML = `picture updates while zooming<br><b>${fmt(m.stepMs)}</b> per wheel step`;
+    }
+};
+
+// A log-log line chart, drawn left to right as p goes from 0 to 1. q fades in the end labels.
+function drawChart(c, p, q) {
+    const svg = document.getElementById('chart');
+    const L = 200, R = 1560, T = 250, B = 930;
+    const lx = (v) => Math.log10(v);
+    const X = (v) => L + ((lx(v) - lx(c.x[0])) / (lx(c.x[1]) - lx(c.x[0]))) * (R - L);
+    const Y = (v) => B - ((lx(v) - lx(c.y[0])) / (lx(c.y[1]) - lx(c.y[0]))) * (B - T);
+    let s = '';
+    for (const v of c.yTicks) {
+        s += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#16212b" stroke-width="2"/>`;
+        s += `<text x="${L - 18}" y="${Y(v) + 8}" fill="#8597a6" font-size="24" text-anchor="end">${fmtTick(v)}</text>`;
+    }
+    for (const v of c.xTicks) s += `<text x="${X(v)}" y="${B + 44}" fill="#8597a6" font-size="24" text-anchor="middle">${fmtN(v)}</text>`;
+    s += `<text x="${(L + R) / 2}" y="${B + 92}" fill="#5d6f7e" font-size="22" text-anchor="middle">${c.xTitle}</text>`;
+    if (c.ref) {
+        s += `<line x1="${L}" x2="${R}" y1="${Y(c.ref.v)}" y2="${Y(c.ref.v)}" stroke="#ffc65c" stroke-width="2" stroke-dasharray="10 10" opacity=".8"/>`;
+        s += `<text x="${L + 12}" y="${Y(c.ref.v) - 14}" fill="#ffc65c" font-size="22">${c.ref.label}</text>`;
+    }
+    const xEnd = c.x[0] * Math.pow(c.x[1] / c.x[0], p);
+    s += `<clipPath id="clip"><rect x="0" y="0" width="${X(xEnd) + 12}" height="1080"/></clipPath><g clip-path="url(#clip)">`;
+    for (const ser of c.series) {
+        const pts = ser.pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ');
+        s += `<polyline points="${pts}" fill="none" stroke="${ser.color}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" ${ser.dash ? 'stroke-dasharray="4 14"' : ''}/>`;
+        for (const [x, y] of ser.pts) s += `<circle cx="${X(x)}" cy="${Y(y)}" r="9" fill="${ser.color}"/>`;
+    }
+    s += '</g>';
+    for (const ser of c.series) {
+        const [x, y] = ser.pts[ser.pts.length - 1];
+        s += `<g opacity="${q}"><text x="${X(x) + 22}" y="${Y(y) + 9 + (ser.dy || 0)}" fill="${ser.color}" font-size="26" font-weight="700">${fmt(y)}</text>
+            <text x="${X(x) + 22}" y="${Y(y) + 40 + (ser.dy || 0)}" fill="${ser.color}" font-size="21" opacity=".85">${ser.name}</text></g>`;
+        if (ser.note) s += `<text x="${X(ser.note[0])}" y="${Y(ser.note[1]) + (ser.noteDy || -24)}" fill="${ser.color}" font-size="22" text-anchor="middle" opacity="${q}">${ser.note[2]}</text>`;
+    }
+    svg.innerHTML = s;
+}
+
+window.init = init;
+window.render = render;
+</script>
+</body>
+</html>

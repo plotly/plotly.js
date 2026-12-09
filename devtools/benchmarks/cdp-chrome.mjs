@@ -153,6 +153,14 @@ export async function launchChrome({
         await send('Page.navigate', { url });
         await loaded;
     };
+    // Calls fn with the params of every event named method, until the returned function is called
+    const on = (method, fn) => {
+        const l = (m) => {
+            if (m.method === method) fn(m.params);
+        };
+        listeners.add(l);
+        return () => listeners.delete(l);
+    };
     const startTrace = (categories = TRACE_CATEGORIES) =>
         rawSend('Tracing.start', { transferMode: 'ReturnAsStream', traceConfig: { includedCategories: categories } });
     const endTrace = async (file) => {
@@ -181,5 +189,5 @@ export async function launchChrome({
         }
         fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
     };
-    return { send, rawSend, evaluate, navigate, once, startTrace, endTrace, close };
+    return { send, rawSend, evaluate, navigate, once, on, startTrace, endTrace, close };
 }

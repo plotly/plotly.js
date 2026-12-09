@@ -1,0 +1,89 @@
+// Renders the video: compose.html draws each frame from the takes of record.mjs and curves.json, a
+// Chrome screenshot catches it, and ffmpeg encodes the frames to video/out/plotly-before-after.mp4.
+// node video/render.mjs [--from seconds] [--to seconds] [--fps 30]
+import fs from 'fs';
+import path from 'path';
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { launchChrome, serve, arg } from '../cdp-chrome.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const fps = +arg('fps', 30);
+const out = path.join(here, 'out');
+const framesDir = path.join(out, 'frames');
+
+// The takes of record.mjs
+const takes = {};
+const recDir = path.join(out, 'rec');
+for (const scene of fs.existsSync(recDir) ? fs.readdirSync(recDir) : []) {
+    for (const side of ['before', 'after']) {
+        const meta = path.join(recDir, scene, side, 'meta.json');
+        if (fs.existsSync(meta)) (takes[scene] ||= {})[side] = JSON.parse(fs.readFileSync(meta, 'utf8'));
+    }
+}
+const { curves } = JSON.parse(fs.readFileSync(path.join(here, 'curves.json'), 'utf8'));
+
+// The end card: numbers from the takes in this video
+const fmt = (ms) =>
+    ms < 10 ? ms.toFixed(1) + ' ms' : ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s';
+const mark = (take, key) => take.marks[key] - take.marks.t0;
+const frames = (take, a, b) => take.frames.filter((f) => f.ts > take.marks.t0 + a && f.ts <= take.marks.t0 + b).length;
+const summary = [];
+const row = (id, k, f) => {
+    const t = takes[id];
+    if (t && t.after) summary.push({ k, before: t.before ? f(t.before) : 'not tried', after: f(t.after) });
+};
+row('cs1m', '1M points on a colorscale', (t) => fmt(mark(t, 'full')));
+row('m10', '10M points, first picture', (t) => fmt(mark(t, 'picture')));
+row('line10', '10M point line', (t) => fmt(mark(t, 'full')));
+row('pan1m', 'Picture updates in a 3 s pan, 1M points', (t) => String(frames(t, 0, mark(t, 'dragEnd'))));
+row('wheel10', 'Wheel zoom step, 10M points', (t) => fmt(t.marks.stepMs));
+row('m100', '100M points, first picture', (t) => fmt(mark(t, 'picture')));
+
+const base = await serve(8842);
+const c = await launchChrome({ port: 9412 });
+await c.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+await c.navigate(`${base}/video/compose.html`);
+const total = await c.evaluate(`init(${JSON.stringify({ takes, curves, summary })})`);
+const from = +arg('from', 0);
+const to = Math.min(+arg('to', total), total);
+console.log(`video ${total.toFixed(1)} s, rendering ${from} to ${to.toFixed(1)} s at ${fps} fps`);
+
+fs.rmSync(framesDir, { recursive: true, force: true });
+fs.mkdirSync(framesDir, { recursive: true });
+const n = Math.round((to - from) * fps);
+for (let i = 0; i < n; i++) {
+    await c.evaluate(`render(${from + i / fps})`);
+    const { data } = await c.send('Page.captureScreenshot', { format: 'jpeg', quality: 94 });
+    fs.writeFileSync(path.join(framesDir, String(i).padStart(5, '0') + '.jpg'), Buffer.from(data, 'base64'));
+    if (i % (fps * 5) === 0) console.log(`${(from + i / fps).toFixed(1)} s`);
+}
+await c.close();
+
+const mp4 = path.join(out, 'plotly-before-after.mp4');
+const r = spawnSync(
+    'ffmpeg',
+    [
+        '-y',
+        '-loglevel',
+        'error',
+        '-framerate',
+        String(fps),
+        '-i',
+        path.join(framesDir, '%05d.jpg'),
+        '-c:v',
+        'libx264',
+        '-preset',
+        'slow',
+        '-crf',
+        '18',
+        '-pix_fmt',
+        'yuv420p',
+        '-movflags',
+        '+faststart',
+        mp4
+    ],
+    { stdio: 'inherit' }
+);
+console.log(r.status === 0 ? `wrote ${mp4}` : 'ffmpeg failed');
+process.exit(r.status || 0);

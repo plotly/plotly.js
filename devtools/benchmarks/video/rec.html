@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Video scene</title>
+<style>html, body { margin: 0; background: #0b1117; overflow: hidden; }</style>
+</head>
+<body>
+<div id="g"></div>
+<script src="scenes.js"></script>
+<script>
+// Runs one scene of scenes.js for record.mjs: rec.html?lib=<build>&scene=<id>
+// The recorder waits for window.__ready, starts filming, then calls window.__run().
+const contexts = [];
+{
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+        const ctx = getContext.apply(this, args);
+        if (ctx && ctx.readPixels && !contexts.includes(ctx)) contexts.push(ctx);
+        return ctx;
+    };
+}
+const pixel = new Uint8Array(4);
+const sync = () => {
+    for (const gl of contexts) if (gl.canvas.isConnected) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+};
+const q = new URLSearchParams(location.search);
+const scene = VideoScenes[q.get('scene')];
+(async () => {
+    await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = q.get('lib');
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Could not load ' + q.get('lib')));
+        document.head.appendChild(s);
+    });
+    const data = scene.data();
+    window.__run = () => scene.run({ Plotly, gd: document.getElementById('g'), sync, go: () => Promise.resolve() }, data);
+    window.__ready = Plotly.version;
+})().catch((e) => (window.__ready = 'error: ' + e.message));
+</script>
+</body>
+</html>
