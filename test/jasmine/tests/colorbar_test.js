@@ -165,7 +165,6 @@ describe('Test colorbar:', function() {
             .then(done, done.fail);
         });
 
-        // see https://github.com/plotly/plotly.js/issues/6973
         it('removes tick labels and titles of the previous orientation', async () => {
             const z = [
                 [1, 2],
