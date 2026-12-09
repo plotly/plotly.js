@@ -33,11 +33,18 @@ const row = (id, k, f) => {
     const t = takes[id];
     if (t && t.after) summary.push({ k, before: t.before ? f(t.before) : 'not tried', after: f(t.after) });
 };
+const avgFps = (t) => {
+    const v = frames(t, 0, mark(t, 'active')) / (mark(t, 'active') / 1000);
+    return (v > 0 && v < 9.95 ? v.toFixed(1) : Math.round(v)) + ' fps';
+};
 row('cs1m', '1M points on a colorscale', (t) => fmt(mark(t, 'full')));
 row('m10', '10M points, first picture', (t) => fmt(mark(t, 'picture')));
 row('line10', '10M point line', (t) => fmt(mark(t, 'full')));
-row('pan1m', 'Picture updates in a 3 s pan, 1M points', (t) => String(frames(t, 0, mark(t, 'dragEnd'))));
-row('wheel10', 'Wheel zoom step, 10M points', (t) => fmt(t.marks.stepMs));
+row('pc100k', 'Parcoords, 100k lines', (t) => fmt(mark(t, 'full')));
+row('pan1m', 'Panning 1M points', avgFps);
+row('panLine10', 'Panning a 10M point line', avgFps);
+row('sel1m', 'Box select on 1M points', avgFps);
+row('wheel10', 'Wheel zoom on 10M points', avgFps);
 row('m100', '100M points, first picture', (t) => fmt(mark(t, 'picture')));
 
 const base = await serve(8842);

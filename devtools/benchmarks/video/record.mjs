@@ -12,7 +12,7 @@ const LIBS = {
     before: process.env.BEFORE || 'libs/release-4.3.1.min.js',
     after: process.env.AFTER || 'libs/demo-after.min.js'
 };
-const ALL = ['cs1m', 'm10', 'line10', 'pan1m', 'wheel10', 'm100'];
+const ALL = ['cs1m', 'm10', 'line10', 'pc100k', 'pan1m', 'panLine10', 'sel1m', 'wheel10', 'm100'];
 const ONLY_AFTER = new Set(['m100']);
 const SIZE = { m100: [1240, 600] };
 const scenes = process.argv.slice(2).length ? process.argv.slice(2) : ALL;

@@ -19,7 +19,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--b
 .panel .label .after{color:var(--green)}
 .screen{position:relative;width:900px;height:560px;background:#0b1117;border-radius:10px;overflow:hidden;outline:1px solid #1a2530}
 .screen img{position:absolute;inset:0;width:100%;height:100%;display:block}
-.readout{display:flex;align-items:baseline;gap:20px;margin-top:18px}
+.readout{display:flex;align-items:baseline;gap:20px;margin-top:12px}
 .big{font-size:64px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:240px}
 .status{font-size:22px;color:var(--quiet);line-height:1.35}
 .status b{color:var(--ink);font-weight:600}
@@ -56,8 +56,8 @@ const imgCache = new Map();
 let segments = [];
 function init(manifest) {
     M = { ...manifest, scenes: VideoScenes };
-    segments = [{ kind: 'title', dur: 4.5 }];
-    for (const id of ['cs1m', 'm10', 'line10', 'pan1m', 'wheel10']) {
+    segments = [];
+    for (const id of ['cs1m', 'm10', 'line10', 'pc100k', 'pan1m', 'panLine10', 'sel1m', 'wheel10']) {
         const t = M.takes[id];
         if (!t || !t.before || !t.after) continue;
         const end = Math.max(rel(t.before, 'end'), rel(t.after, 'end')) / 1000;
@@ -113,9 +113,9 @@ function panel(x, side, take, w = 900, h = 560) {
             : `<span class="after">AFTER</span><span>research branch</span>`;
     const p = el(`<div class="panel" style="left:${x}px;width:${w}px"><div class="label">${label}</div>
         <div class="screen" style="width:${w}px;height:${h}px"><img alt=""><div class="busy" style="display:none">Page frozen: JavaScript running</div></div>
-        <div class="readout"><div class="big">0 ms</div><div class="status"></div></div></div>`);
+        <div class="readout"><div class="big">0 ms</div><div class="status"></div></div><svg class="spark" width="${w}" height="96" style="display:none"></svg></div>`);
     stage.appendChild(p);
-    return { p, img: p.querySelector('img'), busy: p.querySelector('.busy'), big: p.querySelector('.big'), status: p.querySelector('.status'), take, side };
+    return { p, spark: p.querySelector('.spark'), img: p.querySelector('img'), busy: p.querySelector('.busy'), big: p.querySelector('.big'), status: p.querySelector('.status'), take, side };
 }
 
 // The last filmed frame at or before scene time tau (ms from t0)
@@ -154,6 +154,13 @@ const build = {
         head(s.title, s.sub);
         const t = M.takes[seg.id];
         panels = [panel(50, 'before', t.before), panel(970, 'after', t.after)];
+        if (s.kind === 'drag') {
+            const span = Math.max(...panels.map((pn) => pn.take.marks.active - pn.take.marks.t0));
+            for (const pn of panels) {
+                pn.span = span;
+                pn.spark.style.display = 'block';
+            }
+        }
     },
     single(seg) {
         const s = M.scenes[seg.id];
@@ -208,32 +215,61 @@ const readout = {
         } else if (tau < full) {
             pn.big.textContent = fmt(tau);
             pn.big.style.color = 'var(--amber)';
-            pn.status.innerHTML = tau < pic ? 'Drawing' : `<b>Picture at ${fmt(pic)}</b><br>loading every point`;
+            pn.status.innerHTML = tau < pic ? 'Drawing' : `<b>Picture at ${fmt(pic)}</b><br>loading every ${unit(pn)}`;
         } else {
             pn.big.textContent = fmt(full);
             pn.big.style.color = pn.side === 'after' ? 'var(--green)' : 'var(--ink)';
-            pn.status.innerHTML = full - pic > 5 ? `<b>Picture at ${fmt(pic)}</b><br>every point at ${fmt(full)}` : '<b>Every point drawn</b>';
+            pn.status.innerHTML = full - pic > 5 ? `<b>Picture at ${fmt(pic)}</b><br>every ${unit(pn)} at ${fmt(full)}` : `<b>Every ${unit(pn)} drawn</b>`;
         }
     },
-    pan(pn, tau) {
+    // A live FPS meter: picture updates per second over the last 500 ms, from the filmed frames, and
+    // a sparkline of it over the drag. After the drag, the average over the whole drag.
+    drag(pn, tau) {
         const m = pn.take.marks;
-        const drag = m.dragEnd - m.t0;
-        const n = framesBetween(pn.take, 0, Math.min(Math.max(tau, 0), drag));
+        const act = m.active - m.t0;
+        const T = Math.min(Math.max(tau, 0), act);
+        const n = framesBetween(pn.take, 0, T);
         pn.busy.style.display = 'none';
-        pn.big.textContent = updates(n);
-        pn.big.style.color = tau < 0 ? 'var(--faint)' : tau < drag ? 'var(--amber)' : pn.side === 'after' ? 'var(--green)' : 'var(--ink)';
-        pn.status.innerHTML = `picture updates in the 3 s drag<br><b>${fmt(m.moveMs)}</b> per mouse move`;
-    },
-    wheel(pn, tau) {
-        const m = pn.take.marks;
-        const end = m.full - m.t0;
-        const n = framesBetween(pn.take, 0, Math.min(Math.max(tau, 0), end));
-        pn.busy.style.display = 'none';
-        pn.big.textContent = updates(n);
-        pn.big.style.color = tau < 0 ? 'var(--faint)' : tau < end ? 'var(--amber)' : pn.side === 'after' ? 'var(--green)' : 'var(--ink)';
-        pn.status.innerHTML = `picture updates while zooming<br><b>${fmt(m.stepMs)}</b> per wheel step`;
+        let label;
+        if (tau <= 0) {
+            pn.big.textContent = '0 fps';
+            pn.big.style.color = 'var(--faint)';
+            label = 'picture updates per second';
+        } else if (tau < act) {
+            pn.big.textContent = fmtFps(fpsAt(pn.take, T));
+            pn.big.style.color = 'var(--amber)';
+            label = 'picture updates per second, live';
+        } else {
+            pn.big.textContent = fmtFps(n / (act / 1000));
+            pn.big.style.color = pn.side === 'after' ? 'var(--green)' : 'var(--red)';
+            label = `average over the drag, ${updates(n)}`;
+        }
+        pn.status.innerHTML = `${label}<br><b>${fmt(m.perMs)}</b> per ${m.per}`;
+        spark(pn, T);
     }
 };
+
+const unit = (pn) => M.scenes[pn.take.scene].unit || 'point';
+const fmtFps = (v) => (v > 0 && v < 9.95 ? v.toFixed(1) : Math.round(v)) + ' fps';
+const FPS_WINDOW = 500;
+function fpsAt(take, t) {
+    const w = Math.min(FPS_WINDOW, Math.max(t, 100));
+    return framesBetween(take, t - w, t) / (w / 1000);
+}
+
+// The sparkline under a panel: fps from 0 to t, on a time axis as long as the longer drag
+function spark(pn, t) {
+    const W = 860, H = 76, top = 12, max = 75;
+    const X = (v) => (v / pn.span) * W;
+    const Y = (v) => top + H - (Math.min(v, max) / max) * H;
+    const color = pn.side === 'after' ? '#6be38a' : '#ff6b5e';
+    let pts = '';
+    for (let v = 0; v <= t; v += 40) pts += `${X(v).toFixed(1)},${Y(fpsAt(pn.take, v)).toFixed(1)} `;
+    pn.spark.innerHTML = `<line x1="0" x2="${W}" y1="${Y(60)}" y2="${Y(60)}" stroke="#ffc65c" stroke-width="1.5" stroke-dasharray="6 8" opacity=".7"/>
+        <text x="${W}" y="${Y(60) - 6}" fill="#ffc65c" font-size="18" font-weight="600" text-anchor="end" opacity=".9">60 fps</text>
+        <line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#1d2a35" stroke-width="2"/>
+        <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
 
 // A log-log line chart, drawn left to right as p goes from 0 to 1. q fades in the end labels.
 function drawChart(c, p, q) {
