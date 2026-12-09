@@ -62,7 +62,7 @@ You may also consider using [`plotly.js-dist`](https://www.npmjs.com/package/plo
 
 ```html
 <head>
-    <script src="https://cdn.plot.ly/plotly-4.2.0.min.js" charset="utf-8"></script>
+    <script src="https://cdn.plot.ly/plotly-4.3.1.min.js" charset="utf-8"></script>
 </head>
 <body>
     <div id="gd"></div>
@@ -79,7 +79,7 @@ You may also consider using [`plotly.js-dist`](https://www.npmjs.com/package/plo
 Alternatively, you may consider using [native ES6 import](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) in the script tag.
 ```html
 <script type="module">
-    import "https://cdn.plot.ly/plotly-4.2.0.min.js"
+    import "https://cdn.plot.ly/plotly-4.3.1.min.js"
     Plotly.newPlot("gd", [{ y: [1, 2, 3] }])
 </script>
 ```
@@ -89,7 +89,7 @@ Fastly supports Plotly.js with free CDN service. Read more at <https://www.fastl
 ### Un-minified versions are also available on CDN
 While non-minified source files may contain characters outside UTF-8, it is recommended that you specify the `charset` when loading those bundles.
 ```html
-<script src="https://cdn.plot.ly/plotly-4.2.0.js" charset="utf-8"></script>
+<script src="https://cdn.plot.ly/plotly-4.3.1.js" charset="utf-8"></script>
 ```
 
 > Please note that as of v2 the "plotly-latest" outputs (e.g. https://cdn.plot.ly/plotly-latest.min.js) will no longer be updated on the CDN, and will stay at the last v1 patch v1.58.5. Therefore, to use the CDN with plotly.js v2 and higher, you must specify an exact plotly.js version.
@@ -139,7 +139,7 @@ For more info about contributing to Plotly documentation, please read through [c
 ---
 ## Bugs and feature requests
 
-Have a bug or a feature request? Please [open a Github issue](https://github.com/plotly/plotly.js/issues/new) keeping in mind the [issue guidelines](https://github.com/plotly/plotly.js/blob/main/.github/ISSUE_TEMPLATE.md). You may also want to read about [how changes get made to Plotly.js](https://github.com/plotly/plotly.js/blob/main/CONTRIBUTING.md).
+Have a bug or a feature request? Please [open a GitHub issue](https://github.com/plotly/plotly.js/issues/new/choose) from one of the issue templates. You may also want to read about [how changes get made to Plotly.js](https://github.com/plotly/plotly.js/blob/main/CONTRIBUTING.md).
 
 ---
 ## Contributing
@@ -154,8 +154,9 @@ Plotly.js is at the core of a large and dynamic ecosystem with many contributors
 | Contributor | GitHub |  Status |
 |-------------|--------|---------|
 |**Alex C. Johnson**| [@alexcjohnson](https://github.com/alexcjohnson) | Active, Maintainer |
-|**Emily Kellison-Linn** | [@emilykl](https://github.com/emilykl) | Active, Maintainer |
 |**Cameron DeCoster** | [@camdecoster](https://github.com/camdecoster) | Active, Maintainer |
+|**Adrian Borrmann** | [@KoolADE85](https://github.com/KoolADE85) | Active, Maintainer |
+|**Emily Kellison-Linn** | [@emilykl](https://github.com/emilykl) | Active, Community Contributor |
 |**Mojtaba Samimi** | [@archmoj](https://github.com/archmoj) | Active, Community Contributor |
 |**My-Tien Nguyen**| [@my-tien](https://github.com/my-tien) | Active, Community Contributor |
 |**Birk Skyum**| [@birkskyum](https://github.com/birkskyum) | Active, Community Contributor |

@@ -864,6 +864,23 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
     sortHoverData();
 
     var axLetter = hovermode.charAt(0);
+
+    // On category axes drop points outside the category under the cursor
+    const isCategoryAxis = (ax) => ax && ['category', 'multicategory'].includes(ax.type);
+    const axArray = axLetter === 'x' ? xaArray : yaArray;
+    const valArray = axLetter === 'x' ? xvalArray : yvalArray;
+    if (helpers.isXYhover(_mode) && valArray) {
+        const filteredHoverData = hoverData.filter((point) => {
+            const ax = point[axLetter + 'a'];
+            const i = axArray.indexOf(ax);
+            // Rounding works only on a hovered category axis, so keep other points unchanged
+            if (!isCategoryAxis(ax) || i === -1) return true;
+            return point[axLetter + 'LabelVal'] === Math.round(valArray[i]);
+        });
+        // Keep the old behavior when no point falls in the hovered category
+        if (filteredHoverData.length) hoverData = filteredHoverData;
+    }
+
     var spikeOnWinning =
         (axLetter === 'x' || axLetter === 'y') && hoverData[0] && cartesianScatterPoints[hoverData[0].trace.type];
 
@@ -972,6 +989,21 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
         for (k = hoverData.length - 1; k > initLen - 1; k--) {
             insert(hoverData[k]);
         }
+
+        // on category axes only keep points that fall in the hovered category
+        var winAx = winningPoint[axLetter + 'a'];
+        if (winAx && (winAx.type === 'category' || winAx.type === 'multicategory')) {
+            var winCat = winningPoint[axLetter + 'LabelVal'];
+            finalPoints = finalPoints.filter(function (point) {
+                var pointAx = point[axLetter + 'a'];
+                if (!pointAx || (pointAx.type !== 'category' && pointAx.type !== 'multicategory')) {
+                    // rare case of data point on overlaying axis
+                    return true;
+                }
+                return point[axLetter + 'LabelVal'] === winCat;
+            });
+        }
+
         hoverData = finalPoints;
         sortHoverData();
     }
@@ -2429,6 +2461,45 @@ function cleanPoint(d, hovermode) {
     return d;
 }
 
+/**
+ * Get the pixel span of a spike with spikemode 'across'.
+ *
+ * @param gd - the graph div
+ * @param ax - the full axis that shows the spike
+ * @param gs - the plot size, `fullLayout._size`
+ * @returns [start, end] in pixels: left to right for a y axis spike, top to bottom for an x axis spike
+ */
+function getAcrossSpikeSpan(gd, ax, gs) {
+    const isY = ax._id.charAt(0) === 'y';
+    let start = Infinity;
+    let end = -Infinity;
+
+    for (const counterId of ax._counterAxes || []) {
+        const counterAx = Axes.getFromId(gd, counterId);
+        if (!counterAx) continue;
+
+        const padStart = counterAx._padStart || 0;
+        const padEnd = counterAx._padEnd || 0;
+
+        if (isY) {
+            start = Math.min(start, gs.l + counterAx.domain[0] * gs.w + padStart);
+            end = Math.max(end, gs.l + counterAx.domain[1] * gs.w - padEnd);
+        } else {
+            start = Math.min(start, gs.t + (1 - counterAx.domain[1]) * gs.h + padStart);
+            end = Math.max(end, gs.t + (1 - counterAx.domain[0]) * gs.h - padEnd);
+        }
+    }
+
+    // a free axis sits outside the plot areas, and the spike must also reach that axis
+    if (ax.anchor === 'free') {
+        const position = isY ? gs.l + ax.position * gs.w : gs.t + (1 - ax.position) * gs.h;
+        start = Math.min(start, position);
+        end = Math.max(end, position);
+    }
+
+    return [start, end];
+}
+
 function createSpikelines(gd, closestPoints, opts) {
     var container = opts.container;
     var fullLayout = opts.fullLayout;
@@ -2478,14 +2549,9 @@ function createSpikelines(gd, closestPoints, opts) {
                 xEndSpike = hLinePointX;
             }
             if (yMode.indexOf('across') !== -1) {
-                var xAcross0 = ya._counterDomainMin;
-                var xAcross1 = ya._counterDomainMax;
-                if (ya.anchor === 'free') {
-                    xAcross0 = Math.min(xAcross0, ya.position);
-                    xAcross1 = Math.max(xAcross1, ya.position);
-                }
-                xBase = gs.l + xAcross0 * gs.w;
-                xEndSpike = gs.l + xAcross1 * gs.w;
+                const xSpan = getAcrossSpikeSpan(gd, ya, gs);
+                xBase = xSpan[0];
+                xEndSpike = xSpan[1];
             }
 
             // Foreground horizontal line (to y-axis)
@@ -2563,14 +2629,9 @@ function createSpikelines(gd, closestPoints, opts) {
                 yEndSpike = vLinePointY;
             }
             if (xMode.indexOf('across') !== -1) {
-                var yAcross0 = xa._counterDomainMin;
-                var yAcross1 = xa._counterDomainMax;
-                if (xa.anchor === 'free') {
-                    yAcross0 = Math.min(yAcross0, xa.position);
-                    yAcross1 = Math.max(yAcross1, xa.position);
-                }
-                yBase = gs.t + (1 - yAcross1) * gs.h;
-                yEndSpike = gs.t + (1 - yAcross0) * gs.h;
+                const ySpan = getAcrossSpikeSpan(gd, xa, gs);
+                yBase = ySpan[0];
+                yEndSpike = ySpan[1];
             }
 
             // Foreground vertical line (to x-axis)
