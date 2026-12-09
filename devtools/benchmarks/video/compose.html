@@ -136,12 +136,14 @@ function panel(x, side, take, w = 900, h = 560) {
     return { p, spark: p.querySelector('.spark'), img: p.querySelector('img'), busy: p.querySelector('.busy'), big: p.querySelector('.big'), status: p.querySelector('.status'), take, side };
 }
 
-// The last filmed frame at or before scene time tau (ms from t0)
-async function show(pn, tau) {
+// The last filmed frame at or before scene time tau (ms from t0). With since, only a frame filmed
+// after that time counts: the old picture before it shows as an empty screen.
+async function show(pn, tau, since = -Infinity) {
     const { take } = pn;
     const ts = take.marks.t0 + tau;
     let i = -1;
     for (let k = 0; k < take.frames.length && take.frames[k].ts <= ts; k++) i = k;
+    if (i >= 0 && take.frames[i].ts <= take.marks.t0 + since) i = -1;
     if (i < 0) {
         pn.img.style.visibility = 'hidden';
         return 0;
@@ -242,7 +244,8 @@ const update = {
             pn.img.style.opacity = st ? 1 : 0.25;
             // during a size: its frames from its start. Hold the picture up to RAMP_HOLD after it is done
             const tau = u < 0 ? -1 : st ? st.t0 + Math.min(u, st.full - st.t0 + RAMP_HOLD - 50) : lastStep.full + 300;
-            await show(pn, tau);
+            // a frozen page still shows the chart of the size before: show the screen empty until the new chart is filmed
+            await show(pn, tau, st ? st.t0 : -Infinity);
             rampReadout(pn, st, u, lastStep);
             rampChips(pn, k, u, n);
         }
