@@ -42,6 +42,8 @@ row('m10', '10M points, first picture', (t) => fmt(mark(t, 'picture')));
 row('line10', '10M point line', (t) => fmt(mark(t, 'full')));
 row('pc100k', 'Parcoords, 100k lines', (t) => fmt(mark(t, 'full')));
 row('svg10k', 'SVG: 10k markers', (t) => fmt(mark(t, 'full')));
+row('svgColors', 'SVG: 10k markers, own colors', (t) => fmt(mark(t, 'full')));
+row('svgLines', 'SVG: 200 lines of 2k points', (t) => fmt(mark(t, 'full')));
 row('svgLegend', 'SVG: 300-trace legend', (t) => fmt(mark(t, 'full')));
 row('pan1m', 'Panning 1M points', avgFps);
 row('panLine10', 'Panning a 10M point line', avgFps);

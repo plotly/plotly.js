@@ -24,6 +24,11 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--b
 .status{font-size:22px;color:var(--quiet);line-height:1.35}
 .status b{color:var(--ink);font-weight:600}
 .busy{position:absolute;left:18px;top:16px;font-size:18px;font-weight:600;color:#111;background:var(--amber);padding:4px 12px;border-radius:6px}
+.chips{display:flex;gap:6px;margin-top:6px}
+.chip{flex:1;border-top:2px solid #1d2a35;padding-top:6px;text-align:center}
+.chip .n{font-size:17px;color:var(--quiet)}
+.chip .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+.notrun{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:34px;font-weight:600;color:var(--quiet)}
 .foot{position:absolute;left:60px;bottom:34px;font-size:18px;color:var(--faint)}
 .card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:0 160px}
 .card h1{font-size:96px;line-height:1.02;margin:0 0 28px;letter-spacing:-.025em}
@@ -57,7 +62,7 @@ let segments = [];
 function init(manifest) {
     M = { ...manifest, scenes: VideoScenes };
     segments = [];
-    for (const id of ['cs1m', 'm10', 'line10', 'pc100k', 'svg10k', 'svgLegend', 'pan1m', 'panLine10', 'sel1m', 'wheel10']) {
+    for (const id of ['cs1m', 'm10', 'line10', 'pc100k', 'svg10k', 'svgColors', 'svgLines', 'svgLegend', 'pan1m', 'panLine10', 'sel1m', 'wheel10']) {
         const t = M.takes[id];
         if (!t || !t.before || !t.after) continue;
         const end = Math.max(rel(t.before, 'end'), rel(t.after, 'end')) / 1000;
@@ -65,9 +70,16 @@ function init(manifest) {
     }
     const ramp = M.takes.ramp;
     if (ramp && ramp.before && ramp.after) {
-        // cut a few seconds after the branch is done, also if the release is still drawing
-        const end = Math.min(rel(ramp.before, 'end'), rel(ramp.after, 'end') + 6500) / 1000;
-        segments.push({ kind: 'ramp', id: 'ramp', lead: 0.8, dur: 0.8 + end });
+        // one size at a time: both sides start a size together, the next starts when both are done
+        const plan = M.scenes.ramp.sizes.after.map((n) => {
+            const len = (take) => {
+                const st = rampSteps(take).find((x) => x.n === n);
+                return st ? st.full - st.t0 : 0;
+            };
+            return { n, dur: Math.max(len(ramp.before), len(ramp.after)) + RAMP_HOLD };
+        });
+        const total = plan.reduce((a, p) => a + p.dur, 0) / 1000;
+        segments.push({ kind: 'ramp', id: 'ramp', lead: 0.8, plan, dur: 0.8 + total + 1.2 });
     } else if (M.takes.m100 && M.takes.m100.after) {
         segments.push({ kind: 'single', id: 'm100', lead: 0.8, dur: 0.8 + rel(M.takes.m100.after, 'end') / 1000 });
     }
@@ -178,17 +190,14 @@ const build = {
         const s = M.scenes[seg.id];
         head(s.title, s.sub);
         const t = M.takes[seg.id];
-        panels = [panel(50, 'before', t.before, 500, 289), panel(50, 'after', t.after, 500, 289)];
-        panels[0].p.style.top = '200px';
-        panels[1].p.style.top = '610px';
-        stage.querySelector('.foot').style.left = '790px';
+        panels = [panel(50, 'before', t.before, 900, 520), panel(970, 'after', t.after, 900, 520)];
+        const sizes = M.scenes.ramp.sizes.after;
         for (const pn of panels) {
-            pn.big.style.fontSize = '46px';
-            pn.big.style.minWidth = '190px';
-            pn.status.style.fontSize = '20px';
-            pn.p.querySelector('.readout').style.marginTop = '6px';
+            pn.chips = el(`<div class="chips">${sizes.map((n) => `<div class="chip"><div class="n">${fmtN(n)}</div><div class="v">·</div></div>`).join('')}</div>`);
+            pn.p.appendChild(pn.chips);
+            pn.notRun = el(`<div class="notrun">Not run at this size</div>`);
+            pn.p.querySelector('.screen').appendChild(pn.notRun);
         }
-        stage.appendChild(el(`<svg id="chart" width="1920" height="1080" style="position:absolute;left:0;top:0"></svg>`));
     },
     chart(seg) {
         const c = M.curves[seg.id];
@@ -220,12 +229,23 @@ const update = {
         return update.compare(seg, local);
     },
     async ramp(seg, local) {
-        const tau = (local - seg.lead) * 1000;
+        // which size, and the time u spent on it
+        let u = (local - seg.lead) * 1000;
+        let k = 0;
+        while (k < seg.plan.length - 1 && u >= seg.plan[k].dur) u -= seg.plan[k++].dur;
+        const n = seg.plan[k].n;
         for (const pn of panels) {
+            const steps = rampSteps(pn.take);
+            const st = steps.find((x) => x.n === n);
+            const lastStep = steps[steps.length - 1];
+            pn.notRun.style.display = st ? 'none' : 'flex';
+            pn.img.style.opacity = st ? 1 : 0.25;
+            // during a size: its frames from its start. Hold the picture up to RAMP_HOLD after it is done
+            const tau = u < 0 ? -1 : st ? st.t0 + Math.min(u, st.full - st.t0 + RAMP_HOLD - 50) : lastStep.full + 300;
             await show(pn, tau);
-            rampReadout(pn, tau);
+            rampReadout(pn, st, u, lastStep);
+            rampChips(pn, k, u, n);
         }
-        drawRamp(tau);
     },
     chart(seg, local) {
         drawChart(M.curves[seg.id], ease(local / 2.6), clamp((local - 2.4) / 0.6));
@@ -301,83 +321,53 @@ function spark(pn, t) {
         <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
-// The ramp scene: where each side is in its list of sizes at scene time tau
-function rampState(take, tau) {
-    const m = take.marks;
-    const steps = m.steps.map((st) => ({ n: st.n, t0: st.t0 - m.t0, picture: st.picture - m.t0, full: st.full - m.t0 }));
-    const done = steps.filter((st) => st.full <= tau);
-    const cur = steps.find((st) => st.t0 <= tau && tau < st.full);
-    return { steps, done, cur, all: steps.length && done.length === steps.length };
-}
+// The ramp scene. Step times in ms from the take's t0
+const RAMP_HOLD = 900;
+const rampSteps = (take) => take.marks.steps.map((st) => ({ n: st.n, t0: st.t0 - take.marks.t0, picture: st.picture - take.marks.t0, full: st.full - take.marks.t0 }));
 
-function rampReadout(pn, tau) {
-    const { done, cur, all, steps } = rampState(pn.take, Math.max(tau, 0));
+function rampReadout(pn, st, u, lastStep) {
     const after = pn.side === 'after';
-    pn.busy.style.display = !after && cur && tau < cur.picture ? 'block' : 'none';
-    if (tau < 0) {
+    pn.busy.style.display = st && u >= 0 && u < st.picture - st.t0 ? 'block' : 'none';
+    if (!st) {
+        pn.big.textContent = 'not run';
+        pn.big.style.color = 'var(--faint)';
+        pn.status.innerHTML = `<b>${fmtN(lastStep.n)} took ${fmt(lastStep.full - lastStep.t0)}</b><br>so the release stops there`;
+    } else if (u < 0) {
         pn.big.textContent = '0 ms';
         pn.big.style.color = 'var(--faint)';
-        pn.status.innerHTML = `${steps.length} sizes, ${fmtN(steps[0].n)} to ${fmtN(steps[steps.length - 1].n)}`;
-    } else if (cur) {
-        pn.big.textContent = fmt(tau - cur.t0);
+        pn.status.innerHTML = `<b>${fmtN(st.n)} points</b><br>newPlot…`;
+    } else if (u < st.full - st.t0) {
+        pn.big.textContent = fmt(u);
         pn.big.style.color = 'var(--amber)';
-        pn.status.innerHTML =
-            `<b>${fmtN(cur.n)} points</b><br>` + (tau < cur.picture ? 'drawing' : `picture at ${fmt(cur.picture - cur.t0)}`);
-    } else if (done.length) {
-        const st = done[done.length - 1];
+        pn.status.innerHTML = `<b>${fmtN(st.n)} points</b><br>` + (u < st.picture - st.t0 ? 'drawing' : `picture at ${fmt(st.picture - st.t0)}, loading every point`);
+    } else {
         pn.big.textContent = fmt(st.full - st.t0);
         pn.big.style.color = after ? 'var(--green)' : 'var(--ink)';
-        pn.status.innerHTML = `<b>${fmtN(st.n)} points</b><br>` + (all ? 'all sizes drawn' : 'every point drawn');
+        pn.status.innerHTML = `<b>${fmtN(st.n)} points</b><br>` + (st.full - st.picture > 5 ? `picture at ${fmt(st.picture - st.t0)}, every point drawn` : 'every point drawn');
     }
 }
 
-function drawRamp(tau) {
-    const svg = document.getElementById('chart');
-    const L = 760, R = 1620, T = 236, B = 920;
-    const x0 = 100, x1 = 1e8, y0 = 30, y1 = 30000;
-    const lx = Math.log10;
-    const X = (v) => L + ((lx(v) - lx(x0)) / (lx(x1) - lx(x0))) * (R - L);
-    const Y = (v) => B - ((lx(Math.min(Math.max(v, y0), y1)) - lx(y0)) / (lx(y1) - lx(y0))) * (B - T);
-    let s = '';
-    for (const v of [30, 100, 300, 1000, 3000, 10000, 30000]) {
-        s += `<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#16212b" stroke-width="2"/>`;
-        s += `<text x="${L - 16}" y="${Y(v) + 8}" fill="#8597a6" font-size="22" text-anchor="end">${fmtTick(v)}</text>`;
-    }
-    for (const v of [100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8]) s += `<text x="${X(v)}" y="${B + 40}" fill="#8597a6" font-size="22" text-anchor="middle">${fmtN(v)}</text>`;
-    s += `<text x="${(L + R) / 2}" y="${B + 84}" fill="#5d6f7e" font-size="21" text-anchor="middle">points in the trace</text>`;
-    s += `<text x="${L - 90}" y="${T - 30}" fill="#5d6f7e" font-size="21">time until the chart shows</text>`;
-    const series = [
-        { side: 'before', key: 'full', color: '#ff6b5e', name: 'plotly.js 4.3.1' },
-        { side: 'after', key: 'full', color: '#6be38a', name: 'branch: every point' },
-        { side: 'after', key: 'picture', color: '#5ab8ff', name: 'branch: first picture' }
-    ];
-    // legend
-    series.forEach((se, i) => {
-        s += `<circle cx="${L + 24}" cy="${T + 22 + i * 34}" r="8" fill="${se.color}"/><text x="${L + 42}" y="${T + 30 + i * 34}" fill="${se.color}" font-size="22">${se.name}</text>`;
+// One chip per size under each panel: the time of each size done so far, the live time of this one
+function rampChips(pn, k, u, n) {
+    const steps = rampSteps(pn.take);
+    const after = pn.side === 'after';
+    M.scenes.ramp.sizes.after.forEach((m, i) => {
+        const chip = pn.chips.children[i];
+        const v = chip.querySelector('.v');
+        const st = steps.find((x) => x.n === m);
+        let text = '·', color = 'var(--faint)';
+        if (!st) text = i <= k ? 'not run' : '·';
+        else if (i < k || (i === k && u >= st.full - st.t0)) {
+            text = fmt(st.full - st.t0);
+            color = after ? 'var(--green)' : 'var(--red)';
+        } else if (i === k && u >= 0) {
+            text = fmt(u);
+            color = 'var(--amber)';
+        }
+        v.textContent = text;
+        v.style.color = color;
+        chip.style.borderTopColor = i === k ? 'var(--amber)' : '#1d2a35';
     });
-    const t = Math.max(tau, 0);
-    for (const se of series) {
-        const take = M.takes.ramp[se.side];
-        const { done, cur } = rampState(take, t);
-        const pts = done.map((st) => [st.n, st[se.key] - st.t0]);
-        // the size drawing now: a dot that climbs with the time spent on it
-        let live = null;
-        if (tau >= 0 && cur && (se.key === 'full' || t < cur.picture)) live = [cur.n, t - cur.t0];
-        else if (tau >= 0 && cur && se.key === 'picture') pts.push([cur.n, cur.picture - cur.t0]);
-        if (pts.length > 1) s += `<polyline points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="${se.color}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
-        for (const [x, y] of pts) s += `<circle cx="${X(x)}" cy="${Y(y)}" r="8" fill="${se.color}"/>`;
-        if (live) {
-            const last = pts[pts.length - 1];
-            if (last) s += `<line x1="${X(last[0])}" y1="${Y(last[1])}" x2="${X(live[0])}" y2="${Y(live[1])}" stroke="${se.color}" stroke-width="3" stroke-dasharray="6 8" opacity=".8"/>`;
-            s += `<circle cx="${X(live[0])}" cy="${Y(live[1])}" r="11" fill="none" stroke="${se.color}" stroke-width="4"/>`;
-        }
-        const tip = live || pts[pts.length - 1];
-        if (tip && se.key === 'full') {
-            const dy = se.side === 'after' ? -20 : 22;
-            s += `<text x="${X(tip[0]) + 20}" y="${Y(tip[1]) + 8 + dy}" fill="${se.color}" font-size="26" font-weight="700">${fmt(tip[1])}</text>`;
-        }
-    }
-    svg.innerHTML = s;
 }
 
 // A log-log line chart, drawn left to right as p goes from 0 to 1. q fades in the end labels.

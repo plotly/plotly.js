@@ -30,7 +30,7 @@ const ALL = [
 ];
 // The SVG scenes use the branch build with the merged markers spike
 const SVG_AFTER = process.env.SVG_AFTER || 'libs/demo-svg.min.js';
-const SVG = new Set(['svg10k', 'svgPan10k', 'svgLegend', 'svgBars']);
+const SVG = new Set(['svg10k', 'svgPan10k', 'svgLegend', 'svgBars', 'svgColors', 'svgGrid', 'svgLines']);
 const ONLY_AFTER = new Set(['m100']);
 const SIZE = { m100: [1240, 600], ramp: [900, 520] };
 const scenes = process.argv.slice(2).length ? process.argv.slice(2) : ALL;

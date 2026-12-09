@@ -336,6 +336,95 @@
             },
             run: (ctx, traces) => firstPlot(ctx, traces, layout(900, 560, { showlegend: true }), {}, true)
         },
+        svgColors: {
+            kind: 'first',
+            svg: true,
+            title: 'SVG: 10,000 markers, a color string each',
+            sub: 'marker.color is an array of rgb() strings, so each marker has its own style. newPlot until painted',
+            w: 900,
+            h: 560,
+            data: () => {
+                const d = galaxy(1e4);
+                const pal = [
+                    'rgb(90,184,255)',
+                    'rgb(123,224,143)',
+                    'rgb(255,180,76)',
+                    'rgb(199,146,255)',
+                    'rgb(255,107,94)',
+                    'rgb(94,234,212)'
+                ];
+                d.colors = Array.from(d.x, (_, i) => pal[i % pal.length]);
+                return d;
+            },
+            run: (ctx, d) =>
+                firstPlot(
+                    ctx,
+                    [{ type: 'scatter', mode: 'markers', x: d.x, y: d.y, marker: { size: 5, color: d.colors } }],
+                    layout(900, 560),
+                    {},
+                    true
+                )
+        },
+        svgGrid: {
+            kind: 'first',
+            svg: true,
+            unit: 'subplot',
+            title: 'SVG: 36 subplots',
+            sub: 'A 6 by 6 grid, one line trace of 300 points and two axes in each. newPlot until painted',
+            w: 900,
+            h: 560,
+            data: () => {
+                const r = random();
+                return Array.from({ length: 36 }, () => {
+                    let v = 0;
+                    return Array.from({ length: 300 }, () => (v += r() - 0.5));
+                });
+            },
+            run: (ctx, ys) => {
+                const extra = {
+                    grid: { rows: 6, columns: 6, pattern: 'independent' },
+                    margin: { l: 30, r: 10, t: 10, b: 20 }
+                };
+                const ax = { gridcolor: '#1a2530', zerolinecolor: '#26333f', tickfont: { size: 8 } };
+                for (let k = 1; k <= 36; k++) {
+                    extra['xaxis' + (k === 1 ? '' : k)] = ax;
+                    extra['yaxis' + (k === 1 ? '' : k)] = ax;
+                }
+                const traces = ys.map((y, k) => ({
+                    type: 'scatter',
+                    mode: 'lines',
+                    y,
+                    xaxis: 'x' + (k ? k + 1 : ''),
+                    yaxis: 'y' + (k ? k + 1 : ''),
+                    line: { width: 1, color: '#5ab8ff' }
+                }));
+                return firstPlot(ctx, traces, layout(900, 560, extra), {}, true);
+            }
+        },
+        svgLines: {
+            kind: 'first',
+            svg: true,
+            unit: 'line',
+            title: 'SVG: 200 lines of 2,000 points',
+            sub: '200 scatter line traces, no fill. newPlot until painted',
+            w: 900,
+            h: 560,
+            data: () => {
+                const r = random();
+                return Array.from({ length: 200 }, (_, k) => {
+                    let v = k * 0.5;
+                    return Array.from({ length: 2000 }, () => (v += r() - 0.5));
+                });
+            },
+            run: (ctx, ys) =>
+                firstPlot(
+                    ctx,
+                    ys.map((y) => ({ type: 'scatter', mode: 'lines', y, line: { width: 1 } })),
+                    layout(900, 560),
+                    {},
+                    true
+                )
+        },
         svgBars: {
             kind: 'first',
             svg: true,
@@ -361,7 +450,7 @@
         ramp: {
             kind: 'ramp',
             title: 'From 100 points to 100 million',
-            sub: 'One newPlot per size, back to back, on both. The release stops at 25M',
+            sub: 'One newPlot per size. Both sides start each size together, one size at a time. The release stops at 25M',
             w: 900,
             h: 520,
             sizes: {
