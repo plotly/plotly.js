@@ -536,6 +536,48 @@ describe('Test Gl3d layout defaults', function() {
     });
 });
 
+describe('Test gl3d axes options', function() {
+    'use strict';
+
+    var createAxesOptions = require('../../../src/plots/gl3d/layout/convert');
+
+    function sceneLayout(xVisible) {
+        var scene = {};
+        ['xaxis', 'yaxis', 'zaxis'].forEach(function(axName) {
+            scene[axName] = {
+                visible: true,
+                title: {text: axName.charAt(0)}
+            };
+        });
+        scene.xaxis.visible = xVisible;
+        return scene;
+    }
+
+    it('should hide the title of a hidden axis', function() {
+        var opts = createAxesOptions({}, sceneLayout(false));
+
+        expect(opts.labelEnable).toEqual([false, true, true]);
+    });
+
+    it('should show the title again when a hidden axis is shown', function() {
+        var opts = createAxesOptions({}, sceneLayout(true));
+
+        opts.merge({}, sceneLayout(false));
+        expect(opts.labelEnable).toEqual([false, true, true]);
+
+        opts.merge({}, sceneLayout(true));
+        expect(opts.labelEnable).toEqual([true, true, true]);
+        expect(opts.labels).toEqual(['x', 'y', 'z']);
+    });
+
+    it('should show the title of an axis that starts hidden once it is shown', function() {
+        var opts = createAxesOptions({}, sceneLayout(false));
+
+        opts.merge({}, sceneLayout(true));
+        expect(opts.labelEnable).toEqual([true, true, true]);
+    });
+});
+
 describe('Gl3d layout edge cases', function() {
     var gd;
 

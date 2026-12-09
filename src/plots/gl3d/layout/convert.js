@@ -81,6 +81,8 @@ proto.merge = function(fullLayout, sceneLayout) {
         }
 
         // Axes labels
+        // re-enable them in case an earlier merge hid this axis
+        opts.labelEnable[i] = true;
         opts.labels[i] = fullLayout._meta ?
             Lib.templateString(axes.title.text, fullLayout._meta) :
             axes.title.text;
