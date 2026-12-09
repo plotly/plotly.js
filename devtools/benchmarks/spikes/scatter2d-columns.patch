@@ -1,0 +1,627 @@
+--- scatter2d-idlefract.js	2026-12-08 13:05:37
++++ scatter2d-columns.js	2026-12-08 16:03:06
+@@ -147,12 +147,20 @@
+     },
+     attributes: {
+       // FIXME: optimize these parts
+-      x: (ctx, prop) => prop.xAttr || {
++      x: (ctx, prop) => prop.xCol ? {
++        buffer: prop.xCol,
++        stride: 4,
++        offset: 0
++      } : prop.xAttr || {
+         buffer: prop.positionBuffer,
+         stride: 8,
+         offset: 0
+       },
+-      y: (ctx, prop) => prop.yAttr || {
++      y: (ctx, prop) => prop.yCol ? {
++        buffer: prop.yCol,
++        stride: 4,
++        offset: 0
++      } : prop.yAttr || {
+         buffer: prop.positionBuffer,
+         stride: 8,
+         offset: 4
+@@ -162,14 +170,14 @@
+       } : {
+         buffer: prop.positionFractBuffer,
+         stride: 8,
+-        offset: 0
++        offset: (prop.segOffset || 0) * 8
+       },
+       yFract: (ctx, prop) => prop.yAttr || !prop.fracReady ? {
+         constant: [0, 0]
+       } : {
+         buffer: prop.positionFractBuffer,
+         stride: 8,
+-        offset: 4
++        offset: (prop.segOffset || 0) * 8 + 4
+       },
+       size: (ctx, prop) => prop.size.length ? {
+         buffer: prop.sizeBuffer,
+@@ -207,7 +215,11 @@
+       } : {
+         constant: this.tooManyColors ? palette.slice(prop.borderColor * 4, prop.borderColor * 4 + 4) : [prop.borderColor]
+       },
+-      colorValue: (ctx, prop) => prop.cs ? {
++      colorValue: (ctx, prop) => prop.cs ? prop.vCol ? {
++        buffer: prop.vCol,
++        stride: 4,
++        offset: 0
++      } : {
+         buffer: prop.valueBuffer,
+         stride: 4,
+         offset: 0
+@@ -390,6 +402,8 @@
+   let errX = Math.max(Math.abs(b[0]), Math.abs(b[2])) * ulp / Math.abs(r[2] - r[0]) * vp.width;
+   let errY = Math.max(Math.abs(b[1]), Math.abs(b[3])) * ulp / Math.abs(r[3] - r[1]) * vp.height;
+   if (!(errX > 1 / 512 || errY > 1 / 512)) return;
++  // the low parts of more than 2^28 points would pass the 2 GB buffer limit
++  if (group.count > 1 << 28) return;
+   let f = group.fracWork;
+   if (!f || f.src !== group.fracSource || f.order !== group.order) f = group.fracWork = newFractWork(group);
+   fractChunk(group, f, group.count);
+@@ -408,6 +422,26 @@
+   let pos = f.src, order = f.order, n = group.count;
+   if (!f.lo) f.lo = new Float32Array(2 * n);
+   let lo = f.lo, end = Math.min(f.done + k, n);
++  let cols = pos._columns;
++  if (cols) {
++    let cx = cols.x, cy = cols.y;
++    let segs = order === 'segments' ? group.segs : null, seg = null, segOrder = null;
++    for (let j = f.done; j < end; j++) {
++      let i = j;
++      if (segs) {
++        if (!seg || j >= seg.offset + seg.count) {
++          seg = segs[j / SEGMENT | 0];
++          segOrder = seg.sorted ? segmentOrder(group, seg) : null;
++        }
++        if (segOrder) i = seg.offset + segOrder[j - seg.offset];
++      } else if (order) i = order[j];
++      let x = cx[i], y = cy[i];
++      lo[2 * j] = x - Math.fround(x);
++      lo[2 * j + 1] = y - Math.fround(y);
++    }
++    f.done = end;
++    return;
++  }
+   for (let j = f.done; j < end; j++) {
+     let i = order ? order[j] : j;
+     let x = pos[2 * i], y = pos[2 * i + 1];
+@@ -420,7 +454,7 @@
+ // Make the low parts in slices when the page is idle, so that the first deep zoom only uploads
+ // them. Costs 8 bytes a point of JS memory until then.
+ function scheduleFract(group) {
+-  if (group.fracReady || !group.fracSource || group.count < 65536) return;
++  if (group.fracReady || !group.fracSource || group.count < 65536 || group.count > 1 << 28) return;
+   let f = group.fracWork = newFractWork(group);
+   let step = (deadline) => {
+     if (group.fracWork !== f || group.fracReady) return;
+@@ -429,8 +463,415 @@
+     if (f.done < group.count) whenIdle(step);
+   };
+   whenIdle(step);
++}
++
++// SPIKE: positions that plotly sends as two columns, positions._columns: {x, y, bounds, f32,
++// preview, onReady}. They go to the GPU as float32 segments, group.segs: [{x, y, offset, count}],
++// one x buffer and one y buffer each, with one draw call per segment. Float32 input goes as it is,
++// and float64 input is converted a segment at a time, so there is no interleaved copy in JS
++// memory. Each buffer is made with its data, so WebGL does not fill it with zeros first, and no
++// buffer gets near the 2 GB limit, so one trace can hold more than 268M points.
++// Points that all look the same load in segments of SEGMENT points. With a preview, the preview
++// draws first and the segments go up with a yield after each few ms, so the page shows the preview
++// and stays live. Then the group swaps to them and calls onReady. Points with their own colors or
++// sizes keep one segment, so that the other per-point buffers line up with it.
++const SEGMENT = 1 << 22;
++const SORT_SLICE = 1 << 18;
++
++function setColumns(scatter, regl, group, positions, options) {
++  let cols = positions._columns;
++  let n = Math.floor(positions.length / 2);
++  let bounds = group.bounds = cols.bounds;
++  if (!options.range && !group.range) {
++    delete group.range;
++    options.range = bounds;
++  }
++  if (!options.marker && !group.marker) {
++    delete group.marker;
++    options.marker = null;
++  }
++  if (group.segs) dropColumns(group);
++  group.tree = null;
++  group.order = null;
++  group.inverse = null;
++  group.fracReady = false;
++  group.fracWork = null;
++  group.fracSource = null;
++  let token = group.sortToken = (group.sortToken || 0) + 1;
++  let pv = cols.preview;
++  let uniform = isUniformStyle(group, options, scatter);
++  let first = group.colsSrc !== positions;
++  group.colsSrc = positions;
++  if (pv && first && isUniformStyle(group, options, scatter, true)) {
++    group.segs = [makeSegment(regl, pv.x, pv.y, 0, pv.x.length, null)];
++    // the colorscale values of the preview are taken at its step, in attachValues
++    group.segs[0].step = pv.step;
++    group.count = pv.x.length;
++    group.preview = true;
++    loadColumns(scatter, regl, group, positions, n, token, uniform);
++  } else {
++    group.segs = uniform ? segmentsNow(regl, cols, n) : [makeSegment(regl, cols.x, cols.y, 0, n, null)];
++    group.segs.forEach(seg => segmentValues(regl, group, seg));
++    group.count = n;
++    group.preview = false;
++    afterColumns(scatter, group, positions, n, token);
++  }
++  // only the cluster tree reads the selection buffer
++  group.selectionBuffer({ data: new Uint8Array(0), type: 'uint8', usage: 'stream' });
++  return positions;
++}
++
++function dropColumns(group) {
++  destroySegments(group.segs);
++  group.segs = null;
++  group.preview = false;
++  group.sortToken = (group.sortToken || 0) + 1;
++}
++
++function destroySegments(segs) {
++  if (segs) segs.forEach(seg => {
++    seg.x.destroy();
++    seg.y.destroy();
++    if (seg.v) seg.v.destroy();
++  });
++}
++
++// Colorscale values of each segment, in a buffer of its own, as the shader reads them per segment.
++// A preview segment takes every step-th value.
++function segmentValues(regl, group, seg) {
++  let cv = group.cs && group.csValues;
++  if (!cv) return;
++  let data;
++  if (seg.step) {
++    data = new Float32Array(seg.count);
++    for (let j = 0, i = 0; j < seg.count; j++, i += seg.step) data[j] = cv[i];
++  } else data = cv.subarray(seg.offset, seg.offset + seg.count);
++  if (seg.v) seg.v({ data, usage: 'dynamic' });
++  else seg.v = regl.buffer({ data, usage: 'dynamic', type: 'float' });
+ }
+ 
++// One segment of points [o, o + m) of the columns, as float32. tmp: a Float32Array to convert
++// float64 values into, or null to make one
++function makeSegment(regl, cx, cy, o, m, tmp) {
++  let part = (col) => {
++    let p = col.subarray(o, o + m);
++    if (p instanceof Float32Array) return p;
++    let t = tmp && tmp.length >= m ? tmp.subarray(0, m) : new Float32Array(m);
++    t.set(p);
++    return t;
++  };
++  // the buffer takes a copy of the data at once, so tmp can be used again for y
++  let x = regl.buffer({ data: part(cx), usage: 'dynamic', type: 'float' });
++  let y = regl.buffer({ data: part(cy), usage: 'dynamic', type: 'float' });
++  return { x, y, offset: o, count: m };
++}
++
++function segmentsNow(regl, cols, n) {
++  let segs = [];
++  let tmp = cols.f32 ? null : new Float32Array(Math.min(n, SEGMENT));
++  for (let o = 0; o < n; o += SEGMENT) segs.push(makeSegment(regl, cols.x, cols.y, o, Math.min(SEGMENT, n - o), tmp));
++  return segs;
++}
++
++// A yield to the event loop that is not clamped like a nested setTimeout
++let yieldQueue = [];
++let yieldChannel = null;
++function yieldThen(fn) {
++  if (typeof MessageChannel === 'undefined') return setTimeout(fn, 0);
++  if (!yieldChannel) {
++    yieldChannel = new MessageChannel();
++    yieldChannel.port1.onmessage = () => {
++      let q = yieldQueue;
++      yieldQueue = [];
++      q.forEach(f => f());
++    };
++  }
++  yieldQueue.push(fn);
++  if (yieldQueue.length === 1) yieldChannel.port2.postMessage(0);
++}
++let now = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
++
++// SPIKE: workers that sort a segment into the grid of cellOf, with the same arithmetic, so the
++// order matches segmentOrder. Made from a blob URL; a page whose CSP blocks that gets no pool, and
++// the points go up unsorted and get the idle sort.
++const SORT_WORKER = `onmessage = function (e) {
++  var d = e.data, x = d.x, y = d.y, g = d.g, G = d.G, m = x.length;
++  var cell = new Uint16Array(m), start = new Uint32Array(G * G + 1), i, c;
++  for (i = 0; i < m; i++) {
++    var px = (x[i] - g.x0) * g.sx | 0, py = (y[i] - g.y0) * g.sy | 0;
++    if (px > G - 1) px = G - 1; else if (px < 0) px = 0;
++    if (py > G - 1) py = G - 1; else if (py < 0) py = 0;
++    c = cell[i] = py * G + px;
++    start[c + 1]++;
++  }
++  for (c = 0; c < G * G; c++) start[c + 1] += start[c];
++  var ox = new Float32Array(m), oy = new Float32Array(m), order = new Uint32Array(m);
++  for (i = 0; i < m; i++) {
++    var j = start[cell[i]]++;
++    ox[j] = x[i];
++    oy[j] = y[i];
++    order[j] = i;
++  }
++  postMessage({ id: d.id, ox: ox, oy: oy, order: order }, [ox.buffer, oy.buffer, order.buffer]);
++};`;
++let sortPool;
++function getSortPool() {
++  if (sortPool !== undefined) return sortPool;
++  sortPool = null;
++  if (typeof Worker === 'undefined' || typeof Blob === 'undefined' || typeof URL === 'undefined' || window.PLOTLY_SPIKE_SORT_WORKERS === false) return null;
++  try {
++    let url = URL.createObjectURL(new Blob([SORT_WORKER], { type: 'text/javascript' }));
++    let size = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
++    let pool = { idle: [], jobs: [], broken: false };
++    for (let k = 0; k < size; k++) {
++      let w = new Worker(url);
++      w.onmessage = e => {
++        let job = w.job;
++        w.job = null;
++        pool.idle.push(w);
++        runJobs(pool);
++        job.done(e.data);
++      };
++      w.onerror = () => {
++        pool.broken = true;
++        let job = w.job;
++        w.job = null;
++        if (job) job.done(null);
++        pool.jobs.splice(0).forEach(j => j.done(null));
++      };
++      pool.idle.push(w);
++    }
++    sortPool = pool;
++  } catch (e) {
++    sortPool = null;
++  }
++  return sortPool;
++}
++function runJobs(pool) {
++  while (pool.idle.length && pool.jobs.length) {
++    let w = pool.idle.pop(), job = pool.jobs.shift();
++    let msg = job.make();
++    if (!msg) {
++      pool.idle.push(w);
++      job.done(null);
++      continue;
++    }
++    w.job = job;
++    w.postMessage(msg, [msg.x.buffer, msg.y.buffer]);
++  }
++}
++
++// With a sort pool, the segments go to the workers and come back sorted, so the first full frame
++// already draws sorted points. A segment is copied out of the columns only when a worker is free.
++function loadSorted(scatter, regl, group, positions, n, token, pool) {
++  let cols = positions._columns, g = gridOf(group.bounds);
++  let keep = n <= KEEP_ORDER;
++  let segs = [], left = Math.ceil(n / SEGMENT), failed = false;
++  let finish = () => {
++    if (group.sortToken !== token) return destroySegments(segs);
++    if (failed) {
++      // a worker failed: upload what is missing unsorted, then sort when idle
++      destroySegments(segs);
++      group.segs = segmentsNow(regl, cols, n);
++      group.count = n;
++      group.preview = false;
++      afterColumns(scatter, group, positions, n, token);
++    } else {
++      destroySegments(group.segs);
++      group.segs = segs;
++      group.count = n;
++      group.preview = false;
++      group.order = 'segments';
++      group.inverse = null;
++      group.fracSource = cols.f32 ? null : positions;
++      scheduleFract(group);
++    }
++    if (cols.onReady) cols.onReady();
++  };
++  for (let o = 0, k = 0; o < n; o += SEGMENT, k++) {
++    let m = Math.min(SEGMENT, n - o), id = k, off = o;
++    pool.jobs.push({
++      make: () => group.sortToken !== token || failed ? null : {
++        id, g, G: SORT_GRID,
++        x: cols.x.slice(off, off + m),
++        y: cols.y.slice(off, off + m)
++      },
++      done: r => {
++        if (!r || group.sortToken !== token) failed = failed || !r;
++        else {
++          let seg = makeSegment(regl, r.ox, r.oy, 0, m, null);
++          seg.offset = off;
++          seg.sorted = true;
++          seg.order = keep ? r.order : null;
++          segs[id] = seg;
++        }
++        if (--left === 0) finish();
++      }
++    });
++  }
++  runJobs(pool);
++}
++
++// Upload the full columns a few segments at a time, while the preview stays drawn.
++// uniform: whether the style of the update, colorscale values included, is one for all points.
++// The group does not hold the colors of the update yet.
++function loadColumns(scatter, regl, group, positions, n, token, uniform) {
++  let cols = positions._columns;
++  let pool = n >= 65536 && uniform && getSortPool();
++  if (pool && !pool.broken) return loadSorted(scatter, regl, group, positions, n, token, pool);
++  let tmp = cols.f32 ? null : new Float32Array(Math.min(n, SEGMENT));
++  let segs = [];
++  let o = 0;
++  let step = () => {
++    if (group.sortToken !== token) {
++      destroySegments(segs);
++      return;
++    }
++    let t0 = now();
++    do {
++      let m = Math.min(SEGMENT, n - o);
++      let seg = makeSegment(regl, cols.x, cols.y, o, m, tmp);
++      segmentValues(regl, group, seg);
++      segs.push(seg);
++      o += m;
++    } while (o < n && now() - t0 < 8);
++    if (o < n) return yieldThen(step);
++    destroySegments(group.segs);
++    group.segs = segs;
++    group.count = n;
++    group.preview = false;
++    afterColumns(scatter, group, positions, n, token);
++    if (cols.onReady) cols.onReady();
++  };
++  // after the frame with the preview
++  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => yieldThen(step));
++  else yieldThen(step);
++}
++
++// Once the full columns are up: the low parts, and for points that look the same, the idle sort first
++function afterColumns(scatter, group, positions, n, token) {
++  group.fracSource = positions._columns.f32 ? null : positions;
++  if (n >= 65536 && group.bounds && isUniformStyle(group, {}, scatter)) {
++    sortColumns(scatter, group, positions, n, token);
++  } else {
++    scheduleFract(group);
++  }
++}
++
++// The spatial sort of spatialOrder, one segment at a time, in slices when the page is idle, so no
++// task runs long and the scratch memory is one segment. Points that all look the same give the same
++// image in any order, so each sorted segment replaces its buffers at once. The order in a segment
++// is kept for up to KEEP_ORDER points, and made again from the data when a selection or the low
++// parts need it.
++const KEEP_ORDER = 1 << 27;
++function gridOf(b) {
++  let sx = SORT_GRID / (b[2] - b[0]), sy = SORT_GRID / (b[3] - b[1]);
++  return { x0: b[0], y0: b[1], sx: isFinite(sx) ? sx : 0, sy: isFinite(sy) ? sy : 0 };
++}
++const SORT_GRID = 64;
++function cellOf(g, x, y) {
++  let px = (x - g.x0) * g.sx | 0, py = (y - g.y0) * g.sy | 0;
++  if (px > SORT_GRID - 1) px = SORT_GRID - 1; else if (px < 0) px = 0;
++  if (py > SORT_GRID - 1) py = SORT_GRID - 1; else if (py < 0) py = 0;
++  return py * SORT_GRID + px;
++}
++
++// The order of a sorted segment: order[j] is the index in the segment of the point drawn at j
++function segmentOrder(group, seg) {
++  if (seg.order) return seg.order;
++  let cols = group.fracSource ? group.fracSource._columns : group.colsSrc._columns;
++  let cx = cols.x, cy = cols.y, g = gridOf(group.bounds), o = seg.offset, m = seg.count;
++  let cell = new Uint16Array(m), start = new Uint32Array(SORT_GRID * SORT_GRID + 1);
++  for (let i = 0; i < m; i++) start[(cell[i] = cellOf(g, cx[o + i], cy[o + i])) + 1]++;
++  for (let c = 0; c < SORT_GRID * SORT_GRID; c++) start[c + 1] += start[c];
++  let order = new Uint32Array(m);
++  for (let i = 0; i < m; i++) order[start[cell[i]]++] = i;
++  if (group.count <= KEEP_ORDER) seg.order = order;
++  return order;
++}
++
++function sortColumns(scatter, group, positions, n, token) {
++  let cols = positions._columns, cx = cols.x, cy = cols.y, g = gridOf(group.bounds);
++  let size = Math.min(n, SEGMENT);
++  let cell = new Uint16Array(size), start = new Uint32Array(SORT_GRID * SORT_GRID + 1);
++  let ox = new Float32Array(size), oy = new Float32Array(size);
++  let keep = n <= KEEP_ORDER, order = null;
++  let k = 0, phase = 0, i = 0;
++  let work = () => {
++    let seg = group.segs[k], o = seg.offset, m = seg.count;
++    let end = Math.min(m, i + SORT_SLICE);
++    if (phase === 0) {
++      for (; i < end; i++) start[(cell[i] = cellOf(g, cx[o + i], cy[o + i])) + 1]++;
++      if (i === m) {
++        for (let c = 0; c < SORT_GRID * SORT_GRID; c++) start[c + 1] += start[c];
++        if (keep) order = new Uint32Array(m);
++        phase = 1;
++        i = 0;
++      }
++    } else {
++      for (; i < end; i++) {
++        let j = start[cell[i]]++;
++        ox[j] = cx[o + i];
++        oy[j] = cy[o + i];
++        if (order) order[j] = i;
++      }
++      if (i === m) {
++        let next = makeSegment(scatter.regl, ox, oy, 0, m, null);
++        seg.x.destroy();
++        seg.y.destroy();
++        seg.x = next.x;
++        seg.y = next.y;
++        seg.sorted = true;
++        seg.order = order;
++        seg.inverse = null;
++        // the low parts follow the order of the buffers
++        group.fracReady = false;
++        group.fracWork = null;
++        start.fill(0);
++        order = null;
++        phase = 0;
++        i = 0;
++        k++;
++      }
++    }
++  };
++  let step = deadline => {
++    if (group.sortToken !== token || !isUniformStyle(group, {}, scatter)) return;
++    let t0 = now();
++    do work();
++    while (k < group.segs.length && (deadline && !deadline.didTimeout ? deadline.timeRemaining() > 2 : now() - t0 < 10));
++    if (k < group.segs.length) return whenIdle(step, { timeout: 200 });
++    group.order = 'segments';
++    group.inverse = null;
++    scheduleFract(group);
++  };
++  whenIdle(step, { timeout: 2000 });
++}
++
++// The elements of one segment, as indices into its buffers
++function elementsIn(group, elements, seg) {
++  let lo = seg.offset, hi = seg.offset + seg.count, k = 0;
++  for (let i = 0; i < elements.length; i++) if (elements[i] >= lo && elements[i] < hi) k++;
++  let out = new Uint32Array(k);
++  if (!k) return out;
++  let inverse = null;
++  if (seg.sorted) {
++    inverse = seg.inverse;
++    if (!inverse) {
++      let order = segmentOrder(group, seg);
++      inverse = new Uint32Array(order.length);
++      for (let j = 0; j < order.length; j++) inverse[order[j]] = j;
++      if (group.count <= KEEP_ORDER) seg.inverse = inverse;
++    }
++  }
++  k = 0;
++  for (let i = 0; i < elements.length; i++) {
++    let e = elements[i];
++    if (e >= lo && e < hi) out[k++] = inverse ? inverse[e - lo] : e - lo;
++  }
++  return out;
++}
++
+ // Elements are indices of points as given; with a spatial order, the buffers hold them sorted
+ function mapElements(group, elements) {
+   let inverse = group.inverse;
+@@ -459,7 +900,7 @@
+ 
+ // One fill color, one size, one marker and no visible outline: draw order does not change the image.
+ // An outline of another color would show where a later point covers an earlier one.
+-function isUniformStyle(group, options, scatter) {
++function isUniformStyle(group, options, scatter, allowValues) {
+   let marker = 'marker' in options ? options.marker : group.marker;
+   let get = key => key in options ? options[key] : group[key];
+   let one = v => v == null || typeof v === 'number' || typeof v === 'string' || !v.length || typeof v[0] === 'number' && v.length <= 4;
+@@ -468,7 +909,9 @@
+     if (key in options && Array.isArray(v) && v.length === 1) v = v[0];
+     return one(v);
+   };
+-  if (group.direct || options.colorBytes || options.colorValues || group.cs) return false;
++  if (group.direct || options.colorBytes) return false;
++  // allowValues: one colorscale value per point is fine, as for a preview
++  if (!allowValues && (options.colorValues || group.cs)) return false;
+   if (!one(get('size')) || !one(get('borderSize')) || !oneColor('color') || !oneColor('borderColor')) return false;
+   if (marker && typeof marker[0] !== 'number') return false;
+   let borderSize = get('borderSize');
+@@ -532,6 +975,30 @@
+ 
+   // direct points
+   if (!tree) {
++    // a preview holds other points than the elements count: those draw once the full columns are up
++    if (elements && group.preview) return [];
++    if (group.segs) {
++      let batch = [];
++      group.segs.forEach(seg => {
++        let props = Object.assign({}, group, {
++          markerTexture: this.markerTextures[markerId],
++          activation: activation[markerId],
++          xCol: seg.x,
++          yCol: seg.y,
++          vCol: seg.v || null,
++          segOffset: seg.offset,
++          count: seg.count,
++          offset: 0
++        });
++        if (elements) {
++          props.elements = elementsIn(group, elements, seg);
++          props.count = props.elements.length;
++          if (!props.count) return;
++        }
++        batch.push(props);
++      });
++      return batch;
++    }
+     // if elements array - draw unclustered points
+     if (elements && group.order) elements = mapElements(group, elements);
+     if (elements) {
+@@ -628,6 +1095,8 @@
+     });
+     if (options.positions === null) options.positions = [];
+     if (group && group.order && !('positions' in options) &&
++      // the order of segments only matters to styles that vary by point
++      (group.order !== 'segments' || !isUniformStyle(group, options, this)) &&
+       ['color', 'borderColor', 'size', 'borderSize', 'marker', 'colorBytes', 'colorValues'].some(k => k in options)) {
+       // the buffers hold the points sorted: upload them again in their order before a style change
+       options.positions = group.positions;
+@@ -735,6 +1204,10 @@
+           selectionBuffer
+         } = group;
+ 
++        // two columns from plotly, with a preview to draw first
++        if (positions._columns) return setColumns(this, regl, group, positions, options);
++        if (group.segs) dropColumns(group);
++
+         // separate buffers for x/y coordinates
+         if (positions.x || positions.y) {
+           if (positions.x.length) {
+@@ -852,6 +1325,11 @@
+             let sorted = spatialOrder(hi, lo, count, bounds);
+             group.positionBuffer({ data: sorted.hi, usage: 'dynamic' });
+             if (sorted.lo) group.positionFractBuffer({ data: sorted.lo, usage: 'dynamic' });
++            else {
++              // low parts that a draw made before the sort are in the old order
++              group.fracReady = false;
++              group.fracWork = null;
++            }
+             group.order = sorted.order;
+             scheduleFract(group);
+           }, { timeout: 2000 });
+@@ -977,11 +1455,17 @@
+     // Colorscale values: the vertex shader makes the fill color of each point
+     if (options.colorValues) {
+       group.cs = options.colorscale;
+-      group.valueBuffer({
++      if (group.segs) {
++        group.csValues = options.colorValues;
++        group.segs.forEach(seg => segmentValues(regl, group, seg));
++      } else group.valueBuffer({
+         data: options.colorValues,
+         usage: 'dynamic'
+       });
+-    } else if ('color' in options || 'colorBytes' in options) group.cs = null;
++    } else if ('color' in options || 'colorBytes' in options) {
++      group.cs = null;
++      group.csValues = null;
++    }
+ 
+     // update color buffer if needed
+     if (hasColor) {
+@@ -1189,6 +1673,7 @@
+     group.activation.forEach(b => b && b.destroy && b.destroy());
+     group.selectionBuffer.destroy();
+     if (group.elements) group.elements.destroy();
++    if (group.segs) dropColumns(group);
+   });
+   this.groups.length = 0;
+   this.paletteTexture.destroy();

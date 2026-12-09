@@ -1,0 +1,398 @@
+diff --git a/src/lib/gl_format_color.js b/src/lib/gl_format_color.js
+index 265c42b52..167265be8 100644
+--- a/src/lib/gl_format_color.js
++++ b/src/lib/gl_format_color.js
+@@ -1,5 +1,8 @@
+ 'use strict';
+ 
++var typedBounds = require('./typed_bounds');
++var TYPED_MIN = 1 << 16;
++
+ var isNumeric = require('fast-isnumeric');
+ 
+ var Colorscale = require('../components/colorscale');
+@@ -139,11 +142,20 @@ function colorscaleValues(containerIn, opacityIn, len, maxStops) {
+     var count = scale.domain.length;
+     if(count < 1 || count > maxStops || scale.range.length !== count) return null;
+ 
+-    var values = new Float32Array(len);
+-    for(var i = 0; i < len; i++) {
+-        var v = colorIn[i];
+-        if(typeof v !== 'number' || v - v !== 0) return null;
+-        values[i] = v;
++    var values;
++    if(len >= TYPED_MIN && (colorIn instanceof Float32Array || colorIn instanceof Float64Array) && colorIn.length >= len) {
++        // SPIKE: one SIMD pass checks that every value is finite. Float32 input is used as it is.
++        var part = colorIn.length === len ? colorIn : colorIn.subarray(0, len);
++        var b = typedBounds(part);
++        if(b[2] || !isFinite(b[0]) || !isFinite(b[1])) return null;
++        values = part instanceof Float32Array ? part : new Float32Array(part);
++    } else {
++        values = new Float32Array(len);
++        for(var i = 0; i < len; i++) {
++            var v = colorIn[i];
++            if(typeof v !== 'number' || v - v !== 0) return null;
++            values[i] = v;
++        }
+     }
+     return {
+         values: values,
+diff --git a/src/lib/stats.js b/src/lib/stats.js
+index c9bf15661..c14567ee1 100644
+--- a/src/lib/stats.js
++++ b/src/lib/stats.js
+@@ -1,5 +1,8 @@
+ 'use strict';
+ 
++var typedBounds = require('./typed_bounds');
++var TYPED_MIN = 1 << 16;
++
+ var isNumeric = require('fast-isnumeric');
+ var isArrayOrTypedArray = require('./array').isArrayOrTypedArray;
+ 
+@@ -53,6 +56,12 @@ exports.aggNums = function(f, v, a, len) {
+  */
+ exports.minMax = function(a, len) {
+     if(!len || len > a.length) len = a.length;
++    // SPIKE: a large float typed array goes through a SIMD kernel. It counts infinities as values,
++    // which this function leaves out, so an infinite result takes the loop below.
++    if(len >= TYPED_MIN && (a instanceof Float32Array || a instanceof Float64Array)) {
++        var b = typedBounds(len === a.length ? a : a.subarray(0, len));
++        if(isFinite(b[0]) && isFinite(b[1])) return [b[0], b[1]];
++    }
+     var lo = 0;
+     var hi = 0;
+     var found = false;
+diff --git a/src/lib/typed_bounds.js b/src/lib/typed_bounds.js
+new file mode 100644
+index 000000000..367445551
+--- /dev/null
++++ b/src/lib/typed_bounds.js
+@@ -0,0 +1,98 @@
++'use strict';
++
++// SPIKE: the min, max and NaN count of a large float typed array, in one pass of a small
++// WebAssembly SIMD kernel. A JavaScript loop takes about 1.6 ns a value on an M1, the kernel
++// about 0.5 ns with the copy into wasm memory. The source of the bytes is
++// devtools/benchmarks/spikes/wasm-bounds-kernel.mjs. Without WebAssembly SIMD, a loop does it.
++var BYTES = new Uint8Array([
++    0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, 0x01, 0x06, 0x01, 0x60, 0x02, 0x7f, 0x7f, 0x00,
++    0x02, 0x0a, 0x01, 0x01, 0x6d, 0x03, 0x6d, 0x65, 0x6d, 0x02, 0x00, 0x01, 0x03, 0x03, 0x02, 0x00,
++    0x00, 0x07, 0x0d, 0x02, 0x03, 0x62, 0x33, 0x32, 0x00, 0x00, 0x03, 0x62, 0x36, 0x34, 0x00, 0x01,
++    0x0a, 0xd9, 0x02, 0x02, 0xaa, 0x01, 0x01, 0x06, 0x7b, 0x41, 0x00, 0xfd, 0x00, 0x04, 0x00, 0x21,
++    0x02, 0x41, 0x00, 0xfd, 0x00, 0x04, 0x10, 0x21, 0x03, 0x41, 0x00, 0xfd, 0x00, 0x04, 0x40, 0x21,
++    0x07, 0x20, 0x02, 0x21, 0x04, 0x20, 0x03, 0x21, 0x05, 0x02, 0x40, 0x03, 0x40, 0x20, 0x00, 0x20,
++    0x01, 0x4f, 0x0d, 0x01, 0x20, 0x00, 0xfd, 0x00, 0x04, 0x00, 0x21, 0x06, 0x20, 0x02, 0x20, 0x06,
++    0xfd, 0xea, 0x01, 0x21, 0x02, 0x20, 0x03, 0x20, 0x06, 0xfd, 0xeb, 0x01, 0x21, 0x03, 0x20, 0x07,
++    0x20, 0x06, 0x20, 0x06, 0xfd, 0x42, 0xfd, 0xae, 0x01, 0x21, 0x07, 0x20, 0x00, 0xfd, 0x00, 0x04,
++    0x10, 0x21, 0x06, 0x20, 0x04, 0x20, 0x06, 0xfd, 0xea, 0x01, 0x21, 0x04, 0x20, 0x05, 0x20, 0x06,
++    0xfd, 0xeb, 0x01, 0x21, 0x05, 0x20, 0x07, 0x20, 0x06, 0x20, 0x06, 0xfd, 0x42, 0xfd, 0xae, 0x01,
++    0x21, 0x07, 0x20, 0x00, 0x41, 0x20, 0x6a, 0x21, 0x00, 0x0c, 0x00, 0x0b, 0x0b, 0x41, 0x00, 0x20,
++    0x02, 0x20, 0x04, 0xfd, 0xea, 0x01, 0xfd, 0x0b, 0x04, 0x00, 0x41, 0x00, 0x20, 0x03, 0x20, 0x05,
++    0xfd, 0xeb, 0x01, 0xfd, 0x0b, 0x04, 0x10, 0x41, 0x00, 0x20, 0x07, 0xfd, 0x0b, 0x04, 0x40, 0x0b,
++    0xaa, 0x01, 0x01, 0x06, 0x7b, 0x41, 0x00, 0xfd, 0x00, 0x04, 0x20, 0x21, 0x02, 0x41, 0x00, 0xfd,
++    0x00, 0x04, 0x30, 0x21, 0x03, 0x41, 0x00, 0xfd, 0x00, 0x04, 0x50, 0x21, 0x07, 0x20, 0x02, 0x21,
++    0x04, 0x20, 0x03, 0x21, 0x05, 0x02, 0x40, 0x03, 0x40, 0x20, 0x00, 0x20, 0x01, 0x4f, 0x0d, 0x01,
++    0x20, 0x00, 0xfd, 0x00, 0x04, 0x00, 0x21, 0x06, 0x20, 0x02, 0x20, 0x06, 0xfd, 0xf6, 0x01, 0x21,
++    0x02, 0x20, 0x03, 0x20, 0x06, 0xfd, 0xf7, 0x01, 0x21, 0x03, 0x20, 0x07, 0x20, 0x06, 0x20, 0x06,
++    0xfd, 0x48, 0xfd, 0xce, 0x01, 0x21, 0x07, 0x20, 0x00, 0xfd, 0x00, 0x04, 0x10, 0x21, 0x06, 0x20,
++    0x04, 0x20, 0x06, 0xfd, 0xf6, 0x01, 0x21, 0x04, 0x20, 0x05, 0x20, 0x06, 0xfd, 0xf7, 0x01, 0x21,
++    0x05, 0x20, 0x07, 0x20, 0x06, 0x20, 0x06, 0xfd, 0x48, 0xfd, 0xce, 0x01, 0x21, 0x07, 0x20, 0x00,
++    0x41, 0x20, 0x6a, 0x21, 0x00, 0x0c, 0x00, 0x0b, 0x0b, 0x41, 0x00, 0x20, 0x02, 0x20, 0x04, 0xfd,
++    0xf6, 0x01, 0xfd, 0x0b, 0x04, 0x20, 0x41, 0x00, 0x20, 0x03, 0x20, 0x05, 0xfd, 0xf7, 0x01, 0xfd,
++    0x0b, 0x04, 0x30, 0x41, 0x00, 0x20, 0x07, 0xfd, 0x0b, 0x04, 0x50, 0x0b
++]);
++var CHUNK = 1 << 20;
++// The accumulators take the first 128 bytes, then comes the chunk of values
++var DATA = 128;
++var kernels;
++
++function getKernels() {
++    if(kernels === undefined) {
++        kernels = null;
++        try {
++            const memory = new WebAssembly.Memory({initial: Math.ceil((DATA + CHUNK * 8) / 65536)});
++            const exports = new WebAssembly.Instance(new WebAssembly.Module(BYTES), {m: {mem: memory}}).exports;
++            kernels = {memory: memory, b32: exports.b32, b64: exports.b64};
++        } catch(e) {}
++    }
++    return kernels;
++}
++
++/**
++ * The bounds of a typed array of numbers: [min, max, nan], where NaN does not move min or max
++ * and nan is the number of NaN values. Infinities count as values. Infinity and -Infinity
++ * when no value is a number. Float32Array and Float64Array go through the kernel.
++ */
++module.exports = function typedBounds(a) {
++    const n = a.length;
++    const w = (a instanceof Float32Array || a instanceof Float64Array) && typeof WebAssembly !== 'undefined' && getKernels();
++    if(!w) {
++        let lo = Infinity;
++        let hi = -Infinity;
++        let nan = 0;
++        for(let i = 0; i < n; i++) {
++            const v = a[i];
++            if(v < lo) lo = v;
++            if(v > hi) hi = v;
++            if(v !== v) nan++;
++        }
++        return [lo, hi, nan];
++    }
++    const f32 = a instanceof Float32Array;
++    const buf = w.memory.buffer;
++    const acc = f32 ? new Float32Array(buf, 0, 8) : new Float64Array(buf, 32, 4);
++    const half = acc.length / 2;
++    acc.fill(Infinity, 0, half);
++    acc.fill(-Infinity, half);
++    // the NaN counts: 4 int32 lanes for b32, 2 int64 lanes for b64, read as int32 halves below
++    const counts = new Int32Array(buf, f32 ? 64 : 80, 4);
++    counts.fill(0);
++    const io = f32 ? new Float32Array(buf, DATA, CHUNK) : new Float64Array(buf, DATA, CHUNK);
++    const kernel = f32 ? w.b32 : w.b64;
++    let pad = 0;
++    for(let o = 0; o < n; o += CHUNK) {
++        const m = Math.min(CHUNK, n - o);
++        io.set(a.subarray(o, o + m));
++        // the kernels read 8 values at a time: NaN in the padding does not move the bounds
++        const padded = Math.ceil(m / 8) * 8;
++        if(padded > m) {
++            io.fill(NaN, m, padded);
++            pad += padded - m;
++        }
++        kernel(DATA, DATA + padded * io.BYTES_PER_ELEMENT);
++    }
++    // an int64 lane of -k has -k in its low int32 half, for k below 2^31
++    let nan = 0;
++    for(let i = 0; i < 4; i += f32 ? 1 : 2) nan -= counts[i];
++    return [Math.min.apply(null, acc.subarray(0, half)), Math.max.apply(null, acc.subarray(half)), nan - pad];
++};
+diff --git a/src/traces/scattergl/calc.js b/src/traces/scattergl/calc.js
+index d4c14f779..a517c6235 100644
+--- a/src/traces/scattergl/calc.js
++++ b/src/traces/scattergl/calc.js
+@@ -18,7 +18,10 @@ var BADNUM = require('../../constants/numerical').BADNUM;
+ var FP_SAFE = require('../../constants/numerical').FP_SAFE;
+ var TOO_MANY_POINTS = require('./constants').TOO_MANY_POINTS;
+ var splitPositions = require('./split_positions');
++var splitColumns = splitPositions.splitColumns;
+ var SPLIT_MIN = 1 << 14;
++// SPIKE: traces of markers only, from this many points, go to regl-scatter2d as two columns
++var COLUMNS_MIN = 1 << 20;
+ 
+ module.exports = function calc(gd, trace) {
+     var fullLayout = gd._fullLayout;
+@@ -55,7 +58,10 @@ module.exports = function calc(gd, trace) {
+     // we need hi-precision for scatter2d,
+     // regl-scatter2d uses NaNs for bad/missing values.
+     // A Float64Array is faster to fill, and the regl components copy it with one native call.
+-    var positions = (len >= SPLIT_MIN && xa.type !== 'log' && ya.type !== 'log' && splitPositions(x, y, len, drawsInAnyOrder(trace))) ||
++    var linear = xa.type !== 'log' && ya.type !== 'log';
++    var positions = (len >= COLUMNS_MIN && linear && marksOnly(trace) &&
++            splitColumns(x, y, len, uniformMarkers(trace, true) && spikeFlag('PLOTLY_SPIKE_PREVIEW'))) ||
++        (len >= SPLIT_MIN && linear && splitPositions(x, y, len, drawsInAnyOrder(trace))) ||
+         interleave(x, y, len);
+ 
+     if(xa.type === 'log') {
+@@ -95,7 +101,7 @@ module.exports = function calc(gd, trace) {
+     // The wasm pass found the bounds already. They give the same extremes when the padding is the
+     // same for every point, and when no value is beyond FP_SAFE, which findExtremes leaves out.
+     var bnds;
+-    var split = positions._split;
++    var split = positions._split || positions._columns;
+     if(split && !Array.isArray(ppad)) {
+         var b = split.bounds;
+         if(b[0] > -FP_SAFE && b[2] < FP_SAFE && b[1] > -FP_SAFE && b[3] < FP_SAFE) {
+@@ -132,6 +138,8 @@ module.exports = function calc(gd, trace) {
+     stash.x = x;
+     stash.y = y;
+     stash.positions = positions;
++    // SPIKE: hover scans these when the positions are two columns
++    stash.columns = positions._columns || null;
+     scene.count++;
+ 
+     return [{x: false, y: false, t: stash, trace: trace}];
+@@ -204,15 +212,32 @@ function sceneOptions(gd, subplot, trace, positions, x, y) {
+ }
+ 
+ // Markers of one color and one size, with no outline or text, look the same in any draw order.
+-// Then regl-scatter2d gets them sorted by place, which the GPU draws much faster.
+-function drawsInAnyOrder(trace) {
++// colorMayVary: let marker.color be an array, as for a preview, which regl-scatter2d draws only
++// when the colors come as colorscale values.
++function uniformMarkers(trace, colorMayVary) {
+     var marker = trace.marker;
+     if(!marker || !subTypes.hasMarkers(trace) || subTypes.hasLines(trace) || subTypes.hasText(trace)) return false;
+     var line = marker.line || {};
+     var isArray = Lib.isArrayOrTypedArray;
+-    return !isArray(marker.color) && !isArray(marker.size) && !isArray(marker.symbol) &&
++    return (colorMayVary || !isArray(marker.color)) && !isArray(marker.size) && !isArray(marker.symbol) &&
+         !isArray(marker.opacity) && !isArray(marker.angle) && !isArray(line.width) && !isArray(line.color) &&
+-        !(line.width > 0) &&
+-        // Small markers cost the GPU less than the sort costs here: regl-scatter2d sorts those after the first frame
+-        !(marker.size < 6);
++        !(line.width > 0);
++}
++
++// Then regl-scatter2d gets them sorted by place, which the GPU draws much faster.
++// Small markers cost the GPU less than the sort costs here: regl-scatter2d sorts those after the first frame.
++function drawsInAnyOrder(trace) {
++    return uniformMarkers(trace) && !(trace.marker.size < 6);
++}
++
++// SPIKE: markers and nothing else that reads the positions: no lines, fill, text or error bars
++function marksOnly(trace) {
++    return spikeFlag('PLOTLY_SPIKE_COLUMNS') && subTypes.hasMarkers(trace) && !subTypes.hasLines(trace) &&
++        !subTypes.hasText(trace) && (!trace.fill || trace.fill === 'none') &&
++        !(trace.error_x && trace.error_x.visible) && !(trace.error_y && trace.error_y.visible);
++}
++
++// SPIKE: on unless the page sets window[name] = false
++function spikeFlag(name) {
++    return typeof window === 'undefined' || window[name] !== false;
+ }
+diff --git a/src/traces/scattergl/hover.js b/src/traces/scattergl/hover.js
+index fd7f6f287..5b54428de 100644
+--- a/src/traces/scattergl/hover.js
++++ b/src/traces/scattergl/hover.js
+@@ -32,7 +32,9 @@ function hoverPoints(pointData, xval, yval, hovermode) {
+         var by0 = hovermode === 'x' ? Math.min(ya._rl[0], ya._rl[1]) : Math.min(yl, yr);
+         var by1 = hovermode === 'x' ? Math.max(ya._rl[0], ya._rl[1]) : Math.max(yl, yr);
+ 
+-        ids = tree ? tree.range(bx0, by0, bx1, by1) : idsInBox(stash.positions, bx0, by0, bx1, by1);
++        ids = tree ? tree.range(bx0, by0, bx1, by1) :
++            stash.columns ? idsInColumns(stash.columns, bx0, by0, bx1, by1) :
++            idsInBox(stash.positions, bx0, by0, bx1, by1);
+     } else {
+         ids = stash.ids;
+     }
+@@ -121,6 +123,21 @@ function idsInBox(positions, x0, y0, x1, y1) {
+     return ids;
+ }
+ 
++// SPIKE: the same for positions that come as two columns
++function idsInColumns(columns, x0, y0, x1, y1) {
++    const cx = columns.x;
++    const cy = columns.y;
++    const ids = [];
++    for(let i = 0, n = cx.length; i < n; i++) {
++        const px = cx[i];
++        if(px >= x0 && px <= x1) {
++            const py = cy[i];
++            if(py >= y0 && py <= y1) ids.push(i);
++        }
++    }
++    return ids;
++}
++
+ function calcHover(pointData, x, y, trace) {
+     var xa = pointData.xa;
+     var ya = pointData.ya;
+diff --git a/src/traces/scattergl/plot.js b/src/traces/scattergl/plot.js
+index b821c8a52..b83778158 100644
+--- a/src/traces/scattergl/plot.js
++++ b/src/traces/scattergl/plot.js
+@@ -14,9 +14,24 @@ var subTypes = require('../scatter/subtypes');
+ var linkTraces = require('../scatter/link_traces');
+ 
+ var styleTextSelection = require('./edit_style').styleTextSelection;
++var clearGlCanvases = require('../../lib/clear_gl_canvases');
++var redrawReglTraces = require('../../plot_api/subroutines').redrawReglTraces;
+ 
+ var reglPrecompiled = {};
+ 
++// SPIKE: draw the plot again once the full data of a preview is on the GPU. A drag draws it at
++// mouse up. A later calc that replaced the positions makes this a no-op.
++function fullDataReady(gd, scene, positions) {
++    return function() {
++        if(!gd._fullLayout || !scene.markerOptions || gd._dragging) return;
++        var current = scene.markerOptions.some(function(opts) { return opts && opts.positions === positions; });
++        if(!current) return;
++        clearGlCanvases(gd);
++        redrawReglTraces(gd);
++        gd.emit('plotly_afterplot');
++    };
++}
++
+ function getViewport(fullLayout, xaxis, yaxis, plotGlPixelRatio) {
+     var gs = fullLayout._size;
+     var width = fullLayout.width * plotGlPixelRatio;
+@@ -255,6 +270,13 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
+             scene.error2d.update(errorBatch);
+         }
+         if(scene.scatter2d) {
++            // SPIKE: regl-scatter2d draws a preview of these traces first, and calls onReady
++            // when the full columns are on the GPU
++            for(i = 0; i < count; i++) {
++                var markerPositions = scene.markerOptions[i] && scene.markerOptions[i].positions;
++                var columns = markerPositions && markerPositions._columns;
++                if(columns && columns.preview) columns.onReady = fullDataReady(gd, scene, markerPositions);
++            }
+             scene.scatter2d.update(scene.markerOptions);
+         }
+ 
+diff --git a/src/traces/scattergl/split_positions.js b/src/traces/scattergl/split_positions.js
+index 9e42245e3..69f6c2395 100644
+--- a/src/traces/scattergl/split_positions.js
++++ b/src/traces/scattergl/split_positions.js
+@@ -250,3 +250,60 @@ function splitFloat32(x, y, len) {
+     hi._split = {hi: hi, lo: null, order: null, bounds: [x0, y0, x1, y1], nan: nan};
+     return hi;
+ }
++
++var typedBounds = require('../../lib/typed_bounds');
++// The preview has about this many points, taken at a fixed step through the data.
++var PREVIEW_POINTS = 1 << 20;
++
++// A typed array of the first len values. Plain arrays become a Float64Array, with NaN for BADNUM.
++function toColumn(v, len) {
++    if(ArrayBuffer.isView(v) && !(v instanceof DataView)) {
++        return v.length === len ? v : v.subarray(0, len);
++    }
++    const out = new Float64Array(len);
++    for(let i = 0; i < len; i++) {
++        const vi = v[i];
++        out[i] = vi === undefined ? NaN : vi;
++    }
++    return out;
++}
++
++// SPIKE: for traces that draw markers only. regl-scatter2d takes x and y as two columns, each
++// in a buffer of its own, so there is no interleaved copy: float32 input goes to the GPU as it is,
++// and float64 input becomes float32 in slices on the way. The low parts come from the columns
++// when a view needs them. With `preview`, the result also holds about PREVIEW_POINTS points
++// taken at a fixed step, which regl-scatter2d draws first. Then it uploads the full columns in
++// slices and calls `_columns.onReady`.
++// Returns a stand-in for the positions: {length: 2 * len, _columns: {...}}.
++function splitColumns(x, y, len, preview) {
++    const cx = toColumn(x, len);
++    const cy = toColumn(y, len);
++    const bx = typedBounds(cx);
++    const by = typedBounds(cy);
++    let pv = null;
++    if(preview && len > 2 * PREVIEW_POINTS) {
++        const step = Math.ceil(len / PREVIEW_POINTS);
++        const m = Math.ceil(len / step);
++        const px = new Float32Array(m);
++        const py = new Float32Array(m);
++        for(let j = 0, i = 0; j < m; j++, i += step) {
++            px[j] = cx[i];
++            py[j] = cy[i];
++        }
++        pv = {x: px, y: py, step: step};
++    }
++    return {
++        length: 2 * len,
++        _columns: {
++            x: cx,
++            y: cy,
++            bounds: [bx[0], by[0], bx[1], by[1]],
++            // float32 input needs no low parts
++            f32: cx instanceof Float32Array && cy instanceof Float32Array,
++            preview: pv,
++            onReady: null
++        }
++    };
++}
++
++module.exports.splitColumns = splitColumns;
