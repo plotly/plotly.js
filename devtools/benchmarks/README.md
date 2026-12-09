@@ -17,6 +17,17 @@ node build-plotly.mjs libs/plotly-current.min.js
 
 Playwright comes from the global install of the machine. The scripts load it with `require`.
 
+## Before and after demo
+
+`demo.html` runs the cases of the speed work doc on release 4.3.1 and on the branch with the spike patches, side by side. The top table puts the measured numbers next to the runs on your machine. After a case runs, both charts stay live, so you can pan, zoom and select them.
+
+```bash
+./build-demo.sh
+python3 -m http.server 8765 --bind 127.0.0.1
+```
+
+Then open http://localhost:8765/demo.html in Chrome. `build-demo.sh` downloads release 4.3.1 into `libs/` and builds `libs/demo-after.min.js`. It needs the patched dependency copies in `libs/patched/`. The cases are in `demo-cases.js`, and `demo-frame.html` runs one case in a fresh frame.
+
 ## Scripts
 
 | Script | Purpose |

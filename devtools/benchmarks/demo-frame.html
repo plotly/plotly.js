@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo frame</title>
+<style>
+html, body { margin: 0; background: #fff; font: 14px system-ui, sans-serif; color: #55606a; }
+#g { width: 900px; height: 520px; }
+#msg { position: absolute; left: 16px; top: 12px; }
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<div id="g"></div>
+<script src="demo-cases.js"></script>
+<script>
+// Runs one case of demo-cases.js with one plotly.js build, and posts the result to demo.html.
+// demo-frame.html?lib=<build>&case=<id>&run=<id>
+const contexts = [];
+{
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args) {
+        const ctx = getContext.apply(this, args);
+        if (ctx && ctx.readPixels && !contexts.includes(ctx)) contexts.push(ctx);
+        return ctx;
+    };
+}
+const pixel = new Uint8Array(4);
+// One pixel read of each WebGL canvas returns when the GPU has drawn everything so far
+const sync = () => {
+    for (const gl of contexts) if (gl.canvas.isConnected) gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+};
+
+const q = new URLSearchParams(location.search);
+const run = q.get('run');
+const post = (m) => parent.postMessage({ demo: true, run, ...m }, '*');
+const say = (text) => {
+    document.getElementById('msg').textContent = text;
+    post({ status: text });
+};
+
+(async () => {
+    try {
+        const c = DemoCases.byId[q.get('case')];
+        say('Loading ' + q.get('lib'));
+        await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = q.get('lib');
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('Could not load ' + q.get('lib') + '. See the build steps on the page.'));
+            document.head.appendChild(s);
+        });
+        say('Making the data');
+        await new Promise((r) => setTimeout(r, 50));
+        const data = c.data();
+        say('Running');
+        await new Promise((r) => setTimeout(r, 50));
+        document.getElementById('msg').textContent = '';
+        const result = await c.run({ Plotly, gd: document.getElementById('g'), sync }, data);
+        post({
+            result,
+            text: c.format(result),
+            primary: c.primary(result),
+            version: Plotly.version,
+            heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1e6) : null
+        });
+    } catch (e) {
+        say(String(e && e.message ? e.message : e));
+        post({ error: String(e && e.message ? e.message : e) });
+    }
+})();
+</script>
+</body>
+</html>

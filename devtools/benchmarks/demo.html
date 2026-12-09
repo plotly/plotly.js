@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>plotly.js speed work: before and after</title>
+<style>
+/* A lab bench: the measured numbers first, then the two live charts, then how it measures. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--quiet:light-dark(#55606a,#9fb0bb);--rule:light-dark(#d5dde2,#2a3a44);--panel:light-dark(#eef3f6,#172630);--red:#e3120b;--slate:light-dark(#2e6f8e,#7fb6d1);--green:light-dark(#1b7a3d,#6fd08f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+.band{padding:20px max(3vw,16px);max-width:1900px;margin:0 auto}
+h1{font-size:28px;margin:0 0 4px;line-height:1.15}
+h2{font-size:19px;margin:0 0 8px}
+.lede{color:var(--quiet);max-width:90ch;margin:4px 0}
+.env{font-size:13px;color:var(--quiet);margin-top:6px}
+code{font-size:13px}
+.controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 6px}
+.controls label{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:36px}
+select,button{font:inherit;font-size:14px;min-height:34px;border-radius:4px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);padding:0 12px;cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+#status{font-size:14px;color:var(--slate);min-height:21px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+thead th{font-size:12px;color:var(--quiet);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+th.grp{border-bottom:2px solid var(--ink)}
+td small{display:block;color:var(--quiet);font-size:12px;max-width:44ch}
+td.case b{font-weight:600}
+td.case{min-width:260px}
+td.num{font-variant-numeric:tabular-nums;min-width:150px}
+td.here{background:var(--panel)}
+td.here small{white-space:normal}
+td.ok{color:var(--green)}
+td.err{color:var(--red)}
+tr.active td{outline:0;background:light-dark(#fff6d6,#2c2a17)}
+.stages{display:flex;flex-wrap:wrap;gap:16px}
+.stage{flex:none}
+.stage h3{font-size:14px;margin:0 0 4px;display:flex;gap:10px;align-items:baseline}
+.stage h3 span{font-weight:400;color:var(--quiet);font-size:13px}
+.box{width:calc(900px * var(--s,1));height:calc(520px * var(--s,1));overflow:hidden;border:1px solid var(--rule);background:#fff}
+.box iframe{border:0;width:900px;height:520px;transform:scale(var(--s,1));transform-origin:0 0;display:block}
+.notes{background:var(--panel);padding:14px 20px;font-size:14px}
+.notes li{margin:4px 0}
+pre{background:var(--panel);padding:10px 12px;font-size:12px;overflow:auto;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="band">
+  <h1>plotly.js speed work: before and after</h1>
+  <p class="lede">Each case runs the same steps as the script that gave the number in the speed work doc, in a fresh frame, first with release 4.3.1 and then with the branch build. The measured columns are from one M1 MacBook in Chrome 158 or 159, at device pixel ratio 2. Times include the wait for the GPU.</p>
+  <div class="env" id="env"></div>
+  <div class="env" id="libs"></div>
+  <div class="controls">
+    <label>Runs per build <select id="runs"><option>1</option><option selected>3</option><option>5</option></select></label>
+    <label><input type="checkbox" id="heavy"> Include 100M and 300M point cases (2 to 5 GB of memory)</label>
+    <label><input type="checkbox" id="relHeavy"> Also run the release on those</label>
+    <button class="go" id="all">Run all</button>
+    <button id="stop" disabled>Stop after this run</button>
+    <button id="copy" disabled>Copy results as JSON</button>
+  </div>
+  <div id="status">Press Run all, or Run on one row. Keep this tab in front while it runs.</div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th rowspan="2">Case</th><th class="grp" colspan="2">Measured for the doc</th><th class="grp" colspan="2">Here, median of your runs</th><th rowspan="2"></th></tr>
+        <tr><th>Release 4.3.1</th><th>Branch</th><th>Release 4.3.1</th><th>Branch</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="band" style="padding-top:0">
+  <div class="stages" id="stages">
+    <div class="stage"><h3>Before <span id="beforeName">release 4.3.1</span></h3><div class="box"><iframe id="f-before" title="Release 4.3.1"></iframe></div></div>
+    <div class="stage"><h3>After <span id="afterName">branch build</span></h3><div class="box"><iframe id="f-after" title="Branch build"></iframe></div></div>
+  </div>
+  <p class="lede">After a case runs, both charts stay live: pan, zoom, hover and select them to feel the difference.</p>
+</div>
+
+<div class="band">
+  <div class="notes">
+    <h2>How to read the numbers</h2>
+    <ul>
+      <li>For the big marker cases, "picture" is newPlot until a sampled preview of about 1M points is on screen, and "every point" is until the full data is drawn. The release has no preview, so it shows one time.</li>
+      <li>The doc ran the big first plots and the zoom case in a fresh Chrome each time. It ran the 1M, pan, select and parcoords cases several times in one Chrome. Here every run is a fresh frame in one tab. The first run in a tab also pays for shader and wasm compiles: 1M markers took 591.6 ms on its first run and 61 to 67 ms after. Keep 3 runs and read the median.</li>
+      <li>Mouse and wheel events are sent from the page, as the measuring scripts sent them. A move time is the handler plus a one pixel read that waits for the GPU.</li>
+      <li>The machine matters. A screen at device pixel ratio 1 draws a quarter of the pixels. A slower GPU makes the "every point" times grow most.</li>
+      <li>The 100M and 300M cases make 1 to 2.4 GB of data per build. The release took 3.7 to 5.1 s for 100M on a colorscale and was never tried on 300M, so it is off for those by default.</li>
+      <li>With the branch, <code>newPlot</code> resolves when the preview shows, and <code>plotly_afterplot</code> fires again when every point is drawn.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="band">
+  <h2>Builds</h2>
+  <p class="lede">The page loads <code>libs/release-4.3.1.min.js</code> and <code>libs/demo-after.min.js</code>. Pass <code>?before=…&amp;after=…</code> to compare other builds. <code>build-demo.sh</code> makes both, and <code>libs/</code> is not in git.</p>
+  <pre>cd devtools/benchmarks
+./build-demo.sh
+python3 -m http.server 8765 --bind 127.0.0.1
+open http://localhost:8765/demo.html</pre>
+  <h2>Results</h2>
+  <pre id="json">No runs yet.</pre>
+</div>
+
+<script src="demo-cases.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const LIBS = {
+    before: params.get('before') || 'libs/release-4.3.1.min.js',
+    after: params.get('after') || 'libs/demo-after.min.js'
+};
+const { cases, byId, ms, median } = DemoCases;
+const $ = (id) => document.getElementById(id);
+const frames = { before: $('f-before'), after: $('f-after') };
+const results = {};
+let busy = false;
+let stopAsked = false;
+
+$('libs').textContent = `Before: ${LIBS.before} · After: ${LIBS.after}`;
+$('beforeName').textContent = LIBS.before.replace(/^libs\//, '');
+$('afterName').textContent = LIBS.after.replace(/^libs\//, '');
+
+// The machine, for the results
+const env = (() => {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    return {
+        gpu: dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : 'unknown GPU',
+        browser: (navigator.userAgent.match(/(Chrome|Firefox|Version)\/[\d.]+/) || [''])[0].replace('Version', 'Safari'),
+        dpr: devicePixelRatio,
+        cores: navigator.hardwareConcurrency,
+        memoryGB: navigator.deviceMemory || null
+    };
+})();
+$('env').textContent = `This machine: ${env.gpu} · ${env.browser} · device pixel ratio ${env.dpr} · ${env.cores} cores`;
+
+// Scale the two 900 px charts to fit side by side; the charts still draw at full size
+function fit() {
+    const room = Math.min(document.body.clientWidth, 1900) - 2 * Math.max(innerWidth * 0.03, 16) - 20;
+    const s = Math.max(0.45, Math.min(1, room / 1800));
+    document.documentElement.style.setProperty('--s', s.toFixed(3));
+}
+addEventListener('resize', fit);
+fit();
+
+// The table
+for (const c of cases) {
+    const tr = document.createElement('tr');
+    tr.id = 'row-' + c.id;
+    tr.innerHTML = `<td class="case"><b>${c.title}</b><small>${c.what}</small></td>
+        <td class="num">${c.before}</td><td class="num">${c.after}</td>
+        <td class="num here" id="${c.id}-before">–</td><td class="num here" id="${c.id}-after">–</td>
+        <td><button data-case="${c.id}">Run</button></td>`;
+    $('rows').appendChild(tr);
+}
+$('rows').addEventListener('click', (e) => {
+    const id = e.target.dataset && e.target.dataset.case;
+    if (id && !busy) go([id]);
+});
+
+// One run in a fresh frame
+const pending = {};
+let runSeq = 0;
+addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || !d.demo || !pending[d.run]) return;
+    if (d.status) $('status').textContent = `${pending[d.run].label}: ${d.status}`;
+    if (d.result || d.error) {
+        pending[d.run].resolve(d);
+        delete pending[d.run];
+    }
+});
+
+function runIn(side, c, label) {
+    const run = String(++runSeq);
+    return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+            delete pending[run];
+            resolve({ error: 'No result after 5 minutes' });
+        }, 300000);
+        pending[run] = {
+            label,
+            resolve: (d) => {
+                clearTimeout(timer);
+                resolve(d);
+            }
+        };
+        frames[side].src = `demo-frame.html?lib=${encodeURIComponent(LIBS[side])}&case=${c.id}&run=${run}`;
+    });
+}
+
+const blank = (side) =>
+    new Promise((q) => {
+        frames[side].onload = () => {
+            frames[side].onload = null;
+            q();
+        };
+        frames[side].src = 'about:blank';
+    });
+
+function show(c, side) {
+    const cell = $(`${c.id}-${side}`);
+    const list = (results[c.id] && results[c.id][side]) || [];
+    const good = list.filter((r) => !r.error && !r.skipped);
+    cell.className = 'num here';
+    if (!list.length) cell.textContent = '–';
+    else if (!good.length) {
+        cell.textContent = list[list.length - 1].skipped ? 'skipped' : 'error';
+        if (list[list.length - 1].error) {
+            cell.classList.add('err');
+            cell.innerHTML = `error<small>${list[list.length - 1].error}</small>`;
+        }
+    } else {
+        // the run with the median primary number stands for all
+        const mid = median(good.map((r) => r.primary));
+        const pick = good.find((r) => r.primary === mid);
+        const all = good.length > 1 ? `<small>${good.length} runs: ${good.map((r) => ms(r.primary)).join(', ')}</small>` : '';
+        cell.innerHTML = `${pick.text}${all}`;
+    }
+}
+
+async function go(ids) {
+    busy = true;
+    stopAsked = false;
+    $('all').disabled = true;
+    $('stop').disabled = false;
+    document.querySelectorAll('#rows button').forEach((b) => (b.disabled = true));
+    const runs = +$('runs').value;
+    for (const id of ids) {
+        const c = byId[id];
+        const row = $('row-' + id);
+        row.classList.add('active');
+        row.scrollIntoView({ block: 'nearest' });
+        results[id] = { before: [], after: [] };
+        show(c, 'before');
+        show(c, 'after');
+        for (let r = 0; r < runs && !stopAsked; r++) {
+            for (const side of ['before', 'after']) {
+                if (stopAsked) break;
+                if (c.heavy && side === 'before' && !$('relHeavy').checked) {
+                    results[id].before.push({ skipped: true });
+                    show(c, side);
+                    continue;
+                }
+                // a heavy case gets the memory of both frames
+                if (c.heavy) {
+                    await blank('before');
+                    await blank('after');
+                }
+                const d = await runIn(side, c, `${c.title}, ${side === 'before' ? 'release' : 'branch'}, run ${r + 1} of ${runs}`);
+                results[id][side].push(
+                    d.error ? { error: d.error } : { primary: d.primary, text: d.text, result: d.result, version: d.version, heapMB: d.heapMB }
+                );
+                show(c, side);
+                await new Promise((q) => setTimeout(q, 300));
+            }
+        }
+        row.classList.remove('active');
+    }
+    $('json').textContent = JSON.stringify({ env, libs: LIBS, results }, null, 1);
+    $('copy').disabled = false;
+    $('status').textContent = stopAsked ? 'Stopped.' : 'Done. Both charts are live: try them.';
+    $('all').disabled = false;
+    $('stop').disabled = true;
+    document.querySelectorAll('#rows button').forEach((b) => (b.disabled = false));
+    busy = false;
+}
+
+$('all').onclick = () => go(cases.filter((c) => !c.heavy || $('heavy').checked).map((c) => c.id));
+$('stop').onclick = () => {
+    stopAsked = true;
+    $('status').textContent = 'Stopping after this run…';
+};
+$('copy').onclick = () => navigator.clipboard.writeText($('json').textContent).then(() => ($('status').textContent = 'Copied.'));
+</script>
+</body>
+</html>
