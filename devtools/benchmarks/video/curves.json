@@ -1,55 +1,105 @@
 {
-    "about": "Measured on a MacBook Air (M1, 16 GB), Chrome 159, 2026-12-08, 1 run per point, one fresh Chrome per run. first: newPlot of size 3 uniform random markers from a Float32Array until the GPU is done (prog.mjs). pan: median drag mouse move with the GPU wait, 1M to 10M gaussian markers (dragpan.mjs).",
-    "curves": {
-        "first": {
-            "title": "Time until the chart shows",
-            "sub": "newPlot of a Float32Array of markers, until the GPU is done. One fresh Chrome per point",
-            "xTitle": "points in one trace",
-            "x": [1000000, 300000000],
-            "y": [50, 30000],
-            "xTicks": [1000000, 3000000, 10000000, 30000000, 100000000, 300000000],
-            "yTicks": [100, 300, 1000, 3000, 10000, 30000],
-            "series": [
-                {
-                    "name": "plotly.js 4.3.1",
-                    "color": "#ff6b5e",
-                    "pts": [[1000000, 440.6], [3000000, 1034.6], [10000000, 3541], [30000000, 15887.6]]
-                },
-                {
-                    "name": "branch: every point",
-                    "color": "#6be38a",
-                    "dy": -20,
-                    "pts": [[1000000, 89.7], [3000000, 161.3], [10000000, 211.3], [30000000, 362.2], [100000000, 1012.4], [300000000, 5366.1]]
-                },
-                {
-                    "name": "branch: first picture",
-                    "color": "#5ab8ff",
-                    "dy": 10,
-                    "pts": [[1000000, 89.7], [3000000, 102.9], [10000000, 107.9], [30000000, 130.7], [100000000, 194.7], [300000000, 378.7]]
-                }
-            ]
+  "about": "Measured on a MacBook Air (M1, 16 GB), Chrome 159, 2026-12-08, 1 run per point, one fresh Chrome per run. first: newPlot of size 3 uniform random markers from a Float32Array until the GPU is done (prog.mjs). pan: median drag mouse move with the GPU wait, gaussian markers (dragpan.mjs). Below 1M the branch draws every point in one pass, so first picture and every point are the same time.",
+  "curves": {
+    "first": {
+      "title": "Time until the chart shows",
+      "sub": "newPlot of a Float32Array of markers, until the GPU is done. One fresh Chrome per point",
+      "xTitle": "points in one trace",
+      "x": [100, 300000000],
+      "y": [40, 30000],
+      "xTicks": [100, 1000, 10000, 100000, 1000000, 10000000, 100000000],
+      "yTicks": [100, 300, 1000, 3000, 10000, 30000],
+      "series": [
+        {
+          "name": "plotly.js 4.3.1",
+          "color": "#ff6b5e",
+          "pts": [
+            [100, 85.3],
+            [1000, 86.1],
+            [10000, 84.4],
+            [100000, 128.9],
+            [1000000, 440.6],
+            [3000000, 1034.6],
+            [10000000, 3541],
+            [30000000, 15887.6]
+          ]
         },
-        "pan": {
-            "title": "Panning: time per mouse move",
-            "sub": "Drag pan of markers, each mouse move until the GPU is done",
-            "xTitle": "points",
-            "x": [1000000, 10000000],
-            "y": [0.7, 1000],
-            "xTicks": [1000000, 3000000, 10000000],
-            "yTicks": [1, 3, 10, 30, 100, 300, 1000],
-            "ref": { "v": 16.7, "label": "one frame at 60 Hz: 16.7 ms" },
-            "series": [
-                {
-                    "name": "plotly.js 4.3.1",
-                    "color": "#ff6b5e",
-                    "pts": [[1000000, 63.6], [3000000, 186.7], [10000000, 598.7]]
-                },
-                {
-                    "name": "research branch",
-                    "color": "#6be38a",
-                    "pts": [[1000000, 1.6], [3000000, 1.3], [10000000, 1.6]]
-                }
-            ]
+        {
+          "name": "branch: every point",
+          "color": "#6be38a",
+          "dy": -20,
+          "pts": [
+            [100, 63.8],
+            [1000, 67.4],
+            [10000, 66.9],
+            [100000, 68.4],
+            [1000000, 89.7],
+            [3000000, 161.3],
+            [10000000, 211.3],
+            [30000000, 362.2],
+            [100000000, 1012.4],
+            [300000000, 5366.1]
+          ]
+        },
+        {
+          "name": "branch: first picture",
+          "color": "#5ab8ff",
+          "dy": 10,
+          "pts": [
+            [100, 63.8],
+            [1000, 67.4],
+            [10000, 66.9],
+            [100000, 68.4],
+            [1000000, 89.7],
+            [3000000, 102.9],
+            [10000000, 107.9],
+            [30000000, 130.7],
+            [100000000, 194.7],
+            [300000000, 378.7]
+          ]
         }
+      ]
+    },
+    "pan": {
+      "title": "Panning: time per mouse move",
+      "sub": "Drag pan of markers, each mouse move until the GPU is done",
+      "xTitle": "points",
+      "x": [100, 10000000],
+      "y": [0.7, 1000],
+      "xTicks": [100, 1000, 10000, 100000, 1000000, 10000000],
+      "yTicks": [1, 3, 10, 30, 100, 300, 1000],
+      "ref": {
+        "v": 16.7,
+        "label": "one frame at 60 Hz: 16.7 ms"
+      },
+      "series": [
+        {
+          "name": "plotly.js 4.3.1",
+          "color": "#ff6b5e",
+          "pts": [
+            [100, 4.0],
+            [1000, 3.3],
+            [10000, 5.2],
+            [100000, 8.6],
+            [1000000, 63.6],
+            [3000000, 186.7],
+            [10000000, 598.7]
+          ]
+        },
+        {
+          "name": "research branch",
+          "color": "#6be38a",
+          "pts": [
+            [100, 1.7],
+            [1000, 1.4],
+            [10000, 1.6],
+            [100000, 1.7],
+            [1000000, 1.6],
+            [3000000, 1.3],
+            [10000000, 1.6]
+          ]
+        }
+      ]
     }
+  }
 }
