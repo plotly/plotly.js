@@ -334,12 +334,10 @@ function drawColorBar(g, opts, gd) {
         };
 
         // The title class changes with the orientation and the title side.
-        for (const letter of ['x', 'y']) {
-            for (const prefix of ['', 'h', 'v']) {
-                const otherClass = `${prefix}${letter}${opts._id}title`;
-                if (otherClass !== titleClass) {
-                    g.selectAll(`.${otherClass},.${otherClass}-math-group`).remove();
-                }
+        for (const prefix of ['x', 'y', 'hy', 'vx']) {
+            const otherClass = `${prefix}${opts._id}title`;
+            if (otherClass !== titleClass) {
+                g.selectAll(`.${otherClass},.${otherClass}-math-group`).remove();
             }
         }
 
