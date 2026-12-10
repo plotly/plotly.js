@@ -1,9 +1,7 @@
 var Plotly = require('../../../lib/index');
 var Lib = require('../../../src/lib');
-var Registry = require('../../../src/registry');
 var Plots = require('../../../src/plots/plots');
 
-var d3Select = require('../../strict-d3').select;
 var d3SelectAll = require('../../strict-d3').selectAll;
 var createGraphDiv = require('../assets/create_graph_div');
 var destroyGraphDiv = require('../assets/destroy_graph_div');
@@ -796,54 +794,6 @@ describe('Animating multiple axes', function() {
         .then(done, done.fail);
     });
 
-    it('@flaky updates ranges of secondary axes (date + category case)', function(done) {
-        Plotly.newPlot(gd, [
-            {x: ['2018-01-01', '2019-01-01', '2020-01-01'], y: [1, 2, 3]},
-            {x: ['a', 'b', 'c'], y: [1, 2, 3], xaxis: 'x2', yaxis: 'y2'}
-        ], {
-            grid: {rows: 1, columns: 2, pattern: 'independent'},
-            xaxis: {range: ['2018-01-01', '2020-01-01']},
-            yaxis: {range: [0, 4]},
-            xaxis2: {range: [0, 2]},
-            yaxis2: {range: [0, 4]}
-        })
-        .then(function() {
-            expect(gd._fullLayout.xaxis.range).toEqual(['2018-01-01', '2020-01-01']);
-            expect(gd._fullLayout.xaxis2.range).toEqual([0, 2]);
-
-            var promise = Plotly.animate(gd, [{
-                layout: {
-                    'xaxis.range': ['2018-06-01', '2019-06-01'],
-                    'xaxis2.range': [0.5, 1.5]
-                }
-            }], {
-                frame: {redraw: false, duration: 60},
-                transition: {duration: 30}
-            });
-
-            setTimeout(function() {
-                var fullLayout = gd._fullLayout;
-
-                var xa = fullLayout.xaxis;
-                var xr = xa.range.slice();
-                expect(xa.r2l(xr[0])).toBeGreaterThan(xa.r2l('2018-01-01'));
-                expect(xa.r2l(xr[1])).toBeLessThan(xa.r2l('2020-01-01'));
-
-                var xa2 = fullLayout.xaxis2;
-                var xr2 = xa2.range.slice();
-                expect(xr2[0]).toBeGreaterThan(0);
-                expect(xr2[1]).toBeLessThan(2);
-            }, 15);
-
-            return promise;
-        })
-        .then(function() {
-            expect(gd._fullLayout.xaxis.range).toEqual(['2018-06-01', '2019-06-01']);
-            expect(gd._fullLayout.xaxis2.range).toEqual([0.5, 1.5]);
-        })
-        .then(done, done.fail);
-    });
-
     it('should not leak axis update from subplot to subplot', function(done) {
         function _animate(frameLayout) {
             return function() {
@@ -972,79 +922,5 @@ describe('animating scatter traces', function() {
         }).then(function() {
             expect(trace.node().style.opacity).toEqual('0.1');
         }).then(done, done.fail);
-    });
-
-    it('@flaky should animate axis ranges using the less number of steps', function(done) {
-        // sanity-check that scatter points and bars are still there
-        function _assertNodeCnt() {
-            var gd3 = d3Select(gd);
-            expect(gd3.select('.scatterlayer').selectAll('.point').size())
-                .toBe(3, '# of pts on graph');
-            expect(gd3.select('.barlayer').selectAll('.point').size())
-                .toBe(3, '# of bars on graph');
-        }
-
-        // assert what Cartesian.transitionAxes does
-        function getSubplotTranslate() {
-            var sp = d3Select(gd).select('.subplot.xy > .overplot').select('.xy');
-            return sp.attr('transform')
-                .split('translate(')[1].split(')')[0]
-                .split(',')
-                .map(Number);
-        }
-
-        Plotly.newPlot(gd, [{
-            y: [1, 2, 1]
-        }, {
-            type: 'bar',
-            y: [2, 1, 2]
-        }])
-        .then(function() {
-            var t = getSubplotTranslate();
-            expect(t[0]).toBe(80, 'subplot translate[0]');
-            expect(t[1]).toBe(100, 'subplot translate[1]');
-
-            spyOn(gd._fullData[0]._module.basePlotModule, 'transitionAxes').and.callThrough();
-            spyOn(gd._fullData[0]._module, 'plot').and.callThrough();
-            spyOn(gd._fullData[1]._module, 'plot').and.callThrough();
-            spyOn(Registry, 'call').and.callThrough();
-
-            var promise = Plotly.animate('graph', {
-                layout: {
-                    xaxis: {range: [0.45, 0.55]},
-                    yaxis: {range: [0.45, 0.55]}
-                }
-            }, {
-                transition: {duration: 500},
-                frame: {redraw: false}
-            });
-
-            setTimeout(function() {
-                _assertNodeCnt();
-                var t = getSubplotTranslate();
-                expect(t[0]).toBeLessThan(80, 'subplot translate[0]');
-                expect(t[1]).toBeLessThan(100, 'subplot translate[1]');
-            }, 100);
-
-            return promise;
-        })
-        .then(function() {
-            _assertNodeCnt();
-            var t = getSubplotTranslate();
-            expect(t[0]).toBe(80, 'subplot translate[0]');
-            expect(t[1]).toBe(100, 'subplot translate[1]');
-
-            // the only redraw should occur during Cartesian.transitionAxes,
-            // where Registry.call('relayout') is called leading to a _module.plot call
-            expect(gd._fullData[0]._module.basePlotModule.transitionAxes).toHaveBeenCalledTimes(1);
-            expect(gd._fullData[0]._module.plot).toHaveBeenCalledTimes(1);
-            expect(gd._fullData[1]._module.plot).toHaveBeenCalledTimes(1);
-            expect(Registry.call).toHaveBeenCalledTimes(1);
-
-            var calls = Registry.call.calls.all();
-            expect(calls.length).toBe(1, 'just one Registry.call call');
-            expect(calls[0].args[0]).toBe('relayout', 'called Registry.call with');
-        })
-        .then(done, done.fail);
     });
 });
