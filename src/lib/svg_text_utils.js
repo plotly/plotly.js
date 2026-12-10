@@ -323,6 +323,18 @@ function isMathJaxVersionSupported() {
     return false;
 }
 
+/*
+ * The major version number of the MathJax global, or null if MathJax isn't
+ * loaded. Exposed so other modules (e.g. legend/draw.js) can special-case
+ * behavior that depends on which MathJax engine actually rendered a given
+ * node, without each needing to parse `MathJax.version` themselves.
+ */
+exports.mathJaxMajorVersion = function() {
+    return (typeof MathJax !== 'undefined' && MathJax.version) ?
+        parseInt(MathJax.version.split('.')[0]) :
+        null;
+};
+
 function texToSVG(_texString, _config, _callback) {
     const MathJaxVersion = mathJaxMajorVersion();
 

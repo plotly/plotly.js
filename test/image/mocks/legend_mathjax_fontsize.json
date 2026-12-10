@@ -1,0 +1,44 @@
+{
+  "layout": {
+    "legend": {
+      "title": {
+        "text": "$\\varphi = \\frac{1+\\sqrt{5}}{2}$",
+        "font": {
+          "size": 26
+        }
+      },
+      "font": {
+        "size": 9
+      },
+      "orientation": "v",
+      "bordercolor": "gray",
+      "borderwidth": 2,
+      "bgcolor": "rgba(255,255,0,0.5)"
+    },
+    "margin": {
+      "t": 25,
+      "b": 25,
+      "r": 25,
+      "l": 25
+    },
+    "width": 500,
+    "height": 300
+  },
+  "data": [
+    {
+      "name": "$\\alpha_{1c} = 352$",
+      "x": [1, 2],
+      "y": [0.5, 0.5]
+    },
+    {
+      "name": "${\\frac {1}{2}}=0.5$",
+      "x": [2, 3],
+      "y": [0.6, 0.6]
+    },
+    {
+      "name": "$x^2 + y^2 = z^2$",
+      "x": [3, 5],
+      "y": [0.7, 0.7]
+    }
+  ]
+}
