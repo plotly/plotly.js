@@ -45,6 +45,48 @@ function removeElement(el) {
 }
 
 /**
+ * Read the nonce that the page declares for its Content Security Policy.
+ * The page declares the nonce on a `<meta name="csp-nonce">` element, in the `nonce` or the `content` attribute.
+ *
+ * @returns {string} the nonce, or an empty string if the page declares none
+ */
+function getCspNonce() {
+    const meta = document.querySelector('meta[name="csp-nonce"]');
+    return meta ? meta.nonce || meta.content : '';
+}
+
+/**
+ * Append a `<style>` element to the document head.
+ * The element carries the nonce of the page, so that a `style-src` policy with that nonce permits the element.
+ *
+ * @param {string} id - the id of the new element
+ * @param {string} css - the stylesheet text of the new element
+ * @returns {HTMLStyleElement} the new element
+ */
+function addStyleElement(id, css) {
+    const style = document.createElement('style');
+    style.setAttribute('id', id);
+    const nonce = getCspNonce();
+    if (nonce) style.setAttribute('nonce', nonce);
+    // WebKit hack :(
+    style.appendChild(document.createTextNode(css));
+    document.head.appendChild(style);
+    return style;
+}
+
+/**
+ * Add a whole stylesheet to the page, in a `<style>` element uniquely identified by a uid.
+ * Do nothing if the page already holds the element for that uid.
+ *
+ * @param {string} uid - the identifier of the stylesheet
+ * @param {string} css - the stylesheet text
+ */
+function addStyleSheet(uid, css) {
+    const id = `plotly.js-style-${uid}`;
+    if (!document.getElementById(id)) addStyleElement(id, css);
+}
+
+/**
  * for dynamically adding style rules
  * makes one stylesheet that contains all rules added
  * by all calls to this function
@@ -64,13 +106,7 @@ function addRelatedStyleRule(uid, selector, styleString) {
         // Do not proceed if user disable inline styles explicitly...
         return;
     }
-    if(!style) {
-        style = document.createElement('style');
-        style.setAttribute('id', id);
-        // WebKit hack :(
-        style.appendChild(document.createTextNode(''));
-        document.head.appendChild(style);
-    }
+    if (!style) style = addStyleElement(id, '');
     var styleSheet = style.sheet;
 
     if(!styleSheet) {
@@ -214,6 +250,7 @@ module.exports = {
     getGraphDiv: getGraphDiv,
     isPlotDiv: isPlotDiv,
     removeElement: removeElement,
+    addStyleSheet: addStyleSheet,
     addStyleRule: addStyleRule,
     addRelatedStyleRule: addRelatedStyleRule,
     deleteRelatedStyleRule: deleteRelatedStyleRule,

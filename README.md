@@ -113,6 +113,16 @@ When MathJax is available, any string contained within `$..$` signs will be rend
 
 plotly.js's use of the MathJax `svg` renderer should not prevent using other MathJax renderers elsewhere on the page, nor will it affect the global MathJax config. See `devtools/test_dashboard/index-mathjax3chtml.html` for an example of a webpage which uses the MathJax `chtml` renderer in the main page, and also displays Plotly charts containing MathJax equations rendered as `svg`.
 
+### Strict Content Security Policy
+plotly.js adds `<style>` elements to the page. A `style-src` policy without `'unsafe-inline'` blocks these elements, unless each element carries the nonce of the policy.
+
+To give the nonce to plotly.js, add this element to the `<head>` of the page, before the plotly.js script:
+```html
+<meta name="csp-nonce" nonce="RANDOM_VALUE">
+```
+
+Use the value from the `'nonce-RANDOM_VALUE'` source of the `style-src` directive, and generate a new value for each response. plotly.js also reads the value from the `content` attribute of the element. Without the element, plotly.js adds the `<style>` elements with no nonce.
+
 ### Need to have several WebGL graphs on a page?
 You may simply load the [virtual-webgl](https://github.com/greggman/virtual-webgl) script for WebGL 1 (not WebGL 2) before loading other scripts.
 ```html

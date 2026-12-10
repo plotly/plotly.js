@@ -1,0 +1,1 @@
+- Add support for a `style-src` Content Security Policy without `'unsafe-inline'`: plotly.js reads a nonce from `<meta name="csp-nonce">` and sets the nonce on each `<style>` element that it adds to the page [[#XXXX](https://github.com/plotly/plotly.js/pull/XXXX)]

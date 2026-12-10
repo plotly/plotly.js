@@ -1,8 +1,24 @@
 const { environmentPlugin } = require('esbuild-plugin-environment');
 const { glsl } = require('esbuild-plugin-glsl');
-const InlineCSSPlugin = require('esbuild-plugin-inline-css');
+const fs = require('fs');
 const path = require('path');
 const constants = require('./tasks/util/constants.js');
+
+// Load a CSS file as a module that adds the stylesheet to the page.
+// The module calls `addStyleSheet`, so that the `<style>` element carries the CSP nonce of the page.
+const inlineCSSPlugin = {
+    name: 'inline-css',
+    setup(build) {
+        const pathToDom = JSON.stringify(path.join(constants.pathToSrc, 'lib', 'dom.js'));
+
+        build.onLoad({ filter: /\.css$/ }, async (args) => {
+            const uid = JSON.stringify(path.basename(args.path, '.css'));
+            const css = JSON.stringify(await fs.promises.readFile(args.path, 'utf8'));
+
+            return { contents: `require(${pathToDom}).addStyleSheet(${uid}, ${css});`, loader: 'js' };
+        });
+    }
+};
 
 // Default config used when building library
 const esbuildConfig = {
@@ -12,7 +28,7 @@ const esbuildConfig = {
     bundle: true,
     minify: false,
     sourcemap: false,
-    plugins: [InlineCSSPlugin(), glsl({ minify: true }), environmentPlugin({ NODE_DEBUG: false })],
+    plugins: [inlineCSSPlugin, glsl({ minify: true }), environmentPlugin({ NODE_DEBUG: false })],
     alias: {
         // Force users of regl (gl-text) to use the plotly flavor to deduplicate code
         regl: '@plotly/regl',

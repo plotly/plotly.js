@@ -2045,6 +2045,59 @@ describe('Test lib.js:', function () {
         });
     });
 
+    describe('style elements', () => {
+        const uid = 'lib-test';
+        const id = `plotly.js-style-${uid}`;
+        let meta;
+
+        function declareNonce(attribute) {
+            meta = document.createElement('meta');
+            meta.setAttribute('name', 'csp-nonce');
+            meta.setAttribute(attribute, 'abc123');
+            document.head.appendChild(meta);
+        }
+
+        afterEach(() => {
+            Lib.deleteRelatedStyleRule(uid);
+            if (meta) meta.remove();
+            meta = null;
+        });
+
+        it('should carry no nonce if the page declares none', () => {
+            Lib.addRelatedStyleRule(uid, '.lib-test', 'color:red');
+
+            const style = document.getElementById(id);
+            expect(style.hasAttribute('nonce')).toBe(false);
+            expect(style.sheet.cssRules.length).toBe(1);
+        });
+
+        ['nonce', 'content'].forEach((attribute) => {
+            it(`should carry the nonce from the ${attribute} attribute of <meta name="csp-nonce">`, () => {
+                declareNonce(attribute);
+
+                Lib.addRelatedStyleRule(uid, '.lib-test', 'color:red');
+                expect(document.getElementById(id).nonce).toBe('abc123');
+
+                Lib.deleteRelatedStyleRule(uid);
+                Lib.addStyleSheet(uid, '.lib-test{color:red}');
+                expect(document.getElementById(id).nonce).toBe('abc123');
+            });
+        });
+
+        it('should add a whole stylesheet only one time per uid', () => {
+            Lib.addStyleSheet(uid, '.lib-test{color:red} .lib-test-2{color:blue}');
+            Lib.addStyleSheet(uid, '.lib-test-3{color:green}');
+
+            expect(document.querySelectorAll(`[id="${id}"]`).length).toBe(1);
+            expect(document.getElementById(id).sheet.cssRules.length).toBe(2);
+        });
+
+        it('should hold the maplibre-gl stylesheet of the bundle', () => {
+            const style = document.getElementById('plotly.js-style-maplibre-gl');
+            expect(style.sheet.cssRules.length).toBeGreaterThan(0);
+        });
+    });
+
     describe('isD3Selection', function () {
         var gd;
 
