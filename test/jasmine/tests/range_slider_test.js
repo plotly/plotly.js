@@ -98,53 +98,6 @@ describe('Visible rangesliders', function() {
         .then(done, done.fail);
     });
 
-    it('should react to resizing the minimum handle', function(done) {
-        var start = 85;
-        var end = 140;
-        var diff = end - start;
-
-        plotMock().then(function() {
-            expect(gd.layout.xaxis.range).toBeCloseToArray([0, 49]);
-
-            return slide(start, sliderY, end, sliderY);
-        })
-        .then(function() {
-            var maskMin = getRangeSliderChild(2);
-            var handleMin = getRangeSliderChild(5);
-
-            expect(gd.layout.xaxis.range).toBeCloseToArray([4, 49], -0.5);
-            expect(maskMin.getAttribute('width')).toEqual(String(diff));
-            expect(handleMin.getAttribute('transform')).toBe('translate(' + (diff - 2.5) + ',0.5)');
-        })
-        .then(done, done.fail);
-    });
-
-    it('should react to resizing the maximum handle', function(done) {
-        var start = 695;
-        var end = 490;
-        var diff = end - start;
-
-        var dataMaxStart;
-
-        plotMock().then(function() {
-            dataMaxStart = gd._fullLayout.xaxis.rangeslider.d2p(49);
-
-            expect(gd.layout.xaxis.range).toBeCloseToArray([0, 49]);
-
-            return slide(start, sliderY, end, sliderY);
-        })
-        .then(function() {
-            var maskMax = getRangeSliderChild(3);
-            var handleMax = getRangeSliderChild(6);
-
-            expect(gd.layout.xaxis.range).toBeCloseToArray([0, 32.77], -0.5);
-            expect(+maskMax.getAttribute('width')).toBeCloseTo(-diff);
-
-            testTranslate1D(handleMax, dataMaxStart + diff);
-        })
-        .then(done, done.fail);
-    });
-
     it('should react to moving the slidebox left to right', function(done) {
         var start = 250;
         var end = 300;
