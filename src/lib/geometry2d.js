@@ -411,10 +411,15 @@ function orderPositions(index, label, owner) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (!ob.isMarker || ob.owner === owner) continue;
-                const dx = label.x - (ob.x0 + ob.x1) / 2;
-                const dy = label.y - (ob.y0 + ob.y1) / 2;
+                const cx = (ob.x0 + ob.x1) / 2;
+                const cy = (ob.y0 + ob.y1) / 2;
+                const dx = label.x - cx;
+                const dy = label.y - cy;
                 const d2 = dx * dx + dy * dy;
                 if (!d2 || d2 > r) continue;
+                // A marker that spans two cells is in both, so count it only in the cell of its center
+                const home = cellBounds(index, cx, cy, cx, cy);
+                if (home[0] !== col || home[1] !== row) continue;
                 // nearer markers push harder
                 ax += dx / d2;
                 ay += dy / d2;

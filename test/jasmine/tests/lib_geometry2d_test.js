@@ -153,6 +153,17 @@ describe('placeLabels', function() {
         expect(out[0].gap).toBe(0);
     });
 
+    it('counts each nearby marker once, wherever the cells of the index split it', () => {
+        // The two markers below the point push the label up, and equally from left and right.
+        // The right marker spans the index cells at x = 128, and counted twice it pushes the label left.
+        const a = label(100, 100);
+        const left = { x0: 67, y0: 115, x1: 77, y1: 125, owner: {} };
+        const right = { x0: 123, y0: 115, x1: 133, y1: 125, owner: {} };
+        const out = place([a], { markers: [marker(a), left, right] });
+        expect(out[0].position).toBe('top center');
+        expect(out[0].gap).toBe(0);
+    });
+
     it('hides a label outside the area', function() {
         var out = place([label(300, 100)]);
         expect(out[0]).toBe(null);
