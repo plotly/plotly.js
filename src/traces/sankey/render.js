@@ -270,7 +270,7 @@ function sankeyModel(layout, d, traceIndex) {
             if(forcedNode.partOfGroup) continue;
 
             var p = forcedNode.pointNumber;
-            if (trace.node.x[p] && trace.node.y[p]) {
+            if (trace.node.x[p] != null && trace.node.y[p] != null) {
                 const pos = horizontal
                     ? [trace.node.x[p] * width, trace.node.y[p] * height]
                     : [trace.node.x[p] * height, trace.node.y[p] * width];
