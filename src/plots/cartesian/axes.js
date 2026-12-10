@@ -3015,7 +3015,8 @@ axes.drawOne = function(gd, ax, opts) {
 function filterPush(push, automargin) {
     if(!push) return;
 
-    // Anchor coordinates locate enabled margin constraints. They do not enable margin growth.
+    // Keep the anchor position so enabled sides get placed at the axis. Disabled
+    // sides still have a size of 0.
     const keepMargin = Object.keys(MARGIN_MAPPING).reduce((data, nextKey) => {
         if(automargin.indexOf(nextKey) !== -1) {
             MARGIN_MAPPING[nextKey].forEach(function(key) { data[key] = 1;});
