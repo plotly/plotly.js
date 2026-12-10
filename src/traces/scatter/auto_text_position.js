@@ -253,6 +253,7 @@ function boxAt(x, y, bb, offset) {
 
 // The box of an *auto* label at a given position and gap
 function labelRect(d, trace, x, y, bb) {
-    const symbol = d.mx || (trace.marker || {}).symbol;
+    // look up the symbol once, not once per candidate
+    const symbol = d.mrc ? Drawing.symbolNumber(d.mx || (trace.marker || {}).symbol) : 0;
     return (pos, gap) => boxAt(x, y, bb, Drawing.textPointBoxOffset(pos, d.mrc, symbol, bb, gap));
 }

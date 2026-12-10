@@ -264,8 +264,8 @@ const PAD = 2;
 // to the far side, so labels around a cluster point away from it
 const NEIGHBOR_RADIUS = 3;
 
-// side of one cell of the spatial index, in px
-const CELL_SIZE = 64;
+// side of one cell of the spatial index, in px, about the height of two labels
+const CELL_SIZE = 32;
 
 /**
  * Place labels around their points, so that no label covers a marker,
@@ -472,8 +472,21 @@ function makeRect(x0, y0, x1, y1, owner) {
     return { x0, y0, x1, y1, owner, isLine: false, isMarker: false };
 }
 
+// a segment, with its bounding box, so that most hit tests end with one comparison
 function makeLine(x0, y0, x1, y1, owner) {
-    return { x0, y0, x1, y1, owner, isLine: true, isMarker: false };
+    return {
+        x0,
+        y0,
+        x1,
+        y1,
+        owner,
+        isLine: true,
+        isMarker: false,
+        minX: Math.min(x0, x1),
+        maxX: Math.max(x0, x1),
+        minY: Math.min(y0, y1),
+        maxY: Math.max(y0, y1)
+    };
 }
 
 function makeIndex(width, height) {
@@ -531,9 +544,13 @@ function rectIsFree(index, rect) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (ob.owner === rect.owner) continue;
-                const hit = ob.isLine
-                    ? lineHitsRect(ob, x0, y0, x1, y1)
-                    : ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
+                let hit;
+                if (ob.isLine) {
+                    if (ob.maxX < x0 || ob.minX > x1 || ob.maxY < y0 || ob.minY > y1) continue;
+                    hit = lineHitsRect(ob, x0, y0, x1, y1);
+                } else {
+                    hit = ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
+                }
                 if (hit) return false;
             }
         }
@@ -558,7 +575,12 @@ function lineIsFree(index, line, px, py) {
                 if (ob.owner === line.owner) continue;
                 let hit;
                 if (ob.isLine) {
+                    const apart =
+                        ob.maxX < line.minX || ob.minX > line.maxX || ob.maxY < line.minY || ob.minY > line.maxY;
+                    if (apart) continue;
                     hit = segmentsIntersect(line.x0, line.y0, line.x1, line.y1, ob.x0, ob.y0, ob.x1, ob.y1);
+                } else if (ob.x1 < line.minX || ob.x0 > line.maxX || ob.y1 < line.minY || ob.y0 > line.maxY) {
+                    continue;
                 } else if (!pointInRect(px, py, ob.x0, ob.y0, ob.x1, ob.y1)) {
                     hit = lineHitsRect(line, ob.x0, ob.y0, ob.x1, ob.y1);
                 }
