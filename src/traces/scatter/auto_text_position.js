@@ -290,12 +290,14 @@ function boxAt(x, y, bb, offset) {
 }
 
 /**
- * The first and last points of a line with `cliponaxis: false`, whose labels stack beside the line ends.
+ * The first and last points of a `scatter` line with `cliponaxis: false`, whose labels stack beside the line ends.
+ * Only `scatter` makes room for them in its autorange.
  *
  * @returns `left` and `right`, the end points by their position on the x axis, or null for any other trace
  */
 function lineEnds(cd, trace, xaxis) {
-    if (trace.visible !== true || !subTypes.hasLines(trace) || trace.cliponaxis !== false) return null;
+    if (trace.type !== 'scatter' || trace.visible !== true || !subTypes.hasLines(trace)) return null;
+    if (trace.cliponaxis !== false) return null;
     let first;
     let last;
     for (const d of cd) {
