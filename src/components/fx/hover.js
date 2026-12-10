@@ -2426,12 +2426,17 @@ function cleanPoint(d, hovermode) {
         d.zLabel = String(d.zLabelVal);
     }
 
+    // An error is a span, not a position, so a date axis formatter would show it as a 1970 date
+    const errorText = (ax, err) =>
+        ax.type === 'date' ? `${Math.round(err)} ms` : Axes.tickText(ax, ax.c2l(err), 'hover').text;
+
     // for box means and error bars, add the range to the label
     if (!isNaN(d.xerr) && !(d.xa.type === 'log' && d.xerr <= 0)) {
-        var xeText = Axes.tickText(d.xa, d.xa.c2l(d.xerr), 'hover').text;
+        const xerrText = errorText(d.xa, d.xerr);
         if (d.xerrneg !== undefined) {
-            d.xLabel += ' +' + xeText + ' / -' + Axes.tickText(d.xa, d.xa.c2l(d.xerrneg), 'hover').text;
-        } else d.xLabel += ' ± ' + xeText;
+            const xerrnegText = errorText(d.xa, d.xerrneg);
+            d.xLabel += ` +${xerrText} / -${xerrnegText}`;
+        } else d.xLabel += ` ± ${xerrText}`;
 
         // small distance penalty for error bars, so that if there are
         // traces with errors and some without, the error bar label will
@@ -2439,10 +2444,11 @@ function cleanPoint(d, hovermode) {
         if (hovermode === 'x') d.distance += 1;
     }
     if (!isNaN(d.yerr) && !(d.ya.type === 'log' && d.yerr <= 0)) {
-        var yeText = Axes.tickText(d.ya, d.ya.c2l(d.yerr), 'hover').text;
+        const yerrText = errorText(d.ya, d.yerr);
         if (d.yerrneg !== undefined) {
-            d.yLabel += ' +' + yeText + ' / -' + Axes.tickText(d.ya, d.ya.c2l(d.yerrneg), 'hover').text;
-        } else d.yLabel += ' ± ' + yeText;
+            const yerrnegText = errorText(d.ya, d.yerrneg);
+            d.yLabel += ` +${yerrText} / -${yerrnegText}`;
+        } else d.yLabel += ` ± ${yerrText}`;
 
         if (hovermode === 'y') d.distance += 1;
     }
