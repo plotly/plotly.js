@@ -306,18 +306,18 @@ describe('Plotly.toImage', function () {
         };
 
         it('should not let <span style=...> entity-encoded quotes escape attribute context', (done) => {
-            runXssCase('<span style="x:&#34; onmouseover=&#34;__xss=1&#34; a=&#34;">hi</span>', done);
+            runXssCase('<span style="font-family:\'&#34; onmouseover=&#34;__xss=1&#34; a=&#34;\'">hi</span>', done);
         });
 
         it('should not let <a href=... style=...> entity-encoded quotes escape attribute context', (done) => {
             runXssCase(
-                '<a href="https://example.com" style="x:&#34; onclick=&#34;__xss=1&#34; a=&#34;">click</a>',
+                '<a href="https://example.com" style="font-family:\'&#34; onclick=&#34;__xss=1&#34; a=&#34;\'">click</a>',
                 done
             );
         });
 
         it('should block &quot; (named) and &#x22; (hex) quote entities', (done) => {
-            runXssCase('<span style="x:&quot; onmouseover=&#x22;__xss=1&#x22; a=&quot;">hi</span>', done);
+            runXssCase('<span style="font-family:\'&quot; onmouseover=&#x22;__xss=1&#x22; a=&quot;\'">hi</span>', done);
         });
     });
 

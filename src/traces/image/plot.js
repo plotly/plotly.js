@@ -148,7 +148,7 @@ module.exports = function plot(gd, plotinfo, cdimage, imageLayer) {
                     strTranslate(-tx + 'px', -ty + 'px') + ';';
             }
         }
-        image3.attr('style', style);
+        image3.node().style.cssText = style;
 
         var p = new Promise(function(resolve) {
             if(trace._hasZ) {

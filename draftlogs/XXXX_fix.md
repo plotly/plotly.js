@@ -1,0 +1,1 @@
+- Fix text formatting tags, links, and pixelated `heatmap` and `image` traces under a strict Content Security Policy, by setting inline styles through the style object of the element and not through the `style` attribute [[#XXXX](https://github.com/plotly/plotly.js/pull/XXXX)]

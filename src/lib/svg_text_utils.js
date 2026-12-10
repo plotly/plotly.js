@@ -683,8 +683,6 @@ function buildSVGText(containerNode, str) {
             }
         } else nodeType = 'tspan';
 
-        if(nodeSpec.style) nodeAttrs.style = nodeSpec.style;
-
         var newNode = document.createElementNS(xmlnsNamespaces.svg, nodeType);
 
         if(type === 'sup' || type === 'sub') {
@@ -703,6 +701,8 @@ function buildSVGText(containerNode, str) {
         }
 
         d3.select(newNode).attr(nodeAttrs);
+        // A strict Content Security Policy blocks a `style` attribute, but not the style object
+        if (nodeSpec.style) newNode.style.cssText = nodeSpec.style;
 
         currentNode = nodeSpec.node = newNode;
         nodeStack.push(nodeSpec);

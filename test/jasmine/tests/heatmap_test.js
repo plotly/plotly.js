@@ -4,6 +4,7 @@ var Lib = require('../../../src/lib');
 var setConvert = require('../../../src/plots/cartesian/set_convert');
 
 var convertColumnXYZ = require('../../../src/traces/heatmap/convert_column_xyz');
+var supportsPixelatedImage = require('../../../src/lib/supports_pixelated_image');
 var Heatmap = require('../../../src/traces/heatmap');
 
 var d3Select = require('../../strict-d3').select;
@@ -865,6 +866,27 @@ describe('heatmap plot', function() {
         }).then(function() {
             assertCanvas(mock2.data[0].z);
         }).then(done, done.fail);
+    });
+
+    it('should set pixelated rendering without a style attribute, because a strict CSP blocks it', (done) => {
+        spyOn(Element.prototype, 'setAttribute').and.callThrough();
+
+        const z = [
+            [1, 2],
+            [3, 4]
+        ];
+
+        Plotly.newPlot(gd, [{ type: 'heatmap', z }])
+            .then(() => {
+                const attributes = Element.prototype.setAttribute.calls.allArgs().map((args) => args[0]);
+                expect(attributes).toContain('preserveAspectRatio');
+                expect(attributes).not.toContain('style');
+
+                if (supportsPixelatedImage()) {
+                    expect(gd.querySelector('.hm image').style.imageRendering).not.toBe('');
+                }
+            })
+            .then(done, done.fail);
     });
 
     it('should create imageData that fits the canvas dimensions if zsmooth is set and/or drawing method is fast', function(done) {

@@ -30,8 +30,8 @@ function supportsPixelatedImage() {
                 return supports.apply(null, d);
             });
         } else {
-            var image3 = Drawing.tester.append('image')
-                .attr('style', constants.STYLE);
+            var image3 = Drawing.tester.append('image');
+            image3.node().style.cssText = constants.STYLE;
 
             var cStyles = window.getComputedStyle(image3.node());
             var imageRendering = cStyles.imageRendering;

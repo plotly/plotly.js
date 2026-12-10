@@ -508,11 +508,10 @@ function drawColorBar(g, opts, gd) {
 
         var fills = g.select('.' + cn.cbfills)
             .selectAll('rect.' + cn.cbfill)
-            .attr('style', '')
+            .attr('style', null)
             .data(fillLevels);
         fills.enter().append('rect')
-            .classed(cn.cbfill, true)
-            .attr('style', '');
+            .classed(cn.cbfill, true);
         fills.exit().remove();
 
         var zBounds = zrange

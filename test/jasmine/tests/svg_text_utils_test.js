@@ -68,8 +68,8 @@ describe('svg+text utils', function() {
 
             var style = expectedAttrs.style || '';
             var fullStyle = style || '';
-            if(style) fullStyle += ';';
-            fullStyle += 'cursor:pointer';
+            if (style) fullStyle += ' ';
+            fullStyle += 'cursor: pointer;';
 
             expect(a.attr('style')).toBe(fullStyle, msg);
 
@@ -171,27 +171,27 @@ describe('svg+text utils', function() {
                 var node = mockTextSVGElement(textCase);
 
                 expect(node.text()).toEqual('Subtitle');
-                assertAnchorAttrs(node, {style: 'font-size:300px'});
+                assertAnchorAttrs(node, { style: 'font-size: 300px;' });
                 assertAnchorLink(node, 'XSS');
             });
         });
 
         it('accepts href and style in <a> in any order and tosses other stuff', function() {
             var textCases = [
-                '<a href="x" style="y">z</a>',
-                '<a href=\'x\' style="y">z</a>',
-                '<A HREF="x"StYlE=\'y\'>z</a>',
-                '<a style=\'y\'href=\'x\'>z</A>',
-                '<a \t\r\n href="x" \n\r\t style="y"  \n  \t  \r>z</a>',
-                '<a magic="true" href="x" weather="cloudy" style="y" speed="42">z</a>',
-                '<a href="x" style="y">z</a href="nope" style="for real?">',
+                '<a href="x" style="fill:red">z</a>',
+                '<a href=\'x\' style="fill:red">z</a>',
+                '<A HREF="x"StYlE=\'fill:red\'>z</a>',
+                '<a style=\'fill:red\'href=\'x\'>z</A>',
+                '<a \t\r\n href="x" \n\r\t style="fill:red"  \n  \t  \r>z</a>',
+                '<a magic="true" href="x" weather="cloudy" style="fill:red" speed="42">z</a>',
+                '<a href="x" style="fill:red">z</a href="nope" style="for real?">',
             ];
 
             textCases.forEach(function(textCase) {
                 var node = mockTextSVGElement(textCase);
 
                 expect(node.text()).toEqual('z');
-                assertAnchorAttrs(node, {style: 'y'});
+                assertAnchorAttrs(node, { style: 'fill: red;' });
                 assertAnchorLink(node, 'x');
             });
         });
@@ -292,29 +292,42 @@ describe('svg+text utils', function() {
 
         it('allows quoted styles in spans', function() {
             var node = mockTextSVGElement(
-                '<span style="quoted: yeah;">text</span>'
+                '<span style="fill: red;">text</span>'
             );
 
             expect(node.text()).toEqual('text');
-            assertTspanStyle(node, 'quoted: yeah;');
+            assertTspanStyle(node, 'fill: red;');
         });
 
         it('ignores extra stuff after span styles', function() {
             var node = mockTextSVGElement(
-                '<span style="quoted: yeah;"disallowed: indeed;">text</span>'
+                '<span style="fill: red;"disallowed: indeed;">text</span>'
             );
 
             expect(node.text()).toEqual('text');
-            assertTspanStyle(node, 'quoted: yeah;');
+            assertTspanStyle(node, 'fill: red;');
         });
 
         it('escapes HTML entities in span styles', function() {
             var node = mockTextSVGElement(
-                '<span style="quoted: yeah&\';;">text</span>'
+                '<span style="font-family: \'yeah&\';;">text</span>'
             );
 
             expect(node.text()).toEqual('text');
-            assertTspanStyle(node, 'quoted: yeah&\';;');
+            assertTspanStyle(node, 'font-family: "yeah&";');
+        });
+
+        it('writes no style attribute, because a strict CSP blocks it', () => {
+            spyOn(Element.prototype, 'setAttribute').and.callThrough();
+
+            const node = mockTextSVGElement(
+                '<b>bold</b> <span style="color:red">red</span> x<sup>2</sup> <a href="x">link</a>'
+            );
+
+            const attributes = Element.prototype.setAttribute.calls.allArgs().map((args) => args[0]);
+            expect(attributes).toContain('dy');
+            expect(attributes).not.toContain('style');
+            expect(node.select('tspan').node().style.fontWeight).toBe('bold');
         });
 
         it('decodes some HTML entities in text', function() {
@@ -371,30 +384,30 @@ describe('svg+text utils', function() {
 
             var controlNode = mockTextSVGElement('<b>bold</b>');
             expect(controlNode.html()).toBe(
-                '<tspan style="font-weight:bold">bold</tspan>'
+                '<tspan style="font-weight: bold;">bold</tspan>'
             );
         });
 
         it('supports superscript by itself', function() {
             var node = mockTextSVGElement('<sup>123</sup>');
             expect(node.html()).toBe(
-                '\u200b<tspan style="font-size:70%" dy="-0.6em">123</tspan>' +
+                '\u200b<tspan dy="-0.6em" style="font-size: 70%;">123</tspan>' +
                 '<tspan dy="0.42em">\u200b</tspan>');
         });
 
         it('supports subscript by itself', function() {
             var node = mockTextSVGElement('<sub>123</sub>');
             expect(node.html()).toBe(
-                '\u200b<tspan style="font-size:70%" dy="0.3em">123</tspan>' +
+                '\u200b<tspan dy="0.3em" style="font-size: 70%;">123</tspan>' +
                 '<tspan dy="-0.21em">\u200b</tspan>');
         });
 
         it('supports superscript and subscript together with normal text', function() {
             var node = mockTextSVGElement('SO<sub>4</sub><sup>2-</sup>');
             expect(node.html()).toBe(
-                'SO\u200b<tspan style="font-size:70%" dy="0.3em">4</tspan>' +
+                'SO\u200b<tspan dy="0.3em" style="font-size: 70%;">4</tspan>' +
                 '<tspan dy="-0.21em">\u200b</tspan>\u200b' +
-                '<tspan style="font-size:70%" dy="-0.6em">2-</tspan>' +
+                '<tspan dy="-0.6em" style="font-size: 70%;">2-</tspan>' +
                 '<tspan dy="0.42em">\u200b</tspan>');
         });
 
@@ -402,22 +415,22 @@ describe('svg+text utils', function() {
             var node = mockTextSVGElement('be <b>Bold<br>and<br><i>Strong</i></b>');
             expect(node.html()).toBe(
                 '<tspan class="line" dy="0em" x="0" y="0">be ' +
-                    '<tspan style="font-weight:bold">Bold</tspan></tspan>' +
+                    '<tspan style="font-weight: bold;">Bold</tspan></tspan>' +
                 '<tspan class="line" dy="1.3em" x="0" y="0">' +
-                    '<tspan style="font-weight:bold">and</tspan></tspan>' +
+                    '<tspan style="font-weight: bold;">and</tspan></tspan>' +
                 '<tspan class="line" dy="2.6em" x="0" y="0">' +
-                    '<tspan style="font-weight:bold">' +
-                        '<tspan style="font-style:italic">Strong</tspan></tspan></tspan>');
+                    '<tspan style="font-weight: bold;">' +
+                        '<tspan style="font-style: italic;">Strong</tspan></tspan></tspan>');
         });
 
         it('allows one <sub> to span <br>s', function() {
             var node = mockTextSVGElement('SO<sub>4<br>44</sub>');
             expect(node.html()).toBe(
                 '<tspan class="line" dy="0em" x="0" y="0">SO\u200b' +
-                    '<tspan style="font-size:70%" dy="0.3em">4</tspan>' +
+                    '<tspan dy="0.3em" style="font-size: 70%;">4</tspan>' +
                     '<tspan dy="-0.21em">\u200b</tspan></tspan>' +
                 '<tspan class="line" dy="1.3em" x="0" y="0">\u200b' +
-                    '<tspan style="font-size:70%" dy="0.3em">44</tspan>' +
+                    '<tspan dy="0.3em" style="font-size: 70%;">44</tspan>' +
                     '<tspan dy="-0.21em">\u200b</tspan></tspan>');
         });
 
@@ -432,9 +445,9 @@ describe('svg+text utils', function() {
                 var node = mockTextSVGElement(textCase);
                 function opener(dy) {
                     return '<tspan class="line" dy="' + dy + 'em" x="0" y="0">' +
-                        '<tspan style="font-weight:bold">' +
-                        '<tspan style="font-style:italic">' +
-                        '\u200b<tspan style="font-size:70%" dy="-0.6em">';
+                        '<tspan style="font-weight: bold;">' +
+                        '<tspan style="font-style: italic;">' +
+                        '\u200b<tspan dy="-0.6em" style="font-size: 70%;">';
                 }
                 var closer = '</tspan><tspan dy="0.42em">\u200b</tspan>' +
                     '</tspan></tspan></tspan>';

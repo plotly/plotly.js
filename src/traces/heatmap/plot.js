@@ -370,7 +370,7 @@ module.exports = function (gd, plotinfo, cdheatmaps, heatmapLayer) {
         });
 
         if (drawingMethod === 'fast' && !zsmooth) {
-            image3.attr('style', PIXELATED_IMAGE_STYLE);
+            image3.node().style.cssText = PIXELATED_IMAGE_STYLE;
         }
 
         removeLabels(plotGroup);

@@ -414,6 +414,26 @@ describe('image plot', function() {
         .then(done, done.fail);
     });
 
+    it('sets pixelated rendering without a style attribute, because a strict CSP blocks it', (done) => {
+        spyOn(Element.prototype, 'setAttribute').and.callThrough();
+
+        const z = [
+            [
+                [255, 0, 0],
+                [0, 255, 0]
+            ]
+        ];
+
+        Plotly.newPlot(gd, [{ type: 'image', z, zsmooth: false }])
+            .then(() => {
+                const attributes = Element.prototype.setAttribute.calls.allArgs().map((args) => args[0]);
+                expect(attributes).toContain('preserveAspectRatio');
+                expect(attributes).not.toContain('style');
+                expect(gd.querySelector('.im image').style.imageRendering).not.toBe('');
+            })
+            .then(done, done.fail);
+    });
+
     it('renders pixelated image when source is defined', function(done) {
         var mock = require('../../image/mocks/image_astronaut_source.json');
         var mockCopy = Lib.extendDeep({}, mock);
