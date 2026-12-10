@@ -38,7 +38,9 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
     if (plotinfo.isRangePlot) return;
 
     const area = plotArea(gd, plotinfo, traceGroups);
-    const hasAuto = area.traces.some(({ cd }) => cd[0].trace.visible === true && hasAutoTextPosition(cd[0].trace));
+    const hasAuto = area.traces.some(
+        ({ cd }) => cd[0].trace.visible === true && subTypes.hasAutoTextPosition(cd[0].trace)
+    );
     if (!hasAuto) return;
 
     const xa = plotinfo.xaxis;
@@ -227,11 +229,6 @@ function axisTextBoxes(layers, frame) {
         });
     }
     return boxes;
-}
-
-function hasAutoTextPosition(trace) {
-    const tp = trace.textposition;
-    return tp === 'auto' || (Lib.isArrayOrTypedArray(tp) && tp.includes('auto'));
 }
 
 // The box of a label at a given offset, plus its leader line, in the plot frame

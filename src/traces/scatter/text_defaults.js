@@ -1,6 +1,7 @@
 'use strict';
 
 const Lib = require('../../lib');
+const { hasAutoTextPosition } = require('./subtypes');
 
 /*
  * opts: object of flags to control features not all text users support
@@ -8,10 +9,8 @@ const Lib = require('../../lib');
  *   noAutoPosition: caller has no *auto* textposition, so no textrank
  */
 module.exports = (traceIn, traceOut, layout, coerce, opts = {}) => {
-    const textposition = coerce('textposition');
-    // An array can hold *auto* even where `textposition` does not accept it, because its items are not checked
-    const hasAuto = textposition === 'auto' || (Lib.isArrayOrTypedArray(textposition) && textposition.includes('auto'));
-    if (hasAuto && !opts.noAutoPosition) coerce('textrank');
+    coerce('textposition');
+    if (hasAutoTextPosition(traceOut) && !opts.noAutoPosition) coerce('textrank');
     Lib.coerceFont(coerce, 'textfont', opts.font || layout.font, opts);
 
     if (!opts.noSelect) {
