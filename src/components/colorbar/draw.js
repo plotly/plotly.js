@@ -508,7 +508,6 @@ function drawColorBar(g, opts, gd) {
 
         var fills = g.select('.' + cn.cbfills)
             .selectAll('rect.' + cn.cbfill)
-            .attr('style', null)
             .data(fillLevels);
         fills.enter().append('rect')
             .classed(cn.cbfill, true);
@@ -534,6 +533,9 @@ function drawColorBar(g, opts, gd) {
             } /* else {
                 // TODO: horizontal case
             } */
+
+            // Clear the inline style of a reused rect. A strict Content Security Policy blocks a `style` attribute.
+            this.style.cssText = '';
 
             // Colorbar cannot currently support opacities so we
             // use an opaque fill even when alpha channels present
