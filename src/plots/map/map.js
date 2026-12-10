@@ -266,6 +266,11 @@ function saveViewToLayout(self, opts) {
     // `_fitView` represents the view attributes returned by MapLibre after the auto-fit has been
     // completed.
     opts._input._fitView = { center: { ...center }, zoom };
+    // The new fit is the start view for `uirevision`, so remove the GUI edits of the previous view
+    const preGUI = self.gd._fullLayout._preGUI;
+    delete preGUI[`${self.id}.center.lon`];
+    delete preGUI[`${self.id}.center.lat`];
+    delete preGUI[`${self.id}.zoom`];
 }
 
 // Snapshot the current map view state for the Reset view modebar
