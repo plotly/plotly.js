@@ -1,0 +1,1 @@
+- Fix the edit of a legend group title with `edits.legendText`, so that the edit sets `legendgrouptitle.text` on the items in the group and keeps the trace names [[#XXXX](https://github.com/plotly/plotly.js/pull/XXXX)], with thanks to @aliassar for the contribution!

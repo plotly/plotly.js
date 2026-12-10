@@ -2398,6 +2398,7 @@ var traceUIControlPatterns = [
     // Also applies to axis titles up in the layout section
 
     { pattern: /^name$/ },
+    { pattern: /^legendgrouptitle\.text$/ },
     // including nested colorbar attributes (ie marker.colorbar)
     { pattern: /colorbar\.title\.text$/ },
     { pattern: /colorbar\.(x|y)$/, attr: 'editrevision' }
