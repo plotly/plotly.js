@@ -144,8 +144,9 @@ describe('placeLabels', function() {
         expect(out[0].position).toBe('middle left');
         expect(out[0].gap).toBe(0);
 
-        // 10px from the point, so a leader line must show which point owns the label
-        out = place([a], {markers: [marker(a), {x0: 200, y0: 95, x1: 210, y1: 105, owner: {}}]});
+        // The center is outside the area, and the marker is 7 px from the label next to its point.
+        // So the label moves out, and a leader line shows which point owns it.
+        out = place([a], { markers: [marker(a), { x0: 196, y0: 95, x1: 206, y1: 105, owner: {} }] });
         expect(out[0].gap).toBeGreaterThan(0);
 
         out = place([a], {markers: [marker(a), {x0: 995, y0: 95, x1: 1005, y1: 105, owner: {}}]});
@@ -183,6 +184,25 @@ describe('placeLabels', function() {
         const out = place([a], { markers: [marker(a)], axisLines });
         expect(out[0].position.indexOf('top')).toBe(-1);
         expect(out[0].gap).toBe(0);
+    });
+
+    it('keeps every other marker 8 px from a label on a leader line', () => {
+        // At a gap of 10 px, the label of a sits 5 px below the marker of b, so a reader can take it for the label of b
+        const a = label(10, 20);
+        const b = label(20, 5);
+        const out = place([a], { width: 60, height: 30, markers: [marker(a), marker(b)] });
+        expect(out[0].position).toBe('middle right');
+        expect(out[0].gap).toBe(20);
+    });
+
+    it('moves a placed label when that frees a spot for a hidden label', () => {
+        // Placed first, the label of a takes the spot to its left, which blocks every spot of b
+        const a = label(45, 20);
+        const b = label(5, 10);
+        const out = place([a, b], { width: 50, height: 30, markers: [marker(a), marker(b)] });
+        expect(out[0].position).toBe('top left');
+        expect(out[1].position).toBe('bottom right');
+        expect(out[1].gap).toBe(0);
     });
 
     it('hides a label outside the area', function() {

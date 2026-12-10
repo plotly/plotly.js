@@ -680,9 +680,10 @@ module.exports = {
             'In a trace without markers or lines, a label sits on its point when',
             'it can, and moves out the same way when another label is in the way.',
             'Labels are placed in the order of `textrank`.',
-            'Auto placement considers markers, text labels, and the axis labels',
-            'that sit inside the plot area.',
-            'It does not avoid annotations, shapes, images, or the legend.'
+            'Auto placement considers markers, lines, zero lines, text labels,',
+            'and the axis labels that sit inside the plot area.',
+            'It does not avoid annotations, shapes, images, or the legend.',
+            'With *auto*, the default `textfont.size` is 2 px smaller than the layout font size.'
         ].join(' ')
     },
     textrank: {
