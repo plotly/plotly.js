@@ -680,6 +680,8 @@ module.exports = {
             'In a trace without markers or lines, a label sits on its point when',
             'it can, and moves out the same way when another label is in the way.',
             'Labels are placed in the order of `textrank`.',
+            'On a trace with lines and `cliponaxis` set to false, the labels of the first and last points',
+            'stack in a column beside the line ends, and the x autorange makes room for them.',
             'Auto placement considers markers, lines, zero lines, text labels,',
             'and the axis labels that sit inside the plot area.',
             'It does not avoid annotations, shapes, images, or the legend.',
