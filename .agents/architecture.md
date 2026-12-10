@@ -53,8 +53,8 @@ The type documents live next to the code: [src/types/README.md](../src/types/REA
 
 | Change | Files |
 |---|---|
-| new attribute | `attributes.js`, `defaults.js`, the drawing code, a jasmine test, a mock |
+| new attribute | `attributes.js`, `defaults.js`, the drawing code, a jasmine or Vitest test, a mock |
 | default value change | `defaults.js`, plus the baselines the change moves |
 | hover or selection fix | `hoverPoints`/`selectPoints` in the trace, plus an interaction test |
-| public API fix | `src/plot_api/`, plus a jasmine test |
+| public API fix | `src/plot_api/`, plus a jasmine or Vitest test |
 | shader-adjacent change | see the regl section of [build-and-tooling.md](build-and-tooling.md) |
