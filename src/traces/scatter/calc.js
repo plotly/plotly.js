@@ -8,6 +8,8 @@ var alignPeriod = require('../../plots/cartesian/align_period');
 var BADNUM = require('../../constants/numerical').BADNUM;
 
 var subTypes = require('./subtypes');
+var svgTextUtils = require('../../lib/svg_text_utils');
+var Drawing = require('../../components/drawing');
 var calcColorscale = require('./colorscale_calc');
 var arraysToCalcdata = require('./arrays_to_calcdata');
 var calcSelection = require('./calc_selection');
@@ -178,7 +180,12 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
         xOptions.ppad = yOptions.ppad = ppad;
     }
 
-    // TODO: text size
+    // make room beside the line ends for the end labels that *auto* text stacks there
+    const endPad = endLabelPadding(gd, trace, xa, x, y, ppad);
+    if (endPad) {
+        xOptions.ppadplus = endPad.plus;
+        xOptions.ppadminus = endPad.minus;
+    }
 
     var openEnded = serieslen < 2 || (x[0] !== x[serieslen - 1]) || (y[0] !== y[serieslen - 1]);
 
@@ -216,8 +223,115 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
     }
 
     // N.B. asymmetric splom traces call this with blank {} xa or ya
-    if(xId) trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
+    if (xId) {
+        trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
+        // the room for an end label replaces the 5% padding on its side of the range
+        if (endPad) dropExtraPad(trace._extremes[xId], endPad.ends);
+    }
     if(yId) trace._extremes[yId] = Axes.findExtremes(ya, y, yOptions);
+}
+
+// average glyph width of the default fonts, as a fraction of the font size,
+// to estimate the width of a label before it is drawn
+const CHAR_WIDTH = 0.55;
+
+// px between a line end and its end label, plus the padding of the label
+const END_LABEL_GAP = 6;
+
+/**
+ * The pixel padding that the end labels of a trace need on the x axis.
+ *
+ * On a trace with lines and `cliponaxis: false`, *auto* text stacks the labels of the first
+ * and last points beside the line ends, away from the line. So that they stay inside the plot area,
+ * the end with the larger x gets the label width as padding on the side of larger values,
+ * and the end with the smaller x gets it on the other side. The other points keep the marker padding `ppad`.
+ *
+ * @returns `{plus, minus, ends}`: the arrays of pixel padding for the `ppadplus` and `ppadminus`
+ *   options of `Axes.findExtremes`, and the x values of the points that got room for a label; or undefined
+ */
+function endLabelPadding(gd, trace, xa, x, y, ppad) {
+    if (!subTypes.hasLines(trace) || !subTypes.hasText(trace) || trace.cliponaxis !== false) return;
+    if (!subTypes.hasAutoTextPosition(trace)) return;
+
+    let first = -1;
+    let last = -1;
+    for (let i = 0; i < x.length; i++) {
+        if (!isNumeric(x[i]) || !isNumeric(y[i])) continue;
+        if (first < 0) first = i;
+        last = i;
+    }
+    if (first < 0 || first === last) return;
+
+    const [lo, hi] = x[last] < x[first] ? [last, first] : [first, last];
+    const tp = trace.textposition;
+    const isAuto = (i) => (Lib.isArrayOrTypedArray(tp) ? tp[i] : tp) === 'auto';
+    const hiWidth = isAuto(hi) ? labelWidth(gd, trace, hi) : 0;
+    const loWidth = isAuto(lo) ? labelWidth(gd, trace, lo) : 0;
+    // an end without text keeps its usual padding
+    if (!hiWidth && !loWidth) return;
+
+    const maxSide = new Array(x.length);
+    const minSide = new Array(x.length);
+    for (let i = 0; i < x.length; i++) maxSide[i] = minSide[i] = Lib.isArrayOrTypedArray(ppad) ? ppad[i] : ppad || 0;
+    const ends = [];
+    if (hiWidth) {
+        maxSide[hi] += hiWidth + END_LABEL_GAP;
+        ends.push(x[hi]);
+    }
+    if (loWidth) {
+        minSide[lo] += loWidth + END_LABEL_GAP;
+        ends.push(x[lo]);
+    }
+    // `findExtremes` swaps `ppadplus` and `ppadminus` on an axis with a negative scale, so swap them first.
+    // It sets the scale of an axis that has none yet, so do the same before the sign is read.
+    if (!xa._m) xa.setScale();
+    return xa._m > 0 ? { plus: maxSide, minus: minSide, ends } : { plus: minSide, minus: maxSide, ends };
+}
+
+// turn off the 5% padding of the extremes at the given values
+function dropExtraPad(extremes, vals) {
+    for (const list of [extremes.min, extremes.max]) {
+        for (const item of list) {
+            if (vals.includes(item.val)) item.extrapad = false;
+        }
+    }
+}
+
+/**
+ * The width in px of the text of point `i`, measured in the tester like the drawn label.
+ * A `texttemplate` is not filled in yet, and MathJax renders later, so those are estimated
+ * from their longest line.
+ */
+function labelWidth(gd, trace, i) {
+    const pick = (v) => (Lib.isArrayOrTypedArray(v) ? v[i] : v);
+    const template = pick(trace.texttemplate);
+    const raw = template || pick(trace.text);
+    if (raw === undefined || raw === null || raw === '') return 0;
+    const text = String(raw);
+
+    const font = trace.textfont || {};
+    const size = isNumeric(pick(font.size)) ? +pick(font.size) : gd._fullLayout.font.size;
+
+    if (!template && Drawing.tester && !svgTextUtils.matchTex(text)) {
+        const node = Drawing.tester
+            .append('text')
+            .call(Drawing.font, {
+                family: pick(font.family),
+                size,
+                weight: pick(font.weight),
+                style: pick(font.style),
+                variant: pick(font.variant)
+            })
+            .text(text)
+            .call(svgTextUtils.convertToTspans, gd);
+        const width = Drawing.bBox(node.node(), true).width;
+        node.remove();
+        return width;
+    }
+
+    const lines = text.split(svgTextUtils.BR_TAG_ALL).filter((line) => typeof line === 'string');
+    const chars = Math.max(0, ...lines.map((line) => line.replace(/<[^>]*>/g, '').length));
+    return chars * size * CHAR_WIDTH;
 }
 
 function calcMarkerSize(trace, serieslen) {

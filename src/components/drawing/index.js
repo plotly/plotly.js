@@ -1401,6 +1401,8 @@ drawing.textPointPosition = function (s, d, trace, markerRadius, dontTouchParent
         var symbol = d.mx || (trace.marker || {}).symbol;
         var bb = drawing.textPointBBox(s);
         offset = drawing.textPointBoxOffset(textPosition, markerRadius, symbol, bb, d._tpAutoGap);
+        // an end label of a line also moves up or down in its stack
+        if (d._tpAutoDy) offset.dy += d._tpAutoDy;
 
         // The placement set the leader for `d._tpAutoRadius`, so move each end by the change that another radius makes
         if (leaderSeg && offset.leader && (markerRadius || 0) !== d._tpAutoRadius) {
