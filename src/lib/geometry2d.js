@@ -270,6 +270,10 @@ const PAD = 2;
 // to the far side, so labels around a cluster point away from it
 const NEIGHBOR_RADIUS = 3;
 
+// a push below this fraction of the total push is noise, such as the rounding left by markers
+// that sit at equal distances on both sides, and it does not change the order of the positions
+const NEIGHBOR_BALANCE = 0.01;
+
 // side of one cell of the spatial index, in px, about the height of two labels
 const CELL_SIZE = 32;
 
@@ -521,6 +525,7 @@ function orderPositions(index, label, owner) {
     const cells = index.cells;
     let ax = 0;
     let ay = 0;
+    let total = 0;
 
     for (let row = b[1]; row <= b[3]; row++) {
         for (let col = b[0]; col <= b[2]; col++) {
@@ -542,9 +547,13 @@ function orderPositions(index, label, owner) {
                 // nearer markers push harder
                 ax += dx / d2;
                 ay += dy / d2;
+                total += 1 / Math.sqrt(d2);
             }
         }
     }
+
+    if (Math.abs(ax) < NEIGHBOR_BALANCE * total) ax = 0;
+    if (Math.abs(ay) < NEIGHBOR_BALANCE * total) ay = 0;
 
     let out = positions;
     if (ax || ay) {

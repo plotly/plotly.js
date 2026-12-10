@@ -165,6 +165,17 @@ describe('placeLabels', function() {
         expect(out[0].gap).toBe(0);
     });
 
+    it('keeps the first position when markers on both sides push it equally, after rounding', () => {
+        // The pixel positions of evenly spaced points differ by a rounding error.
+        // That push is noise, so the label stays at the first position and does not go to one side.
+        const a = label(100, 100, { fontSize: 12 });
+        const left = { x0: 54.99, y0: 95, x1: 64.99, y1: 105, owner: {} };
+        const right = { x0: 134.99, y0: 95, x1: 144.99, y1: 105, owner: {} };
+        const out = place([a], { markers: [marker(a), left, right] });
+        expect(out[0].position).toBe('top center');
+        expect(out[0].gap).toBe(0);
+    });
+
     it('keeps a label off a data line through its point', () => {
         const a = label(100, 100);
         const lines = [
