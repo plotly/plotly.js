@@ -11,7 +11,7 @@ const { textrank } = require('./attributes');
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
  *
- * Every drawn marker and every label with a fixed position blocks the *auto*
+ * Every drawn marker, data line, and zero line, and every label with a fixed position, blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
  *
@@ -46,6 +46,7 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
     const xa = plotinfo.xaxis;
     const ya = plotinfo.yaxis;
     const markers = [];
+    const lines = [];
     // Read the axis text before the label measurements, which write to the tester and force a layout each
     const fixed = axisTextBoxes(area.axisLayers, traceGroups.node());
     const labels = [];
@@ -66,6 +67,8 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
                 markers.push({ x0: x - r, y0: y - r, x1: x + r, y1: y + r, owner: d });
             });
         }
+
+        if (trace._lineSegments) addLineSegments(trace._lineSegments, trace.line.shape, lines);
 
         if (!subTypes.hasText(trace)) return;
 
@@ -118,7 +121,15 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         });
     });
 
-    const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, labels });
+    const results = Lib.placeLabels({
+        width: xa._length,
+        height: ya._length,
+        markers,
+        fixed,
+        lines,
+        axisLines: zeroLines(gd, area.axes, xa, ya),
+        labels
+    });
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
@@ -149,7 +160,8 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
  * @param plotinfo - the subplot, or the stand-in that a carpet trace passes
  * @param traceGroups - d3 selection of the `g.trace` groups of the calling `plot` call
  * @returns `traces`, the calcdata, `<g>` node, `xaxis` and `yaxis` of each trace,
- *   and `axisLayers`, the d3 selections of the axis text inside the plot area
+ *   `axisLayers`, the d3 selections of the axis text inside the plot area,
+ *   and `axes`, the cartesian axes of the plot area, which is empty for any other subplot
  */
 function plotArea(gd, plotinfo, traceGroups) {
     const isFigureAxis = (ax) => ax && ax._id && Axes.getFromId(gd, ax._id) === ax;
@@ -160,7 +172,7 @@ function plotArea(gd, plotinfo, traceGroups) {
         traceGroups.each(function (cd) {
             traces.push({ cd, node: this, xaxis: plotinfo.xaxis, yaxis: plotinfo.yaxis });
         });
-        return { traces, axisLayers: plotinfo.axisLayers };
+        return { traces, axisLayers: plotinfo.axisLayers, axes: [] };
     }
 
     const fullLayout = gd._fullLayout;
@@ -196,7 +208,7 @@ function plotArea(gd, plotinfo, traceGroups) {
             layers.add(fullLayout._plots[ax._mainSubplot][ax._id.charAt(0) + 'axislayer']);
         }
     });
-    return { traces, axisLayers: [...layers] };
+    return { traces, axisLayers: [...layers], axes: [...axes] };
 }
 
 /**
@@ -246,6 +258,61 @@ function boxAt(x, y, bb, offset) {
         y1: y0 + bb.height,
         leader: seg ? [x + seg[0], y + seg[1], x + seg[2], y + seg[3]] : null
     };
+}
+
+/**
+ * Add the segments of the drawn line of a trace to `out`, with the steps of a step shape.
+ *
+ * @param pointLists - the point lists from `linePoints`, in px
+ * @param shape - the `line.shape` of the trace; a spline counts as its chords
+ * @param out - the array of segments, as `{x0, y0, x1, y1}`
+ */
+function addLineSegments(pointLists, shape, out) {
+    for (const pts of pointLists) {
+        for (let i = 1; i < pts.length; i++) {
+            const [px, py] = pts[i - 1];
+            const [x, y] = pts[i];
+            if (shape === 'hv') {
+                out.push({ x0: px, y0: py, x1: x, y1: py }, { x0: x, y0: py, x1: x, y1: y });
+            } else if (shape === 'vh') {
+                out.push({ x0: px, y0: py, x1: px, y1: y }, { x0: px, y0: y, x1: x, y1: y });
+            } else if (shape === 'hvh') {
+                const mx = (px + x) / 2;
+                out.push(
+                    { x0: px, y0: py, x1: mx, y1: py },
+                    { x0: mx, y0: py, x1: mx, y1: y },
+                    { x0: mx, y0: y, x1: x, y1: y }
+                );
+            } else if (shape === 'vhv') {
+                const my = (py + y) / 2;
+                out.push(
+                    { x0: px, y0: py, x1: px, y1: my },
+                    { x0: px, y0: my, x1: x, y1: my },
+                    { x0: x, y0: my, x1: x, y1: y }
+                );
+            } else {
+                out.push({ x0: px, y0: py, x1: x, y1: y });
+            }
+        }
+    }
+}
+
+/**
+ * The zero lines that the axes of a cartesian plot area draw, in px.
+ *
+ * @param axes - the axes of the plot area
+ * @param xa - the main x axis, the counter axis of every y axis
+ * @param ya - the main y axis, the counter axis of every x axis
+ */
+function zeroLines(gd, axes, xa, ya) {
+    const out = [];
+    for (const ax of axes) {
+        const isX = ax._id.charAt(0) === 'x';
+        if (!Axes.shouldShowZeroLine(gd, ax, isX ? ya : xa)) continue;
+        const p = ax.c2p(0);
+        out.push(isX ? { x0: p, y0: 0, x1: p, y1: ya._length } : { x0: 0, y0: p, x1: xa._length, y1: p });
+    }
+    return out;
 }
 
 // The box of an *auto* label at a given position and gap

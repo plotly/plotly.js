@@ -257,6 +257,12 @@ const LEADER_STEP = 1;
 // from every other marker, or a reader cannot tell which point is its own
 const CLUSTER_GAP = 1;
 
+// the owner of a data line, which labels and leader lines stay clear of
+const DATA_LINE = {};
+
+// the owner of an axis line inside the area, such as a zero line, which labels stay clear of and leader lines can cross
+const AXIS_LINE = {};
+
 // minimum px between a label and anything else
 const PAD = 2;
 
@@ -287,6 +293,9 @@ const CELL_SIZE = 32;
  * @param opts.markers - the marker boxes, as `{x0, y0, x1, y1, owner}`;
  *   a label may cover the marker with its own `owner`
  * @param opts.fixed - the other boxes that labels stay clear of, as `{x0, y0, x1, y1}`
+ * @param opts.lines - the segments of the drawn data lines, as `{x0, y0, x1, y1}`;
+ *   a label can touch a line only at its own point
+ * @param opts.axisLines - the segments of the axis lines inside the area, such as zero lines
  * @param opts.labels - the labels to place, each with:
  *   `x`, `y` - the point in px;
  *   `owner` - the value that links the label to its marker, the label itself when absent;
@@ -306,6 +315,8 @@ exports.placeLabels = function placeLabels(opts) {
     const index = makeIndex(opts.width, opts.height);
     const markers = opts.markers || [];
     const fixed = opts.fixed || [];
+    const lines = opts.lines || [];
+    const axisLines = opts.axisLines || [];
     const labels = opts.labels;
 
     // A marker farther from the area than any label can reach cannot block or push a label,
@@ -322,6 +333,14 @@ exports.placeLabels = function placeLabels(opts) {
     for (let i = 0; i < fixed.length; i++) {
         const f = fixed[i];
         insert(index, makeRect(f.x0, f.y0, f.x1, f.y1, f.owner));
+    }
+    for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, DATA_LINE));
+    }
+    for (let i = 0; i < axisLines.length; i++) {
+        const l = axisLines[i];
+        insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, AXIS_LINE));
     }
 
     const results = new Array(labels.length);
@@ -375,7 +394,7 @@ function tryCandidate(index, label, owner, pos, gap, rings) {
 
     const box = label.rect(pos, gap);
     const rect = makeRect(box.x0, box.y0, box.x1, box.y1, owner);
-    if (!rectIsFree(index, rect)) return null;
+    if (!rectIsFree(index, rect, label.x, label.y)) return null;
     if (!gap && rings && isAmbiguous(index, rect, CLUSTER_GAP * label.fontSize)) return null;
 
     const seg = box.leader;
@@ -524,9 +543,9 @@ function insert(index, ob) {
     }
 }
 
-// a label box is free when it stays inside the area
-// and hits nothing but the marker of its own point
-function rectIsFree(index, rect) {
+// A label box is free when it stays inside the area and hits nothing but the marker of its own point.
+// A data line through the point (px, py) of the label can touch the box at that point only.
+function rectIsFree(index, rect, px, py) {
     const x0 = rect.x0 - PAD;
     const y0 = rect.y0 - PAD;
     const x1 = rect.x1 + PAD;
@@ -547,7 +566,7 @@ function rectIsFree(index, rect) {
                 let hit;
                 if (ob.isLine) {
                     if (ob.maxX < x0 || ob.minX > x1 || ob.maxY < y0 || ob.minY > y1) continue;
-                    hit = lineHitsRect(ob, x0, y0, x1, y1);
+                    hit = lineHitsRect(ob.owner === DATA_LINE ? awayFrom(ob, px, py) : ob, x0, y0, x1, y1);
                 } else {
                     hit = ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
                 }
@@ -572,7 +591,7 @@ function lineIsFree(index, line, px, py) {
 
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
-                if (ob.owner === line.owner) continue;
+                if (ob.owner === line.owner || ob.owner === AXIS_LINE) continue;
                 let hit;
                 if (ob.isLine) {
                     const apart =
@@ -590,6 +609,17 @@ function lineIsFree(index, line, px, py) {
     }
 
     return true;
+}
+
+// the segment with an end at the point (px, py) moved PAD + 1 px away from that point, else the segment itself
+function awayFrom(seg, px, py) {
+    const at0 = Math.abs(seg.x0 - px) < 0.5 && Math.abs(seg.y0 - py) < 0.5;
+    const at1 = Math.abs(seg.x1 - px) < 0.5 && Math.abs(seg.y1 - py) < 0.5;
+    if (!at0 && !at1) return seg;
+    const len = Math.hypot(seg.x1 - seg.x0, seg.y1 - seg.y0) || 1;
+    const k = Math.min(1, (PAD + 1) / len);
+    if (at0) return { x0: seg.x0 + (seg.x1 - seg.x0) * k, y0: seg.y0 + (seg.y1 - seg.y0) * k, x1: seg.x1, y1: seg.y1 };
+    return { x0: seg.x0, y0: seg.y0, x1: seg.x1 + (seg.x0 - seg.x1) * k, y1: seg.y1 + (seg.y0 - seg.y1) * k };
 }
 
 function lineHitsRect(line, x0, y0, x1, y1) {

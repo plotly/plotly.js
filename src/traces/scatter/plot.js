@@ -203,6 +203,7 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
     var makeUpdate = Lib.noop;
 
     ownFillEl3 = trace._ownFill;
+    trace._lineSegments = null;
 
     if(subTypes.hasLines(trace) || trace.fill !== 'none') {
         if(tonext) {
@@ -248,6 +249,10 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
             simplify: line.simplify,
             fill: trace.fill
         });
+
+        // *auto* labels of every trace in the plot area stay off the drawn line.
+        // Copy the points, because the paths below reverse them in place.
+        if (subTypes.hasLines(trace)) trace._lineSegments = segments.map((pts) => pts.slice());
 
         // since we already have the pixel segments here, use them to make
         // polygons for hover on fill; we first merge segments where the fill

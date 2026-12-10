@@ -164,6 +164,27 @@ describe('placeLabels', function() {
         expect(out[0].gap).toBe(0);
     });
 
+    it('keeps a label off a data line through its point', () => {
+        const a = label(100, 100);
+        const lines = [
+            { x0: 100, y0: 40, x1: 100, y1: 100 },
+            { x0: 100, y0: 100, x1: 100, y1: 160 },
+            { x0: 40, y0: 100, x1: 100, y1: 100 },
+            { x0: 100, y0: 100, x1: 160, y1: 100 }
+        ];
+        const out = place([a], { markers: [marker(a)], lines });
+        expect(out[0].gap).toBe(0);
+        expect(['top left', 'top right', 'bottom left', 'bottom right']).toContain(out[0].position);
+    });
+
+    it('keeps a label off an axis line', () => {
+        const a = label(100, 100);
+        const axisLines = [{ x0: 0, y0: 90, x1: 200, y1: 90 }];
+        const out = place([a], { markers: [marker(a)], axisLines });
+        expect(out[0].position.indexOf('top')).toBe(-1);
+        expect(out[0].gap).toBe(0);
+    });
+
     it('hides a label outside the area', function() {
         var out = place([label(300, 100)]);
         expect(out[0]).toBe(null);
