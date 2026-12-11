@@ -906,6 +906,49 @@
       "line": { "dash": "dot" },
       "xaxis": "x4",
       "yaxis": "y4"
+    },
+    {
+      "name": "end vs markers: line",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "cliponaxis": false,
+      "x": [0, 5, 10],
+      "y": [1, 3, 5],
+      "text": ["", "", "Line end"],
+      "xaxis": "x6",
+      "yaxis": "y6"
+    },
+    {
+      "name": "end vs markers: markers of another trace",
+      "mode": "markers",
+      "cliponaxis": false,
+      "x": [10.25, 10.35, 10.3],
+      "y": [5, 5.15, 4.85],
+      "marker": { "size": 10 },
+      "xaxis": "x6",
+      "yaxis": "y6"
+    },
+    {
+      "name": "turns back",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "cliponaxis": false,
+      "x": [0, 10, 5],
+      "y": [1, 3, 3],
+      "text": ["Start", "", "Turns back"],
+      "xaxis": "x7",
+      "yaxis": "y7"
+    },
+    {
+      "name": "log x",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "cliponaxis": false,
+      "x": [1, 10, 100],
+      "y": [1, 2, 3],
+      "text": ["", "", "End label"],
+      "xaxis": "x8",
+      "yaxis": "y8"
     }
   ],
   "layout": {
@@ -913,7 +956,7 @@
       "text": "textposition: auto"
     },
     "width": 1200,
-    "height": 1700,
+    "height": 2113,
     "margin": {
       "l": 50,
       "r": 30,
@@ -926,16 +969,22 @@
     },
     "yaxis": {
       "range": [0, 8],
-      "domain": [0.5, 1]
+      "domain": [0.603, 1]
     },
     "xaxis2": { "range": [-3.3, 3.3], "domain": [0, 0.46], "anchor": "y2" },
-    "yaxis2": { "range": [-2, 2], "domain": [0.26, 0.44], "anchor": "x2" },
+    "yaxis2": { "range": [-2, 2], "domain": [0.413, 0.555], "anchor": "x2" },
     "xaxis3": { "domain": [0.56, 1], "anchor": "y3" },
-    "yaxis3": { "domain": [0.26, 0.44], "anchor": "x3" },
+    "yaxis3": { "domain": [0.413, 0.555], "anchor": "x3" },
     "xaxis4": { "domain": [0, 0.4], "anchor": "y4" },
-    "yaxis4": { "domain": [0, 0.18], "anchor": "x4" },
+    "yaxis4": { "domain": [0.206, 0.349], "anchor": "x4" },
     "xaxis5": { "domain": [0.56, 1], "anchor": "y5" },
-    "yaxis5": { "domain": [0, 0.18], "anchor": "x5" },
+    "yaxis5": { "domain": [0.206, 0.349], "anchor": "x5" },
+    "xaxis6": { "domain": [0, 0.29], "anchor": "y6" },
+    "yaxis6": { "domain": [0, 0.143], "anchor": "x6" },
+    "xaxis7": { "domain": [0.355, 0.645], "anchor": "y7" },
+    "yaxis7": { "domain": [0, 0.143], "anchor": "x7" },
+    "xaxis8": { "type": "log", "domain": [0.71, 1], "anchor": "y8" },
+    "yaxis8": { "domain": [0, 0.143], "anchor": "x8" },
     "annotations": [
       {
         "text": "zero lines, and a line with a label on every point",
@@ -971,6 +1020,36 @@
         "text": "odd end labels: two opposite loops, a vertical line, a crowded column",
         "xref": "x5 domain",
         "yref": "y5 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "end label next to markers of another trace",
+        "xref": "x6 domain",
+        "yref": "y6 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "end label of a line that turns back",
+        "xref": "x7 domain",
+        "yref": "y7 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "end label on a log x axis",
+        "xref": "x8 domain",
+        "yref": "y8 domain",
         "x": 0,
         "y": 1.02,
         "xanchor": "left",
