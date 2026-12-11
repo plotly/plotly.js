@@ -234,7 +234,7 @@ function makeColorScaleFuncFromTrace(trace, opts) {
             // log of zero/negative is undefined - treat as out-of-range
             if(v > 0) return baseColorFn(Math.log10(v));
             return returnArray ? [0, 0, 0, 0] : 'rgba(0,0,0,0)';
-        } else if(tinycolor(v).isValid()) {
+        } else if(Color.isValid(v)) {
             return v;
         }
         return Color.defaultLine;
