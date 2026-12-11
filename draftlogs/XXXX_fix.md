@@ -1,0 +1,1 @@
+- Fix values of the previous figure that stay in `Plotly.react`, `Plotly.relayout` and `Plotly.restyle` updates [[#XXXX](https://github.com/plotly/plotly.js/pull/XXXX)], with thanks to @akysil for the contribution!
