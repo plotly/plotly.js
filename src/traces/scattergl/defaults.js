@@ -47,6 +47,7 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
             noStandOff: true
         });
         coerce('marker.line.width', isOpen || isBubble ? 1 : 0);
+        coerce('cliponaxis');
     }
 
     if (subTypes.hasLines(traceOut)) {

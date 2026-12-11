@@ -108,6 +108,18 @@ module.exports = function calc(gd, trace) {
     if(opts.text && !scene.glText) scene.glText = true;
     if(opts.marker) opts.marker.snap = len;
 
+    let markerPad = 0;
+    if (opts.marker && trace.cliponaxis === false) {
+        const { sizes, size, sizeMax, borderSizes, borderSizeMax } = opts.marker;
+        const markerSize = Math.max(sizes ? sizeMax : size, opts.markerSel.size || 0, opts.markerUnsel.size || 0);
+        const borderSize = sizes ? borderSizeMax : borderSizes;
+        const symbol = trace.marker.symbol;
+        const hasSymbols = Lib.isArrayOrTypedArray(symbol) || symbol !== 'circle';
+
+        // regl-scatter2d draws circles in sprites `size + borderSize` wide and other symbols in sprites `2 * size` wide
+        markerPad = Math.max(hasSymbols ? markerSize : 0, (markerSize + borderSize) / 2);
+    }
+
     scene.lineOptions.push(opts.line);
     scene.errorXOptions.push(opts.errorX);
     scene.errorYOptions.push(opts.errorY);
@@ -115,6 +127,7 @@ module.exports = function calc(gd, trace) {
     scene.markerOptions.push(opts.marker);
     scene.markerSelectedOptions.push(opts.markerSel);
     scene.markerUnselectedOptions.push(opts.markerUnsel);
+    scene.markerPads.push(markerPad);
     scene.textOptions.push(opts.text);
     scene.textSelectedOptions.push(opts.textSel);
     scene.textUnselectedOptions.push(opts.textUnsel);

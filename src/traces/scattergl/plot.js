@@ -356,7 +356,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
     }
 
     // provide viewport and range
-    var vpRange0 = {
+    scene.update({
         viewport: getViewport(fullLayout, xaxis, yaxis, gd._context.plotGlPixelRatio),
         // TODO do we need those fallbacks?
         range: [
@@ -365,28 +365,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
             (xaxis._rl || xaxis.range)[1],
             (yaxis._rl || yaxis.range)[1]
         ]
-    };
-    var vpRange = Lib.repeat(vpRange0, scene.count);
-
-    // upload viewport/range data to GPU
-    if(scene.fill2d) {
-        scene.fill2d.update(vpRange);
-    }
-    if(scene.line2d) {
-        scene.line2d.update(vpRange);
-    }
-    if(scene.error2d) {
-        scene.error2d.update(vpRange.concat(vpRange));
-    }
-    if(scene.scatter2d) {
-        scene.scatter2d.update(vpRange);
-    }
-    if(scene.select2d) {
-        scene.select2d.update(vpRange);
-    }
-    if(scene.glText) {
-        scene.glText.forEach(function(text) { text.update(vpRange0); });
-    }
+    });
 };
 
 exports.reglPrecompiled = reglPrecompiled;

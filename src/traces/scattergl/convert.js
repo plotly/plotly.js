@@ -366,11 +366,14 @@ function convertMarkerStyle(gd, trace) {
         var borderSizes = (optsOut.borderSizes = new Array(count));
         var sizeTotal = 0;
         var sizeAvg;
+        let sizeMax = 0;
+        let borderSizeMax = 0;
 
         if (multiSize) {
             for (i = 0; i < count; i++) {
                 sizes[i] = markerSizeFunc(optsIn.size[i]);
                 sizeTotal += sizes[i];
+                if (sizes[i] > sizeMax) sizeMax = sizes[i];
             }
             sizeAvg = sizeTotal / count;
         } else {
@@ -378,21 +381,26 @@ function convertMarkerStyle(gd, trace) {
             for (i = 0; i < count; i++) {
                 sizes[i] = s;
             }
+            sizeMax = s;
         }
 
         // See  https://github.com/plotly/plotly.js/pull/1781#discussion_r121820798
         if (multiLineWidth) {
             for (i = 0; i < count; i++) {
                 borderSizes[i] = optsIn.line.width[i];
+                if (borderSizes[i] > borderSizeMax) borderSizeMax = +borderSizes[i];
             }
         } else {
             s = optsIn.line.width;
             for (i = 0; i < count; i++) {
                 borderSizes[i] = s;
             }
+            borderSizeMax = s;
         }
 
         optsOut.sizeAvg = sizeAvg;
+        optsOut.sizeMax = sizeMax;
+        optsOut.borderSizeMax = borderSizeMax;
     } else {
         optsOut.size = markerSizeFunc((optsIn && optsIn.size) || 10);
         optsOut.borderSizes = markerSizeFunc(optsIn.line.width);
