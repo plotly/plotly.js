@@ -6,12 +6,21 @@ on:
   issues:
     types: [opened]
 
-permissions:
-  contents: read
-  issues: write
+# The app token does the API calls, so GITHUB_TOKEN needs no permissions
+permissions: {}
 
 jobs:
   check-issue-template:
     runs-on: ubuntu-latest
     steps:
+      - name: Generate a triage app token
+        id: app-token
+        uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
+        with:
+          client-id: ${{ vars.TRIAGE_APP_ID }}
+          private-key: ${{ secrets.TRIAGE_APP_PRIVATE_KEY }}
+          permission-contents: read
+          permission-issues: write
       - uses: plotly/repo-triage/check-issue@687e1ee509a46ec003c58ab63dc3f5aa3df050e3 # v0.1.1
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}

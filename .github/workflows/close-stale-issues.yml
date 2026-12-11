@@ -17,15 +17,23 @@ concurrency:
   group: close-stale-issues
   cancel-in-progress: false
 
-permissions:
-  issues: write
+# The app token does the API calls, so GITHUB_TOKEN needs no permissions
+permissions: {}
 
 jobs:
   close-stale-issues:
     runs-on: ubuntu-latest
     steps:
+      - name: Generate a triage app token
+        id: app-token
+        uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
+        with:
+          client-id: ${{ vars.TRIAGE_APP_ID }}
+          private-key: ${{ secrets.TRIAGE_APP_PRIVATE_KEY }}
+          permission-issues: write
       - uses: plotly/repo-triage/stale-issues@687e1ee509a46ec003c58ab63dc3f5aa3df050e3 # v0.1.1
         with:
+          github-token: ${{ steps.app-token.outputs.token }}
           days-before-unassign: 30
           days-before-unready: 180
           days-before-needs-info-close: 21
