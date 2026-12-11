@@ -20,6 +20,8 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
     handleSampleDefaults(traceIn, traceOut, coerce, layout);
     if (traceOut.visible === false) return;
 
+    // Constraint contours are not handled by histogram2dcontour defaults.
+    if((traceIn.contours || {}).type !== 'constraint') coerce('contours.type');
     handleContoursDefaults(traceIn, traceOut, coerce, coerce2);
     handleStyleDefaults(traceIn, traceOut, coerce, layout);
     coerce('xhoverformat');

@@ -94,6 +94,27 @@ describe('Test histogram', function() {
             expect(traceOut.visible).toBe(false);
         });
 
+        it('should coerce histogram2dcontour levels for negative bins', function() {
+            ['avg', 'min', 'max'].forEach((histfunc) => {
+                const sample = {
+                    x: [1, 2, 1, 2],
+                    y: [1, 1, 2, 2],
+                    z: [-10, -50, -100, -150],
+                    histfunc: histfunc,
+                    contours: {coloring: 'fill'}
+                };
+
+                traceOut = {};
+                supplyDefaults2DC(sample, traceOut, '', {_dfltTitle: {colorbar: 'cb'}});
+                expect(traceOut.contours.type).toBe('levels', histfunc);
+
+                sample.contours.type = 'levels';
+                traceOut = {};
+                supplyDefaults2DC(sample, traceOut, '', {_dfltTitle: {colorbar: 'cb'}});
+                expect(traceOut.contours.type).toBe('levels', histfunc + ' explicit');
+            });
+        });
+
         it('should set orientation to v by default', function() {
             traceIn = {
                 x: [1, 2, 2]
