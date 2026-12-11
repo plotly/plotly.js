@@ -17,6 +17,8 @@
 // With gpuSync, the run also reads one pixel of each canvas after the draw and after each pan step,
 // which waits until the GPU has drawn everything so far. gpuDoneMs is the draw call plus that wait.
 // The pan then gives one frame per finished GPU frame.
+// With progress, the run also posts when the draw starts and ends, and the pan rate every 250 ms,
+// for the live timers of stage.html.
 const gpuContexts = [];
 {
     const getContext = HTMLCanvasElement.prototype.getContext;
@@ -66,7 +68,7 @@ const gpuContexts = [];
         return [lo - pad, hi + pad];
     }
 
-    async function run({ renderer, kind, n, pan, panMs, gpuSync: sync }) {
+    async function run({ renderer, kind, n, pan, panMs, gpuSync: sync, progress }) {
         const G = window.GpuBench;
         const R = G.RENDERERS[renderer];
         const lib = G.LIBS[R.lib];
@@ -83,6 +85,7 @@ const gpuContexts = [];
         const el = document.getElementById('root');
 
         await raf();
+        if (progress) post({ progress: 'draw' });
         let t = performance.now();
         await R.render(el, p, kind, xr, yr);
         out.jsMs = performance.now() - t;
@@ -90,6 +93,7 @@ const gpuContexts = [];
             gpuSync();
             out.gpuDoneMs = performance.now() - t;
         }
+        if (progress) post({ progress: 'drawn', ms: out.gpuDoneMs ?? out.jsMs });
         await raf();
         await raf();
         out.firstFrameMs = performance.now() - t;
@@ -102,6 +106,7 @@ const gpuContexts = [];
             const start = performance.now();
             let last = start;
             let i = 0;
+            let mark = { t: start, i: 0 };
             while ((performance.now() - start < panMs || i < 3) && i < 1000) {
                 i++;
                 const s = 0.1 * w * Math.sin(i / 8);
@@ -113,6 +118,10 @@ const gpuContexts = [];
                 const now = performance.now();
                 steps.push(now - last);
                 last = now;
+                if (progress && now - mark.t >= 250) {
+                    post({ progress: 'pan', fps: ((i - mark.i) * 1000) / (now - mark.t) });
+                    mark = { t: now, i };
+                }
             }
             out.panFrames = i;
             out.panFps = (i * 1000) / (last - start);

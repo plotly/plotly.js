@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>plotly.js speed work: live demo</title>
 <style>
-/* Presenter view of demo.html: one case per screen, before and after side by side, live timers. */
+/* Presenter view: one case per screen, two charts side by side, live timers.
+   Two modes: before and after (the cases of demo.html), and versus other chart libraries. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0f171c);--ink:light-dark(#121212,#e9eef1);--quiet:light-dark(#5b6670,#9fb0bb);--rule:light-dark(#d5dde2,#2a3a44);--panel:light-dark(#f3f6f8,#162229);--red:#e3120b;--before:light-dark(#8a5a00,#f0b44c);--after:light-dark(#1b7a3d,#6fd08f)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
-header{display:flex;align-items:center;gap:14px;padding:14px max(2vw,14px) 10px;border-bottom:1px solid var(--rule)}
+header{display:flex;align-items:center;gap:14px;padding:12px max(2vw,14px) 10px;border-bottom:1px solid var(--rule)}
 header .nav{display:flex;gap:6px;align-items:center}
 header .count{font-variant-numeric:tabular-nums;color:var(--quiet);font-size:14px;min-width:4.5em;text-align:center}
 .titles{flex:1}
@@ -21,31 +22,41 @@ button{min-height:38px;padding:0 14px;font-size:15px}
 button.nav-btn{width:40px;padding:0;font-size:18px}
 button.run{background:var(--red);border-color:var(--red);color:#fff;font-weight:650;font-size:18px;min-height:46px;padding:0 28px}
 button:disabled{opacity:.45;cursor:default}
-select{min-height:38px;padding:0 8px;font-size:14px;max-width:26ch}
+select{min-height:38px;padding:0 8px;font-size:14px;max-width:30ch}
+.modes{display:flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden}
+.modes button{border:0;border-radius:0;min-height:36px;font-size:14px;background:transparent}
+.modes button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:14px max(2vw,14px)}
 .side{display:flex;flex-direction:column;gap:8px}
-.label{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:38px}
 .label b{font-size:15px;text-transform:uppercase;letter-spacing:.05em}
 .before .label b{color:var(--before)}
 .after .label b{color:var(--after)}
 .label span{color:var(--quiet);font-size:13px}
+.label select{font-size:16px;font-weight:600;max-width:none}
 .clock{font-variant-numeric:tabular-nums;font-weight:700;font-size:clamp(40px,5.2vw,76px);line-height:1;letter-spacing:-.02em}
-.before .clock.done{color:var(--before)}
-.after .clock.done{color:var(--after)}
+.before .clock.done,.clock.lose{color:var(--before)}
+.after .clock.done,.clock.win{color:var(--after)}
 .phase{min-height:1.45em;font-size:14px;color:var(--quiet)}
-.box{width:100%;aspect-ratio:900/520;overflow:hidden;border:1px solid var(--rule);background:#fff;border-radius:4px;position:relative}
+.phase b{color:var(--ink)}
+.box{width:100%;aspect-ratio:900/520;overflow:hidden;border:1px solid var(--rule);background:#fff;border-radius:4px}
 .box iframe{border:0;width:900px;height:520px;transform:scale(var(--s,1));transform-origin:0 0;display:block}
-.measured{font-size:13px;color:var(--quiet)}
+.measured{font-size:13px;color:var(--quiet);min-height:1.4em}
 .measured b{color:var(--ink);font-weight:600}
 footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px max(2vw,14px) 14px;font-size:13px;color:var(--quiet)}
 #delta{font-size:clamp(18px,1.8vw,24px);font-weight:650;color:var(--ink)}
 footer label{display:inline-flex;gap:6px;align-items:center}
 kbd{border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px}
+[hidden]{display:none!important}
 @media (max-width:900px){main{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <header>
+  <div class="modes" role="group" aria-label="Mode">
+    <button id="mode-ab" aria-pressed="true">Before / after</button>
+    <button id="mode-vs" aria-pressed="false">Versus</button>
+  </div>
   <div class="nav">
     <button class="nav-btn" id="prev" title="Previous case (←)" aria-label="Previous case">‹</button>
     <span class="count" id="count"></span>
@@ -61,29 +72,37 @@ kbd{border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;paddi
 
 <main>
   <section class="side before">
-    <div class="label"><b>Before</b><span id="beforeName"></span></div>
+    <div class="label">
+      <b id="tag-before">Before</b><span id="name-before"></span>
+      <select id="lib-before" aria-label="Left chart library" hidden></select>
+    </div>
     <div class="clock" id="clock-before">0 ms</div>
     <div class="phase" id="phase-before"></div>
-    <div class="box"><iframe id="f-before" title="Before"></iframe></div>
-    <div class="measured">Measured on an M1 MacBook: <b id="m-before"></b></div>
+    <div class="box"><iframe id="f-before" title="Left chart"></iframe></div>
+    <div class="measured" id="ref-before"></div>
   </section>
   <section class="side after">
-    <div class="label"><b>After</b><span id="afterName"></span></div>
+    <div class="label">
+      <b id="tag-after">After</b><span id="name-after"></span>
+      <select id="lib-after" aria-label="Right chart library" hidden></select>
+    </div>
     <div class="clock" id="clock-after">0 ms</div>
     <div class="phase" id="phase-after"></div>
-    <div class="box"><iframe id="f-after" title="After"></iframe></div>
-    <div class="measured">Measured on an M1 MacBook: <b id="m-after"></b></div>
+    <div class="box"><iframe id="f-after" title="Right chart"></iframe></div>
+    <div class="measured" id="ref-after"></div>
   </section>
 </main>
 
 <footer>
   <span id="delta"></span>
   <span style="flex:1"></span>
-  <label><input type="checkbox" id="heavyBefore"> Run the release on the 100M and 300M cases too</label>
+  <label id="heavyLabel"><input type="checkbox" id="heavyBefore"> Run the release on the 100M and 300M cases too</label>
+  <label id="panLabel" hidden><input type="checkbox" id="pan" checked> Pan for 2 s after the draw</label>
   <span><kbd>←</kbd> <kbd>→</kbd> switch · <kbd>space</kbd> run · <kbd>r</kbd> reset</span>
 </footer>
 
 <script src="demo-cases.js"></script>
+<script src="gpu-cases.js"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const LIBS = {
@@ -100,18 +119,55 @@ const NAMES = {
 const frameHost = { localhost: '127.0.0.1', '127.0.0.1': 'localhost' }[location.hostname];
 const frameBase = frameHost ? `${location.protocol}//${frameHost}:${location.port}${location.pathname.replace(/[^/]*$/, '')}` : '';
 
-const { cases, ms } = DemoCases;
 const $ = (id) => document.getElementById(id);
 const SIDES = ['before', 'after'];
 const frames = { before: $('f-before'), after: $('f-after') };
-let index = Math.max(0, cases.findIndex((c) => c.id === location.hash.slice(1)));
-let running = false;
-let session = 0;
-const results = {};
 
-$('beforeName').textContent = NAMES.before;
-$('afterName').textContent = NAMES.after;
-for (const [i, c] of cases.entries()) $('pick').add(new Option(`${i + 1}. ${c.title}`, String(i)));
+// Before and after: the cases of demo.html, release 4.3.1 against the branch
+const AB = DemoCases.cases;
+
+// Versus: the renderers of the GPU page, scatter and line from 1k to 1M points
+const fmtN = (n) => (n >= 1e6 ? `${n / 1e6}M` : n >= 1e3 ? `${n / 1e3}k` : String(n));
+const VS = [];
+for (const kind of ['scatter', 'line']) {
+    for (const n of [1e3, 1e4, 1e5, 1e6]) {
+        VS.push({
+            id: `vs-${kind}-${fmtN(n)}`,
+            kind,
+            n,
+            title: `${kind === 'scatter' ? 'Scatter' : 'Line'}, ${fmtN(n)} points`,
+            what: `${kind === 'scatter' ? 'Size 3 markers in a random cloud' : 'A random walk line'}, the same data and axis ranges for both. The timer runs from the draw call until the GPU is done. Then the x axis pans once per frame for 2 s.`
+        });
+    }
+}
+
+// The libraries to pick from. plotly.js comes as the branch build and as release 4.3.1.
+const CHOICES = [];
+for (const [build, file, name] of [
+    ['branch', LIBS.after, 'this branch'],
+    ['release', LIBS.before, '4.3.1']
+]) {
+    CHOICES.push({ value: `plotly-webgl@${build}`, renderer: 'plotly-webgl', plotly: file, label: `plotly.js WebGL, ${name}` });
+    CHOICES.push({ value: `plotly-svg@${build}`, renderer: 'plotly-svg', plotly: file, label: `plotly.js SVG, ${name}` });
+}
+for (const [id, R] of Object.entries(GpuBench.RENDERERS)) {
+    if (R.lib !== 'plotly') CHOICES.push({ value: id, renderer: id, label: `${R.label} ${GpuBench.LIBS[R.lib].version}` });
+}
+const choiceOf = (v) => CHOICES.find((c) => c.value === v) || CHOICES[0];
+for (const side of SIDES) {
+    for (const c of CHOICES) $('lib-' + side).add(new Option(c.label, c.value));
+    $('lib-' + side).value = localStorage.getItem('stage-lib-' + side) || (side === 'before' ? 'plotly-webgl@branch' : 'chartjs');
+    $('lib-' + side).onchange = () => {
+        localStorage.setItem('stage-lib-' + side, $('lib-' + side).value);
+        show(index);
+    };
+}
+
+let mode = location.hash.startsWith('#vs-') ? 'vs' : 'ab';
+let list = mode === 'vs' ? VS : AB;
+let index = Math.max(0, list.findIndex((c) => c.id === location.hash.slice(1)));
+let session = 0;
+let running = false;
 
 // Scale the 900 by 520 charts to the width of their box; they still draw at full size
 function fit() {
@@ -120,14 +176,15 @@ function fit() {
 }
 addEventListener('resize', fit);
 
-const fmt = (v) => (v < 10000 ? `${Math.round(v).toLocaleString('en-US')} ms` : `${(v / 1000).toFixed(1)} s`);
+const fmt = (v) =>
+    v < 100 ? `${v.toFixed(1)} ms` : v < 10000 ? `${Math.round(v).toLocaleString('en-US')} ms` : `${(v / 1000).toFixed(1)} s`;
 
 // A live clock per side. It runs on this page, so it keeps time while a chart is busy.
 const clocks = {};
 function startClock(side) {
     const c = { t0: performance.now(), raf: 0 };
     const el = $('clock-' + side);
-    el.classList.remove('done');
+    el.className = 'clock';
     const tick = () => {
         el.textContent = fmt(performance.now() - c.t0);
         c.raf = requestAnimationFrame(tick);
@@ -141,14 +198,15 @@ function stopClock(side, text) {
     clocks[side] = null;
     if (text != null) $('clock-' + side).textContent = text;
 }
+const phase = (side, html) => ($('phase-' + side).innerHTML = html);
 
 function reset() {
     session++;
     running = false;
     for (const side of SIDES) {
         stopClock(side, '0 ms');
-        $('clock-' + side).classList.remove('done');
-        $('phase-' + side).textContent = '';
+        $('clock-' + side).className = 'clock';
+        phase(side, '');
         frames[side].src = 'about:blank';
     }
     $('delta').textContent = '';
@@ -156,21 +214,45 @@ function reset() {
     $('run').textContent = 'Run';
 }
 
+function setMode(m) {
+    if (m === mode) return;
+    mode = m;
+    list = mode === 'vs' ? VS : AB;
+    show(0);
+}
+
 function show(i) {
-    index = (i + cases.length) % cases.length;
-    const c = cases[index];
+    index = (i + list.length) % list.length;
+    const c = list[index];
     reset();
     history.replaceState(null, '', '#' + c.id);
-    $('count').textContent = `${index + 1} / ${cases.length}`;
+    const vs = mode === 'vs';
+    $('mode-ab').setAttribute('aria-pressed', String(!vs));
+    $('mode-vs').setAttribute('aria-pressed', String(vs));
+    $('pick').replaceChildren(...list.map((x, k) => new Option(`${k + 1}. ${x.title}`, String(k))));
     $('pick').value = String(index);
+    $('count').textContent = `${index + 1} / ${list.length}`;
     $('title').textContent = c.title;
     $('what').textContent = c.what;
-    $('m-before').textContent = c.before;
-    $('m-after').textContent = c.after;
+    $('heavyLabel').hidden = vs;
+    $('panLabel').hidden = !vs;
+    for (const side of SIDES) {
+        $('tag-' + side).hidden = vs;
+        $('name-' + side).hidden = vs;
+        $('lib-' + side).hidden = !vs;
+        $('name-' + side).textContent = NAMES[side];
+        if (vs) {
+            const ch = choiceOf($('lib-' + side).value);
+            const R = GpuBench.RENDERERS[ch.renderer];
+            $('ref-' + side).textContent = GpuBench.supports(R, c.kind, c.n) ? '' : `${ch.label} does not draw this case.`;
+        } else {
+            $('ref-' + side).innerHTML = `Measured on an M1 MacBook: <b>${side === 'before' ? c.before : c.after}</b>`;
+        }
+    }
     fit();
 }
 
-// One run of the case in a fresh frame. The clock starts when the frame begins the timed steps.
+// Before and after: one run of a demo case in a fresh frame. The clock starts at the timed steps.
 const pending = {};
 let seq = 0;
 addEventListener('message', (e) => {
@@ -179,9 +261,9 @@ addEventListener('message', (e) => {
     if (!p) return;
     if (d.status) {
         if (d.status === 'Running') {
-            $('phase-' + p.side).textContent = 'Running';
+            phase(p.side, 'Running');
             startClock(p.side);
-        } else $('phase-' + p.side).textContent = d.status.startsWith('Loading') ? 'Loading plotly.js' : d.status;
+        } else phase(p.side, d.status.startsWith('Loading') ? 'Loading plotly.js' : d.status);
     }
     if (d.result || d.error) {
         delete pending[d.run];
@@ -189,7 +271,7 @@ addEventListener('message', (e) => {
     }
 });
 
-function runIn(side, c) {
+function runDemo(side, c) {
     const run = String(++seq);
     return new Promise((resolve) => {
         pending[run] = { side, resolve };
@@ -197,46 +279,119 @@ function runIn(side, c) {
     });
 }
 
+// Versus: one run of a GPU page case in a fresh frame, with live draw and pan updates
+function runVs(side, ch, c) {
+    return new Promise((resolve) => {
+        const f = frames[side];
+        const onMsg = (e) => {
+            const d = e.data;
+            if (e.source !== f.contentWindow || !d || !d.gpuBench) return;
+            if (d.ready) {
+                phase(side, 'Loading the library and making the data');
+                f.contentWindow.postMessage(
+                    {
+                        gpuBenchRun: {
+                            renderer: ch.renderer,
+                            kind: c.kind,
+                            n: c.n,
+                            pan: $('pan').checked,
+                            panMs: 2000,
+                            gpuSync: true,
+                            progress: true
+                        }
+                    },
+                    '*'
+                );
+            } else if (d.progress === 'draw') {
+                phase(side, 'Drawing');
+                startClock(side);
+            } else if (d.progress === 'drawn') {
+                stopClock(side, fmt(d.ms));
+                phase(side, $('pan').checked ? 'Panning' : '');
+            } else if (d.progress === 'pan') {
+                phase(side, `Panning: <b>${Math.round(d.fps)} fps</b>`);
+            } else if (d.result || d.error) {
+                removeEventListener('message', onMsg);
+                resolve(d);
+            }
+        };
+        addEventListener('message', onMsg);
+        const q = ch.plotly ? `?plotly=${encodeURIComponent(ch.plotly)}` : '';
+        f.src = `${frameBase}gpu-frame.html${q}`;
+    });
+}
+
 async function go() {
     if (running) return;
-    const c = cases[index];
+    const c = list[index];
     const mine = ++session;
+    const vs = mode === 'vs';
     running = true;
     $('run').disabled = true;
     $('run').textContent = 'Running';
     $('delta').textContent = '';
-    results[c.id] = {};
+    const got = {};
     for (const side of SIDES) {
         stopClock(side, '0 ms');
-        $('phase-' + side).textContent = side === 'after' ? 'Waits for the left side' : '';
+        $('clock-' + side).className = 'clock';
+        phase(side, side === 'after' ? 'Waits for the left side' : '');
         frames[side].src = 'about:blank';
     }
     for (const side of SIDES) {
         if (mine !== session) return;
-        if (c.heavy && side === 'before' && !$('heavyBefore').checked) {
-            $('clock-before').textContent = 'skipped';
-            $('phase-before').textContent = 'Too big for the release here. Tick the box below to try it.';
-            continue;
-        }
-        // a heavy case gets the memory of both frames
-        if (c.heavy && side === 'after') frames.before.src = 'about:blank';
-        const d = await runIn(side, c);
-        if (mine !== session) return;
-        if (d.error) {
-            stopClock(side, 'error');
-            $('phase-' + side).textContent = d.error;
+        if (vs) {
+            const ch = choiceOf($('lib-' + side).value);
+            if (!GpuBench.supports(GpuBench.RENDERERS[ch.renderer], c.kind, c.n)) {
+                stopClock(side, 'n/a');
+                phase(side, 'Not drawn: this library has no such chart, or it would take minutes in SVG.');
+                continue;
+            }
+            const d = await runVs(side, ch, c);
+            if (mine !== session) return;
+            if (d.error) {
+                stopClock(side, 'error');
+                phase(side, d.error.split('\n')[0]);
+            } else {
+                const r = d.result;
+                stopClock(side, fmt(r.gpuDoneMs));
+                const pan = r.panFps ? ` · pans at <b>${Math.round(r.panFps)} fps</b>` : '';
+                phase(side, `Drawn in ${fmt(r.gpuDoneMs)}, on screen at ${fmt(r.firstFrameMs)}${pan}`);
+                got[side] = { ms: r.gpuDoneMs, fps: r.panFps, label: ch.label.replace(/ [\d.]+$/, '') };
+            }
         } else {
-            stopClock(side, fmt(d.primary));
-            $('clock-' + side).classList.add('done');
-            $('phase-' + side).textContent = d.text;
-            results[c.id][side] = d.primary;
+            if (c.heavy && side === 'before' && !$('heavyBefore').checked) {
+                $('clock-before').textContent = 'skipped';
+                phase('before', 'Too big for the release here. Tick the box below to try it.');
+                continue;
+            }
+            // a heavy case gets the memory of both frames
+            if (c.heavy && side === 'after') frames.before.src = 'about:blank';
+            const d = await runDemo(side, c);
+            if (mine !== session) return;
+            if (d.error) {
+                stopClock(side, 'error');
+                phase(side, d.error);
+            } else {
+                stopClock(side, fmt(d.primary));
+                $('clock-' + side).classList.add('done');
+                phase(side, d.text);
+                got[side] = { ms: d.primary };
+            }
         }
         await new Promise((q) => setTimeout(q, 250));
     }
-    const r = results[c.id];
-    if (r.before != null && r.after != null) {
-        $('delta').textContent =
-            r.after < r.before ? `${fmt(r.before - r.after)} less on this machine` : `${fmt(r.after - r.before)} more on this machine`;
+    const { before: a, after: b } = got;
+    if (a && b) {
+        if (vs) {
+            const [fast, slow] = a.ms <= b.ms ? [a, b] : [b, a];
+            $('clock-' + (fast === a ? 'before' : 'after')).classList.add('win');
+            $('clock-' + (fast === a ? 'after' : 'before')).classList.add('lose');
+            const pan = a.fps && b.fps ? ` · pan ${Math.round(a.fps)} vs ${Math.round(b.fps)} fps` : '';
+            $('delta').textContent = `${fast.label} drew ${fmt(slow.ms - fast.ms)} sooner${pan}`;
+        } else {
+            $('delta').textContent =
+                b.ms < a.ms ? `${fmt(a.ms - b.ms)} less on this machine` : `${fmt(b.ms - a.ms)} more on this machine`;
+        }
     }
     running = false;
     $('run').disabled = false;
@@ -247,8 +402,15 @@ $('run').onclick = go;
 $('prev').onclick = () => show(index - 1);
 $('next').onclick = () => show(index + 1);
 $('pick').onchange = () => show(+$('pick').value);
+$('mode-ab').onclick = () => setMode('ab');
+$('mode-vs').onclick = () => setMode('vs');
+// A clicked button gives the focus back, so the space bar always runs the case
+addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('button');
+    if (b && e.detail > 0) b.blur();
+});
 addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'SELECT' || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target.tagName === 'SELECT' || e.target.tagName === 'BUTTON' || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'ArrowRight') show(index + 1);
     else if (e.key === 'ArrowLeft') show(index - 1);
     else if (e.key === 'r') show(index);
@@ -258,8 +420,15 @@ addEventListener('keydown', (e) => {
     }
 });
 addEventListener('hashchange', () => {
-    const i = cases.findIndex((c) => c.id === location.hash.slice(1));
-    if (i >= 0 && i !== index) show(i);
+    const id = location.hash.slice(1);
+    const m = id.startsWith('vs-') ? 'vs' : 'ab';
+    const i = (m === 'vs' ? VS : AB).findIndex((c) => c.id === id);
+    if (i < 0) return;
+    if (m !== mode) {
+        mode = m;
+        list = m === 'vs' ? VS : AB;
+    } else if (i === index) return;
+    show(i);
 });
 show(index);
 </script>
