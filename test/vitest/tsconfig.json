@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true
+  },
+  "include": ["./**/*.ts", "./**/*.mts", "../../vitest.config.mts"],
+  "exclude": []
+}

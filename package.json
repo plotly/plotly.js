@@ -58,10 +58,11 @@
     "cibuild": "npm run empty-dist && npm run preprocess && node tasks/cibundle.mjs",
     "lint": "npx @biomejs/biome lint",
     "lint-fix": "npx @biomejs/biome format ./test/image/mocks --write; npx @biomejs/biome lint --write || true",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test/vitest",
     "typecheck-watch": "tsc --noEmit --watch",
     "pretest": "node tasks/pretest.js",
     "test-jasmine": "karma start test/jasmine/karma.conf.js",
+    "test-vitest": "vitest",
     "test-mock": "node tasks/test_mock.mjs",
     "test-image": "node test/image/compare_pixels_test.mjs",
     "test-export": "node test/image/export_test.js",
@@ -131,6 +132,7 @@
     "@plotly/mathjax-v3": "npm:mathjax@^3.2.2",
     "@plotly/mathjax-v4": "npm:mathjax@^4.1.3",
     "@types/node": "^26.6.11",
+    "@vitest/browser-playwright": "^5.1.2",
     "assert": "^2.1.0",
     "buffer": "^6.0.3",
     "check-node-version": "^4.2.1",
@@ -160,6 +162,7 @@
     "minify-stream": "^2.1.0",
     "npm-link-check": "^5.0.1",
     "pixelmatch": "^7.2.0",
+    "playwright": "^1.65.2",
     "pretty-bytes": "^7.2.0",
     "read-last-lines": "^1.10.0",
     "run-series": "^1.1.9",
@@ -169,7 +172,10 @@
     "true-case-path": "^2.2.1",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "virtual-webgl": "^1.0.7"
+    "virtual-webgl": "^1.0.7",
+    "vite": "^8.4.2",
+    "vite-plugin-commonjs": "^0.10.4",
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "falafel": {

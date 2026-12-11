@@ -1,6 +1,8 @@
 # Testing
 
-Two suites guard this library. Jasmine tests run in a real browser through karma. Image tests compare rendered PNGs against baselines.
+Three suites guard this library. Jasmine tests run in a real browser through karma. Vitest tests run in headless Chromium through Vitest browser mode. Image tests compare rendered PNGs against baselines.
+
+Vitest replaces Jasmine one spec at a time. Until the move ends, most tests stay in Jasmine.
 
 ## Which test does your change need
 
@@ -16,7 +18,7 @@ A jasmine test states the expected value, so it explains itself and it fails wit
 
 ## Update a test before you add one
 
-Find the suite that already covers the area and extend its describe block. A new test file for behavior that an existing suite owns splits the coverage, and the next reader finds only one half. The same holds for mocks: add a trace or an attribute to a related mock before you add a mock of your own.
+Find the suite that already covers the area and extend its describe block. If a file in `test/vitest/` covers the area, extend that file instead of the Jasmine suite. A new test file for behavior that an existing suite owns splits the coverage, and the next reader finds only one half. The same holds for mocks: add a trace or an attribute to a related mock before you add a mock of your own.
 
 ## What an agent runs, and what it does not
 
@@ -33,6 +35,8 @@ npm run lint
 ```bash
 npm run test-syntax
 ```
+
+You can run one Vitest file at a time. See "Vitest tests" below.
 
 Do not start a karma run without a request. The run opens a browser, takes minutes, and the output needs a human eye. Instead, name the suites your change affects and stop. The human triggers the run.
 
@@ -53,6 +57,20 @@ npm run test-jasmine -- axes --nowatch
 Write or modify a test for every behavior change. A bug fix needs a test that fails before the fix.
 
 For an interaction test, fix the width, height, margins, and both axis ranges. Interaction coordinates count from the top-left corner of the plot, including the margin. A test without fixed geometry turns flaky.
+
+## Vitest tests
+
+Tests live in `test/vitest/`, one `<area>.test.ts` file per area. Run one file:
+
+```bash
+npm run test-vitest run test/vitest/<area>.test.ts
+```
+
+Keep `run` in the command. Without `run`, Vitest starts in watch mode and the command never exits.
+
+The run starts a headless Chromium, so it uses a lot of CPU. Run one file at a time. If you repeat a run to find flakiness, run the repeats one after another, never in parallel.
+
+Do not move a Jasmine spec to Vitest without a request. To convert a spec, follow [test/vitest/CONVERTING.md](../test/vitest/CONVERTING.md). A converted spec uses the stock Vitest API and the built-in matchers, not ports of the Jasmine custom matchers.
 
 ## Image tests
 
@@ -91,4 +109,6 @@ Add a new mock only when no existing mock covers the case. The repository alread
 
 ## Do not touch the test stack
 
-Do not bump `jasmine`, `karma-jasmine`, or `karma-viewport`. A replacement of the whole test framework is planned, and a version bump now creates work that gets thrown away.
+Do not bump `jasmine`, `karma-jasmine`, or `karma-viewport`. Vitest replaces this stack, and a version bump now creates work that gets thrown away.
+
+Do not add a Vite or Vitest plugin, a setup file, or a custom matcher without a request. The Vitest setup stays close to the stock configuration on purpose.
