@@ -24,6 +24,7 @@ This guide is for coding agents. Human contributors must read [CONTRIBUTING.md](
 | Document | Read it when |
 |---|---|
 | [.agents/boundaries.md](.agents/boundaries.md) | Before any command that changes state outside the working tree. |
+| [.agents/contribution-process.md](.agents/contribution-process.md) | You file an issue, check whether an issue is ready for a PR, or a workflow comments on your issue or PR. |
 | [.agents/workflow.md](.agents/workflow.md) | You plan a branch, a commit, a draftlog, or a pull request body. |
 | [.agents/code-style.md](.agents/code-style.md) | You edit any file under `src/`, `lib/`, `test/`, `tasks/`, or `devtools/`. |
 | [.agents/architecture.md](.agents/architecture.md) | You need to find the right file, or you touch the schema. |
