@@ -28,7 +28,9 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Then open http://localhost:8765/demo.html in Chrome.
 
-For a live demo, open http://localhost:8765/stage.html instead. It shows one case at a time, with the two charts side by side and a timer on each. Press Run or the space bar, and use the arrow keys to switch cases. Open it at `localhost`, not `127.0.0.1`: the charts then load from the other name, so Chrome runs them in their own process, and a slow draw does not stop the timers. `build-demo.sh` downloads release 4.3.1 into `libs/` and builds `libs/demo-after.min.js`. It makes the patched dependency copies in `libs/patched/` from the spike patches if they are missing. The cases are in `demo-cases.js`, and `demo-frame.html` runs one case in a fresh frame.
+For a live demo, open http://localhost:8765/stage.html instead. It shows one case at a time, with the two charts side by side and a timer on each. Press Run or the space bar, and use the arrow keys to switch cases. Open it at `localhost`, not `127.0.0.1`: the charts then load from the other name, so Chrome runs them in their own process, and a slow draw does not stop the timers.
+
+`build-demo.sh` downloads release 4.3.1 into `libs/` and builds `libs/demo-after.min.js`. It makes the patched dependency copies in `libs/patched/` from the spike patches if they are missing. The cases are in `demo-cases.js`, and `demo-frame.html` runs one case in a fresh frame.
 
 ## Scripts
 
