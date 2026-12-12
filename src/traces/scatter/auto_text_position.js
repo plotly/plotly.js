@@ -15,9 +15,12 @@ const END_GAP = 8;
 // a line end this many font sizes short of the farthest line end still joins the stack of end labels
 const END_REACH = 2;
 
-// px of space between two stacked end labels. `Lib.placeLabels` keeps 2 px around a label,
-// so a little more than twice that lets the slots touch each other and the edges of the area.
-const END_SPACING = 5;
+// px of space between two stacked end labels, a little more than the 2 px that `Lib.placeLabels` keeps between labels
+const END_SPACING = 2.5;
+
+// px between the column and the top or bottom of the area. With half of END_SPACING on each side of a slot,
+// this leaves the 2 px that `Lib.placeLabels` keeps between a label and the edge of the area.
+const END_EDGE = 1;
 
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
@@ -314,7 +317,7 @@ function stackEndLabels(labels, width, height) {
         const start = sign * Math.max(...column.map((l) => sign * l.x + reach(l))) + sign * END_GAP;
 
         const items = column.map((l) => ({ label: l, target: l.y, h: l.bb.height + END_SPACING }));
-        stackColumn(items, 0, height);
+        stackColumn(items, END_EDGE, height - END_EDGE);
 
         const position = side === 'right' ? 'middle right' : 'middle left';
         for (const { label, center } of items) {

@@ -1432,6 +1432,19 @@ describe('end-to-end scatter tests', function() {
                     .then(done, done.fail);
             });
 
+            it('should stack the end labels 2.5 px apart', (done) => {
+                Plotly.newPlot(gd, lines(), endLayout())
+                    .then(() => {
+                        const ya = gd._fullLayout.yaxis;
+                        const ends = gd.calcdata.map((cd) => cd[1]);
+                        const centers = ends.map((d) => ya.c2p(d.y) + d._tpAutoDy).sort((a, b) => a - b);
+                        const height = Drawing.textPointBBox(d3Select('.textpoint text')).height;
+                        expect(centers[1] - centers[0]).toBeCloseTo(height + 2.5, 1, 'first gap');
+                        expect(centers[2] - centers[1]).toBeCloseTo(height + 2.5, 1, 'second gap');
+                    })
+                    .then(done, done.fail);
+            });
+
             it('should keep the end labels off the markers of other traces', (done) => {
                 const trace = Lib.extendFlat(lines()[0], { x: [0, 5, 10], y: [1, 2, 3], text: ['', '', 'end'] });
                 const dots = {
