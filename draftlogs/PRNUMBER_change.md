@@ -4,3 +4,4 @@
 - Draw SVG markers faster: cache the parsed values of recent color strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scatter` markers faster: style each marker once on the first draw instead of twice [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw scatter lines faster: build the reverse fill path only when another trace fills to it [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw `parcoords` traces faster: a render no longer waits for the GPU, and the progressive draw grows its blocks while the frames keep up [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
