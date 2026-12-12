@@ -1,0 +1,1 @@
+- Draw `scattergl` and `splom` plots faster: create the second WebGL context on the first selection [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
