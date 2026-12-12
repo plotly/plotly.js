@@ -8,8 +8,8 @@ const fs = require('fs');
 const WHITESPACE_BEFORE = '\\s*';
 const OPTIONAL_COMMA = ',?';
 
-// Match one line string
-const makeStringRegex = (attr) => makeRegex(attr + ": '.*'");
+// Match one line string, in single or double quotes
+const makeStringRegex = (attr) => makeRegex(attr + `: ('.*'|".*")`);
 
 // Match joined array of strings
 const makeJoinedArrayRegex = (attr) => makeRegex(attr + ': \\[[\\s\\S]*?\\]' + '\\.join\\([\\s\\S]*?\\)');
@@ -31,14 +31,14 @@ const allRegexes = [
 const esbuildPluginStripMeta = {
     name: 'strip-meta-attributes',
     setup(build) {
-        build.onLoad({ filter: /\.js$/ }, async (file) => ({
+        build.onLoad({ filter: /\.[jt]s$/ }, async (file) => ({
             contents: await fs.promises.readFile(file.path, 'utf-8').then((c) => {
                 allRegexes.forEach((r) => {
                     c = c.replace(r, '');
                 });
                 return c;
             }),
-            loader: 'js'
+            loader: file.path.endsWith('.ts') ? 'ts' : 'js'
         }));
     }
 };
