@@ -111,21 +111,6 @@ describe('Test scatter', function() {
             expect(gd._fullData[0].textrank).toBe(1000, 'scatter textrank');
         });
 
-        it('should default the font of *auto* labels to 2 px below the layout font', () => {
-            const fullLayout = { font: { family: 'Arial', size: 14, color: '#444' } };
-            const base = { x: [1, 2], y: [1, 2], mode: 'markers+text', text: ['a', 'b'] };
-            const sizeOf = (opts) => {
-                const out = { visible: true };
-                supplyDefaults(Lib.extendFlat({}, base, opts), out, defaultColor, fullLayout);
-                return out.textfont.size;
-            };
-
-            expect(sizeOf({ textposition: 'auto' })).toBe(12, 'auto');
-            expect(sizeOf({ textposition: ['top center', 'auto'] })).toBe(12, 'an array that holds auto');
-            expect(sizeOf({ textposition: 'top center' })).toBe(14, 'a fixed position');
-            expect(sizeOf({ textposition: 'auto', textfont: { size: 20 } })).toBe(20, 'a size of its own');
-        });
-
         it('should set visible to false when x and y are empty', function() {
             traceIn = {};
             supplyDefaults(traceIn, traceOut, defaultColor, layout);
@@ -1076,6 +1061,7 @@ describe('end-to-end scatter tests', function() {
             Plotly.newPlot(gd, [{
                 mode: 'markers+text',
                 textposition: 'auto',
+                textfont: { size: 10 },
                 x: x,
                 y: y,
                 text: text
@@ -1405,6 +1391,58 @@ describe('end-to-end scatter tests', function() {
                     })
                     .then(done, done.fail);
             });
+
+            it('should drop the 5% padding beside an end label on a log x axis', (done) => {
+                const trace = Lib.extendFlat(lines()[0], { x: [1, 10, 100], y: [1, 2, 3], text: ['', '', 'end'] });
+                const logLayout = Lib.extendDeep(endLayout(), { xaxis: { type: 'log' } });
+
+                Plotly.newPlot(gd, [trace], logLayout)
+                    .then(() => {
+                        const max = gd._fullData[0]._extremes.x.max;
+                        expect(max.map((item) => item.extrapad)).toEqual([false]);
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should place the label of a line end inside the x range of its line like any other label', (done) => {
+                // The line turns back, so its last point is not the end of the line on the x axis
+                const trace = Lib.extendFlat(lines()[0], { x: [0, 10, 5], y: [1, 3, 3], text: ['start', '', 'back'] });
+
+                Plotly.newPlot(gd, [trace], endLayout())
+                    .then(() => {
+                        const back = gd.calcdata[0][2];
+                        expect(back._tpAutoDy).toBeUndefined('offset in a column');
+                        expect(back._tpAuto).not.toBe('middle right', 'position on the line back');
+                        expect(back._tpAuto).toBeTruthy('label shown');
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should keep the end labels off the markers of other traces', (done) => {
+                const trace = Lib.extendFlat(lines()[0], { x: [0, 5, 10], y: [1, 2, 3], text: ['', '', 'end'] });
+                const dots = {
+                    mode: 'markers',
+                    cliponaxis: false,
+                    x: [10.25, 10.35, 10.3],
+                    y: [3, 3.08, 2.92],
+                    marker: { size: 10 }
+                };
+
+                Plotly.newPlot(gd, [trace, dots], endLayout())
+                    .then(() => {
+                        const box = d3Select('.textpoint text').node().getBoundingClientRect();
+                        let hits = 0;
+                        d3SelectAll('path.point').each(function () {
+                            const r = this.getBoundingClientRect();
+                            const overlap =
+                                box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top;
+                            if (overlap) hits++;
+                        });
+                        expect(hits).toBe(0, 'markers under the end label');
+                        expect(gd.calcdata[0][2]._tpAuto).toBeTruthy('label shown');
+                    })
+                    .then(done, done.fail);
+            });
         });
 
         describe('in a plot area that several traces share', () => {
@@ -1420,6 +1458,7 @@ describe('end-to-end scatter tests', function() {
                         y: y.map((v) => v + shift * 0.8),
                         text: x.map((i) => name + i),
                         textposition: 'auto',
+                        textfont: { size: 10 },
                         marker: { size: 12 }
                     },
                     extra
@@ -1506,6 +1545,7 @@ describe('end-to-end scatter tests', function() {
                     mode: 'markers+text',
                     text: x.map((i) => 'C' + i),
                     textposition: 'auto',
+                    textfont: { size: 10 },
                     marker: { size: 12 }
                 };
 

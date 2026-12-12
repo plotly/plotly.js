@@ -8,8 +8,8 @@ var alignPeriod = require('../../plots/cartesian/align_period');
 var BADNUM = require('../../constants/numerical').BADNUM;
 
 var subTypes = require('./subtypes');
-var svgTextUtils = require('../../lib/svg_text_utils');
-var Drawing = require('../../components/drawing');
+const svgTextUtils = require('../../lib/svg_text_utils');
+const Drawing = require('../../components/drawing');
 var calcColorscale = require('./colorscale_calc');
 var arraysToCalcdata = require('./arrays_to_calcdata');
 var calcSelection = require('./calc_selection');
@@ -182,6 +182,8 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
 
     // make room beside the line ends for the end labels that *auto* text stacks there
     const endPad = endLabelPadding(gd, trace, xa, x, y, ppad);
+    // `autoTextPosition` stacks the labels of these points, so it reads the same ends as the range
+    trace._endLabels = endPad ? { lo: endPad.lo, hi: endPad.hi } : null;
     if (endPad) {
         xOptions.ppadplus = endPad.plus;
         xOptions.ppadminus = endPad.minus;
@@ -225,8 +227,13 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
     // N.B. asymmetric splom traces call this with blank {} xa or ya
     if (xId) {
         trace._extremes[xId] = Axes.findExtremes(xa, x, xOptions);
-        // the room for an end label replaces the 5% padding on its side of the range
-        if (endPad) dropExtraPad(trace._extremes[xId], endPad.ends);
+        // The room for an end label replaces the 5% padding on its side of the range.
+        // An end label sits at the extreme x of its trace, so its side is the whole `min` or `max` list.
+        if (endPad) {
+            const { min, max } = trace._extremes[xId];
+            if (endPad.lo >= 0) for (const item of min) item.extrapad = false;
+            if (endPad.hi >= 0) for (const item of max) item.extrapad = false;
+        }
     }
     if(yId) trace._extremes[yId] = Axes.findExtremes(ya, y, yOptions);
 }
@@ -235,19 +242,22 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
 // to estimate the width of a label before it is drawn
 const CHAR_WIDTH = 0.55;
 
-// px between a line end and its end label, plus the padding of the label
-const END_LABEL_GAP = 6;
+// px between a line end and its end label, plus the padding of the label and 2 px to spare
+const END_LABEL_GAP = 12;
 
 /**
  * The pixel padding that the end labels of a trace need on the x axis.
  *
  * On a trace with lines and `cliponaxis: false`, *auto* text stacks the labels of the first
- * and last points beside the line ends, away from the line. So that they stay inside the plot area,
- * the end with the larger x gets the label width as padding on the side of larger values,
- * and the end with the smaller x gets it on the other side. The other points keep the marker padding `ppad`.
+ * and last points beside the line ends, away from the line. An end gets a label there only when
+ * it is also the extreme x of the line on its side: a line that turns back ends inside its own range.
+ * So that the labels stay inside the plot area, the end with the larger x gets the label width as padding
+ * on the side of larger values, and the end with the smaller x gets it on the other side.
+ * The other points keep the marker padding `ppad`.
  *
- * @returns `{plus, minus, ends}`: the arrays of pixel padding for the `ppadplus` and `ppadminus`
- *   options of `Axes.findExtremes`, and the x values of the points that got room for a label; or undefined
+ * @returns `{plus, minus, lo, hi}`: the arrays of pixel padding for the `ppadplus` and `ppadminus`
+ *   options of `Axes.findExtremes`, and the indices of the end points with the smaller and the larger x
+ *   that got room for a label, or -1; or undefined when no end gets a label
  */
 function endLabelPadding(gd, trace, xa, x, y, ppad) {
     if (!subTypes.hasLines(trace) || !subTypes.hasText(trace) || trace.cliponaxis !== false) return;
@@ -255,46 +265,35 @@ function endLabelPadding(gd, trace, xa, x, y, ppad) {
 
     let first = -1;
     let last = -1;
+    let iMin = -1;
+    let iMax = -1;
     for (let i = 0; i < x.length; i++) {
         if (!isNumeric(x[i]) || !isNumeric(y[i])) continue;
         if (first < 0) first = i;
         last = i;
+        if (iMin < 0 || x[i] < x[iMin]) iMin = i;
+        if (iMax < 0 || x[i] > x[iMax]) iMax = i;
     }
     if (first < 0 || first === last) return;
 
     const [lo, hi] = x[last] < x[first] ? [last, first] : [first, last];
     const tp = trace.textposition;
-    const isAuto = (i) => (Lib.isArrayOrTypedArray(tp) ? tp[i] : tp) === 'auto';
-    const hiWidth = isAuto(hi) ? labelWidth(gd, trace, hi) : 0;
-    const loWidth = isAuto(lo) ? labelWidth(gd, trace, lo) : 0;
+    const hasEndLabel = (i, extreme) => x[i] === x[extreme] && (Lib.isArrayOrTypedArray(tp) ? tp[i] : tp) === 'auto';
+    const hiWidth = hasEndLabel(hi, iMax) ? labelWidth(gd, trace, hi) : 0;
+    const loWidth = hasEndLabel(lo, iMin) ? labelWidth(gd, trace, lo) : 0;
     // an end without text keeps its usual padding
     if (!hiWidth && !loWidth) return;
 
     const maxSide = new Array(x.length);
     const minSide = new Array(x.length);
     for (let i = 0; i < x.length; i++) maxSide[i] = minSide[i] = Lib.isArrayOrTypedArray(ppad) ? ppad[i] : ppad || 0;
-    const ends = [];
-    if (hiWidth) {
-        maxSide[hi] += hiWidth + END_LABEL_GAP;
-        ends.push(x[hi]);
-    }
-    if (loWidth) {
-        minSide[lo] += loWidth + END_LABEL_GAP;
-        ends.push(x[lo]);
-    }
+    if (hiWidth) maxSide[hi] += hiWidth + END_LABEL_GAP;
+    if (loWidth) minSide[lo] += loWidth + END_LABEL_GAP;
+    const ends = { lo: loWidth ? lo : -1, hi: hiWidth ? hi : -1 };
     // `findExtremes` swaps `ppadplus` and `ppadminus` on an axis with a negative scale, so swap them first.
     // It sets the scale of an axis that has none yet, so do the same before the sign is read.
     if (!xa._m) xa.setScale();
-    return xa._m > 0 ? { plus: maxSide, minus: minSide, ends } : { plus: minSide, minus: maxSide, ends };
-}
-
-// turn off the 5% padding of the extremes at the given values
-function dropExtraPad(extremes, vals) {
-    for (const list of [extremes.min, extremes.max]) {
-        for (const item of list) {
-            if (vals.includes(item.val)) item.extrapad = false;
-        }
-    }
+    return xa._m > 0 ? { plus: maxSide, minus: minSide, ...ends } : { plus: minSide, minus: maxSide, ...ends };
 }
 
 /**

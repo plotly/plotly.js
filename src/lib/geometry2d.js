@@ -277,9 +277,6 @@ const NEIGHBOR_BALANCE = 0.01;
 // side of one cell of the spatial index, in px, about the height of two labels
 const CELL_SIZE = 32;
 
-// the repair pass runs only when this many labels or fewer are hidden
-const REPAIR_MAX_HIDDEN = 300;
-
 /**
  * Place labels around their points, so that no label covers a marker,
  * another label, or a leader line, and every label stays inside the area.
@@ -310,13 +307,16 @@ const REPAIR_MAX_HIDDEN = 300;
  *   `fontSize` - the font size in px, which scales the leader step;
  *   `priority` - a number, higher first, 0 when absent;
  *   `onPoint` - true when the label may also sit on its point;
+ *   `slot` - optional, a spot that the caller chose for the label, such as a place in a column of labels,
+ *     as `{position, gap, dy, box}`, with `box` in the shape that `rect` returns. The labels take their
+ *     slots before any label searches, and a label whose slot is not free searches as usual;
  *   `prefer`, `preferGap` - the position and gap the label had before: the label goes back next to
  *     its point at that position when it can, else it stays where it was, and only then it searches again;
  *   `rect(position, gap)` - the box of the label at a `textposition` value, `gap` px farther
  *     from the point, as `{x0, y0, x1, y1, leader}`, with `leader` as `[x0, y0, x1, y1]`
  *     from the marker edge to the box when `gap` is above 0, else null
- * @returns one entry per label, in the given order: `{position, gap, leader}`,
- *   or null when the label is hidden
+ * @returns one entry per label, in the given order: `{position, gap, leader}`, plus `dy`, the vertical
+ *   offset of the slot, for a label in its slot; or null when the label is hidden
  */
 exports.placeLabels = function placeLabels(opts) {
     const index = makeIndex(opts.width, opts.height);
@@ -354,101 +354,15 @@ exports.placeLabels = function placeLabels(opts) {
 
     const results = new Array(labels.length);
     const order = sortLabels(labels);
-    let hidden = 0;
-    for (let i = 0; i < order.length; i++) {
-        results[order[i]] = placeOne(index, labels[order[i]]);
-        if (!results[order[i]]) hidden++;
-    }
-    // On a dense plot, most hidden labels have no spot that one move can free, so the repair would only cost time
-    if (hidden && hidden <= REPAIR_MAX_HIDDEN) repair(index, labels, order, results);
-    // drop `items`, the boxes and leader lines of each label in the index, which only the repair needs
-    return results.map((r) => r && { position: r.position, gap: r.gap, leader: r.leader });
-};
-
-/**
- * One-step repair of a greedy placement. A hidden label takes a spot that exactly one
- * placed label blocks, when that label can move to another free spot.
- * Hidden labels are visited in placement order, so a higher priority is repaired first.
- */
-function repair(index, labels, order, results) {
-    const byOwner = new Map();
-    labels.forEach((label, i) => byOwner.set(label.owner === undefined ? label : label.owner, i));
+    // Every slot is taken before any search, so a label that misses its slot cannot search its way into another one
     for (const i of order) {
-        if (results[i]) continue;
-        const label = labels[i];
-        const owner = label.owner === undefined ? label : label.owner;
-        if (label.x < 0 || label.x > index.width || label.y < 0 || label.y > index.height) continue;
-        const step = LEADER_STEP * label.fontSize;
-        const rings = step ? LEADER_RINGS : 0;
-        const positions = orderPositions(index, label, owner);
-        let done = false;
-        for (let ring = 0; ring <= rings && !done; ring++) {
-            const gap = ring * step;
-            for (let k = 0; k < positions.length && !done; k++) {
-                const pos = positions[k];
-                if (gap && pos === 'middle center') continue;
-                const box = label.rect(pos, gap);
-                const blocker = soleBlocker(index, box, owner, label.x, label.y);
-                if (blocker === undefined) continue;
-                const j = byOwner.get(blocker);
-                const prev = results[j];
-                if (!prev || !prev.items) continue;
-                prev.items.forEach((ob) => remove(index, ob));
-                const out = tryCandidate(index, label, owner, pos, gap, rings);
-                if (!out) {
-                    prev.items.forEach((ob) => insert(index, ob));
-                    continue;
-                }
-                const moved = placeOne(index, labels[j]);
-                if (moved) {
-                    results[i] = out;
-                    results[j] = moved;
-                    done = true;
-                } else {
-                    out.items.forEach((ob) => remove(index, ob));
-                    prev.items.forEach((ob) => insert(index, ob));
-                }
-            }
-        }
+        if (labels[i].slot) results[i] = takeSlot(index, labels[i]);
     }
-}
-
-// the owner of the one placed label that blocks a box, or undefined when nothing or something else blocks it
-function soleBlocker(index, box, owner, px, py) {
-    const x0 = box.x0 - PAD;
-    const y0 = box.y0 - PAD;
-    const x1 = box.x1 + PAD;
-    const y1 = box.y1 + PAD;
-    if (x0 < 0 || y0 < 0 || x1 > index.width || y1 > index.height) return undefined;
-    const b = cellBounds(index, x0, y0, x1, y1);
-    let found;
-    for (let row = b[1]; row <= b[3]; row++) {
-        for (let col = b[0]; col <= b[2]; col++) {
-            const cell = index.cells[row * index.ncols + col];
-            if (!cell) continue;
-            for (const ob of cell) {
-                if (ob.owner === owner) continue;
-                if (!hitsBox(ob, x0, y0, x1, y1, px, py)) continue;
-                if (!ob.placed) return undefined;
-                if (found !== undefined && found !== ob.owner) return undefined;
-                found = ob.owner;
-            }
-        }
+    for (const i of order) {
+        if (!results[i]) results[i] = placeOne(index, labels[i]);
     }
-    return found;
-}
-
-function remove(index, ob) {
-    const b = cellBounds(index, ob.x0, ob.y0, ob.x1, ob.y1);
-    for (let row = b[1]; row <= b[3]; row++) {
-        for (let col = b[0]; col <= b[2]; col++) {
-            const cell = index.cells[row * index.ncols + col];
-            if (!cell) continue;
-            const k = cell.indexOf(ob);
-            if (k >= 0) cell.splice(k, 1);
-        }
-    }
-}
+    return results;
+};
 
 // the order in which the labels are placed: by priority, high to low, then as given
 function sortLabels(labels) {
@@ -487,13 +401,25 @@ function placeOne(index, label) {
     return null;
 }
 
-// take a candidate when its box and leader line are free, and it is not ambiguous.
-// A label on a leader line still reads as the label of a marker right next to it,
-// so the clearance from other markers holds at every gap, when a leader line is allowed at all.
+// the slot of a label when it is free, as a result of `placeLabels` with the `dy` of the slot, else null
+function takeSlot(index, label) {
+    if (label.x < 0 || label.x > index.width || label.y < 0 || label.y > index.height) return null;
+    const owner = label.owner === undefined ? label : label.owner;
+    const rings = LEADER_STEP * label.fontSize ? LEADER_RINGS : 0;
+    const { position, gap, dy, box } = label.slot;
+    const out = takeBox(index, label, owner, box, rings, position, gap);
+    return out && { ...out, dy };
+}
+
 function tryCandidate(index, label, owner, pos, gap, rings) {
     if (gap && pos === 'middle center') return null;
+    return takeBox(index, label, owner, label.rect(pos, gap), rings, pos, gap);
+}
 
-    const box = label.rect(pos, gap);
+// take a box when it and its leader line are free, and it is not ambiguous.
+// A label on a leader line still reads as the label of a marker right next to it,
+// so the clearance from other markers holds at every gap, when a leader line is allowed at all.
+function takeBox(index, label, owner, box, rings, pos, gap) {
     const rect = makeRect(box.x0, box.y0, box.x1, box.y1, owner);
     if (!rectIsFree(index, rect, label.x, label.y)) return null;
     // the marker boxes in the index are padded by PAD, so measure the gap from the drawn marker
@@ -505,9 +431,7 @@ function tryCandidate(index, label, owner, pos, gap, rings) {
 
     insert(index, rect);
     if (line) insert(index, line);
-    rect.placed = true;
-    if (line) line.placed = true;
-    return { position: pos, gap, leader: seg || null, items: line ? [rect, line] : [rect] };
+    return { position: pos, gap, leader: seg || null };
 }
 
 // the candidate positions of a label, sorted so that the ones that point

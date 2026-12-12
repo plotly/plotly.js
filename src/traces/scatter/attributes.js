@@ -682,10 +682,10 @@ module.exports = {
             'Labels are placed in the order of `textrank`.',
             'On a trace with lines and `cliponaxis` set to false, the labels of the first and last points',
             'stack in a column beside the line ends, and the x autorange makes room for them.',
+            'This applies to an end that is also the smallest or largest x of its line.',
             'Auto placement considers markers, lines, zero lines, text labels,',
             'and the axis labels that sit inside the plot area.',
-            'It does not avoid annotations, shapes, images, or the legend.',
-            'With *auto*, the default `textfont.size` is 2 px smaller than the layout font size.'
+            'It does not avoid annotations, shapes, images, or the legend.'
         ].join(' ')
     },
     textrank: {

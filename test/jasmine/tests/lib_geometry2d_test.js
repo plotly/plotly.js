@@ -206,14 +206,30 @@ describe('placeLabels', function() {
         expect(out[0].gap).toBe(20);
     });
 
-    it('moves a placed label when that frees a spot for a hidden label', () => {
-        // Placed first, the label of a takes the spot to its left, which blocks every spot of b
-        const a = label(45, 20);
-        const b = label(5, 10);
-        const out = place([a, b], { width: 50, height: 30, markers: [marker(a), marker(b)] });
-        expect(out[0].position).toBe('top left');
-        expect(out[1].position).toBe('bottom right');
-        expect(out[1].gap).toBe(0);
+    // a slot 30 px right of the point and 25 px below it, with a leader line from the marker edge
+    const slotOf = () => ({
+        position: 'middle right',
+        gap: 24,
+        dy: 25,
+        box: { x0: 130, y0: 120, x1: 150, y1: 130, leader: [106, 100, 128, 125] }
+    });
+
+    it('puts a label in its slot when the slot is free', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const out = place([a], { markers: [marker(a)] });
+        expect(out[0].position).toBe('middle right');
+        expect(out[0].gap).toBe(24);
+        expect(out[0].dy).toBe(25);
+        expect(out[0].leader).toEqual([106, 100, 128, 125]);
+    });
+
+    it('places a label as usual when a marker blocks its slot', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const other = { x0: 135, y0: 118, x1: 145, y1: 128, owner: {} };
+        const out = place([a], { markers: [marker(a), other] });
+        expect(out[0].position).toBe('top center');
+        expect(out[0].gap).toBe(0);
+        expect(out[0].dy).toBeUndefined();
     });
 
     it('hides a label outside the area', function() {
