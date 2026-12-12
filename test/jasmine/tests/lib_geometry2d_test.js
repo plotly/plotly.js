@@ -232,6 +232,29 @@ describe('placeLabels', function() {
         expect(out[0].dy).toBeUndefined();
     });
 
+    // b at (108, 110) sits on the leader line of the slot of a, like two line ends in one column of a slope chart
+    const neighborSlot = {
+        position: 'middle right',
+        gap: 16,
+        dy: 35,
+        box: { x0: 130, y0: 140, x1: 150, y1: 150, leader: [114, 110, 128, 145] }
+    };
+
+    it('lets a slot leader cross the marker of another label with a slot', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const b = label(108, 110, { slot: neighborSlot });
+        const out = place([a, b], { markers: [marker(a), marker(b)] });
+        expect(out[0].dy).toBe(25, 'a in its slot');
+        expect(out[1].dy).toBe(35, 'b in its slot');
+    });
+
+    it('keeps a slot leader off the marker of a label without a slot', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const b = label(108, 110);
+        const out = place([a, b], { markers: [marker(a), marker(b)] });
+        expect(out[0].dy).toBeUndefined();
+    });
+
     it('hides a label outside the area', function() {
         var out = place([label(300, 100)]);
         expect(out[0]).toBe(null);

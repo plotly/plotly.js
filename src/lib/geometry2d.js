@@ -352,6 +352,10 @@ exports.placeLabels = function placeLabels(opts) {
         insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, AXIS_LINE));
     }
 
+    // In a column of slots, as at the line ends of a slope chart, the leader lines fan out across
+    // the markers of the other points with slots, so a slot leader can cross those markers
+    index.slotOwners = new Set(labels.filter((l) => l.slot).map((l) => (l.owner === undefined ? l : l.owner)));
+
     const results = new Array(labels.length);
     const order = sortLabels(labels);
     // Every slot is taken before any search, so a label that misses its slot cannot search its way into another one
@@ -407,19 +411,19 @@ function takeSlot(index, label) {
     const owner = label.owner === undefined ? label : label.owner;
     const rings = LEADER_STEP * label.fontSize ? LEADER_RINGS : 0;
     const { position, gap, dy, box } = label.slot;
-    const out = takeBox(index, label, owner, box, rings, position, gap);
+    const out = takeBox(index, label, owner, box, rings, position, gap, true);
     return out && { ...out, dy };
 }
 
 function tryCandidate(index, label, owner, pos, gap, rings) {
     if (gap && pos === 'middle center') return null;
-    return takeBox(index, label, owner, label.rect(pos, gap), rings, pos, gap);
+    return takeBox(index, label, owner, label.rect(pos, gap), rings, pos, gap, false);
 }
 
 // take a box when it and its leader line are free, and it is not ambiguous.
 // A label on a leader line still reads as the label of a marker right next to it,
 // so the clearance from other markers holds at every gap, when a leader line is allowed at all.
-function takeBox(index, label, owner, box, rings, pos, gap) {
+function takeBox(index, label, owner, box, rings, pos, gap, isSlot) {
     const rect = makeRect(box.x0, box.y0, box.x1, box.y1, owner);
     if (!rectIsFree(index, rect, label.x, label.y)) return null;
     // the marker boxes in the index are padded by PAD, so measure the gap from the drawn marker
@@ -427,7 +431,7 @@ function takeBox(index, label, owner, box, rings, pos, gap) {
 
     const seg = box.leader;
     const line = seg ? makeLine(seg[0], seg[1], seg[2], seg[3], owner) : null;
-    if (line && !lineIsFree(index, line, label.x, label.y)) return null;
+    if (line && !lineIsFree(index, line, label.x, label.y, isSlot ? index.slotOwners : null)) return null;
 
     insert(index, rect);
     if (line) insert(index, line);
@@ -604,9 +608,10 @@ function rectIsFree(index, rect, px, py) {
     return true;
 }
 
-// a leader line is free when it crosses nothing but the marker of its own point
-// and the obstacles that already cover the point (px, py), which no candidate can escape
-function lineIsFree(index, line, px, py) {
+// a leader line is free when it crosses nothing but the marker of its own point,
+// the obstacles that already cover the point (px, py), which no candidate can escape,
+// and the markers whose owners are in `passable`, or null
+function lineIsFree(index, line, px, py, passable) {
     const b = cellBounds(index, line.x0, line.y0, line.x1, line.y1);
     const cells = index.cells;
 
@@ -618,6 +623,7 @@ function lineIsFree(index, line, px, py) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (ob.owner === line.owner || ob.owner === AXIS_LINE) continue;
+                if (passable && ob.isMarker && passable.has(ob.owner)) continue;
                 let hit;
                 if (ob.isLine) {
                     const apart =
