@@ -1,0 +1,1 @@
+- Pan and zoom `scattergl` traces faster: a redraw no longer uploads the positions again [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
