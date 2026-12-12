@@ -1,0 +1,1 @@
+- Select points with a box or a lasso faster on `scattergl` and `splom` traces with many points [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
