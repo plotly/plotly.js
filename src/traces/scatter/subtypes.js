@@ -22,6 +22,12 @@ module.exports = {
             trace.mode.indexOf('text') !== -1;
     },
 
+    // An array can hold *auto* even where `textposition` does not accept it, because its items are not checked
+    hasAutoTextPosition: (trace) => {
+        const tp = trace.textposition;
+        return tp === 'auto' || (Lib.isArrayOrTypedArray(tp) && tp.includes('auto'));
+    },
+
     isBubble: function(trace) {
         var marker = trace.marker;
         return Lib.isPlainObject(marker) && (

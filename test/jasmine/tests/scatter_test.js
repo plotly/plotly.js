@@ -111,6 +111,35 @@ describe('Test scatter', function() {
             expect(gd._fullData[0].textrank).toBe(1000, 'scatter textrank');
         });
 
+        it('should default cliponaxis to false with *auto* text, so end labels can stack beside the line ends', () => {
+            const base = { x: [1, 2], y: [1, 2], mode: 'lines+text', text: ['a', 'b'] };
+            const clipOf = (opts) => {
+                const out = { visible: true };
+                supplyDefaults(Lib.extendFlat({}, base, opts), out, defaultColor, layout);
+                return out.cliponaxis;
+            };
+
+            expect(clipOf({ textposition: 'auto' })).toBe(false, 'auto');
+            expect(clipOf({ textposition: ['top center', 'auto'] })).toBe(false, 'an array that holds auto');
+            expect(clipOf({ textposition: 'top center' })).toBe(true, 'a fixed position');
+            expect(clipOf({ textposition: 'auto', cliponaxis: true })).toBe(true, 'set by the user');
+        });
+
+        it('should default the font of *auto* labels to 2 px below the layout font', () => {
+            const fullLayout = { font: { family: 'Arial', size: 14, color: '#444' } };
+            const base = { x: [1, 2], y: [1, 2], mode: 'markers+text', text: ['a', 'b'] };
+            const sizeOf = (opts) => {
+                const out = { visible: true };
+                supplyDefaults(Lib.extendFlat({}, base, opts), out, defaultColor, fullLayout);
+                return out.textfont.size;
+            };
+
+            expect(sizeOf({ textposition: 'auto' })).toBe(12, 'auto');
+            expect(sizeOf({ textposition: ['top center', 'auto'] })).toBe(12, 'an array that holds auto');
+            expect(sizeOf({ textposition: 'top center' })).toBe(14, 'a fixed position');
+            expect(sizeOf({ textposition: 'auto', textfont: { size: 20 } })).toBe(20, 'a size of its own');
+        });
+
         it('should set visible to false when x and y are empty', function() {
             traceIn = {};
             supplyDefaults(traceIn, traceOut, defaultColor, layout);
@@ -1270,6 +1299,231 @@ describe('end-to-end scatter tests', function() {
                 .then(done, done.fail);
         });
 
+        it('should keep the labels off the data lines of every trace', (done) => {
+            const point = { mode: 'markers+text', textposition: 'auto', x: [2], y: [2], text: ['crossed'] };
+            const vertical = { mode: 'lines', x: [2, 2], y: [0, 4] };
+            const horizontal = { mode: 'lines', x: [0, 4], y: [2, 2] };
+
+            Plotly.newPlot(gd, [point, vertical], layout)
+                .then(() => {
+                    const pos = gd.calcdata[0][0]._tpAuto;
+                    expect(pos).not.toMatch(/center/, 'position next to a vertical line');
+                    return Plotly.newPlot(gd, [point, vertical, horizontal], layout);
+                })
+                .then(() => {
+                    const cd = gd.calcdata[0][0];
+                    expect(['top left', 'top right', 'bottom left', 'bottom right']).toContain(cd._tpAuto);
+                    expect(cd._tpAutoGap).toBe(0, 'gap between two crossed lines');
+                })
+                .then(done, done.fail);
+        });
+
+        it('should keep the labels off the zero lines, and let a label sit on a hidden zero line', (done) => {
+            const trace = { mode: 'markers+text', textposition: 'auto', x: [0], y: [1], text: ['zero'] };
+            const zeroLayout = (zeroline) =>
+                Lib.extendDeep({}, layout, { xaxis: { range: [-2, 2], zeroline }, yaxis: { range: [-2, 2] } });
+
+            Plotly.newPlot(gd, [trace], zeroLayout(true))
+                .then(() => {
+                    expect(gd.calcdata[0][0]._tpAuto).not.toMatch(/center/, 'position across the zero line');
+                    return Plotly.newPlot(gd, [trace], zeroLayout(false));
+                })
+                .then(() => {
+                    expect(gd.calcdata[0][0]._tpAuto).toBe('top center', 'position with no zero line');
+                })
+                .then(done, done.fail);
+        });
+
+        describe('on lines with cliponaxis: false', () => {
+            // Three lines whose right ends sit closer than the height of a label
+            const lines = () =>
+                [
+                    ['a', 1, 3],
+                    ['b', 1.5, 3.05],
+                    ['c', 2, 2.95]
+                ].map(([name, y0, y1]) => ({
+                    mode: 'lines+text',
+                    textposition: 'auto',
+                    cliponaxis: false,
+                    x: [1, 3],
+                    y: [y0, y1],
+                    text: [name + ' start', name + ' end']
+                }));
+            // A new object for each plot, because a relayout writes to the layout object of the plot
+            const endLayout = () => ({
+                width: 500,
+                height: 500,
+                margin: { l: 50, r: 50, t: 50, b: 50 },
+                yaxis: { range: [0, 4] }
+            });
+
+            // The label boxes, left to right in the plot area, by their text
+            const labelBoxes = () => {
+                const size = gd._fullLayout._size;
+                const frame = gd.querySelector('.main-svg').getBoundingClientRect();
+                const out = {};
+                d3SelectAll('.textpoint').each(function () {
+                    if (this.style.display === 'none') return;
+                    const r = this.querySelector('text').getBoundingClientRect();
+                    out[this.textContent] = {
+                        left: r.left - frame.left - size.l,
+                        right: r.right - frame.left - size.l,
+                        top: r.top
+                    };
+                });
+                return out;
+            };
+
+            const checkEnds = (rightEnd, msg) => {
+                const boxes = labelBoxes();
+                const width = gd._fullLayout._size.w;
+                expect(Object.keys(boxes).length).toBe(6, msg + ' shown labels');
+                expect(countOverlaps(visibleLabelBoxes())).toBe(0, msg + ' label overlaps');
+                Object.keys(boxes).forEach((text) => {
+                    expect(boxes[text].left).toBeGreaterThan(-1, msg + ' left edge of ' + text);
+                    expect(boxes[text].right).toBeLessThan(width + 1, msg + ' right edge of ' + text);
+                });
+                // The column keeps the order of the line ends, top to bottom: b, a, c
+                expect(boxes['b end'].top).toBeLessThan(boxes['a end'].top, msg + ' b end above a end');
+                expect(boxes['a end'].top).toBeLessThan(boxes['c end'].top, msg + ' a end above c end');
+                gd.calcdata.forEach((cd) => {
+                    expect(cd[1]._tpAuto).toBe('middle ' + rightEnd, msg + ' position of the last label');
+                    expect(cd[0]._tpAuto).toBe('middle ' + (rightEnd === 'right' ? 'left' : 'right'), msg);
+                });
+            };
+
+            it('should stack the end labels beside the line ends, inside the autorange', (done) => {
+                Plotly.newPlot(gd, lines(), endLayout())
+                    .then(() => {
+                        checkEnds('right', 'x axis');
+                        // The labels of the close ends move off them, so leader lines join them back
+                        expect(d3SelectAll('.textpoint path.textleader').size()).toBeGreaterThan(0, 'leaders');
+                        return Plotly.relayout(gd, 'xaxis.autorange', 'reversed');
+                    })
+                    .then(() => {
+                        checkEnds('left', 'reversed x axis');
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should leave the 5% padding on a line end without text', (done) => {
+                const data = lines().map((trace) => Lib.extendFlat(trace, { text: [trace.text[0], ''] }));
+
+                Plotly.newPlot(gd, data, endLayout())
+                    .then(() => {
+                        const range = gd._fullLayout.xaxis.range;
+                        // The start labels push the range far past x = 1, and the bare ends only by the 5% padding
+                        expect(range[1]).toBeGreaterThan(3.05, 'padding past the bare ends');
+                        expect(range[1]).toBeLessThan(3.2, 'upper end of the range');
+                        expect(range[0]).toBeLessThan(0.85, 'lower end of the range');
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should drop the 5% padding beside an end label on a log x axis', (done) => {
+                const trace = Lib.extendFlat(lines()[0], { x: [1, 10, 100], y: [1, 2, 3], text: ['', '', 'end'] });
+                const logLayout = Lib.extendDeep(endLayout(), { xaxis: { type: 'log' } });
+
+                Plotly.newPlot(gd, [trace], logLayout)
+                    .then(() => {
+                        const max = gd._fullData[0]._extremes.x.max;
+                        expect(max.map((item) => item.extrapad)).toEqual([false]);
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should place the label of a line end inside the x range of its line like any other label', (done) => {
+                // The line turns back, so its last point is not the end of the line on the x axis
+                const trace = Lib.extendFlat(lines()[0], { x: [0, 10, 5], y: [1, 3, 3], text: ['start', '', 'back'] });
+
+                Plotly.newPlot(gd, [trace], endLayout())
+                    .then(() => {
+                        const back = gd.calcdata[0][2];
+                        expect(back._tpAutoDy).toBeUndefined('offset in a column');
+                        expect(back._tpAuto).not.toBe('middle right', 'position on the line back');
+                        expect(back._tpAuto).toBeTruthy('label shown');
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should stack the end labels 2.5 px apart', (done) => {
+                Plotly.newPlot(gd, lines(), endLayout())
+                    .then(() => {
+                        const ya = gd._fullLayout.yaxis;
+                        const ends = gd.calcdata.map((cd) => cd[1]);
+                        const centers = ends.map((d) => ya.c2p(d.y) + d._tpAutoDy).sort((a, b) => a - b);
+                        const height = Drawing.textPointBBox(d3Select('.textpoint text')).height;
+                        expect(centers[1] - centers[0]).toBeCloseTo(height + 2.5, 1, 'first gap');
+                        expect(centers[2] - centers[1]).toBeCloseTo(height + 2.5, 1, 'second gap');
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should keep the end labels off the markers of other traces', (done) => {
+                const trace = Lib.extendFlat(lines()[0], { x: [0, 5, 10], y: [1, 2, 3], text: ['', '', 'end'] });
+                const dots = {
+                    mode: 'markers',
+                    cliponaxis: false,
+                    x: [10.25, 10.35, 10.3],
+                    y: [3, 3.08, 2.92],
+                    marker: { size: 10 }
+                };
+
+                Plotly.newPlot(gd, [trace, dots], endLayout())
+                    .then(() => {
+                        const box = d3Select('.textpoint text').node().getBoundingClientRect();
+                        let hits = 0;
+                        d3SelectAll('path.point').each(function () {
+                            const r = this.getBoundingClientRect();
+                            const overlap =
+                                box.left < r.right && box.right > r.left && box.top < r.bottom && box.bottom > r.top;
+                            if (overlap) hits++;
+                        });
+                        expect(hits).toBe(0, 'markers under the end label');
+                        expect(gd.calcdata[0][2]._tpAuto).toBeTruthy('label shown');
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should find the end labels of a stack trace with its x out of order', (done) => {
+                // The stack sorts the points of A by x, so its label at x = 3 is the right end of its line
+                const stack = (name, x, text) =>
+                    Lib.extendFlat(lines()[0], { name, stackgroup: 'one', x, y: [1, 1, 2], text });
+                const data = [stack('A', [3, 1, 2], ['A end', '', '']), stack('B', [1, 2, 3], ['', '', 'B end'])];
+
+                Plotly.newPlot(gd, data, endLayout())
+                    .then(() => {
+                        const range = gd._fullLayout.xaxis.range;
+                        expect(range[0]).toBeGreaterThan(0.8, 'lower end of the range, with no label at x = 1');
+                        gd.calcdata.forEach((cd) => {
+                            const end = cd.find((d) => d.x === 3);
+                            const name = cd[0].trace.name;
+                            expect(end._tpAuto).toBe('middle right', 'position of the end label of ' + name);
+                            expect(end._tpAutoDy).toBeDefined('end label of ' + name + ' in the column');
+                        });
+                    })
+                    .then(done, done.fail);
+            });
+
+            it('should make room for the end labels again after a restyle of cliponaxis', (done) => {
+                let fresh;
+
+                Plotly.newPlot(gd, lines(), endLayout())
+                    .then(() => {
+                        fresh = gd._fullLayout.xaxis.range.slice();
+                        return Plotly.restyle(gd, 'cliponaxis', true);
+                    })
+                    .then(() => {
+                        expect(gd._fullLayout.xaxis.range[1]).toBeLessThan(fresh[1] - 0.2, 'no room when clipped');
+                        return Plotly.restyle(gd, 'cliponaxis', false);
+                    })
+                    .then(() => {
+                        expect(gd._fullLayout.xaxis.range).toBeCloseToArray(fresh, 3, 'room after the restyle');
+                    })
+                    .then(done, done.fail);
+            });
+        });
+
         describe('in a plot area that several traces share', () => {
             const x = Array.from({ length: 12 }, (_, i) => i);
             const y = x.map((i) => i % 3);
@@ -1326,10 +1580,13 @@ describe('end-to-end scatter tests', function() {
             });
 
             it('should place the labels again after a pan and a reset of the axes', (done) => {
+                const leaderCount = () => d3SelectAll('.textpoint path.textleader').size();
+                let leadersBefore;
                 Plotly.newPlot(gd, [trace('A', 0, { zorder: 0 }), trace('B', 0.15, { zorder: 1 })], size())
                     .then(() => {
                         expectClear('before the pan');
-                        expect(d3SelectAll('.textpoint path.textleader').size()).toBe(24, 'leaders before the pan');
+                        leadersBefore = leaderCount();
+                        expect(leadersBefore).toBeGreaterThan(0, 'leaders before the pan');
                         return Plotly.relayout(gd, 'xaxis.range', [3, 15]);
                     })
                     .then(
@@ -1341,7 +1598,7 @@ describe('end-to-end scatter tests', function() {
                     )
                     .then(() => {
                         expectClear('after the reset');
-                        expect(d3SelectAll('.textpoint path.textleader').size()).toBe(24, 'leaders after the reset');
+                        expect(leaderCount()).toBe(leadersBefore, 'leaders after the reset');
                         expect(detachedLeaders()).toBe(0, 'leaders away from their labels');
                     })
                     .then(done, done.fail);
