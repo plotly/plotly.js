@@ -1,0 +1,1 @@
+- Draw legends with many items faster: measure all item texts in one layout pass, and style each item only for its trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
