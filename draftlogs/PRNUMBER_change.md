@@ -1,0 +1,1 @@
+- Plot figures with many traces faster: cache the data array attributes of each trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
