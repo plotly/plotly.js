@@ -1,3 +1,4 @@
 - Draw `scattergl` traces with many points faster, and show the first hover sooner: hover scans the positions near the mouse instead of building a search tree. With `hovermode: 'x'`, a tie at the same pixel distance now goes to the point drawn last [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Select points with a box or a lasso faster on `scattergl` and `splom` traces with many points [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scattergl` and `splom` plots faster: create the second WebGL context on the first selection [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Plot figures with many traces faster: cache the data array attributes of each trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
