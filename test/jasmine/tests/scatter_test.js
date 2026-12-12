@@ -1504,6 +1504,24 @@ describe('end-to-end scatter tests', function() {
                     })
                     .then(done, done.fail);
             });
+
+            it('should make room for the end labels again after a restyle of cliponaxis', (done) => {
+                let fresh;
+
+                Plotly.newPlot(gd, lines(), endLayout())
+                    .then(() => {
+                        fresh = gd._fullLayout.xaxis.range.slice();
+                        return Plotly.restyle(gd, 'cliponaxis', true);
+                    })
+                    .then(() => {
+                        expect(gd._fullLayout.xaxis.range[1]).toBeLessThan(fresh[1] - 0.2, 'no room when clipped');
+                        return Plotly.restyle(gd, 'cliponaxis', false);
+                    })
+                    .then(() => {
+                        expect(gd._fullLayout.xaxis.range).toBeCloseToArray(fresh, 3, 'room after the restyle');
+                    })
+                    .then(done, done.fail);
+            });
         });
 
         describe('in a plot area that several traces share', () => {

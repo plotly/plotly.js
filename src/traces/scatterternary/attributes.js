@@ -94,7 +94,7 @@ module.exports = {
         editType: 'calc'
     },
     connectgaps: scatterAttrs.connectgaps,
-    cliponaxis: scatterAttrs.cliponaxis,
+    cliponaxis: extendFlat({}, scatterAttrs.cliponaxis, { editType: 'plot' }),
     fill: extendFlat({}, scatterAttrs.fill, {
         values: ['none', 'toself', 'tonext'],
         dflt: 'none',

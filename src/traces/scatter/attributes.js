@@ -347,7 +347,8 @@ module.exports = {
     cliponaxis: {
         valType: 'boolean',
         dflt: true,
-        editType: 'plot',
+        // calc makes room for the end labels of *auto* text only when this is false
+        editType: 'calc',
         description: [
             'Determines whether or not markers and text nodes',
             'are clipped about the subplot axes.',
