@@ -1,0 +1,1 @@
+- Draw `scatter` markers faster: style each marker once on the first draw instead of twice [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
