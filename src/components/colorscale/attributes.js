@@ -231,6 +231,17 @@ module.exports = function colorScaleAttrs(context, opts) {
         ].join(' ')
     };
 
+    attrs.colorscaletype = {
+        valType: 'enumerated',
+        values: ['linear', 'log'],
+        dflt: 'linear',
+        editType: 'calc',
+        description: [
+            'Sets the colorscale type.' + effectDesc,
+            'If `"log"`, the colorscale and colorbar will be configured for logarithmic data.'
+        ].join(' ')
+    };
+
     if (!noScale) {
         attrs.showscale = {
             valType: 'boolean',
