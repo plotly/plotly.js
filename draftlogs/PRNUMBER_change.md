@@ -1,0 +1,1 @@
+- Draw bar traces with many bars faster: compute the zero-bar direction once per trace instead of once per bar [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
