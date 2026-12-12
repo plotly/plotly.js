@@ -7,6 +7,7 @@ import { esbuildConfig } from '../../esbuild-config.js';
 import esbuildPluginStripMeta from '../../tasks/compress_attributes.js';
 
 import common from './common.js';
+import eagerModules from './eager_modules.mjs';
 
 var basePlugins = esbuildConfig.plugins;
 
@@ -42,6 +43,9 @@ export default async function _bundle(pathToIndex, pathToBundle, opts, cb) {
 
     await build(config);
 
+    // Compile the modules that run at load eagerly, on the script streaming thread.
+    fs.writeFileSync(pathToBundle, eagerModules(fs.readFileSync(pathToBundle, 'utf8')).code);
+
     addWrapper(pathToBundle);
 
     if (cb) cb();
@@ -54,16 +58,21 @@ function addWrapper(path) {
         path,
         [
             '(',
-            ' function(root, factory) {',
+            ' function(root, Plotly) {',
             '  if (typeof module === "object" && module.exports) {',
-            '   module.exports = factory();',
+            '   module.exports = Plotly;',
             '  } else {',
-            '   root.moduleName = factory();',
+            '   root.moduleName = Plotly;',
             '  }',
-            '} (typeof self !== "undefined" ? self : this, () => {',
+            // The factory is called where it is passed, inside parentheses. V8 then
+            // compiles it eagerly on the script streaming thread, so the main thread
+            // does not parse the whole bundle a second time. Minifiers such as terser
+            // cannot move a call out of an argument list, so the bundles that apps
+            // build from the npm dist packages keep this benefit too.
+            '} (typeof self !== "undefined" ? self : this, (() => {',
             ''
         ].join('\n')
     );
 
-    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '}));'].join('\n'), common.throwOnError);
+    fsExtra.appendFile(path, ['', 'window.Plotly = Plotly;', 'return Plotly;', '})()));'].join('\n'), common.throwOnError);
 }

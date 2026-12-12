@@ -1,0 +1,1 @@
+- Load the bundle faster: V8 compiles the bundle factory and the modules that run at load once, on the script streaming thread [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
