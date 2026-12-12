@@ -9,14 +9,13 @@
  * callers never have to guard before drawing.
  */
 
-// TODO: Import functions from `culori/fn` when converting to ESM to allow for tree-shaking
 const {
     converter,
     formatHex: culoriFormatHex,
     formatRgb: culoriFormatRgb,
     wcagContrast: culoriWcagContrast,
     wcagLuminance
-} = require('culori');
+} = require('./culori');
 const { isArrayOrTypedArray } = require('../../lib/array');
 const { warn } = require('../../lib/loggers');
 const { background, defaultLine, defaults, lightLine } = require('./attributes');
