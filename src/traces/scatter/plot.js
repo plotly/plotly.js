@@ -224,8 +224,15 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
                 }
             };
         } else {
+            // same output as 'M' + pts.join('L'), without a nested join per point
             pathfn = revpathbase = function(pts) {
-                return 'M' + pts.join('L');
+                if(!pts.length) return 'M';
+                let path = 'M' + pts[0][0] + ',' + pts[0][1];
+                for(let i = 1; i < pts.length; i++) {
+                    const pt = pts[i];
+                    path += 'L' + pt[0] + ',' + pt[1];
+                }
+                return path;
             };
         }
 
@@ -278,21 +285,24 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
             pt1 = lastSegment[lastSegment.length - 1].slice();
         }
 
+        // only a following trace that fills to this one reads revpath
+        const needRevpath = !!trace._nexttrace;
+
         makeUpdate = function(isEnter) {
             return function(pts) {
                 thispath = pathfn(pts);
-                thisrevpath = revpathfn(pts); // side-effect: reverses input
+                if(needRevpath) thisrevpath = revpathfn(pts); // side-effect: reverses input
                 // calculate SVG path over all segments for fills
                 if(!fullpath) {
                     fullpath = thispath;
-                    revpath = thisrevpath;
+                    if(needRevpath) revpath = thisrevpath;
                 } else if(ownFillDir) {
                     // for fills with fill direction: ignore gaps
                     fullpath += 'L' + thispath.slice(1);
-                    revpath = thisrevpath + ('L' + revpath.slice(1));
+                    if(needRevpath) revpath = thisrevpath + ('L' + revpath.slice(1));
                 } else {
                     fullpath += 'Z' + thispath;
-                    revpath = thisrevpath + 'Z' + revpath;
+                    if(needRevpath) revpath = thisrevpath + 'Z' + revpath;
                 }
 
                 // actual lines get drawn here, with gaps between segments if requested

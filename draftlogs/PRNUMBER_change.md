@@ -1,0 +1,1 @@
+- Draw scatter lines faster: build the reverse fill path only when another trace fills to it [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
