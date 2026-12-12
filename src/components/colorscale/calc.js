@@ -20,8 +20,14 @@ module.exports = function calc(gd, trace, opts) {
     var max = cOpts.max;
     var mid = cOpts.mid;
 
-    var minVal = function() { return Lib.aggNums(Math.min, null, vals); };
-    var maxVal = function() { return Lib.aggNums(Math.max, null, vals); };
+    // One pass for both ends when the values are plain numbers, else aggNums for each
+    var extremes;
+    var getExtremes = function() {
+        if(extremes === undefined) extremes = Lib.minMax(vals);
+        return extremes;
+    };
+    var minVal = function() { return getExtremes() ? extremes[0] : Lib.aggNums(Math.min, null, vals); };
+    var maxVal = function() { return getExtremes() ? extremes[1] : Lib.aggNums(Math.max, null, vals); };
 
     if(min === undefined) {
         min = minVal();

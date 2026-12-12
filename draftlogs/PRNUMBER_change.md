@@ -1,0 +1,1 @@
+- Draw WebGL traces with a per-point colorscale and large heatmaps faster: compute colorscale colors without the d3 scale and without an `rgba()` string round trip [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

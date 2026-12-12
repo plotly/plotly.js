@@ -27,11 +27,49 @@ exports.aggNums = function(f, v, a, len) {
         a = b;
     }
 
+    // For a number, `isNumeric` is `n - n < 1`: test that inline. Once `f` has been more
+    // than one function, a call through it cannot inline, so call Math.min and Math.max directly.
+    var isMin = f === Math.min;
+    var isMax = f === Math.max;
     for(i = 0; i < len; i++) {
-        if(!isNumeric(v)) v = a[i];
-        else if(isNumeric(a[i])) v = f(+v, +a[i]);
+        var ai = a[i];
+        if(!(typeof v === 'number' ? v - v < 1 : isNumeric(v))) v = ai;
+        else if(typeof ai === 'number' ? ai - ai < 1 : isNumeric(ai)) {
+            v = isMin ? Math.min(+v, +ai) : isMax ? Math.max(+v, +ai) : f(+v, +ai);
+        }
     }
     return v;
+};
+
+/**
+ * The min and max of `a` in one pass, as `aggNums(Math.min, null, a)` and
+ * `aggNums(Math.max, null, a)` would give them. It handles a flat array of numbers
+ * only: it returns null for any other value, and for an array with no finite number.
+ * Then the caller must use `aggNums`.
+ *
+ * @param {Array} a - array of numbers or typed array
+ * @param {Number} [len] - maximum length of a to look at
+ * @return {Number[]|null} - `[min, max]`
+ */
+exports.minMax = function(a, len) {
+    if(!len || len > a.length) len = a.length;
+    var lo = 0;
+    var hi = 0;
+    var found = false;
+    for(var i = 0; i < len; i++) {
+        var ai = a[i];
+        if(typeof ai !== 'number') return null;
+        // NaN and infinities are not numeric to aggNums
+        if(ai - ai !== 0) continue;
+        if(found) {
+            lo = Math.min(lo, ai);
+            hi = Math.max(hi, ai);
+        } else {
+            lo = hi = ai;
+            found = true;
+        }
+    }
+    return found ? [lo, hi] : null;
 };
 
 /**
