@@ -1157,6 +1157,112 @@
       "line": { "width": 1 },
       "xaxis": "x9",
       "yaxis": "y9"
+    },
+    {
+      "name": "limits: y autorange",
+      "mode": "markers+text",
+      "textposition": "auto",
+      "x": [1, 1.4, 1.8, 2.2, 2.6, 3, 3.4, 3.8, 4.2, 4.6],
+      "y": [10, 9.9, 10, 9.95, 10, 0, 0.05, 0, 0.1, 0],
+      "text": [
+        "pt 0",
+        "pt 1",
+        "pt 2",
+        "pt 3",
+        "pt 4",
+        "pt 5",
+        "pt 6",
+        "pt 7",
+        "pt 8",
+        "pt 9"
+      ],
+      "xaxis": "x10",
+      "yaxis": "y10"
+    },
+    {
+      "name": "limits: stack A",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "stackgroup": "limits",
+      "x": [3, 1, 2],
+      "y": [1, 1, 2],
+      "text": ["A ends here", "", ""],
+      "xaxis": "x11",
+      "yaxis": "y11"
+    },
+    {
+      "name": "limits: stack B",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "stackgroup": "limits",
+      "x": [1, 2, 3],
+      "y": [1, 1, 2],
+      "text": ["", "", "B ends here"],
+      "xaxis": "x11",
+      "yaxis": "y11"
+    },
+    {
+      "name": "limits: texttemplate 0",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "x": [0, 5, 10],
+      "y": [1, 2, 3],
+      "customdata": ["", "", "United States of America"],
+      "texttemplate": ["", "", "%{customdata}"],
+      "xaxis": "x12",
+      "yaxis": "y12"
+    },
+    {
+      "name": "limits: texttemplate 1",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "x": [0, 5, 10],
+      "y": [2, 2.5, 2.8],
+      "customdata": ["", "", "United Kingdom of Great Britain"],
+      "texttemplate": ["", "", "%{customdata}"],
+      "xaxis": "x12",
+      "yaxis": "y12"
+    },
+    {
+      "name": "limits: texttemplate 2",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "x": [0, 5, 10],
+      "y": [3, 3, 2.6],
+      "customdata": ["", "", "Republic of Korea"],
+      "texttemplate": ["", "", "%{customdata}"],
+      "xaxis": "x12",
+      "yaxis": "y12"
+    },
+    {
+      "name": "limits: fixed range 0",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "x": [0, 5, 10],
+      "y": [1, 2, 3],
+      "text": ["", "", "United States of America"],
+      "xaxis": "x13",
+      "yaxis": "y13"
+    },
+    {
+      "name": "limits: fixed range 1",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "x": [0, 5, 10],
+      "y": [2, 2.5, 2.8],
+      "text": ["", "", "United Kingdom of Great Britain"],
+      "xaxis": "x13",
+      "yaxis": "y13"
+    },
+    {
+      "name": "limits: fixed range 2",
+      "mode": "lines+text",
+      "textposition": "auto",
+      "x": [0, 5, 10],
+      "y": [3, 3, 2.6],
+      "text": ["", "", "Republic of Korea"],
+      "xaxis": "x13",
+      "yaxis": "y13"
     }
   ],
   "layout": {
@@ -1164,7 +1270,7 @@
       "text": "textposition: auto"
     },
     "width": 1200,
-    "height": 2640,
+    "height": 3053,
     "margin": {
       "l": 50,
       "r": 30,
@@ -1177,28 +1283,36 @@
     },
     "yaxis": {
       "range": [0, 8],
-      "domain": [0.686, 1]
+      "domain": [0.73, 1]
     },
     "xaxis2": { "range": [-3.3, 3.3], "domain": [0, 0.46], "anchor": "y2" },
-    "yaxis2": { "range": [-2, 2], "domain": [0.535, 0.648], "anchor": "x2" },
+    "yaxis2": { "range": [-2, 2], "domain": [0.6, 0.697], "anchor": "x2" },
     "xaxis3": { "domain": [0.56, 1], "anchor": "y3" },
-    "yaxis3": { "domain": [0.535, 0.648], "anchor": "x3" },
+    "yaxis3": { "domain": [0.6, 0.697], "anchor": "x3" },
     "xaxis4": { "domain": [0, 0.4], "anchor": "y4" },
-    "yaxis4": { "domain": [0.371, 0.485], "anchor": "x4" },
+    "yaxis4": { "domain": [0.459, 0.557], "anchor": "x4" },
     "xaxis5": { "domain": [0.56, 1], "anchor": "y5" },
-    "yaxis5": { "domain": [0.371, 0.485], "anchor": "x5" },
+    "yaxis5": { "domain": [0.459, 0.557], "anchor": "x5" },
     "xaxis6": { "domain": [0, 0.29], "anchor": "y6" },
-    "yaxis6": { "domain": [0.208, 0.322], "anchor": "x6" },
+    "yaxis6": { "domain": [0.319, 0.417], "anchor": "x6" },
     "xaxis7": { "domain": [0.355, 0.645], "anchor": "y7" },
-    "yaxis7": { "domain": [0.208, 0.322], "anchor": "x7" },
+    "yaxis7": { "domain": [0.319, 0.417], "anchor": "x7" },
     "xaxis8": { "type": "log", "domain": [0.71, 1], "anchor": "y8" },
-    "yaxis8": { "domain": [0.208, 0.322], "anchor": "x8" },
+    "yaxis8": { "domain": [0.319, 0.417], "anchor": "x8" },
     "xaxis9": {
       "domain": [0.2, 0.8],
       "anchor": "y9",
       "tickvals": [2000, 2020]
     },
-    "yaxis9": { "domain": [0, 0.158], "anchor": "x9" },
+    "yaxis9": { "domain": [0.14, 0.276], "anchor": "x9" },
+    "xaxis10": { "domain": [0, 0.22], "anchor": "y10" },
+    "yaxis10": { "domain": [0, 0.097], "anchor": "x10" },
+    "xaxis11": { "domain": [0.26, 0.48], "anchor": "y11" },
+    "yaxis11": { "domain": [0, 0.097], "anchor": "x11" },
+    "xaxis12": { "domain": [0.52, 0.74], "anchor": "y12" },
+    "yaxis12": { "domain": [0, 0.097], "anchor": "x12" },
+    "xaxis13": { "domain": [0.78, 1], "anchor": "y13", "range": [0, 10.5] },
+    "yaxis13": { "domain": [0, 0.097], "anchor": "x13" },
     "annotations": [
       {
         "text": "zero lines, and a line with a label on every point",
@@ -1274,6 +1388,46 @@
         "text": "slope chart: 16 lines with labels on both sides, crowded at the right",
         "xref": "x9 domain",
         "yref": "y9 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "limit: y autorange, no room above",
+        "xref": "x10 domain",
+        "yref": "y10 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "limit: stack, x out of order",
+        "xref": "x11 domain",
+        "yref": "y11 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "limit: texttemplate end labels",
+        "xref": "x12 domain",
+        "yref": "y12 domain",
+        "x": 0,
+        "y": 1.02,
+        "xanchor": "left",
+        "yanchor": "bottom",
+        "showarrow": false
+      },
+      {
+        "text": "limit: fixed x range",
+        "xref": "x13 domain",
+        "yref": "y13 domain",
         "x": 0,
         "y": 1.02,
         "xanchor": "left",
