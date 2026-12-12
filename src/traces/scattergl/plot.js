@@ -295,7 +295,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
             if(trace.selectedpoints) {
                 var selPts = scene.selectBatch[index] = trace.selectedpoints;
 
-                var selDict = {};
+                var selDict = new Uint8Array(len);
                 for(j = 0; j < selPts.length; j++) {
                     selDict[selPts[j]] = 1;
                 }
