@@ -3,7 +3,7 @@
 var d3 = require('@plotly/d3');
 var loggers = require('./loggers');
 var matrix = require('./matrix');
-var mat4X4 = require('gl-mat4');
+const multiplyMat4 = require('gl-mat4/multiply');
 
 /**
  * Allow referencing a graph DOM element either directly
@@ -153,7 +153,7 @@ function getFullTransformMatrix(element) {
         var t = getElementTransformMatrix(e);
         if(t) {
             var m = matrix.convertCssMatrix(t);
-            out = mat4X4.multiply(out, out, m);
+            out = multiplyMat4(out, out, m);
         }
     });
     return out;

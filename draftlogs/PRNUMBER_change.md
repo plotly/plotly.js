@@ -1,0 +1,1 @@
+- Reduce the size of all bundles by about 10 kB: require only the two `gl-mat4` functions in use instead of the whole package [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
