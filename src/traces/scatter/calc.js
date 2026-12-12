@@ -158,7 +158,11 @@ function calc(gd, trace) {
     return cd;
 }
 
-function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
+/**
+ * `pointIndex` maps an index of `x` and `y` to the index of the point in the trace arrays.
+ * A stack sorts its points, so it gives the map. Other callers leave it out, as their points keep their order.
+ */
+function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad, pointIndex) {
     var serieslen = trace._length;
     var fullLayout = gd._fullLayout;
     var xId = xa._id;
@@ -181,7 +185,7 @@ function calcAxisExpansion(gd, trace, xa, ya, x, y, ppad) {
     }
 
     // make room beside the line ends for the end labels that *auto* text stacks there
-    const endPad = endLabelPadding(gd, trace, xa, x, y, ppad);
+    const endPad = endLabelPadding(gd, trace, xa, x, y, ppad, pointIndex);
     // `autoTextPosition` stacks the labels of these points, so it reads the same ends as the range
     trace._endLabels = endPad ? { lo: endPad.lo, hi: endPad.hi } : null;
     if (endPad) {
@@ -254,12 +258,13 @@ const END_LABEL_GAP = 12;
  * So that the labels stay inside the plot area, the end with the larger x gets the label width as padding
  * on the side of larger values, and the end with the smaller x gets it on the other side.
  * The other points keep the marker padding `ppad`.
+ * `pointIndex` maps an index of `x` to the index of the text of that point, as in `calcAxisExpansion`.
  *
  * @returns `{plus, minus, lo, hi}`: the arrays of pixel padding for the `ppadplus` and `ppadminus`
  *   options of `Axes.findExtremes`, and the indices of the end points with the smaller and the larger x
  *   that got room for a label, or -1; or undefined when no end gets a label
  */
-function endLabelPadding(gd, trace, xa, x, y, ppad) {
+function endLabelPadding(gd, trace, xa, x, y, ppad, pointIndex) {
     if (!subTypes.hasLines(trace) || !subTypes.hasText(trace) || trace.cliponaxis !== false) return;
     if (!subTypes.hasAutoTextPosition(trace)) return;
 
@@ -278,9 +283,14 @@ function endLabelPadding(gd, trace, xa, x, y, ppad) {
 
     const [lo, hi] = x[last] < x[first] ? [last, first] : [first, last];
     const tp = trace.textposition;
-    const hasEndLabel = (i, extreme) => x[i] === x[extreme] && (Lib.isArrayOrTypedArray(tp) ? tp[i] : tp) === 'auto';
-    const hiWidth = hasEndLabel(hi, iMax) ? labelWidth(gd, trace, hi) : 0;
-    const loWidth = hasEndLabel(lo, iMin) ? labelWidth(gd, trace, lo) : 0;
+    // a point that a stack adds has no index, so it has no label
+    const textIndex = (i) => (pointIndex ? pointIndex[i] : i);
+    const hasEndLabel = (i, extreme) => {
+        const k = textIndex(i);
+        return x[i] === x[extreme] && k !== null && (Lib.isArrayOrTypedArray(tp) ? tp[k] : tp) === 'auto';
+    };
+    const hiWidth = hasEndLabel(hi, iMax) ? labelWidth(gd, trace, textIndex(hi)) : 0;
+    const loWidth = hasEndLabel(lo, iMin) ? labelWidth(gd, trace, textIndex(lo)) : 0;
     // an end without text keeps its usual padding
     if (!hiWidth && !loWidth) return;
 

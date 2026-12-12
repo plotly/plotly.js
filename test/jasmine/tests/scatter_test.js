@@ -1484,6 +1484,26 @@ describe('end-to-end scatter tests', function() {
                     })
                     .then(done, done.fail);
             });
+
+            it('should find the end labels of a stack trace with its x out of order', (done) => {
+                // The stack sorts the points of A by x, so its label at x = 3 is the right end of its line
+                const stack = (name, x, text) =>
+                    Lib.extendFlat(lines()[0], { name, stackgroup: 'one', x, y: [1, 1, 2], text });
+                const data = [stack('A', [3, 1, 2], ['A end', '', '']), stack('B', [1, 2, 3], ['', '', 'B end'])];
+
+                Plotly.newPlot(gd, data, endLayout())
+                    .then(() => {
+                        const range = gd._fullLayout.xaxis.range;
+                        expect(range[0]).toBeGreaterThan(0.8, 'lower end of the range, with no label at x = 1');
+                        gd.calcdata.forEach((cd) => {
+                            const end = cd.find((d) => d.x === 3);
+                            const name = cd[0].trace.name;
+                            expect(end._tpAuto).toBe('middle right', 'position of the end label of ' + name);
+                            expect(end._tpAutoDy).toBeDefined('end label of ' + name + ' in the column');
+                        });
+                    })
+                    .then(done, done.fail);
+            });
         });
 
         describe('in a plot area that several traces share', () => {

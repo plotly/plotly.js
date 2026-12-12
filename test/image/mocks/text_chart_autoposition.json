@@ -1405,7 +1405,7 @@
         "showarrow": false
       },
       {
-        "text": "limit: stack, x out of order",
+        "text": "stack, x out of order",
         "xref": "x11 domain",
         "yref": "y11 domain",
         "x": 0,
