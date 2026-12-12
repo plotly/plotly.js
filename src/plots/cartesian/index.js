@@ -312,7 +312,7 @@ function plotOne(gd, plotinfo, cdSubplot, transitionOpts, makeOnCompleteCallback
                 .selectAll(zoomScaleQueryParts.join(','))
                 .selectAll('.trace');
 
-            plotinfo.zoomScalePts = traces.selectAll('path.point');
+            plotinfo.zoomScalePts = traces.selectAll('path.point,path.points-merged');
             plotinfo.zoomScaleTxt = traces.selectAll('.textpoint');
         }
     }
