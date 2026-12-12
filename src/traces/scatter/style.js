@@ -3,6 +3,7 @@
 var d3 = require('@plotly/d3');
 var Drawing = require('../../components/drawing');
 var Registry = require('../../registry');
+var MergedPoints = require('./merged_points');
 
 function style(gd) {
     var s = d3.select(gd).selectAll('g.trace.scatter');
@@ -34,6 +35,10 @@ function style(gd) {
 
 function stylePoints(sel, trace, gd) {
     Drawing.pointStyle(sel.selectAll('path.point'), trace, gd);
+    var groups = sel.classed('points') ? sel : sel.selectAll('g.points');
+    groups.each(function() {
+        if(this._merged) MergedPoints.draw(d3.select(this), this._merged, trace, gd);
+    });
 }
 
 function styleText(sel, trace, gd) {
@@ -46,6 +51,9 @@ function styleOnSelect(gd, cd, sel) {
     if(trace.selectedpoints) {
         Drawing.selectedPointStyle(sel.selectAll('path.point'), trace);
         Drawing.selectedTextStyle(sel.selectAll('text'), trace);
+        sel.selectAll('g.points').each(function() {
+            if(this._merged) MergedPoints.draw(d3.select(this), this._merged, trace, gd);
+        });
     } else {
         stylePoints(sel, trace, gd);
         styleText(sel, trace, gd);

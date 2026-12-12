@@ -10,6 +10,7 @@ var Drawing = require('../../components/drawing');
 
 var subTypes = require('./subtypes');
 var linePoints = require('./line_points');
+var MergedPoints = require('./merged_points');
 var linkTraces = require('./link_traces');
 var polygonTester = require('../../lib/polygon').tester;
 
@@ -528,6 +529,17 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
         }
 
         // marker points
+
+        // Many markers with one style draw as one path, see merged_points.js
+        var merged = null;
+        if(showMarkers) {
+            var markerPts = markerFilter(cdscatter);
+            if(MergedPoints.canMerge(trace, markerPts.length, hasTransition)) {
+                merged = MergedPoints.positions(markerPts, xa, ya);
+                markerFilter = hideFilter;
+            }
+        }
+        MergedPoints.draw(points, merged, trace, gd);
 
         selection = points.selectAll('path.point');
 
