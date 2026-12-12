@@ -731,7 +731,14 @@ function purgeSubplotLayers(layers, fullLayout) {
 }
 
 function removeSubplotExtras(subplotId, fullLayout) {
-    fullLayout._draggers.selectAll('g.' + subplotId).remove();
+    const draggers = fullLayout._draggers.selectAll('g.' + subplotId);
+    draggers.selectAll('.drag').each(function() {
+        if (this._cancelDrag) {
+            this._cancelDrag();
+            delete fullLayout._redrag;
+        }
+    });
+    draggers.remove();
     fullLayout._defs.select('#clip' + fullLayout._uid + subplotId + 'plot').remove();
 }
 

@@ -1441,6 +1441,9 @@ plots.purge = function(gd) {
     // note: we DO NOT remove _context because it doesn't change when we insert
     // a new plot, and may have been set outside of our scope.
 
+    // end an active drag so that its document listeners do not outlive the plot
+    if(gd._activeDragElement) gd._activeDragElement._cancelDrag();
+
     var fullLayout = gd._fullLayout || {};
     if(fullLayout._glcontainer !== undefined) {
         fullLayout._glcontainer.selectAll('.gl-canvas').remove();
