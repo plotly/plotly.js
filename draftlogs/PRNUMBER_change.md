@@ -1,0 +1,1 @@
+- Plot figures with many traces faster: keep the parsed parts of the attribute strings that `coerce` uses [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
