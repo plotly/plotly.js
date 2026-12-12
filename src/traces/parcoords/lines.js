@@ -146,7 +146,6 @@ var depthLimitEpsilon = 1e-6;
 // precision of multiselect is the full range divided into this many parts
 var maskHeight = 2048;
 
-var dummyPixel = new Uint8Array(4);
 var dataPixel = new Uint8Array(4);
 
 var paletteTextureConfig = {
@@ -156,16 +155,6 @@ var paletteTextureConfig = {
     mag: 'nearest',
     min: 'nearest'
 };
-
-function ensureDraw(regl) {
-    regl.read({
-        x: 0,
-        y: 0,
-        width: 1,
-        height: 1,
-        data: dummyPixel
-    });
-}
 
 function clear(regl, x, y, width, height) {
     var gl = regl._gl;
@@ -177,10 +166,10 @@ function clear(regl, x, y, width, height) {
 function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item) {
     var rafKey = item.key;
 
-    function render(blockNumber) {
-        var count = Math.min(blockLineCount, sampleCount - blockNumber * blockLineCount);
+    function render(start, blockSize, prevTime) {
+        var count = Math.min(blockSize, sampleCount - start);
 
-        if(blockNumber === 0) {
+        if(start === 0) {
             // stop drawing possibly stale glyphs before clearing
             window.cancelAnimationFrame(renderState.currentRafs[rafKey]);
             delete renderState.currentRafs[rafKey];
@@ -192,12 +181,15 @@ function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item
         }
 
         item.count = 2 * count;
-        item.offset = 2 * blockNumber * blockLineCount;
+        item.offset = 2 * start;
         glAes(item);
 
-        if(blockNumber * blockLineCount + count < sampleCount) {
-            renderState.currentRafs[rafKey] = window.requestAnimationFrame(function() {
-                render(blockNumber + 1);
+        if(start + count < sampleCount) {
+            renderState.currentRafs[rafKey] = window.requestAnimationFrame(function(now) {
+                // While the frames keep up, double the block, so that a fast GPU
+                // does not take one frame for each few thousand lines.
+                var nextSize = now - prevTime < 25 ? 2 * blockSize : blockSize;
+                render(start + count, nextSize, now);
             });
         }
 
@@ -205,12 +197,14 @@ function renderBlock(regl, glAes, renderState, blockLineCount, sampleCount, item
     }
 
     if(!renderState.drawCompleted) {
-        ensureDraw(regl);
+        // Sync the GL state that regl tracks. A one-pixel read did this before,
+        // but it also made the main thread wait for the GPU.
+        regl.poll();
         renderState.drawCompleted = true;
     }
 
     // start with rendering item 0; recursion handles the rest
-    render(0);
+    render(0, blockLineCount, performance.now());
 }
 
 function adjustDepth(d) {
@@ -237,8 +231,10 @@ function calcPickColor(i, rgbIndex) {
     return (i >>> 8 * rgbIndex) % 256 / 255;
 }
 
+// The points and the attribute arrays go to float buffers, so Float32Arrays give the same data
+// without the copy that regl makes of plain arrays.
 function makePoints(sampleCount, dims, color) {
-    var points = new Array(sampleCount * (maxDim + 4));
+    var points = new Float32Array(sampleCount * (maxDim + 4));
     var n = 0;
     for(var i = 0; i < sampleCount; i++) {
         for(var k = 0; k < maxDim; k++) {
@@ -253,19 +249,24 @@ function makePoints(sampleCount, dims, color) {
 }
 
 function makeVecAttr(vecIndex, sampleCount, points) {
-    var pointPairs = new Array(sampleCount * 8);
-    var n = 0;
-    for(var i = 0; i < sampleCount; i++) {
-        for(var j = 0; j < 2; j++) {
-            for(var k = 0; k < 4; k++) {
-                var q = vecIndex * 4 + k;
-                var v = points[i * 64 + q];
-                if(q === 63 && j === 0) {
-                    v *= -1;
-                }
-                pointPairs[n++] = v;
-            }
-        }
+    // Each line gives two vertices with the same 4 values. In the first vertex,
+    // the last value of the last group (index 63) is negated.
+    var pointPairs = new Float32Array(sampleCount * 8);
+    var q = vecIndex * 4;
+    var sign = q + 3 === 63 ? -1 : 1;
+    for(var i = 0, p = q, n = 0; i < sampleCount; i++, p += 64, n += 8) {
+        var a = points[p];
+        var b = points[p + 1];
+        var c = points[p + 2];
+        var d = points[p + 3];
+        pointPairs[n] = a;
+        pointPairs[n + 1] = b;
+        pointPairs[n + 2] = c;
+        pointPairs[n + 3] = sign * d;
+        pointPairs[n + 4] = a;
+        pointPairs[n + 5] = b;
+        pointPairs[n + 6] = c;
+        pointPairs[n + 7] = d;
     }
     return pointPairs;
 }

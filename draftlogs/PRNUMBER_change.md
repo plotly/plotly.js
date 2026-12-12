@@ -1,0 +1,1 @@
+- Draw `parcoords` traces faster: a render no longer waits for the GPU, and the progressive draw grows its blocks while the frames keep up [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
