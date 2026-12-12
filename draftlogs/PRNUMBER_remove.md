@@ -1,0 +1,1 @@
+- Remove the `native-promise-only` polyfill from the bundles. Every browser that can run plotly.js has a native `Promise` [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
