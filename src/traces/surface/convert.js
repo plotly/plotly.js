@@ -1,9 +1,8 @@
 'use strict';
 
-var createSurface = require('../../../stackgl_modules').gl_surface3d;
-
-var ndarray = require('../../../stackgl_modules').ndarray;
-var ndarrayInterp2d = require('../../../stackgl_modules').ndarray_linear_interpolate.d2;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 
 var interp2d = require('../heatmap/interp2d');
 var findEmpties = require('../heatmap/find_empties');
@@ -332,6 +331,7 @@ function warp(dest, src, func, X) {
     var warped = [0, 0];
     var ni = dest.shape[0];
     var nj = dest.shape[1];
+    const ndarrayInterp2d = stackgl().ndarray_linear_interpolate.d2;
     for(var i = 0; i < ni; i++) {
         for(var j = 0; j < nj; j++) {
             func(warped, [i, j], X);
@@ -354,7 +354,7 @@ proto.refineCoords = function(coords) {
     // Pad coords by +1
     var padWidth = 1 + width + 1;
     var padHeight = 1 + height + 1;
-    var padImg = ndarray(new Float32Array(padWidth * padHeight), [padWidth, padHeight]);
+    var padImg = stackgl().ndarray(new Float32Array(padWidth * padHeight), [padWidth, padHeight]);
     var X = [
         1 / scaleW, 0, 0,
         0, 1 / scaleH, 0,
@@ -364,7 +364,7 @@ proto.refineCoords = function(coords) {
     for(var i = 0; i < coords.length; ++i) {
         this.surface.padField(padImg, coords[i]);
 
-        var scaledImg = ndarray(new Float32Array(newWidth * newHeight), [newWidth, newHeight]);
+        var scaledImg = stackgl().ndarray(new Float32Array(newWidth * newHeight), [newWidth, newHeight]);
         homography(scaledImg, padImg, X);
         coords[i] = scaledImg;
     }
@@ -526,9 +526,9 @@ proto.update = function(data) {
 
     // convert processed raw data to Float32 matrices
     var coords = [
-        ndarray(new Float32Array(xlen * ylen), [xlen, ylen]),
-        ndarray(new Float32Array(xlen * ylen), [xlen, ylen]),
-        ndarray(new Float32Array(xlen * ylen), [xlen, ylen])
+        stackgl().ndarray(new Float32Array(xlen * ylen), [xlen, ylen]),
+        stackgl().ndarray(new Float32Array(xlen * ylen), [xlen, ylen]),
+        stackgl().ndarray(new Float32Array(xlen * ylen), [xlen, ylen])
     ];
     for(i = 0; i < 3; i++) {
         for(j = 0; j < xlen; j++) {
@@ -564,7 +564,7 @@ proto.update = function(data) {
 
     // Refine surface color if necessary
     if(data.surfacecolor) {
-        var intensity = ndarray(new Float32Array(xlen * ylen), [xlen, ylen]);
+        var intensity = stackgl().ndarray(new Float32Array(xlen * ylen), [xlen, ylen]);
 
         for(j = 0; j < xlen; j++) {
             for(k = 0; k < ylen; k++) {
@@ -678,7 +678,7 @@ proto.dispose = function() {
 
 function createSurfaceTrace(scene, data) {
     var gl = scene.glplot.gl;
-    var surface = createSurface({ gl: gl });
+    var surface = stackgl().gl_surface3d({ gl: gl });
     var result = new SurfaceTrace(scene, surface, data.uid);
     surface._trace = result;
     result.update(data);

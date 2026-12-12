@@ -1,10 +1,8 @@
 'use strict';
 
-var createLinePlot = require('../../../stackgl_modules').gl_line3d;
-var createScatterPlot = require('../../../stackgl_modules').gl_scatter3d;
-var createErrorBars = require('../../../stackgl_modules').gl_error3d;
-var createMesh = require('../../../stackgl_modules').gl_mesh3d;
-var triangulate = require('../../../stackgl_modules').delaunay_triangulate;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 
 var Lib = require('../../lib');
 var str2RgbaArray = require('../../lib/str2rgbarray');
@@ -89,7 +87,7 @@ function constructDelaunay(points, color, axis) {
         filteredPoints.push([p[u], p[v]]);
         filteredIds.push(i);
     }
-    var cells = triangulate(filteredPoints);
+    var cells = stackgl().delaunay_triangulate(filteredPoints);
     for (i = 0; i < cells.length; ++i) {
         var c = cells[i];
         for (var j = 0; j < c.length; ++j) {
@@ -399,7 +397,7 @@ proto.update = function (data) {
     if (this.mode.indexOf('lines') !== -1) {
         if (this.linePlot) this.linePlot.update(lineOptions);
         else {
-            this.linePlot = createLinePlot(lineOptions);
+            this.linePlot = stackgl().gl_line3d(lineOptions);
             this.linePlot._trace = this;
             this.scene.glplot.add(this.linePlot);
         }
@@ -431,7 +429,7 @@ proto.update = function (data) {
     if (this.mode.indexOf('markers') !== -1) {
         if (this.scatterPlot) this.scatterPlot.update(scatterOptions);
         else {
-            this.scatterPlot = createScatterPlot(scatterOptions);
+            this.scatterPlot = stackgl().gl_scatter3d(scatterOptions);
             this.scatterPlot._trace = this;
             this.scatterPlot.highlightScale = 1;
             this.scene.glplot.add(this.scatterPlot);
@@ -465,7 +463,7 @@ proto.update = function (data) {
     if (this.mode.indexOf('text') !== -1) {
         if (this.textMarkers) this.textMarkers.update(textOptions);
         else {
-            this.textMarkers = createScatterPlot(textOptions);
+            this.textMarkers = stackgl().gl_scatter3d(textOptions);
             this.textMarkers._trace = this;
             this.textMarkers.highlightScale = 1;
             this.scene.glplot.add(this.textMarkers);
@@ -494,7 +492,7 @@ proto.update = function (data) {
             this.errorBars = null;
         }
     } else if (options.errorBounds) {
-        this.errorBars = createErrorBars(errorOptions);
+        this.errorBars = stackgl().gl_error3d(errorOptions);
         this.errorBars._trace = this;
         this.scene.glplot.add(this.errorBars);
     }
@@ -507,7 +505,7 @@ proto.update = function (data) {
             this.delaunayMesh.update(delaunayOptions);
         } else {
             delaunayOptions.gl = gl;
-            this.delaunayMesh = createMesh(delaunayOptions);
+            this.delaunayMesh = stackgl().gl_mesh3d(delaunayOptions);
             this.delaunayMesh._trace = this;
             this.scene.glplot.add(this.delaunayMesh);
         }
