@@ -4738,8 +4738,9 @@ function swapAxisGroup(gd, xIds, yIds) {
     }
 
     // now swap x&y for any annotations anchored to these x & y
-    for(i = 0; i < gd._fullLayout.annotations.length; i++) {
-        var ann = gd._fullLayout.annotations[i];
+    var annotations = gd._fullLayout.annotations || [];
+    for(i = 0; i < annotations.length; i++) {
+        var ann = annotations[i];
         if(xIds.indexOf(ann.xref) !== -1 &&
                 yIds.indexOf(ann.yref) !== -1) {
             Lib.swapAttrs(layout.annotations[i], ['?']);
