@@ -1,0 +1,1 @@
+- Remove the `maplibre-gl` stylesheet (72 kB) from the partial bundles without map traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
