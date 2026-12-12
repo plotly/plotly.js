@@ -1,7 +1,8 @@
 'use strict';
 
-var conePlot = require('../../../stackgl_modules').gl_cone3d;
-var createConeMesh = require('../../../stackgl_modules').gl_cone3d.createConeMesh;
+// stackgl_modules is large. Require it on first use, so that pages
+// without 3D traces do not evaluate it at load time.
+const stackgl = () => require('../../../stackgl_modules');
 
 var simpleMap = require('../../lib').simpleMap;
 var parseColorScale = require('../../lib/gl_format_color').parseColorScale;
@@ -94,7 +95,7 @@ function convert(scene, trace) {
     }
     coneOpts.coneSizemode = sizemode;
 
-    var meshData = conePlot(coneOpts);
+    var meshData = stackgl().gl_cone3d(coneOpts);
 
     // pass gl-mesh3d lighting attributes
     var lp = trace.lightposition;
@@ -128,7 +129,7 @@ function createConeTrace(scene, data) {
     var gl = scene.glplot.gl;
 
     var meshData = convert(scene, data);
-    var mesh = createConeMesh(gl, meshData);
+    var mesh = stackgl().gl_cone3d.createConeMesh(gl, meshData);
 
     var cone = new Cone(scene, data.uid);
     cone.mesh = mesh;

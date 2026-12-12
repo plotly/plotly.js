@@ -1,0 +1,1 @@
+- Load the bundle faster: `maplibre-gl`, the 3D modules and the country name table load when first used [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
