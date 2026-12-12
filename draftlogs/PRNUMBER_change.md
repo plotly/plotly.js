@@ -17,3 +17,4 @@
 - Reduce the size of all bundles by about 10 kB: require only the two `gl-mat4` functions in use instead of the whole package [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Strip attribute descriptions from TypeScript source files and double-quoted strings in the bundles, as was already done for JavaScript files with single-quoted strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scatter` traces with 2,000 or more markers of one style faster: draw the markers as one SVG path [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw `bar` and `histogram` traces with 2,000 or more bars of one style faster: draw the bars as one SVG path [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

@@ -12,6 +12,7 @@ var attributeTextFont = attributes.textfont;
 var attributeInsideTextFont = attributes.insidetextfont;
 var attributeOutsideTextFont = attributes.outsidetextfont;
 var helpers = require('./helpers');
+var MergedBars = require('./merged_bars');
 
 function style(gd) {
     var s = d3.select(gd).selectAll('g[class^="barlayer"]').selectAll('g.trace');
@@ -45,7 +46,11 @@ function style(gd) {
 }
 
 function stylePoints(sel, trace, gd) {
-    Drawing.pointStyle(sel.selectAll('path'), trace, gd);
+    Drawing.pointStyle(sel.selectAll('g.point path'), trace, gd);
+    var groups = sel.classed('points') ? sel : sel.selectAll('g.points');
+    groups.each(function() {
+        if(this._mergedBars) MergedBars.draw(d3.select(this), this._mergedBars, trace, gd);
+    });
     styleTextPoints(sel, trace, gd);
 }
 
@@ -70,7 +75,10 @@ function styleOnSelect(gd, cd, sel) {
 }
 
 function stylePointsInSelectionMode(s, trace, gd) {
-    Drawing.selectedPointStyle(s.selectAll('path'), trace);
+    Drawing.selectedPointStyle(s.selectAll('g.point path'), trace);
+    s.selectAll('g.points').each(function() {
+        if(this._mergedBars) MergedBars.draw(d3.select(this), this._mergedBars, trace, gd);
+    });
     styleTextInSelectionMode(s.selectAll('text'), trace, gd);
 }
 
