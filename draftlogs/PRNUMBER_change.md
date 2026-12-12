@@ -3,3 +3,4 @@
 - Draw tick labels faster: check the tick label overflow once per axis, not once per label [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw SVG markers faster: cache the parsed values of recent color strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scatter` markers faster: style each marker once on the first draw instead of twice [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw scatter lines faster: build the reverse fill path only when another trace fills to it [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
