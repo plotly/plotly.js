@@ -4,6 +4,7 @@ var Plotly = require('../../../lib/index');
 var Plots = require('../../../src/plots/plots');
 var Lib = require('../../../src/lib');
 var loggers = require('../../../src/lib/loggers');
+const { rewindGeometry } = require('../../../src/lib/geojson_utils');
 
 var d3Select = require('../../strict-d3').select;
 var d3SelectAll = require('../../strict-d3').selectAll;
@@ -415,5 +416,88 @@ describe('choropleth drawing', function() {
             expect(getIndices()).toEqual([0, 1]);
         })
         .then(done, done.fail);
+    });
+
+    describe('GeoJSON ring winding', () => {
+        const ccwSquare = [[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]];
+        const cwSquare = [[0, 0], [0, 10], [10, 10], [10, 0], [0, 0]];
+
+        const makeGeojson = (ring) => ({
+            type: 'FeatureCollection',
+            features: [{
+                type: 'Feature',
+                id: 'sq',
+                properties: {},
+                geometry: { type: 'Polygon', coordinates: [ring] }
+            }]
+        });
+
+        const plotSquare = async (geojson) => {
+            await Plotly.newPlot(gd, [{
+                type: 'choropleth',
+                geojson,
+                locations: ['sq'],
+                z: [1]
+            }], { width: 500, height: 400, geo: { fitbounds: false } });
+
+            const path = gd.querySelector('.choroplethlocation');
+            const bgRect = gd.querySelector('.geo .layer.bg rect');
+
+            return {
+                d: path.getAttribute('d'),
+                pathWidth: path.getBBox().width,
+                frameWidth: bgRect.getBBox().width
+            };
+        };
+
+        it('draws a counterclockwise outer ring as the polygon, not as its complement', async () => {
+            const geojson = makeGeojson(ccwSquare);
+            const geojsonCopy = Lib.extendDeep({}, geojson);
+
+            const ccw = await plotSquare(geojson);
+
+            // With the whole world in view, a 10 degree square covers a small part of the map
+            expect(ccw.pathWidth).toBeGreaterThan(0);
+            expect(ccw.pathWidth).toBeLessThan(ccw.frameWidth / 10);
+
+            // The input geojson keeps its counterclockwise ring
+            expect(geojson).toEqual(geojsonCopy);
+
+            const cw = await plotSquare(makeGeojson(cwSquare));
+            expect(ccw.d).toBe(cw.d);
+        });
+
+        it('draws a clockwise outer ring with a hole of either direction the same', async () => {
+            const cwHole = [[2, 2], [2, 8], [8, 8], [8, 2], [2, 2]];
+            const ccwHole = cwHole.slice().reverse();
+
+            const withCcwHole = makeGeojson(cwSquare);
+            withCcwHole.features[0].geometry.coordinates.push(ccwHole);
+            const withCwHole = makeGeojson(cwSquare);
+            withCwHole.features[0].geometry.coordinates.push(cwHole);
+
+            const a = await plotSquare(withCcwHole);
+            const b = await plotSquare(withCwHole);
+
+            expect(a.pathWidth).toBeLessThan(a.frameWidth / 10);
+            expect(b.d).toBe(a.d);
+        });
+
+        it('keeps a clockwise region that covers more than a hemisphere', () => {
+            const ring = [];
+            for (let lon = -170; lon <= 170; lon += 5) ring.push([lon, 80]);
+            for (let lon = 170; lon >= -170; lon -= 5) ring.push([lon, -60]);
+            ring.push(ring[0]);
+            const geometry = { type: 'Polygon', coordinates: [ring] };
+
+            expect(rewindGeometry(geometry).coordinates[0]).toBe(ring);
+        });
+
+        it('keeps a clockwise ring that crosses the antimeridian', () => {
+            const ring = [[178, -16], [-179, -16], [-179, -18], [178, -18], [178, -16]];
+            const geometry = { type: 'Polygon', coordinates: [ring] };
+
+            expect(rewindGeometry(geometry).coordinates[0]).toBe(ring);
+        });
     });
 });
