@@ -1,9 +1,9 @@
-import ecstatic from 'ecstatic';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
 import { build } from 'esbuild';
-import fs from 'fs';
-import http from 'http';
 import minimist from 'minimist';
-import path from 'path';
+import sirv from 'sirv';
 import { localDevReglCodegenConfig as config } from '../../esbuild-config.js';
 import constants from '../../tasks/util/constants.js';
 import {
@@ -19,12 +19,13 @@ var PORT = args.port || 3000;
 
 var reglTraceList = ['parcoords', 'scattergl', 'scatterpolargl', 'splom'];
 
-// Create server
-var _static = ecstatic({
-    root: constants.pathToRoot,
-    cache: 0,
+const _static = sirv(constants.pathToRoot, {
+    dev: true,
+    maxAge: 0,
     gzip: true,
-    cors: true
+    setHeaders: (res) => {
+        res.setHeader('Access-Control-Allow-Origin', '*');
+    }
 });
 
 var tracesReceived = [];
@@ -85,16 +86,20 @@ function handleCodegen(data) {
     var exports = ['', '/* eslint-disable quote-props */', 'module.exports = {', ''].join('\n');
     var varId = 0;
 
-    Object.entries(generated).forEach(function (kv) {
-        var key = kv[0];
-        var value = kv[1];
-        var filePath = path.join(pathToReglCodegenSrc, key);
-        fs.writeFileSync(filePath, 'module.exports = ' + value);
+    // Sort by shader-hash key so the emitted import/export order is deterministic
+    // across machines (fs.readdir mock order varies by OS/filesystem, which would
+    // otherwise leak into regl_precompiled.js).
+    Object.keys(generated)
+        .sort()
+        .forEach((key) => {
+            var value = generated[key];
+            var filePath = path.join(pathToReglCodegenSrc, key);
+            fs.writeFileSync(filePath, 'module.exports = ' + value);
 
-        imports += 'var v' + varId + " = require('../../" + path.join(constants.reglCodegenSubdir, key) + "');\n";
-        exports += "    '" + key + "': v" + varId + ',\n';
-        varId++;
-    });
+            imports += 'var v' + varId + " = require('../../" + path.join(constants.reglCodegenSubdir, key) + "');\n";
+            exports += "    '" + key + "': v" + varId + ',\n';
+            varId++;
+        });
 
     if (varId > 0) {
         exports = exports.slice(0, -2) + '\n};\n';

@@ -83,6 +83,21 @@ describe('legend defaults', function () {
         expect(layoutOut.showlegend).toBe(false);
     });
 
+    it('defaults itemheight to 6 and clamps values below the minimum', function () {
+        fullData = allShown([{ type: 'scatter' }, { type: 'scatter' }]);
+
+        supplyLayoutDefaults({}, layoutOut, fullData);
+        expect(layoutOut.legend.itemheight).toBe(6);
+
+        layoutOut = { font: Plots.layoutAttributes.font, bg_color: Plots.layoutAttributes.bg_color };
+        supplyLayoutDefaults({ showlegend: true, legend: { itemheight: 1 } }, layoutOut, fullData);
+        expect(layoutOut.legend.itemheight).toBe(6);
+
+        layoutOut = { font: Plots.layoutAttributes.font, bg_color: Plots.layoutAttributes.bg_color };
+        supplyLayoutDefaults({ showlegend: true, legend: { itemheight: 24 } }, layoutOut, fullData);
+        expect(layoutOut.legend.itemheight).toBe(24);
+    });
+
     it('shows with one visible pie', function () {
         fullData = allShown([{ type: 'pie' }]);
 
@@ -284,6 +299,28 @@ describe('legend defaults', function () {
         );
         supplyLayoutDefaults(layoutWithTitle, layoutOut, []);
         expect(layoutOut.legend.title.side).toEqual('left');
+    });
+
+    it('should default `groupdoubleclick` to the `groupclick` value', function () {
+        fullData = allShown([{ type: 'scatter' }, { type: 'scatter' }]);
+
+        supplyLayoutDefaults(layoutIn, layoutOut, fullData);
+        expect(layoutOut.legend.groupdoubleclick).toBe('togglegroup');
+
+        layoutIn.legend = { groupclick: 'toggleitem' };
+
+        supplyLayoutDefaults(layoutIn, layoutOut, fullData);
+        expect(layoutOut.legend.groupdoubleclick).toBe('toggleitem');
+    });
+
+    it('should coerce `groupdoubleclick` independently of `groupclick`', function () {
+        fullData = allShown([{ type: 'scatter' }, { type: 'scatter' }]);
+
+        layoutIn.legend = { groupdoubleclick: 'toggleitem' };
+
+        supplyLayoutDefaults(layoutIn, layoutOut, fullData);
+        expect(layoutOut.legend.groupclick).toBe('togglegroup');
+        expect(layoutOut.legend.groupdoubleclick).toBe('toggleitem');
     });
 
     describe('for horizontal legends', function () {
@@ -1547,6 +1584,69 @@ describe('legend relayout update', function () {
             })
             .then(done, done.fail);
     });
+
+    it('should constrain legend height when yref is container', function(done) {
+        var fig = {
+            data: Array.from({length: 20}, () => ({
+                x: [1, 2, 3],
+                y: [1, 2, 3]
+            })),
+            layout: {
+                legend: {
+                    xref: 'container',
+                    yref: 'container',
+                    x:0.9
+                }
+            }
+        }
+
+        function _assert(msg, xy, wh) {
+            return function() {
+                var fullLayout = gd._fullLayout;
+                var legend3 = d3Select('g.legend');
+                var bg3 = legend3.select('rect.bg');
+                var translate = Drawing.getTranslate(legend3);
+                var x = translate.x;
+                var y = translate.y;
+                var w = +bg3.attr('width');
+                var h = +bg3.attr('height');
+
+                expect([x, y]).toBeWithinArray(xy, 25, msg + '| legend x,y');
+                expect([w, h]).toBeWithinArray(wh, 25, msg + '| legend w,h');
+                expect(x + w <= fullLayout.width).toBe(true, msg + '| fits in x');
+                expect(y + h <= fullLayout.height).toBe(true, msg + '| fits in y');
+            };
+        }
+
+        Plotly.newPlot(gd, fig)
+            .then(_assert('base', [539, 0], [101, 225]))
+            .then(function() { return Plotly.relayout(gd, 'legend.y', 0.6); })
+            .then(function() { return Plotly.relayout(gd, 'legend.yanchor', 'bottom'); })
+            .then(_assert('after moving legend towards the top edge', [539, 0], [101, 180]))
+            .then(function() { return Plotly.relayout(gd, 'legend.y', 0.4); })
+            .then(function() { return Plotly.relayout(gd, 'legend.yanchor', 'top'); })
+            .then(_assert('after moving legend towards the bottom edge', [539, 270], [101, 180]))
+            .then(done, done.fail);
+    });
+
+    it('should constrain horizontal legend width when xref is container', async () => {
+        const fig = {
+            data: Array.from({ length: 20 }, () => ({ x: [1, 2, 3], y: [1, 2, 3] })),
+            layout: {
+                legend: { orientation: 'h', xref: 'container', yref: 'container', x: 0.5 }
+            }
+        };
+
+        await Plotly.newPlot(gd, fig);
+
+        const { width } = gd._fullLayout;
+        const legend = d3Select('g.legend');
+        const x = Drawing.getTranslate(legend).x;
+        const w = +legend.select('rect.bg').attr('width');
+
+        expect(x).toBeCloseTo(width / 2, 0, 'legend x');
+        expect(x + w).toBeLessThanOrEqual(width, 'fits in x');
+    });
 });
 
 describe('legend orientation change:', function () {
@@ -2346,6 +2446,46 @@ describe('legend interaction', function () {
             });
         });
 
+        describe('shape legendgroup with showlegend:false members', () => {
+            beforeEach(() => Plotly.newPlot(gd, [], {
+                shapes: [
+                    {
+                        showlegend: true,
+                        legendgroup: 'g',
+                        type: 'line',
+                        xref: 'paper', yref: 'paper',
+                        x0: 0.1, y0: 0.1, x1: 0.2, y1: 0.2
+                    },
+                    {
+                        showlegend: false,
+                        legendgroup: 'g',
+                        type: 'line',
+                        xref: 'paper', yref: 'paper',
+                        x0: 0.3, y0: 0.3, x1: 0.4, y1: 0.4
+                    },
+                    {
+                        showlegend: true,
+                        type: 'line',
+                        xref: 'paper', yref: 'paper',
+                        x0: 0.5, y0: 0.5, x1: 0.6, y1: 0.6
+                    }
+                ]
+            }));
+
+            it('toggles all group members when clicking the visible group entry', async () => {
+                assertVisibleShapes([true, true, true])();
+                await click(0)();
+                assertVisibleShapes(['legendonly', 'legendonly', true])();
+                await click(0)();
+                assertVisibleShapes([true, true, true])();
+            });
+
+            it('isolates the group and hides showlegend:false members of other groups', async () => {
+                await click(0, 2)();
+                assertVisibleShapes([true, true, 'legendonly'])();
+            });
+        });
+
         describe('legendgroup visibility', function () {
             beforeEach(function (done) {
                 Plotly.newPlot(gd, [
@@ -2432,6 +2572,76 @@ describe('legend interaction', function () {
                     .then(assertVisible([false, true, true, true]))
                     .then(click(1))
                     .then(assertVisible([false, true, true, 'legendonly']))
+                    .then(click(1))
+                    .then(assertVisible([false, true, true, true]))
+                    .then(click(2))
+                    .then(assertVisible([false, true, 'legendonly', true]))
+                    .then(click(2))
+                    .then(assertVisible([false, true, true, true]))
+                    .then(done, done.fail);
+            });
+        });
+
+        describe('legendgroup visibility case of groupdoubleclick: "toggleitem"', function () {
+            beforeEach(function (done) {
+                Plotly.newPlot(
+                    gd,
+                    [
+                        {
+                            x: [1, 2],
+                            y: [3, 4],
+                            visible: false
+                        },
+                        {
+                            x: [1, 2, 3, 4],
+                            y: [0, 1, 2, 3],
+                            legendgroup: 'foo'
+                        },
+                        {
+                            x: [1, 2, 3, 4],
+                            y: [1, 3, 2, 4]
+                        },
+                        {
+                            x: [1, 2, 3, 4],
+                            y: [1, 3, 2, 4],
+                            legendgroup: 'foo'
+                        }
+                    ],
+                    {
+                        legend: {
+                            groupdoubleclick: 'toggleitem'
+                        }
+                    }
+                ).then(done);
+            });
+
+            it('isolates the clicked item instead of its legendgroup', function (done) {
+                Promise.resolve()
+                    .then(assertVisible([false, true, true, true]))
+                    .then(click(0, 2))
+                    .then(assertVisible([false, true, 'legendonly', 'legendonly']))
+                    .then(click(0, 2))
+                    .then(assertVisible([false, true, true, true]))
+                    .then(click(1, 2))
+                    .then(assertVisible([false, 'legendonly', 'legendonly', true]))
+                    .then(click(1, 2))
+                    .then(assertVisible([false, true, true, true]))
+                    .then(click(2, 2))
+                    .then(assertVisible([false, 'legendonly', true, 'legendonly']))
+                    .then(click(2, 2))
+                    .then(assertVisible([false, true, true, true]))
+                    .then(done, done.fail);
+            });
+
+            it('leaves the single click behavior to groupclick', function (done) {
+                Promise.resolve()
+                    .then(assertVisible([false, true, true, true]))
+                    .then(click(0))
+                    .then(assertVisible([false, 'legendonly', true, 'legendonly']))
+                    .then(click(0))
+                    .then(assertVisible([false, true, true, true]))
+                    .then(click(1))
+                    .then(assertVisible([false, 'legendonly', true, 'legendonly']))
                     .then(click(1))
                     .then(assertVisible([false, true, true, true]))
                     .then(click(2))
@@ -3160,8 +3370,7 @@ describe('legend with custom legendwidth', function () {
             .then(done, done.fail);
     });
 
-    // TODO: Update this test when releasing next major version which will remove the exception for shape traces
-    it('should apply marker.line.dash to scatter traces but use solid for shape traces', (done) => {
+    it('should apply marker.line.dash to scatter traces and shape traces', (done) => {
         const data = [
             {
                 type: 'scatter',
@@ -3207,7 +3416,7 @@ describe('legend with custom legendwidth', function () {
 
                 expect(legendItems.length).toBe(2);
                 expect(legendItems[0].style.strokeDasharray).not.toBe('');
-                expect(legendItems[1].style.strokeDasharray).toBe('');
+                expect(legendItems[1].style.strokeDasharray).not.toBe('');
             })
             .then(done, done.fail);
     });
@@ -3457,5 +3666,184 @@ describe('legend title click', function() {
                 expect(titleToggle.style.cursor).not.toBe('pointer');
             }
         }).then(done, done.fail);
+    });
+});
+
+describe('legend itemheight:', function () {
+    'use strict';
+
+    var gd;
+
+    beforeEach(function () {
+        gd = createGraphDiv();
+    });
+
+    afterEach(destroyGraphDiv);
+
+    function fillPathD() {
+        return d3Select(gd).select('g.legendfill').select('path').attr('d');
+    }
+
+    function linePathD() {
+        return d3Select(gd).select('g.legendlines').select('path').attr('d');
+    }
+
+    // The toggle rect is sized to the computed row height, see setRect in draw.js
+    function rowHeights() {
+        var heights = [];
+        d3Select(gd)
+            .selectAll('rect.legendtoggle')
+            .each(function () {
+                heights.push(+this.getAttribute('height'));
+            });
+        return heights;
+    }
+
+    var filled = [
+        { x: [1, 2], y: [1, 2], fill: 'tozeroy', name: 'a' },
+        { x: [1, 2], y: [2, 3], fill: 'tozeroy', name: 'b' }
+    ];
+
+    it('reproduces the historical 6px swatch at the default', function (done) {
+        Plotly.newPlot(gd, filled, { showlegend: true })
+            .then(function () {
+                expect(gd._fullLayout.legend.itemheight).toBe(6);
+                expect(fillPathD()).toBe('M5,0h30v6h-30z');
+            })
+            .then(done, done.fail);
+    });
+
+    it('grows the fill swatch to the requested height', function (done) {
+        Plotly.newPlot(gd, filled, { showlegend: true, legend: { itemheight: 24 } })
+            .then(function () {
+                expect(fillPathD()).toBe('M5,0h30v24h-30z');
+            })
+            .then(done, done.fail);
+    });
+
+    it('keeps the line on the top edge of a taller fill', function (done) {
+        var dfltLine;
+
+        Plotly.newPlot(gd, filled, { showlegend: true })
+            .then(function () {
+                dfltLine = linePathD();
+                return Plotly.relayout(gd, 'legend.itemheight', 30);
+            })
+            .then(function () {
+                // the line marks the top edge of the fill, exactly as in the plot itself
+                expect(linePathD()).toBe(dfltLine);
+                expect(fillPathD()).toBe('M5,0h30v30h-30z');
+            })
+            .then(done, done.fail);
+    });
+
+    it('does not move the swatch of a trace without fill', function (done) {
+        var unfilled = [
+            { x: [1, 2], y: [1, 2], name: 'a' },
+            { x: [1, 2], y: [2, 3], name: 'b' }
+        ];
+        var dfltLine;
+
+        Plotly.newPlot(gd, unfilled, { showlegend: true })
+            .then(function () {
+                dfltLine = linePathD();
+                return Plotly.relayout(gd, 'legend.itemheight', 40);
+            })
+            .then(function () {
+                expect(linePathD()).toBe(dfltLine);
+            })
+            .then(done, done.fail);
+    });
+
+    it('grows each legend row so taller swatches do not overlap', function (done) {
+        var dflt;
+
+        Plotly.newPlot(gd, filled, { showlegend: true })
+            .then(function () {
+                dflt = rowHeights();
+                expect(dflt.length).toBe(2);
+                return Plotly.relayout(gd, 'legend.itemheight', 40);
+            })
+            .then(function () {
+                var grown = rowHeights();
+                expect(grown.length).toBe(dflt.length);
+                grown.forEach(function (h, i) {
+                    expect(h).toBeGreaterThan(dflt[i]);
+                    // itemMinHeight + itemheight - dfltFillHeight + itemHeightPad = 16 + 40 - 6 + 3
+                    expect(h).toBe(53);
+                });
+            })
+            .then(done, done.fail);
+    });
+
+    it('leaves row heights untouched at the default', function (done) {
+        var dflt;
+
+        Plotly.newPlot(gd, filled, { showlegend: true })
+            .then(function () {
+                dflt = rowHeights();
+                return Plotly.relayout(gd, 'legend.itemheight', 6);
+            })
+            .then(function () {
+                expect(rowHeights()).toEqual(dflt);
+            })
+            .then(done, done.fail);
+    });
+
+    it('keeps the default space above and below a taller symbol', (done) => {
+        // Space between the row edges and the symbol (fill, line, and marker) of each legend item
+        const symbolGaps = () =>
+            [...gd.querySelectorAll('g.traces')].map((item) => {
+                const row = item.querySelector('rect.legendtoggle').getBoundingClientRect();
+                const parts = [
+                    ...item.querySelectorAll('g.legendfill path, g.legendlines path, g.legendpoints path')
+                ].map((el) => el.getBoundingClientRect());
+                return {
+                    above: Math.min(...parts.map((r) => r.top)) - row.top,
+                    below: row.bottom - Math.max(...parts.map((r) => r.bottom))
+                };
+            });
+        let dfltGaps;
+
+        Plotly.newPlot(gd, filled, { showlegend: true })
+            .then(() => {
+                dfltGaps = symbolGaps();
+                return Plotly.relayout(gd, 'legend.itemheight', 40);
+            })
+            .then(() => {
+                const gaps = symbolGaps();
+                expect(gaps.length).toBe(dfltGaps.length);
+                gaps.forEach((gap, i) => {
+                    expect(gap.above).toBeCloseTo(dfltGaps[i].above, 1);
+                    expect(gap.below).toBeCloseTo(dfltGaps[i].below, 1);
+                });
+            })
+            .then(done, done.fail);
+    });
+
+    it('keeps the default swatch in unified hover labels', (done) => {
+        Plotly.newPlot(gd, filled, {
+            showlegend: true,
+            hovermode: 'x unified',
+            legend: { itemheight: 18 }
+        })
+            .then(() => {
+                Plotly.Fx.hover(gd, { xval: 1 });
+                Lib.clearThrottle();
+
+                // The hover legend does not inherit layout.legend, the same as for itemwidth
+                const hoverFills = [...gd.querySelectorAll('g.hoverlayer g.legendfill path')];
+                expect(hoverFills.length).toBe(2);
+                hoverFills.forEach((fillPath) => {
+                    expect(fillPath.getAttribute('d')).toBe('M5,0h30v6h-30z');
+                });
+
+                const legendFills = [...gd.querySelectorAll('g.infolayer g.legendfill path')];
+                expect(legendFills.length).toBe(2);
+                legendFills.forEach((fillPath) => {
+                    expect(fillPath.getAttribute('d')).toBe('M5,0h30v18h-30z');
+                });
+            })
+            .then(done, done.fail);
     });
 });

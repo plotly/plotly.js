@@ -1,0 +1,35 @@
+name: Check PR linked issue
+
+# WARNING: pull_request_target runs with the triage app private key. Never check out or run code from the pull request in this workflow.
+# CAUTION: Keep this file name. The repository Actions policy that allows pull_request_target names this file.
+# CAUTION: Set the ISSUE_CHECK_START_DATE repository variable (YYYY-MM-DD) under Settings > Secrets and variables > Actions > Variables.
+# The check skips pull requests opened before that date. If the variable is missing, the check covers every pull request. If the variable is not a date, the run fails.
+on:
+  pull_request_target:
+    types: [opened, reopened, edited]
+
+concurrency:
+  group: check-pr-linked-issue-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+# The app token does the API calls, so GITHUB_TOKEN needs no permissions
+permissions: {}
+
+jobs:
+  check-pr-linked-issue:
+    # An edit to a closed pull request must not post another comment. Skip bots before the job starts, so a Dependabot pull request uses no runner.
+    if: github.event.pull_request.state == 'open' && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate a triage app token
+        id: app-token
+        uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
+        with:
+          client-id: ${{ vars.TRIAGE_APP_ID }}
+          private-key: ${{ secrets.TRIAGE_APP_PRIVATE_KEY }}
+          permission-issues: read
+          permission-pull-requests: write
+      - uses: plotly/repo-triage/check-pr@687e1ee509a46ec003c58ab63dc3f5aa3df050e3 # v0.1.1
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          start-date: ${{ vars.ISSUE_CHECK_START_DATE }}

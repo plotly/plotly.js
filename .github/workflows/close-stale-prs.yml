@@ -1,0 +1,41 @@
+name: Close stale PRs
+
+# A pull request goes stale when a maintainer review requests changes or leaves comments, and the author does not respond.
+# A response is a comment or a review from the author. A reaction or a push does not count.
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Log the actions and change no pull request
+        type: boolean
+        default: true
+
+# Queue a second run instead of overlapping, so two runs never post the same message
+concurrency:
+  group: close-stale-prs
+  cancel-in-progress: false
+
+# The app token does the API calls, so GITHUB_TOKEN needs no permissions
+permissions: {}
+
+jobs:
+  close-stale-prs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate a triage app token
+        id: app-token
+        uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
+        with:
+          client-id: ${{ vars.TRIAGE_APP_ID }}
+          private-key: ${{ secrets.TRIAGE_APP_PRIVATE_KEY }}
+          permission-issues: write
+          permission-pull-requests: write
+      - uses: plotly/repo-triage/stale-prs@687e1ee509a46ec003c58ab63dc3f5aa3df050e3 # v0.1.1
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          days-before-stale: 14
+          days-before-close: 14
+          # A scheduled run has no inputs, so it acts for real
+          dry-run: ${{ inputs.dry-run || false }}

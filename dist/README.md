@@ -43,12 +43,12 @@ The main plotly.js bundles weight in at:
 
 | plotly.js | plotly.min.js | plotly.min.js + gzip | plotly-with-meta.js |
 |-----------|---------------|----------------------|---------------------|
-| 10.7 MB | 4.6 MB | 1.4 MB | 11 MB |
+| 10 MB | 4.82 MB | 1.49 MB | 10.4 MB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-3.5.1.js
+> https://cdn.plot.ly/plotly-4.3.1.js
 
-> https://cdn.plot.ly/plotly-3.5.1.min.js
+> https://cdn.plot.ly/plotly-4.3.1.min.js
 
 
 #### npm packages
@@ -71,7 +71,7 @@ plotly.js also ships with several _partial_ bundles:
 - [geo](#plotlyjs-geo)
 - [gl3d](#plotlyjs-gl3d)
 - [gl2d](#plotlyjs-gl2d)
-- [mapbox](#plotlyjs-mapbox)
+- [map](#plotlyjs-map)
 - [finance](#plotlyjs-finance)
 - [strict](#plotlyjs-strict)
 
@@ -91,12 +91,12 @@ The `basic` partial bundle contains trace modules `bar`, `pie` and `scatter`.
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 2.7 MB | 1.1 MB | 364.8 kB |
+| 2.96 MB | 1.19 MB | 403 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-basic-3.5.1.js
+> https://cdn.plot.ly/plotly-basic-4.3.1.js
 
-> https://cdn.plot.ly/plotly-basic-3.5.1.min.js
+> https://cdn.plot.ly/plotly-basic-4.3.1.min.js
 
 
 #### npm packages
@@ -114,12 +114,12 @@ The `cartesian` partial bundle contains trace modules `bar`, `box`, `contour`, `
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 3.4 MB | 1.4 MB | 463 kB |
+| 3.46 MB | 1.39 MB | 470 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-cartesian-3.5.1.js
+> https://cdn.plot.ly/plotly-cartesian-4.3.1.js
 
-> https://cdn.plot.ly/plotly-cartesian-3.5.1.min.js
+> https://cdn.plot.ly/plotly-cartesian-4.3.1.min.js
 
 
 #### npm packages
@@ -137,12 +137,12 @@ The `geo` partial bundle contains trace modules `choropleth`, `scatter` and `sca
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 3 MB | 1.2 MB | 415.2 kB |
+| 3.41 MB | 1.4 MB | 472 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-geo-3.5.1.js
+> https://cdn.plot.ly/plotly-geo-4.3.1.js
 
-> https://cdn.plot.ly/plotly-geo-3.5.1.min.js
+> https://cdn.plot.ly/plotly-geo-4.3.1.min.js
 
 
 #### npm packages
@@ -160,12 +160,12 @@ The `gl3d` partial bundle contains trace modules `cone`, `isosurface`, `mesh3d`,
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 4.2 MB | 1.6 MB | 527.4 kB |
+| 4.46 MB | 1.75 MB | 566 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-gl3d-3.5.1.js
+> https://cdn.plot.ly/plotly-gl3d-4.3.1.js
 
-> https://cdn.plot.ly/plotly-gl3d-3.5.1.min.js
+> https://cdn.plot.ly/plotly-gl3d-4.3.1.min.js
 
 
 #### npm packages
@@ -183,12 +183,12 @@ The `gl2d` partial bundle contains trace modules `parcoords`, `scatter`, `scatte
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 3.8 MB | 1.5 MB | 521.2 kB |
+| 3.71 MB | 1.49 MB | 504 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-gl2d-3.5.1.js
+> https://cdn.plot.ly/plotly-gl2d-4.3.1.js
 
-> https://cdn.plot.ly/plotly-gl2d-3.5.1.min.js
+> https://cdn.plot.ly/plotly-gl2d-4.3.1.min.js
 
 
 #### npm packages
@@ -198,26 +198,26 @@ The `gl2d` partial bundle contains trace modules `parcoords`, `scatter`, `scatte
 
 ---
 
-### plotly.js mapbox
+### plotly.js map
 
-The `mapbox` partial bundle contains trace modules `choroplethmapbox`, `densitymapbox`, `scatter` and `scattermapbox`.
+The `map` partial bundle contains trace modules `choroplethmap`, `densitymap`, `scatter` and `scattermap`.
 
 #### Stats
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 4.5 MB | 1.9 MB | 580.1 kB |
+| 5.54 MB | 3.08 MB | 933 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-mapbox-3.5.1.js
+> https://cdn.plot.ly/plotly-map-4.3.1.js
 
-> https://cdn.plot.ly/plotly-mapbox-3.5.1.min.js
+> https://cdn.plot.ly/plotly-map-4.3.1.min.js
 
 
 #### npm packages
-> [plotly.js-mapbox-dist](https://www.npmjs.com/package/plotly.js-mapbox-dist)
+> [plotly.js-map-dist](https://www.npmjs.com/package/plotly.js-map-dist)
 
-> [plotly.js-mapbox-dist-min](https://www.npmjs.com/package/plotly.js-mapbox-dist-min)
+> [plotly.js-map-dist-min](https://www.npmjs.com/package/plotly.js-map-dist-min)
 
 ---
 
@@ -229,12 +229,12 @@ The `finance` partial bundle contains trace modules `bar`, `candlestick`, `funne
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 2.9 MB | 1.2 MB | 398.5 kB |
+| 3.21 MB | 1.3 MB | 438 kB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-finance-3.5.1.js
+> https://cdn.plot.ly/plotly-finance-4.3.1.js
 
-> https://cdn.plot.ly/plotly-finance-3.5.1.min.js
+> https://cdn.plot.ly/plotly-finance-4.3.1.min.js
 
 
 #### npm packages
@@ -246,18 +246,18 @@ The `finance` partial bundle contains trace modules `bar`, `candlestick`, `funne
 
 ### plotly.js strict
 
-The `strict` partial bundle contains trace modules `bar`, `barpolar`, `box`, `candlestick`, `carpet`, `choropleth`, `choroplethmapbox`, `cone`, `contour`, `contourcarpet`, `densitymapbox`, `funnel`, `funnelarea`, `heatmap`, `histogram`, `histogram2d`, `histogram2dcontour`, `icicle`, `image`, `indicator`, `isosurface`, `mesh3d`, `ohlc`, `parcats`, `parcoords`, `pie`, `sankey`, `scatter`, `scattergl`, `scatter3d`, `scattercarpet`, `scattergeo`, `scattermapbox`, `scatterpolar`, `scatterpolargl`, `scattersmith`, `scatterternary`, `splom`, `streamtube`, `sunburst`, `surface`, `table`, `treemap`, `violin`, `volume` and `waterfall`.
+The `strict` partial bundle contains trace modules `bar`, `barpolar`, `box`, `candlestick`, `carpet`, `choropleth`, `choroplethmap`, `cone`, `contour`, `contourcarpet`, `densitymap`, `funnel`, `funnelarea`, `heatmap`, `histogram`, `histogram2d`, `histogram2dcontour`, `icicle`, `image`, `indicator`, `isosurface`, `mesh3d`, `ohlc`, `parcats`, `parcoords`, `pie`, `sankey`, `scatter`, `scattergl`, `scatter3d`, `scattercarpet`, `scattergeo`, `scattermap`, `scatterpolar`, `scatterpolargl`, `scattersmith`, `scatterternary`, `splom`, `streamtube`, `sunburst`, `surface`, `table`, `treemap`, `violin`, `volume` and `waterfall`.
 
 #### Stats
 
 | Raw size | Minified size | Minified + gzip size |
 |------|-----------------|------------------------|
-| 11.5 MB | 4.9 MB | 1.5 MB |
+| 10.8 MB | 5.16 MB | 1.59 MB |
 
 #### CDN links
-> https://cdn.plot.ly/plotly-strict-3.5.1.js
+> https://cdn.plot.ly/plotly-strict-4.3.1.js
 
-> https://cdn.plot.ly/plotly-strict-3.5.1.min.js
+> https://cdn.plot.ly/plotly-strict-4.3.1.min.js
 
 
 #### npm packages
