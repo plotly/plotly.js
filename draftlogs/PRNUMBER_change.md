@@ -1,0 +1,1 @@
+- Draw SVG markers faster: cache the parsed values of recent color strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

@@ -90,6 +90,24 @@ const parse = (cstr, silent) => {
     return c;
 };
 
+// The drawing code styles every data point, and most points share a few colors.
+// So remember the style values of recent color strings. Do not remember an
+// invalid specifier, so that each use of it still warns.
+const STYLE_CACHE_SIZE = 1000;
+const styleCache = new Map();
+const styleValues = (cstr) => {
+    let out = styleCache.get(cstr);
+    if (out) return out;
+
+    const c = parse(cstr);
+    out = { rgb: formatRgb({ ...c, alpha: 1 }), alpha: c.alpha };
+    if (c !== BLACK) {
+        if (styleCache.size >= STYLE_CACHE_SIZE) styleCache.clear();
+        styleCache.set(cstr, out);
+    }
+    return out;
+};
+
 // TODO: rename to `rgbString` to better describe return value
 /**
  * Convert any color specifier to a normalized `rgb(r, g, b)` string.
@@ -98,7 +116,7 @@ const parse = (cstr, silent) => {
  * @param {*} cstr - Color specifier
  * @return {String}
  */
-const rgb = (cstr) => formatRgb({ ...parse(cstr), alpha: 1 });
+const rgb = (cstr) => styleValues(cstr).rgb;
 
 /**
  * Return the alpha channel of a color (0 if falsy).
@@ -106,7 +124,7 @@ const rgb = (cstr) => formatRgb({ ...parse(cstr), alpha: 1 });
  * @param {*} cstr - Color specifier
  * @return {Number} Alpha value in the range [0, 1]
  */
-const opacity = (cstr) => (cstr ? parse(cstr).alpha : 0);
+const opacity = (cstr) => (cstr ? styleValues(cstr).alpha : 0);
 
 /**
  * Test whether a value holds raw color channels rather than a color specifier.
@@ -278,7 +296,8 @@ const contrast = (cstr, lightAmount, darkAmount) => {
  * @param {*} cstr - Color specifier
  */
 const stroke = (s, cstr) => {
-    s.style({ stroke: rgb(cstr), 'stroke-opacity': parse(cstr).alpha });
+    const { rgb, alpha } = styleValues(cstr);
+    s.style({ stroke: rgb, 'stroke-opacity': alpha });
 };
 
 /**
@@ -288,7 +307,8 @@ const stroke = (s, cstr) => {
  * @param {*} cstr - Color specifier
  */
 const fill = (s, cstr) => {
-    s.style({ fill: rgb(cstr), 'fill-opacity': parse(cstr).alpha });
+    const { rgb, alpha } = styleValues(cstr);
+    s.style({ fill: rgb, 'fill-opacity': alpha });
 };
 
 /**
