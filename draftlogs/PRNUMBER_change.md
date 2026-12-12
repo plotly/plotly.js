@@ -1,3 +1,4 @@
 - Pan and zoom `scattergl` traces faster: a redraw no longer uploads the positions again [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw bar traces with many bars faster: compute the zero-bar direction once per trace instead of once per bar [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw tick labels faster: check the tick label overflow once per axis, not once per label [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw SVG markers faster: cache the parsed values of recent color strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
