@@ -1,0 +1,1 @@
+- Draw `scatter` traces with 2,000 or more markers of one style faster: draw the markers as one SVG path [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

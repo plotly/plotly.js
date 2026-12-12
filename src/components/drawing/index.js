@@ -1784,6 +1784,8 @@ drawing.setPointGroupScale = function (selection, xScale, yScale) {
     var scale = xScale === 1 && yScale === 1 ? '' : 'scale(' + xScale + ',' + yScale + ')';
 
     selection.each(function () {
+        // the markers of a trace drawn as one path rebuild it with scaled markers
+        if (this._mergedRescale) return this._mergedRescale(xScale, yScale);
         var t = (this.getAttribute('transform') || '').replace(SCALE_RE, '');
         t += scale;
         t = t.trim();
