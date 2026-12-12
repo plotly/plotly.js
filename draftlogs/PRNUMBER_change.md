@@ -1,0 +1,1 @@
+- Strip attribute descriptions from TypeScript source files and double-quoted strings in the bundles, as was already done for JavaScript files with single-quoted strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
