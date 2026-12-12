@@ -1,0 +1,1 @@
+- Draw `bar` and `histogram` traces with 2,000 or more bars of one style faster: draw the bars as one SVG path [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
