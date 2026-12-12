@@ -14,7 +14,6 @@ var nestedProperty = require('./nested_property');
 var polygon = require('./polygon');
 const { usaLocationAbbreviations, usaLocationList } = require('./usa_location_names');
 const { COUNTRIES_X } = require('./custom_country_codes');
-const { rewindGeometry } = require('./geojson_utils');
 
 const { lookupAlpha3 } = createLookup([...COUNTRIES, ...COUNTRIES_X]);
 
@@ -235,7 +234,7 @@ function extractTraceFeature(calcTrace) {
                 var fOut = {
                     type: 'Feature',
                     id: id,
-                    geometry: rewindGeometry(geometry),
+                    geometry: geometry,
                     properties: {}
                 };
 

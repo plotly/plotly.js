@@ -80,7 +80,7 @@ exports.makeLine = function(coords) {
  * @param {object} geometry - A GeoJSON Polygon or MultiPolygon geometry. Open rings are permitted. The function does not mutate it.
  * @return {object} A new geometry. Rings that keep their direction share the array of the input.
  */
-const rewindGeometry = (geometry) => {
+exports.rewindGeometry = (geometry) => {
     const HEMISPHERE = 2 * Math.PI;
 
     // Shoelace formula on [lon, lat]: positive for a counterclockwise ring.
@@ -111,15 +111,13 @@ const rewindGeometry = (geometry) => {
     return { ...geometry, coordinates };
 };
 
-exports.rewindGeometry = rewindGeometry;
-
 /**
  * Make polygon ('Polygon' or 'MultiPolygon') GeoJSON
  *
  * @param {array} coords
  *  results form calcTraceToLineCoords
  * @return {object} out
- *  GeoJSON object, with closed rings that run clockwise as `rewindGeometry` describes
+ *  GeoJSON object, with closed rings
  */
 exports.makePolygon = function(coords) {
     // GeoJSON rings end on their first point, and d3-geo drops the last point of a ring as that copy
@@ -130,10 +128,10 @@ exports.makePolygon = function(coords) {
     };
 
     if(coords.length === 1) {
-        return rewindGeometry({
+        return {
             type: 'Polygon',
             coordinates: [closeRing(coords[0])]
-        });
+        };
     } else {
         var _coords = new Array(coords.length);
 
@@ -141,10 +139,10 @@ exports.makePolygon = function(coords) {
             _coords[i] = [closeRing(coords[i])];
         }
 
-        return rewindGeometry({
+        return {
             type: 'MultiPolygon',
             coordinates: _coords
-        });
+        };
     }
 };
 
