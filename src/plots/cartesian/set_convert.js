@@ -907,8 +907,16 @@ module.exports = function setConvert(ax, fullLayout) {
             }
 
             arrayOut = new Array(len);
-            for(i = 0; i < len; i++) {
-                arrayOut[i] = ax.d2c(arrayIn[i], 0, cal, opts);
+            if(ax.d2c === cleanNumber) {
+                // Most data is already finite numbers, which cleanNumber returns unchanged.
+                for(i = 0; i < len; i++) {
+                    var v = arrayIn[i];
+                    arrayOut[i] = (typeof v === 'number' && isFinite(v)) ? v : cleanNumber(v);
+                }
+            } else {
+                for(i = 0; i < len; i++) {
+                    arrayOut[i] = ax.d2c(arrayIn[i], 0, cal, opts);
+                }
             }
         } else {
             var v0 = ((axLetter + '0') in trace) ? ax.d2c(trace[axLetter + '0'], 0, cal) : 0;

@@ -5,3 +5,4 @@
 - Draw `scatter` markers faster: style each marker once on the first draw instead of twice [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw scatter lines faster: build the reverse fill path only when another trace fills to it [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `parcoords` traces faster: a render no longer waits for the GPU, and the progressive draw grows its blocks while the frames keep up [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw `scattergl` traces with many points faster, and show the first hover sooner: hover scans the positions near the mouse instead of building a search tree. With `hovermode: 'x'`, a tie at the same pixel distance now goes to the point drawn last [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
