@@ -2,3 +2,4 @@
 - Select points with a box or a lasso faster on `scattergl` and `splom` traces with many points [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `scattergl` and `splom` plots faster: create the second WebGL context on the first selection [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Plot figures with many traces faster: cache the data array attributes of each trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Plot figures with many traces faster: keep the parsed parts of the attribute strings that `coerce` uses [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
