@@ -10,3 +10,4 @@
 - Draw `scattergl` and `splom` plots faster: create the second WebGL context on the first selection [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Plot figures with many traces faster: cache the data array attributes of each trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Plot figures with many traces faster: keep the parsed parts of the attribute strings that `coerce` uses [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw WebGL traces with a per-point colorscale and large heatmaps faster: compute colorscale colors without the d3 scale and without an `rgba()` string round trip [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
