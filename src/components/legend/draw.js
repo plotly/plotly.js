@@ -203,6 +203,8 @@ function drawOne(gd, opts) {
     traces.enter().append('g').attr('class', 'traces');
     traces.exit().remove();
 
+    // Queue the text measurements of the items, then measure all the texts in one layout pass.
+    legendObj._measureQueue = [];
     traces.style('opacity', function(d) {
         const legendItem = d[0];
         const trace = legendItem.trace;
@@ -226,8 +228,13 @@ function drawOne(gd, opts) {
             return trace.visible === 'legendonly' ? 0.5 : 1;
         }
     })
-    .each(function() { d3.select(this).call(drawTexts, gd, legendObj); })
-    .call(style, gd, legendObj)
+    .each(function() { d3.select(this).call(drawTexts, gd, legendObj); });
+    var measureQueue = legendObj._measureQueue || [];
+    legendObj._measureQueue = null;
+    Drawing.bBoxes(measureQueue.map(function(q) { return q[0].select('.' + legendId + 'text').node(); }));
+    measureQueue.forEach(function(q) { computeTextDimensions(q[0], gd, legendObj, q[1]); });
+
+    traces.call(style, gd, legendObj)
     .each(function(d) {
         if(inHover) return;
         // Don't create a click targets for group titles when groupclick is 'toggleitem'
@@ -735,7 +742,8 @@ function setupTitleToggle(scrollBox, gd, legendObj, legendId) {
 function textLayout(s, g, gd, legendObj, aTitle) {
     if(legendObj._inHover) s.attr('data-notex', svgTextUtils.isPureTex(s.text()) ? null : true);
     svgTextUtils.convertToTspans(s, gd, function() {
-        computeTextDimensions(g, gd, legendObj, aTitle);
+        if(legendObj._measureQueue && !aTitle) legendObj._measureQueue.push([g, aTitle]);
+        else computeTextDimensions(g, gd, legendObj, aTitle);
     });
 }
 

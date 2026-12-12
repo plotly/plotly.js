@@ -1,1 +1,2 @@
 - Draw WebGL traces with a per-point colorscale and large heatmaps faster: compute colorscale colors without the d3 scale and without an `rgba()` string round trip [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw legends with many items faster: measure all item texts in one layout pass, and style each item only for its trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

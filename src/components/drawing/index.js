@@ -1668,6 +1668,52 @@ drawing.bBox = function (node, inTester, hash) {
     return Lib.extendFlat({}, bb);
 };
 
+/*
+ * Measure many nodes with one layout pass and put the results in the bBox cache.
+ * A later `drawing.bBox` call for one of these nodes then reads the cache.
+ * Each `drawing.bBox` call adds a clone to the tester and removes it again,
+ * so a loop of them makes the browser compute the layout once per node.
+ * Only nodes that `nodeHash` can hash are measured here.
+ *
+ * @param {array} nodes: <text> elements that went through `convertToTspans`
+ */
+drawing.bBoxes = function (nodes) {
+    var tester = drawing.tester.node();
+    var todo = [];
+    var i, hash, testNode;
+    for (i = 0; i < nodes.length; i++) {
+        hash = nodes[i] && nodeHash(nodes[i]);
+        if (!hash || drawing.savedBBoxes[hash]) continue;
+        testNode = nodes[i].cloneNode(true);
+        tester.appendChild(testNode);
+        d3.select(testNode).attr('transform', null).call(svgTextUtils.positionText, 0, 0);
+        todo.push([hash, testNode]);
+    }
+    if (!todo.length) return;
+
+    var refRect = drawing.testref.node().getBoundingClientRect();
+    var rects = todo.map(function (t) {
+        return t[1].getBoundingClientRect();
+    });
+    for (i = 0; i < todo.length; i++) {
+        tester.removeChild(todo[i][1]);
+        if (savedBBoxesCount >= maxSavedBBoxes) {
+            drawing.savedBBoxes = {};
+            savedBBoxesCount = 0;
+        }
+        var r = rects[i];
+        drawing.savedBBoxes[todo[i][0]] = {
+            height: r.height,
+            width: r.width,
+            left: r.left - refRect.left,
+            top: r.top - refRect.top,
+            right: r.right - refRect.left,
+            bottom: r.bottom - refRect.top
+        };
+        savedBBoxesCount++;
+    }
+};
+
 // capture everything about a node (at least in our usage) that
 // impacts its bounding box, given that bBox clears x, y, and transform
 function nodeHash(node) {
