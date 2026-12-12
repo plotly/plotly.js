@@ -1,0 +1,1 @@
+- Reduce the size of all bundles by about 33 kB: import only the `culori` functions and the CSS Color 4 color spaces in use. Color strings in the non-standard `color(--name ...)` form of the other culori spaces, such as `color(--cubehelix ...)`, no longer parse [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
