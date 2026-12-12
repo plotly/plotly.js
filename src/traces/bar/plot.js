@@ -17,6 +17,7 @@ var clearMinTextSize = uniformText.clearMinTextSize;
 
 var style = require('./style');
 var helpers = require('./helpers');
+var MergedBars = require('./merged_bars');
 var constants = require('./constants');
 var attributes = require('./attributes');
 
@@ -126,14 +127,16 @@ function plot(gd, plotinfo, cdModule, traceLayer, opts, makeOnCompleteCallback) 
         var pointGroup = Lib.ensureSingle(plotGroup, 'g', 'points');
 
         var keyFunc = getKeyFunc(trace);
-        var bars = pointGroup.selectAll('g.point').data(Lib.identity, keyFunc);
+        // Many bars with one style draw as one path, see merged_bars.js
+        var merge = MergedBars.canMerge(trace, cd.length, withTransition);
+        var mergedPaths = merge ? new Array(cd.length) : null;
+        var bars = pointGroup.selectAll('g.point').data(merge ? [] : Lib.identity, keyFunc);
 
         bars.enter().append('g').classed('point', true);
 
         bars.exit().remove();
 
-        bars.each(function (di, i) {
-            var bar = d3.select(this);
+        const drawBar = (di, i, bar) => {
 
             // now display the bar
             // clipped xf/yf (2nd arg true): non-positive
@@ -501,6 +504,11 @@ function plot(gd, plotinfo, cdModule, traceLayer, opts, makeOnCompleteCallback) 
                 path = rectanglePath;
             }
 
+            if (!bar) {
+                mergedPaths[i] = isNaN((x1 - x0) * (y1 - y0)) || isBlank ? '' : path;
+                return;
+            }
+
             var sel = transition(Lib.ensureSingle(bar, 'path'), fullLayout, opts, makeOnCompleteCallback);
             sel.style('vector-effect', isStatic ? 'none' : 'non-scaling-stroke')
                 .attr('d', isNaN((x1 - x0) * (y1 - y0)) || (isBlank && gd._context.staticPlot) ? 'M0,0Z' : path)
@@ -516,7 +524,15 @@ function plot(gd, plotinfo, cdModule, traceLayer, opts, makeOnCompleteCallback) 
             if (plotinfo.layerClipId) {
                 Drawing.hideOutsideRangePoint(di, bar.select('text'), xa, ya, trace.xcalendar, trace.ycalendar);
             }
+        };
+
+        bars.each(function (di, i) {
+            drawBar(di, i, d3.select(this));
         });
+        if (merge) {
+            for (var i = 0; i < cd.length; i++) drawBar(cd[i], i, null);
+        }
+        MergedBars.draw(pointGroup, merge ? { cd: cd, paths: mergedPaths, clipId: plotinfo.layerClipId } : null, trace, gd);
 
         // lastly, clip points groups of `cliponaxis !== false` traces
         // on `plotinfo._hasClipOnAxisFalse === true` subplots
