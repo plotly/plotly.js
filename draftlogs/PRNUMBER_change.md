@@ -1,0 +1,1 @@
+- Draw tick labels faster: check the tick label overflow once per axis, not once per label [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
