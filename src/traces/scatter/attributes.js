@@ -685,7 +685,8 @@ module.exports = {
             'This applies to an end that is also the smallest or largest x of its line.',
             'Auto placement considers markers, lines, zero lines, text labels,',
             'and the axis labels that sit inside the plot area.',
-            'It does not avoid annotations, shapes, images, or the legend.'
+            'It does not avoid annotations, shapes, images, or the legend.',
+            'With *auto*, the default `textfont.size` is 2 px smaller than the layout font size.'
         ].join(' ')
     },
     textrank: {

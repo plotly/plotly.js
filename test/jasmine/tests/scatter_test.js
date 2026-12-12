@@ -111,6 +111,21 @@ describe('Test scatter', function() {
             expect(gd._fullData[0].textrank).toBe(1000, 'scatter textrank');
         });
 
+        it('should default the font of *auto* labels to 2 px below the layout font', () => {
+            const fullLayout = { font: { family: 'Arial', size: 14, color: '#444' } };
+            const base = { x: [1, 2], y: [1, 2], mode: 'markers+text', text: ['a', 'b'] };
+            const sizeOf = (opts) => {
+                const out = { visible: true };
+                supplyDefaults(Lib.extendFlat({}, base, opts), out, defaultColor, fullLayout);
+                return out.textfont.size;
+            };
+
+            expect(sizeOf({ textposition: 'auto' })).toBe(12, 'auto');
+            expect(sizeOf({ textposition: ['top center', 'auto'] })).toBe(12, 'an array that holds auto');
+            expect(sizeOf({ textposition: 'top center' })).toBe(14, 'a fixed position');
+            expect(sizeOf({ textposition: 'auto', textfont: { size: 20 } })).toBe(20, 'a size of its own');
+        });
+
         it('should set visible to false when x and y are empty', function() {
             traceIn = {};
             supplyDefaults(traceIn, traceOut, defaultColor, layout);
@@ -1061,7 +1076,6 @@ describe('end-to-end scatter tests', function() {
             Plotly.newPlot(gd, [{
                 mode: 'markers+text',
                 textposition: 'auto',
-                textfont: { size: 10 },
                 x: x,
                 y: y,
                 text: text
@@ -1458,7 +1472,6 @@ describe('end-to-end scatter tests', function() {
                         y: y.map((v) => v + shift * 0.8),
                         text: x.map((i) => name + i),
                         textposition: 'auto',
-                        textfont: { size: 10 },
                         marker: { size: 12 }
                     },
                     extra
@@ -1545,7 +1558,6 @@ describe('end-to-end scatter tests', function() {
                     mode: 'markers+text',
                     text: x.map((i) => 'C' + i),
                     textposition: 'auto',
-                    textfont: { size: 10 },
                     marker: { size: 12 }
                 };
 
