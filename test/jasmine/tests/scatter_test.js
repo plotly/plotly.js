@@ -111,6 +111,20 @@ describe('Test scatter', function() {
             expect(gd._fullData[0].textrank).toBe(1000, 'scatter textrank');
         });
 
+        it('should default cliponaxis to false with *auto* text, so end labels can stack beside the line ends', () => {
+            const base = { x: [1, 2], y: [1, 2], mode: 'lines+text', text: ['a', 'b'] };
+            const clipOf = (opts) => {
+                const out = { visible: true };
+                supplyDefaults(Lib.extendFlat({}, base, opts), out, defaultColor, layout);
+                return out.cliponaxis;
+            };
+
+            expect(clipOf({ textposition: 'auto' })).toBe(false, 'auto');
+            expect(clipOf({ textposition: ['top center', 'auto'] })).toBe(false, 'an array that holds auto');
+            expect(clipOf({ textposition: 'top center' })).toBe(true, 'a fixed position');
+            expect(clipOf({ textposition: 'auto', cliponaxis: true })).toBe(true, 'set by the user');
+        });
+
         it('should default the font of *auto* labels to 2 px below the layout font', () => {
             const fullLayout = { font: { family: 'Arial', size: 14, color: '#444' } };
             const base = { x: [1, 2], y: [1, 2], mode: 'markers+text', text: ['a', 'b'] };

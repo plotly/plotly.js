@@ -686,7 +686,8 @@ module.exports = {
             'Auto placement considers markers, lines, zero lines, text labels,',
             'and the axis labels that sit inside the plot area.',
             'It does not avoid annotations, shapes, images, or the legend.',
-            'With *auto*, the default `textfont.size` is 2 px smaller than the layout font size.'
+            'With *auto*, the default `textfont.size` is 2 px smaller than the layout font size,',
+            'and in a `scatter` trace the default `cliponaxis` is false.'
         ].join(' ')
     },
     textrank: {
