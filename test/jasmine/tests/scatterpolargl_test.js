@@ -459,6 +459,29 @@ describe('Test scatterpolargl autorange:', function() {
 });
 
 describe('Test scatterpolargl texttemplate:', function() {
+    it('applies bold to whole labels without changing other font weights', async function() {
+        const gd = createGraphDiv();
+        const weights = ['normal', 'normal', 'bold'];
+        try {
+            await Plotly.newPlot(gd, [{
+                type: 'scatterpolargl',
+                mode: 'text',
+                r: [1, 2, 3],
+                theta: [0, 90, 180],
+                text: ['1.053', '2', '3'],
+                texttemplate: ['<b>%{text:$.2f}</b>', '%{text}', '%{text}'],
+                textfont: {weight: weights}
+            }]);
+            const options = gd._fullLayout.polar._subplot._scene.textOptions[0];
+            expect(options.text).toEqual(['$1.05', '2', '3']);
+            expect(options.font.map(font => font.weight)).toEqual(['bold', 'normal', 'bold']);
+            expect(weights).toEqual(['normal', 'normal', 'bold']);
+        } finally {
+            Plotly.purge(gd);
+            destroyGraphDiv();
+        }
+    });
+
     checkTextTemplate([{
         type: 'scatterpolargl',
         mode: 'markers+text',
@@ -468,7 +491,8 @@ describe('Test scatterpolargl texttemplate:', function() {
         theta: [0, 90, 180],
     }], 'g.textpoint', [
         ['%{text}: (%{r:0.2f}, %{theta:0.1f})', ['A: (1.00, 0.0)', 'B: (0.50, 90.0)', 'C: (1.00, 180.0)']],
-        [['', 'b%{theta:0.2f}', '%{theta:0.2f}'], ['', 'b90.00', '180.00']]
+        [['', 'b%{theta:0.2f}', '%{theta:0.2f}'], ['', 'b90.00', '180.00']],
+        ['<b>%{text}</b>', ['A', 'B', 'C']]
     ]);
 
     checkTextTemplate({

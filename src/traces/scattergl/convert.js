@@ -128,15 +128,23 @@ function convertTextStyle(gd, trace) {
         var d3locale = fullLayout._d3locale;
         var isArray = Array.isArray(texttemplate);
         var N = isArray ? Math.min(texttemplate.length, count) : count;
-        var txt = isArray
-            ? function (i) {
-                  return texttemplate[i];
-              }
-            : function () {
-                  return texttemplate;
-              };
+        // gl-text uses one font per label. Only unwrap bold tags around the entire template.
+        const boldTemplate = /^<b>([^<>]*)<\/b>$/i;
+        if (!isArray && boldTemplate.test(texttemplate)) {
+            texttemplate = texttemplate.slice(3, -4);
+            tfw = 'bold';
+        }
+        let weights;
 
         for (i = 0; i < N; i++) {
+            let template = isArray ? texttemplate[i] : texttemplate;
+            if (isArray && boldTemplate.test(template)) {
+                template = template.slice(3, -4);
+                if (!weights) {
+                    weights = isArrayOrTypedArray(tfw) ? Array.from(tfw) : new Array(count).fill(tfw);
+                }
+                weights[i] = 'bold';
+            }
             var d = { i: i };
             var labels = trace._module.formatLabels(d, trace, fullLayout);
             var pointValues = {};
@@ -147,10 +155,11 @@ function convertTextStyle(gd, trace) {
                     fallback: trace.texttemplatefallback,
                     labels,
                     locale: d3locale,
-                    template: txt(i)
+                    template
                 })
             );
         }
+        if (weights) tfw = weights;
     } else {
         if (isArrayOrTypedArray(trace.text) && trace.text.length < count) {
             // if text array is shorter, we'll need to append to it, so let's slice to prevent mutating

@@ -1,0 +1,1 @@
+- Render bold labels in `scattergl` and `scatterpolargl` when `<b>` wraps the entire `texttemplate` [[#PR_NUMBER](https://github.com/plotly/plotly.js/pull/PR_NUMBER)], with thanks to @Armubakh for the contribution!
