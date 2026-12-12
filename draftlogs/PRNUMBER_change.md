@@ -14,3 +14,4 @@
 - Draw legends with many items faster: measure all item texts in one layout pass, and style each item only for its trace type [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Remove the `maplibre-gl` stylesheet (72 kB) from the partial bundles without map traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Reduce the size of all bundles by about 33 kB: import only the `culori` functions and the CSS Color 4 color spaces in use. Color strings in the non-standard `color(--name ...)` form of the other culori spaces, such as `color(--cubehelix ...)`, no longer parse [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Reduce the size of all bundles by about 10 kB: require only the two `gl-mat4` functions in use instead of the whole package [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
