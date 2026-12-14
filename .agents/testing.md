@@ -68,9 +68,11 @@ npm run test-vitest run test/vitest/<area>.test.ts
 
 Keep `run` in the command. Without `run`, Vitest starts in watch mode and the command never exits.
 
+If you pass a Vitest option, put `--` before the arguments: `npm run test-vitest -- run test/vitest/<area>.test.ts -t "<name>"`. Without `--`, npm can read an option such as `--browser.headless=false` as its own setting and not send the option to Vitest. The run then ignores the option and gives no error.
+
 The run starts a headless Chromium, so it uses a lot of CPU. Run one file at a time. If you repeat a run to find flakiness, run the repeats one after another, never in parallel.
 
-Do not move a Jasmine spec to Vitest without a request. To convert a spec, follow [test/vitest/CONVERTING.md](../test/vitest/CONVERTING.md). A converted spec uses the stock Vitest API and the built-in matchers, not ports of the Jasmine custom matchers.
+If a Jasmine spec is in scope for the issue, you can convert it to Vitest. To convert a spec, follow [test/vitest/CONVERTING.md](../test/vitest/CONVERTING.md). A converted spec uses the stock Vitest API and the built-in matchers, not ports of the Jasmine custom matchers.
 
 ## Image tests
 

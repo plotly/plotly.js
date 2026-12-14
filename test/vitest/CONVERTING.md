@@ -187,6 +187,12 @@ This shell loop runs a spec 20 times and counts the results:
 for i in $(seq 1 20); do npm run test-vitest run test/vitest/<name>.test.ts 2>&1 | grep "Tests "; done | sort | uniq -c
 ```
 
+If you pass a Vitest option, put `--` before the arguments. Without `--`, npm can read an option as its own setting and not send the option to Vitest. The run then ignores the option and gives no error. This command opens a visible browser and runs one test:
+
+```bash
+npm run test-vitest -- test/vitest/<name>.test.ts --browser.headless=false -t "<test name>"
+```
+
 ## Remove the Jasmine copy
 
 If the Vitest spec replaces a flaky Jasmine spec, delete the Jasmine spec in the same commit. If the Jasmine spec is stable, keep it.
