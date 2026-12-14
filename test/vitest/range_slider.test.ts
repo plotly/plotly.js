@@ -13,8 +13,7 @@ import { test } from './fixtures';
 
 /** Plot the range slider mock, and return the range slider node with the y position of its middle */
 async function plotMock(gd: GraphDiv) {
-    // The JSON type of the mock has strings that are too wide for `Data`
-    const figure: any = structuredClone(mock);
+    const figure = structuredClone(mock);
     await Plotly.newPlot(gd, figure.data, figure.layout);
     const slider = gd.querySelector(`.${containerClassName}`);
     if (!slider) throw new Error('No range slider');
@@ -54,7 +53,7 @@ function sliderPosition(gd: GraphDiv, value: number): number {
 
 const closeTo = (range: number[], precision?: number) => range.map((v) => expect.closeTo(v, precision));
 const xRangeWidth = (gd: GraphDiv) => {
-    const [x0, x1] = (gd._fullLayout?.xaxis?.range ?? []) as number[];
+    const [x0, x1] = gd._fullLayout?.xaxis?.range ?? [];
     return x1 - x0;
 };
 
@@ -117,8 +116,7 @@ describe('Visible rangesliders', () => {
         { name: 'right to left', className: grabberMinClassName, move: -50 }
     ])('should not exceed slider bounds $name', async ({ className, move }, { gd }) => {
         await plotMock(gd);
-        // `GraphDiv` declares `emit` as optional
-        const emit = vi.spyOn(gd as Required<GraphDiv>, 'emit');
+        const emit = vi.spyOn(gd, 'emit');
 
         const { x, y } = sliderHandleCenter(gd, className);
         slide(x, x + move, y);
@@ -127,7 +125,7 @@ describe('Visible rangesliders', () => {
     });
 
     test('should not react to any interactions when staticPlot is set', async ({ gd }) => {
-        const figure: any = structuredClone(mock);
+        const figure = structuredClone(mock);
         await Plotly.newPlot(gd, figure.data, figure.layout, { staticPlot: true });
 
         for (const [className, move] of [

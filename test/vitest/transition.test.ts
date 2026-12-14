@@ -33,7 +33,7 @@ function spyOnTransitions(gd: GraphDiv, registryMethods = ['relayout']) {
         const calls: { order: number; call: unknown[] }[] = [];
         for (const [name, spy] of Object.entries(spies)) {
             spy.mock.calls.forEach((args, i) => {
-                if (name === 'Registry.call' && !registryMethods.includes(args[0] as string)) return;
+                if (name === 'Registry.call' && !registryMethods.includes(args[0])) return;
                 calls.push({
                     order: spy.mock.invocationCallOrder[i],
                     call: [name, ...args.map((a) => (a === gd ? GD : a))]
@@ -117,7 +117,7 @@ describe('Plotly.react transitions:', () => {
     });
 
     test('should not transition layout when axis auto-ranged value do not changed', async ({ gd }) => {
-        const data: any[] = [{ y: [1, 2, 1] }];
+        const data = [{ y: [1, 2, 1] }];
         const layout = { transition: { duration: 10 } };
         const expectAutorange = (message: string, value: boolean) => {
             expect(gd.layout?.yaxis?.autorange, message).toBe(value);

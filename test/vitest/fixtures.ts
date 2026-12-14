@@ -6,7 +6,7 @@ import type { GraphDiv } from '../../src/types';
 export const test = base.extend<{ gd: GraphDiv }>({
     // biome-ignore lint/correctness/noEmptyPattern: Vitest reads the fixture dependencies from this pattern
     gd: async ({}, use) => {
-        const gd = document.createElement('div') as GraphDiv;
+        const gd = document.createElement('div');
         gd.id = 'graph';
         // Keep the plot at the top-left corner, so that pixel positions do not depend on the page
         gd.style.position = 'fixed';

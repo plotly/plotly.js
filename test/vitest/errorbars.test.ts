@@ -16,7 +16,7 @@ function expectAxisRanges(gd: GraphDiv, xrange: number[], yrange: number[]) {
 
 /** Return the error bar ends of each point of the first trace, without the ends that the point lacks */
 function errorBarEnds(gd: GraphDiv) {
-    return gd.calcdata?.[0].map(({ xs, xh, ys, yh }: any) =>
+    return gd.calcdata?.[0].map(({ xs, xh, ys, yh }) =>
         Object.fromEntries(Object.entries({ xs, xh, ys, yh }).filter(([, v]) => v !== undefined))
     );
 }

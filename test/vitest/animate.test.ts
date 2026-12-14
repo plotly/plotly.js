@@ -20,9 +20,8 @@ describe('Animating multiple axes', () => {
                 yaxis2: { range: [0, 4] }
             }
         );
-        // Read the axes fresh each time, because a relayout replaces `_fullLayout`. The axis objects carry
-        // internal conversion methods such as `r2l`, which the `FullLayout` type does not declare.
-        const axis = (name: string): any => (gd._fullLayout as any)[name];
+        // Read the axes fresh each time, because a relayout replaces `_fullLayout`
+        const axis = (name: string) => gd._fullLayout?.[name];
         expect(axis('xaxis').range).toEqual(['2018-01-01', '2020-01-01']);
         expect(axis('xaxis2').range).toEqual([0, 2]);
 
@@ -71,8 +70,7 @@ describe('animating scatter traces', () => {
         await Plotly.newPlot(gd, [{ y: [1, 2, 1] }, { type: 'bar', y: [2, 1, 2] }]);
         expect(subplotTranslate(gd)).toEqual([80, 100]);
 
-        // Trace modules are internal, so `FullData` does not type `_module`
-        const fullData: any[] = gd._fullData ?? [];
+        const fullData = gd._fullData ?? [];
         const [scatter, bar] = fullData;
         const transitionAxes = vi.spyOn(scatter._module.basePlotModule, 'transitionAxes');
         const scatterPlot = vi.spyOn(scatter._module, 'plot');
