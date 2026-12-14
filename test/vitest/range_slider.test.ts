@@ -1,4 +1,4 @@
-import { describe, expect } from 'vitest';
+import { describe, expect, vi } from 'vitest';
 import Plotly from '../../lib/index';
 import {
     containerClassName,
@@ -33,9 +33,12 @@ function slide(fromX: number, toX: number, y: number) {
     mouseEvent('mouseup', toX, y);
 }
 
-/** Wait for two animation frames: the range slider applies a drag in one, and the relayout draws in the next */
-async function waitForSlide() {
-    for (let i = 0; i < 2; i++) await new Promise((resolve) => requestAnimationFrame(resolve));
+/** Return the page position of the middle of a range slider handle */
+function sliderHandleCenter(gd: GraphDiv, className: string) {
+    const handle = gd.querySelector(`.${className}`);
+    if (!handle) throw new Error(`No ${className}`);
+    const { x, y, width, height } = handle.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
 }
 
 /** Return the x translation of a range slider handle */
@@ -110,13 +113,16 @@ describe('Visible rangesliders', () => {
     });
 
     test.for([
-        { name: 'left to right', start: 940, end: 990 },
-        { name: 'right to left', start: 0, end: -50 }
-    ])('should not exceed slider bounds $name', async ({ start, end }, { gd }) => {
-        const { sliderY } = await plotMock(gd);
+        { name: 'left to right', className: grabberMaxClassName, move: 50 },
+        { name: 'right to left', className: grabberMinClassName, move: -50 }
+    ])('should not exceed slider bounds $name', async ({ className, move }, { gd }) => {
+        await plotMock(gd);
+        // `GraphDiv` declares `emit` as optional
+        const emit = vi.spyOn(gd as Required<GraphDiv>, 'emit');
 
-        slide(start, end, sliderY);
-        await waitForSlide();
+        const { x, y } = sliderHandleCenter(gd, className);
+        slide(x, x + move, y);
+        await expect.poll(() => emit).toHaveBeenCalledWith('plotly_relayout', expect.anything());
         expect(gd.layout?.xaxis?.range).toEqual(closeTo([0, 49], -0.5));
     });
 
@@ -128,11 +134,8 @@ describe('Visible rangesliders', () => {
             [grabberMinClassName, 50],
             [grabberMaxClassName, -50]
         ] as const) {
-            const handle = gd.querySelector(`.${className}`);
-            expect(handle, className).not.toBeNull();
-            const { x, y, width, height } = handle!.getBoundingClientRect();
-            slide(x + width / 2, x + width / 2 + move, y + height / 2);
-            await waitForSlide();
+            const { x, y } = sliderHandleCenter(gd, className);
+            slide(x, x + move, y);
         }
         expect(gd.querySelector(`.${slideBoxClassName}`)).toBeNull();
         expect(gd.layout?.xaxis?.range).toEqual(closeTo([0, 49]));
