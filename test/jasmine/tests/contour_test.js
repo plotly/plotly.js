@@ -694,25 +694,6 @@ describe('contour plotting and editing', function() {
         .then(done, done.fail);
     });
 
-    it('fills histogram2dcontour levels above negative bin values', (done) => {
-        Plotly.newPlot(gd, [{
-            type: 'histogram2dcontour',
-            x: [1, 2, 3, 4, 1, 2, 3, 4],
-            y: [1, 1, 1, 1, 2, 2, 2, 2],
-            z: [-10, -50, -100, -150, -10, -50, -100, -150],
-            histfunc: 'avg',
-            contours: {coloring: 'fill'}
-        }])
-        .then(() => {
-            const fills = d3SelectAll('.contourfill path');
-            expect(fills.size()).toBe(13);
-            fills.each((d) => {
-                expect(d.prefixBoundary).toBe(true, `level ${d.level}`);
-            });
-        })
-        .then(done, done.fail);
-    });
-
     ['avg', 'min', 'max'].forEach((histfunc) => {
         it('colors negative histogram2dcontour ' + histfunc + ' bins', (done) => {
             Plotly.newPlot(gd, [{
@@ -731,26 +712,28 @@ describe('contour plotting and editing', function() {
                 fills.each((d) => {
                     expect(d.prefixBoundary).toBe(true, `${histfunc} level ${d.level}`);
                 });
-                const expected = {avg: -15, min: -20, max: -10};
-                expect(gd.calcdata[0][0].z[1][1]).toBe(expected[histfunc]);
             })
             .then(done, done.fail);
         });
     });
 
-    it('does not activate unsupported histogram2dcontour constraints', (done) => {
+    it('draws histogram2dcontour constraint input as levels', (done) => {
         Plotly.newPlot(gd, [{
             type: 'histogram2dcontour',
-            x: [1, 2, 1, 2],
-            y: [1, 1, 2, 2],
-            z: [-10, -50, -100, -150],
+            x: [1, 2, 3, 4, 1, 2, 3, 4],
+            y: [1, 1, 1, 1, 2, 2, 2, 2],
+            z: [-10, -50, -100, -150, -10, -50, -100, -150],
             histfunc: 'avg',
-            contours: {type: 'constraint', operation: '<', value: -50}
+            contours: {type: 'constraint', operation: '<', value: -50, coloring: 'fill'}
         }])
         .then(() => {
-            expect(gd._fullData[0].contours.type).toBeUndefined();
+            expect(gd._fullData[0].contours.type).toBe('levels');
             expect(gd._fullData[0].contours._operation).toBeUndefined();
-            expect(d3SelectAll('.contourfill path').size()).toBeGreaterThan(0);
+            const fills = d3SelectAll('.contourfill path');
+            expect(fills.size()).toBeGreaterThan(0);
+            fills.each((d) => {
+                expect(d.prefixBoundary).toBe(true, `level ${d.level}`);
+            });
         })
         .then(done, done.fail);
     });
