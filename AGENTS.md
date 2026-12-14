@@ -15,7 +15,7 @@ This guide is for coding agents. Human contributors must read [CONTRIBUTING.md](
 7. Every pull request adds a file to `draftlogs/`, one per category of change
 8. Never edit `dist/`. Regenerate `test/plot-schema.json` and the generated types with `npm run schema`.
 9. Write prose in Simplified Technical English. Cap instruction sentences at 20 words.
-10. Name the test suites your change affects. Let the human run the browser tests unless explicitly asked.
+10. Name the test suites your change affects. Let the human run the Jasmine tests unless explicitly asked. You can run one Vitest file at a time.
 11. Report what you actually ran. Never state that a test passed if you did not run it.
 12. Walk [.agents/pr-checklist.md](.agents/pr-checklist.md) before you hand the work back, and answer every item
 

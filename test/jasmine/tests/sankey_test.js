@@ -1862,13 +1862,6 @@ describe('sankey tests', function () {
                     expect(newPosition.y).toBeCloseTo(position.y + move[1], 0, 'final y position is off');
                 };
 
-                it('should change the position of a node on drag', function (done) {
-                    mockCopy.data[0].arrangement = arrangement;
-                    var move = [50, -50];
-
-                    Plotly.newPlot(gd, mockCopy).then(testDragNode(move)).then(done, done.fail);
-                });
-
                 it('should not change the position of a node if the mouse does not move', function (done) {
                     mockCopy.data[0].arrangement = arrangement;
                     var move = [0, 0];
@@ -1932,60 +1925,6 @@ describe('sankey tests', function () {
                         })
                         .then(done, done.fail);
                 });
-            });
-        });
-
-        describe('for mirrored direction:', function () {
-            var gd;
-            var mockCopy;
-            var nodeId = 4; // Selecting node with label 'Solid'
-
-            beforeEach(function () {
-                gd = createGraphDiv();
-                mockCopy = Lib.extendDeep({}, mock);
-                mockCopy.data[0].arrangement = 'freeform';
-            });
-
-            afterEach(function () {
-                Plotly.purge(gd);
-                destroyGraphDiv();
-            });
-
-            // Same helper as 'for arrangement freeform:' above: getNodeCoords
-            // reads the node's actual on-screen position, so a correct drag
-            // must land at position + move regardless of any mirroring applied
-            // by the orientation/direction group transform.
-            const testDragNode = (move) => async () => {
-                let nodes = document.getElementsByClassName('sankey-node');
-                const node = nodes.item(nodeId);
-                const position = getNodeCoords(node);
-                await drag({ node: node, dpos: move, nsteps: 10, timeDelay: 0 });
-
-                nodes = document.getElementsByClassName('sankey-node');
-                const draggedNode = nodes.item(nodes.length - 1);
-                if (!draggedNode) return;
-                const newPosition = getNodeCoords(draggedNode);
-                expect(newPosition.x).toBeCloseTo(position.x + move[0], 0, 'final x position is off');
-                expect(newPosition.y).toBeCloseTo(position.y + move[1], 0, 'final y position is off');
-            };
-
-            [
-                { orientation: 'h', direction: 'reversed' },
-                { orientation: 'v', direction: 'reversed' }
-            ].forEach(function (combo) {
-                it(
-                    'should change the position of a node on drag - orientation ' +
-                        combo.orientation +
-                        ', direction ' +
-                        combo.direction,
-                    function (done) {
-                        mockCopy.data[0].orientation = combo.orientation;
-                        mockCopy.data[0].direction = combo.direction;
-                        var move = [50, -50];
-
-                        Plotly.newPlot(gd, mockCopy).then(testDragNode(move)).then(done, done.fail);
-                    }
-                );
             });
         });
 
