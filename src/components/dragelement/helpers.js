@@ -53,8 +53,10 @@ exports.effectiveDragmode = (dragmode, { shiftKey } = {}) => {
     return dragmode === 'pan' ? 'zoom' : 'pan';
 };
 
-exports.dragCursor = (dragmode, modifiers) =>
-    exports.effectiveDragmode(dragmode, modifiers) === 'pan' ? 'move' : 'crosshair';
+exports.dragCursor = (dragmode, modifiers) => {
+    if(!dragmode) return 'default';
+    return exports.effectiveDragmode(dragmode, modifiers) === 'pan' ? 'move' : 'crosshair';
+};
 
 const ACTION_BY_MODIFIER = { shiftKey: 'rotate', ctrlKey: 'pan', altKey: 'zoom' };
 const CURSOR_BY_ACTION = { rotate: 'default', pan: 'move', zoom: 'crosshair' };

@@ -4,6 +4,7 @@ var d3 = require('@plotly/d3');
 var Lib = require('../../lib');
 var Registry = require('../../registry');
 var dragElement = require('../../components/dragelement');
+var MINDRAG = require('../cartesian/constants').MINDRAG;
 
 var radians = Math.PI / 180;
 var degrees = 180 / Math.PI;
@@ -15,16 +16,29 @@ function startDragStyle(geo, el) {
 
     var sourceEvent = d3.event.sourceEvent;
     var isRightClick = sourceEvent && (sourceEvent.buttons === 2 || sourceEvent.ctrlKey);
-    if(sourceEvent && sourceEvent.type === 'mousedown' && !isRightClick) {
-        geo._dragCover = dragElement.coverSlip();
-        geo._dragCover.style.cursor = zoomstartStyle.cursor;
-    }
+    geo._dragStart = sourceEvent && sourceEvent.type === 'mousedown' && !isRightClick ?
+        [sourceEvent.clientX, sourceEvent.clientY] :
+        null;
+}
+
+function maybeAddDragCover(geo) {
+    var start = geo._dragStart;
+    var sourceEvent = d3.event.sourceEvent;
+    if(!start || geo._dragCover || !sourceEvent) return;
+
+    var dx = sourceEvent.clientX - start[0];
+    var dy = sourceEvent.clientY - start[1];
+    if(Math.sqrt(dx * dx + dy * dy) < MINDRAG) return;
+
+    geo._dragCover = dragElement.coverSlip();
+    geo._dragCover.style.cursor = zoomstartStyle.cursor;
 }
 
 function endDragStyle(geo, el) {
     d3.select(el).style(zoomendStyle);
     Lib.removeElement(geo._dragCover);
     geo._dragCover = null;
+    geo._dragStart = null;
 }
 
 function createGeoZoom(geo, geoLayout) {
@@ -96,6 +110,7 @@ function zoomScoped(geo, projection) {
     }
 
     function handleZoom() {
+        maybeAddDragCover(geo);
         projection.scale(d3.event.scale).translate(d3.event.translate);
         geo.render(true);
 
@@ -159,6 +174,7 @@ function zoomNonClipped(geo, projection) {
     }
 
     function handleZoom() {
+        maybeAddDragCover(geo);
         const { x, y, width, height } = this.getBBox();
         mouse1 = d3.event.sourceEvent ? d3.mouse(this) : [x + width / 2, y + height / 2];
         if (outside(mouse0)) {
@@ -239,6 +255,7 @@ function zoomClipped(geo, projection) {
         zoomPoint = position(projection, mouse0);
 
         zoomOn.call(zoom, 'zoom', function () {
+            maybeAddDragCover(geo);
             const { x, y, width, height } = this.getBBox();
             const mouse1 = d3.event.sourceEvent ? d3.mouse(this) : [x + width / 2, y + height / 2];
 
