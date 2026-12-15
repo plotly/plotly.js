@@ -154,7 +154,7 @@ function convertTextStyle(gd, trace) {
                             const name = tag[1].toLowerCase();
                             if (!warned) warned = new Set();
                             if (!warned.has(name)) {
-                                Lib.warn('Unsupported use of <' + name + '> in WebGL texttemplate.');
+                                Lib.warn(`Unsupported markup in WebGL texttemplate: <${name}>`);
                                 warned.add(name);
                             }
                         }

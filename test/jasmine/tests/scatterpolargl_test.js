@@ -498,8 +498,8 @@ describe('Test scatterpolargl texttemplate:', function() {
             }]);
             const options = gd._fullLayout.polar._subplot._scene.textOptions[0];
             expect(options.text).toEqual(['<u>1</u>', '<u>2</u><br>']);
-            expect(Lib.warn).toHaveBeenCalledWith('Unsupported use of <u> in WebGL texttemplate.');
-            expect(Lib.warn).toHaveBeenCalledWith('Unsupported use of <br> in WebGL texttemplate.');
+            expect(Lib.warn).toHaveBeenCalledWith('Unsupported markup in WebGL texttemplate: <u>');
+            expect(Lib.warn).toHaveBeenCalledWith('Unsupported markup in WebGL texttemplate: <br>');
             expect(Lib.warn.calls.allArgs().filter(args => args[0].includes('<u>')).length).toBe(1);
         } finally {
             Plotly.purge(gd);
