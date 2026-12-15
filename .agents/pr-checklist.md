@@ -38,13 +38,14 @@ Walk this list before you hand the work back. Answer each item with evidence, no
 - [ ] `npm run lint` passes
 - [ ] `npm run typecheck` passes
 - [ ] `npm run test-syntax` passes
+- [ ] `npm run test-vitest run <file>` passes, for every new or edited Vitest file
 - [ ] `npm run test-mock <name>` passes, for every new or edited mock
 
 Paste the real output. If a check failed, say so.
 
 ## Handed to the human
 
-- [ ] Named the jasmine suites that cover the change
+- [ ] Named the jasmine and Vitest suites that cover the change
 - [ ] Named the baselines the change moves, if any
 - [ ] Stated the plan for new baselines: take them from the CI artifact
 
