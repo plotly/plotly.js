@@ -122,28 +122,44 @@ function convertTextStyle(gd, trace) {
     var plotGlPixelRatio = gd._context.plotGlPixelRatio;
 
     var texttemplate = trace.texttemplate;
+    let pointTags;
     if (texttemplate) {
         optsOut.text = [];
 
         var d3locale = fullLayout._d3locale;
         var isArray = Array.isArray(texttemplate);
         var N = isArray ? Math.min(texttemplate.length, count) : count;
-        // gl-text uses one font per label. Only unwrap bold tags around the entire template.
-        const boldTemplate = /^<b>([^<>]*)<\/b>$/i;
-        if (!isArray && boldTemplate.test(texttemplate)) {
-            texttemplate = texttemplate.slice(3, -4);
-            tfw = 'bold';
-        }
-        let weights;
+        // gl-text uses one font per label, so only translate whole-label wrappers.
+        const wrapper = /^<(b|i|em)>([^<>]*)<\/\1>$/i;
+        let warned;
+        let template;
 
         for (i = 0; i < N; i++) {
-            let template = isArray ? texttemplate[i] : texttemplate;
-            if (isArray && boldTemplate.test(template)) {
-                template = template.slice(3, -4);
-                if (!weights) {
-                    weights = isArrayOrTypedArray(tfw) ? Array.from(tfw) : new Array(count).fill(tfw);
+            if (isArray || i === 0) {
+                template = isArray ? texttemplate[i] : texttemplate;
+                if (typeof template === 'string' && template.includes('<')) {
+                    const match = wrapper.exec(template);
+                    if (match) {
+                        const tag = match[1].toLowerCase();
+                        template = match[2];
+                        if (isArray) {
+                            if (!pointTags) pointTags = [];
+                            pointTags[i] = tag;
+                        } else {
+                            if (tag !== 'i') tfw = 'bold';
+                            if (tag !== 'b') tfy = 'italic';
+                        }
+                    } else {
+                        for (const tag of template.matchAll(/<\/?([a-z][\w-]*)\b[^<>]*>/gi)) {
+                            const name = tag[1].toLowerCase();
+                            if (!warned) warned = new Set();
+                            if (!warned.has(name)) {
+                                Lib.warn('Unsupported use of <' + name + '> in WebGL texttemplate.');
+                                warned.add(name);
+                            }
+                        }
+                    }
                 }
-                weights[i] = 'bold';
             }
             var d = { i: i };
             var labels = trace._module.formatLabels(d, trace, fullLayout);
@@ -159,7 +175,6 @@ function convertTextStyle(gd, trace) {
                 })
             );
         }
-        if (weights) tfw = weights;
     } else {
         if (isArrayOrTypedArray(trace.text) && trace.text.length < count) {
             // if text array is shorter, we'll need to append to it, so let's slice to prevent mutating
@@ -215,6 +230,7 @@ function convertTextStyle(gd, trace) {
     }
 
     if (
+        pointTags ||
         isArrayOrTypedArray(tfs) ||
         Array.isArray(tff) ||
         isArrayOrTypedArray(tfw) ||
@@ -234,6 +250,10 @@ function convertTextStyle(gd, trace) {
             fonti.weight = weightFallBack(isArrayOrTypedArray(tfw) ? tfw[i] : tfw);
             fonti.style = Array.isArray(tfy) ? tfy[i] : tfy;
             fonti.variant = Array.isArray(tfv) ? tfv[i] : tfv;
+            if (pointTags && pointTags[i]) {
+                if (pointTags[i] !== 'i') fonti.weight = 'bold';
+                if (pointTags[i] !== 'b') fonti.style = 'italic';
+            }
         }
     } else {
         // if both are single values, make render fast single-value

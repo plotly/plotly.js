@@ -459,23 +459,48 @@ describe('Test scatterpolargl autorange:', function() {
 });
 
 describe('Test scatterpolargl texttemplate:', function() {
-    it('applies bold to whole labels without changing other font weights', async function() {
+    it('applies whole-label styles without changing the input fonts', async function() {
         const gd = createGraphDiv();
-        const weights = ['normal', 'normal', 'bold'];
+        const weights = ['normal', 'normal', 'normal', 'bold'];
+        const styles = ['normal', 'normal', 'normal', 'italic'];
         try {
             await Plotly.newPlot(gd, [{
                 type: 'scatterpolargl',
                 mode: 'text',
-                r: [1, 2, 3],
-                theta: [0, 90, 180],
-                text: ['1.053', '2', '3'],
-                texttemplate: ['<b>%{text:$.2f}</b>', '%{text}', '%{text}'],
-                textfont: {weight: weights}
+                r: [1, 2, 3, 4],
+                theta: [0, 90, 180, 270],
+                text: ['1.053', '2', '3', '4'],
+                texttemplate: ['<b>%{text:$.2f}</b>', '<i>%{text}</i>', '<em>%{text}</em>', '%{text}'],
+                textfont: {weight: weights, style: styles}
             }]);
             const options = gd._fullLayout.polar._subplot._scene.textOptions[0];
-            expect(options.text).toEqual(['$1.05', '2', '3']);
-            expect(options.font.map(font => font.weight)).toEqual(['bold', 'normal', 'bold']);
-            expect(weights).toEqual(['normal', 'normal', 'bold']);
+            expect(options.text).toEqual(['$1.05', '2', '3', '4']);
+            expect(options.font.map(font => font.weight)).toEqual(['bold', 'normal', 'bold', 'bold']);
+            expect(options.font.map(font => font.style)).toEqual(['normal', 'italic', 'italic', 'italic']);
+            expect(weights).toEqual(['normal', 'normal', 'normal', 'bold']);
+            expect(styles).toEqual(['normal', 'normal', 'normal', 'italic']);
+        } finally {
+            Plotly.purge(gd);
+            destroyGraphDiv();
+        }
+    });
+
+    it('preserves unsupported markup and warns once per tag', async function() {
+        const gd = createGraphDiv();
+        spyOn(Lib, 'warn');
+        try {
+            await Plotly.newPlot(gd, [{
+                type: 'scatterpolargl',
+                mode: 'text',
+                r: [1, 2],
+                theta: [0, 90],
+                texttemplate: ['<u>%{r}</u>', '<u>%{r}</u><br>']
+            }]);
+            const options = gd._fullLayout.polar._subplot._scene.textOptions[0];
+            expect(options.text).toEqual(['<u>1</u>', '<u>2</u><br>']);
+            expect(Lib.warn).toHaveBeenCalledWith('Unsupported use of <u> in WebGL texttemplate.');
+            expect(Lib.warn).toHaveBeenCalledWith('Unsupported use of <br> in WebGL texttemplate.');
+            expect(Lib.warn.calls.allArgs().filter(args => args[0].includes('<u>')).length).toBe(1);
         } finally {
             Plotly.purge(gd);
             destroyGraphDiv();
@@ -492,7 +517,9 @@ describe('Test scatterpolargl texttemplate:', function() {
     }], 'g.textpoint', [
         ['%{text}: (%{r:0.2f}, %{theta:0.1f})', ['A: (1.00, 0.0)', 'B: (0.50, 90.0)', 'C: (1.00, 180.0)']],
         [['', 'b%{theta:0.2f}', '%{theta:0.2f}'], ['', 'b90.00', '180.00']],
-        ['<b>%{text}</b>', ['A', 'B', 'C']]
+        ['<b>%{text}</b>', ['A', 'B', 'C']],
+        ['<i>%{text}</i>', ['A', 'B', 'C']],
+        ['<em>%{text}</em>', ['A', 'B', 'C']]
     ]);
 
     checkTextTemplate({
