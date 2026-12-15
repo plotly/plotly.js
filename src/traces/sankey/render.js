@@ -1141,7 +1141,11 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
             // frame and must not query the DOM there
             d.linkLabelLines = svgTextUtils.lineCount(e);
         })
-        .attr('transform', linkLabelTransform);
+        .attr('transform', linkLabelTransform)
+        .style('opacity', () => (gd._context.staticPlot || firstRender || dragcover) ? 1 : 0)
+        .transition()
+        .ease(c.ease).duration(c.duration)
+        .style('opacity', 1);
 
     sankeyLinkLabel.exit()
         .transition()
