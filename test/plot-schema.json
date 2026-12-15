@@ -16133,7 +16133,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -16212,7 +16212,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -34753,7 +34753,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -34832,7 +34832,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -52820,7 +52820,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -52899,7 +52899,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -55367,7 +55367,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -55450,7 +55450,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -55529,7 +55529,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -61951,7 +61951,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
@@ -62030,7 +62030,7 @@
             "valType": "integer"
           },
           "type": {
-            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`.",
+            "description": "Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*.",
             "editType": "calc",
             "valType": "enumerated",
             "values": [

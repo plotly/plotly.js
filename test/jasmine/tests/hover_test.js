@@ -461,6 +461,40 @@ describe('hover info', function () {
         });
     });
 
+    describe('hover error text (date axis)', () => {
+        const hour = 3600000;
+
+        function _plot(errorX) {
+            return Plotly.newPlot(createGraphDiv(), [{ x: ['2025-11-05', '2025-11-06'], y: [1, 2], error_x: errorX }], {
+                hovermode: 'x',
+                width: 400,
+                height: 400
+            });
+        }
+
+        function _hover() {
+            Fx.hover('graph', { xval: Date.UTC(2025, 10, 5), yval: 1 }, 'xy');
+        }
+
+        it('shows a symmetric error in milliseconds', (done) => {
+            _plot({ array: [hour, hour] })
+                .then(() => {
+                    _hover();
+                    assertHoverLabelContent({ nums: '1', axis: 'Nov 5, 2025 ± 3600000 ms' });
+                })
+                .then(done, done.fail);
+        });
+
+        it('shows an asymmetric error in milliseconds', (done) => {
+            _plot({ array: [hour, hour], arrayminus: [hour / 2, hour / 2] })
+                .then(() => {
+                    _hover();
+                    assertHoverLabelContent({ nums: '1', axis: 'Nov 5, 2025 +3600000 ms / -1800000 ms' });
+                })
+                .then(done, done.fail);
+        });
+    });
+
     describe('hover info text with html', function () {
         var mockCopy = Lib.extendDeep({}, mock);
 

@@ -94,6 +94,19 @@ describe('Test histogram', function() {
             expect(traceOut.visible).toBe(false);
         });
 
+        it('should coerce histogram2dcontour contours.type to levels', function() {
+            [undefined, 'constraint'].forEach((type) => {
+                traceIn = {
+                    x: [1, 2, 1, 2],
+                    y: [1, 1, 2, 2],
+                    contours: {type}
+                };
+                traceOut = {};
+                supplyDefaults2DC(traceIn, traceOut, '', {_dfltTitle: {colorbar: 'cb'}});
+                expect(traceOut.contours.type).toBe('levels', `input ${type}`);
+            });
+        });
+
         it('should set orientation to v by default', function() {
             traceIn = {
                 x: [1, 2, 2]

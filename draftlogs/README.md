@@ -38,5 +38,5 @@ If a community contributor opened the PR, add a credit at the end of the entry. 
 
 A CI check enforces that every pull request adds a new file under
 `draftlogs/`. If your PR genuinely does not warrant a CHANGELOG entry
-(e.g. a CI-only change, internal refactor, or docs typo), add the
-`no-draftlog` label to the PR to opt out.
+(e.g. a CI-only change, internal refactor, or docs typo), ask a
+maintainer to add the `no-draftlog` label to the PR.

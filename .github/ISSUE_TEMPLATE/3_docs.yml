@@ -1,0 +1,35 @@
+name: Documentation
+description: Report a wrong or incomplete attribute description in the plotly.js reference
+title: "[DOCS]: "
+labels: documentation
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for the [plotly.js reference](https://plotly.com/javascript/reference/). The attribute descriptions in the reference come from this repository.
+
+        - Report a problem in the examples on other pages of https://plotly.com/javascript/ in the [graphing-library-docs repository](https://github.com/plotly/graphing-library-docs/issues)
+        - Do not open a pull request for this issue until a maintainer adds the `ready-for-pr` label. A pull request for an issue without that label will be closed.
+
+  - type: input
+    attributes:
+      label: Attribute
+      description: Give the attribute path or the link to the reference section.
+      placeholder: "layout.xaxis.tickformat"
+    validations:
+      required: true
+
+  - type: textarea
+    attributes:
+      label: Description
+      description: Describe what is wrong or missing. Suggest the correct text if you can.
+    validations:
+      required: true
+
+  - type: checkboxes
+    attributes:
+      label: Contribution
+      description: A maintainer must add the `ready-for-pr` label before anyone opens a pull request.
+      options:
+        - label: I want to open a pull request for this issue after it gets the `ready-for-pr` label

@@ -26,10 +26,13 @@ module.exports = function calc(gd) {
 
 function calcOneAxis(calcTrace, trace, axis, coord) {
     var opts = trace['error_' + coord] || {};
-    var isVisible = (opts.visible && ['linear', 'log'].indexOf(axis.type) !== -1);
+    const isVisible = opts.visible && ['linear', 'log', 'date'].includes(axis.type);
     var vals = [];
 
     if(!isVisible) return;
+
+    // On a date axis, percent and sqrt measure from the 1970 epoch, so the bar lengths have no meaning
+    if (axis.type === 'date' && ['percent', 'sqrt'].includes(opts.type)) return;
 
     var computeError = makeComputeError(opts);
 

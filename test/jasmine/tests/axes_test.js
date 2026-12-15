@@ -4803,6 +4803,36 @@ describe('Test axes', function() {
             .then(done, done.fail);
         });
 
+        it('grows the right margin for a right-side y axis with directional automargin', async () => {
+            await Plotly.newPlot(gd, [{ x: [0, 1, 2], y: [1000, 2000, 3000] }], {
+                width: 500,
+                height: 300,
+                margin: { l: 40, r: 0, t: 30, b: 40 },
+                yaxis: { side: 'right', automargin: 'right+top+bottom' }
+            });
+            const rightMargin = gd._fullLayout._size.r;
+            expect(rightMargin).toBeGreaterThan(0);
+            expect(gd._fullLayout._size.l).toBe(40);
+
+            await Plotly.relayout(gd, { 'yaxis.automargin': true });
+            expect(gd._fullLayout._size.r).toBe(rightMargin);
+        });
+
+        it('grows the top margin for a top-side x axis with directional automargin', async () => {
+            await Plotly.newPlot(gd, [{ x: [0, 1, 2], y: [1000, 2000, 3000] }], {
+                width: 500,
+                height: 300,
+                margin: { l: 40, r: 30, t: 0, b: 40 },
+                xaxis: { side: 'top', automargin: 'top+left+right' }
+            });
+            const topMargin = gd._fullLayout._size.t;
+            expect(topMargin).toBeGreaterThan(0);
+            expect(gd._fullLayout._size.b).toBe(40);
+
+            await Plotly.relayout(gd, { 'xaxis.automargin': true });
+            expect(gd._fullLayout._size.t).toBe(topMargin);
+        });
+
         it('should handle partial automargin', function(done) {
             var initialSize;
 
