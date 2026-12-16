@@ -61,14 +61,19 @@ module.exports = function calc(gd, trace) {
         _ids[i] = i;
     }
 
+    // c2l returns BADNUM for values <= 0 on log axes,
+    // keep using NaN for those so that the regl components can skip them
+    var v;
     if(xa.type === 'log') {
         for(i = 0; i < len2; i += 2) {
-            positions[i] = xa.c2l(positions[i]);
+            v = xa.c2l(positions[i]);
+            positions[i] = v === BADNUM ? NaN : v;
         }
     }
     if(ya.type === 'log') {
         for(i = 1; i < len2; i += 2) {
-            positions[i] = ya.c2l(positions[i]);
+            v = ya.c2l(positions[i]);
+            positions[i] = v === BADNUM ? NaN : v;
         }
     }
 

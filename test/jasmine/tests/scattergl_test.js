@@ -776,6 +776,35 @@ describe('end-to-end scattergl tests', function() {
             .then(done);
     });
 
+    it('@gl should not throw for text labels on log axes when the first point is not positive', (done) => {
+        Plotly.newPlot(gd, [{
+            type: 'scattergl',
+            mode: 'markers+text',
+            x: [0, 1, 2],
+            y: [6, 4, 5],
+            text: ['a', 'b', 'c']
+        }], {width: 500, height: 400})
+        .then(() => Plotly.relayout(gd, 'xaxis.type', 'log'))
+        .then(() => {
+            const scene = gd._fullLayout._plots.xy._scene;
+            expect(scene.glText.length).toBe(1);
+
+            const positions = gd.calcdata[0][0].t.positions;
+            expect(positions[0]).toBeNaN();
+            expect(positions[2]).toBe(0);
+            expect(positions[4]).toBeCloseTo(Math.log10(2), 6);
+
+            return Plotly.relayout(gd, {'xaxis.type': 'linear', 'yaxis.type': 'log'});
+        })
+        .then(() => Plotly.restyle(gd, 'y', [[-1, 4, 5]]))
+        .then(() => {
+            const positions = gd.calcdata[0][0].t.positions;
+            expect(positions[0]).toBe(0);
+            expect(positions[1]).toBeNaN();
+        })
+        .then(done, done.fail);
+    });
+
     it('@gl should draw into the plot area that domainpad leaves, not the whole domain', (done) => {
         const pixelRatio = 2;
 
