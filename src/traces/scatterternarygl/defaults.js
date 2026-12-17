@@ -70,6 +70,7 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
         coerce('texttemplate');
         coerce('texttemplatefallback');
         handleTextDefaults(traceIn, traceOut, layout, coerce, {
+            noAutoPosition: true, // no auto text position for scattergl, see: https://github.com/plotly/plotly.js/pull/8065
             noFontShadow: true,
             noFontLineposition: true,
             noFontTextcase: true
