@@ -100,7 +100,7 @@ exports.distinctVals = function(valsIn) {
 
 /**
  * Sort numbers in a Float64Array, which sorts natively instead of calling a comparator per
- * comparison: about 4x faster at 1M values. BADNUM values go to the end as undefined, as the
+ * comparison: about 2x to 3x faster at 1M values. BADNUM values go to the end as undefined, as the
  * comparator sort puts them. Returns null for any other value, including NaN, so that those
  * inputs keep the old sort and its exact order.
  *
