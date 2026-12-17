@@ -6,6 +6,7 @@ var Plots = require('../../plots/plots');
 
 var Registry = require('../../registry');
 var Lib = require('../../lib');
+var minDiffBelow = require('../../lib/min_diff_below');
 var strTranslate = Lib.strTranslate;
 var svgTextUtils = require('../../lib/svg_text_utils');
 var Titles = require('../../components/titles');
@@ -477,13 +478,19 @@ axes.autoBin = function(data, ax, nbins, is2d, calendar, size) {
             // somewhat taller than the total number of bins, but don't let
             // the size get smaller than the 'nice' rounded down minimum
             // difference between values
-            var distinctData = Lib.distinctVals(data);
-            var msexp = Math.pow(10, Math.floor(
-                Math.log(distinctData.minDiff) / Math.LN10));
-            var minSize = msexp * Lib.roundUp(
-                distinctData.minDiff / msexp, [0.9, 1.9, 4.9, 9.9], true);
-            size0 = Math.max(minSize, 2 * Lib.stdev(data) /
-                Math.pow(data.length, is2d ? 0.25 : 0.4));
+            var stdSize = 2 * Lib.stdev(data) / Math.pow(data.length, is2d ? 0.25 : 0.4);
+            // minSize is at most minDiff. When minDiff is surely below stdSize, the result is
+            // stdSize, so skip the sort in distinctVals. That is the case for most continuous data.
+            if(minDiffBelow(data, stdSize)) {
+                size0 = stdSize;
+            } else {
+                var distinctData = Lib.distinctVals(data);
+                var msexp = Math.pow(10, Math.floor(
+                    Math.log(distinctData.minDiff) / Math.LN10));
+                var minSize = msexp * Lib.roundUp(
+                    distinctData.minDiff / msexp, [0.9, 1.9, 4.9, 9.9], true);
+                size0 = Math.max(minSize, stdSize);
+            }
 
             // fallback if ax.d2c output BADNUMs
             // e.g. when user try to plot categorical bins
