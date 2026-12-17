@@ -1,0 +1,1 @@
+- Bin histograms with many continuous values faster: skip the sort of all values when a linear check shows it cannot change the bin size [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
