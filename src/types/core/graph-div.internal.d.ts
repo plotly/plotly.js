@@ -7,6 +7,7 @@
  */
 
 import type { Data, Layout } from '../generated/schema';
+import type { KeyboardModifierKeys } from '../lib/common';
 import type { Config } from './config';
 import type { CalcData, FullData } from './data.internal';
 import type { FullLayout } from './layout.internal';
@@ -44,12 +45,16 @@ export interface GraphDiv extends HTMLDivElement {
     _hoverdata?: any[];
     /** True once `Plotly.plot`/`newPlot` has run at least once. */
     _initialized?: boolean;
+    /** Special keyboard modifiers that the user is currently pressing */
+    _modifierKeys?: KeyboardModifierKeys;
     /** Outstanding async operations the next call must await. */
     _promises?: Promise<any>[];
     /** Transient state used during transitions and animations. */
     _transitionData?: any;
     /** True while a transition/animation is running. */
     _transitioning?: boolean;
+    /** Removes the window listeners added by `modifier_keys.track`. */
+    _untrackModifierKeys?: () => void;
     /** Per-subplot, per-trace `calcdata` arrays produced by the calc step. */
     calcdata?: CalcData[][];
     /** User-supplied config object. */
