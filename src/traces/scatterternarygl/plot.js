@@ -60,6 +60,7 @@ module.exports = function plot(gd, subplot, moduleCalcData) {
         }
 
         if (opts.marker) {
+            opts.marker.snap = len;
             opts.marker.positions = opts.markerSel.positions = opts.markerUnsel.positions = positions;
 
             if (len >= TOO_MANY_POINTS) {

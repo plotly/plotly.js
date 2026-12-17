@@ -33,7 +33,8 @@ const attributes = {
     textfont: scatterGlAttrs.textfont,
     textposition: scatterGlAttrs.textposition,
     selected: scatterGlAttrs.selected,
-    unselected: scatterGlAttrs.unselected
+    unselected: scatterGlAttrs.unselected,
+    opacity: scatterGlAttrs.opacity
 } as const satisfies AttributeMap;
 
 export default attributes;
