@@ -1,0 +1,1 @@
+- Draw `violin` traces with many points faster: compute the density on its grid in one pass over the values [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
