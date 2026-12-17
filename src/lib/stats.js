@@ -75,7 +75,8 @@ exports.stdev = function(data, len, mean) {
  * reference page: https://en.wikipedia.org/wiki/Median#Finite_set_of_numbers
 **/
 exports.median = function(data) {
-    var b = data.slice().sort();
+    // sort as numbers: the default sort compares strings, so 10 came before 9
+    var b = data.slice().sort(function(x, y) { return x - y; });
     return exports.interp(b, 0.5);
 };
 

@@ -237,6 +237,11 @@ describe('Test lib.js:', function () {
             var res = Lib.median(input);
             expect(res).toEqual(4.5);
         });
+
+        it('sort values with more than one digit as numbers', function () {
+            expect(Lib.median([2, 10, 30])).toEqual(10);
+            expect(Lib.median([100, 9, 25, 7])).toEqual(17);
+        });
     });
 
     describe('stdev() should', function () {
