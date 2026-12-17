@@ -9,7 +9,12 @@ import constants from './util/constants.js';
 const crate = path.join(constants.pathToRoot, 'wasm');
 const out = path.join(constants.pathToSrc, 'lib', 'wasm_kernels_bytes.ts');
 
-execFileSync('cargo', ['build', '--release', '--locked'], { cwd: crate, stdio: 'inherit' });
+// A 256 KB stack is enough for the 256 levels of the cluster recursion and keeps the memory small.
+execFileSync('cargo', ['build', '--release', '--locked', '--target', 'wasm32-unknown-unknown'], {
+    cwd: crate,
+    stdio: 'inherit',
+    env: { ...process.env, RUSTFLAGS: '-C link-arg=-zstack-size=262144' }
+});
 
 const wasm = fs.readFileSync(path.join(crate, 'target', 'wasm32-unknown-unknown', 'release', 'plotly_kernels.wasm'));
 const base64 = wasm.toString('base64');

@@ -17,7 +17,7 @@ debug = false
 strip = true
 
 # Every kernel is on by default. Build one alone to see its size:
-# cargo build --release --no-default-features --features cluster
+# cargo build --release --target wasm32-unknown-unknown --no-default-features --features cluster
 [features]
 default = ["cluster", "distinct"]
 cluster = []
