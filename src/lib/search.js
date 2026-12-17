@@ -4,6 +4,7 @@ var isNumeric = require('fast-isnumeric');
 var loggers = require('./loggers');
 var identity = require('./identity');
 var BADNUM = require('../constants/numerical').BADNUM;
+var wasmDistinctVals = require('./wasm_kernels').distinctVals;
 
 // don't trust floating point equality - fraction of bin size to call
 // "on the line" and ensure that they go the right way specified by
@@ -63,6 +64,9 @@ exports.sorterDes = function(a, b) { return b - a; };
  * return the distinct values and the minimum difference between any two
  */
 exports.distinctVals = function(valsIn) {
+    const fast = wasmDistinctVals(valsIn);
+    if(fast) return fast;
+
     var vals = valsIn.slice();  // otherwise we sort the original array...
     vals.sort(exports.sorterAsc); // undefined listed in the end
 

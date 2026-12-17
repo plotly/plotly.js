@@ -1,0 +1,24 @@
+[package]
+name = "plotly-kernels"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[profile.release]
+opt-level = "s"
+lto = true
+panic = "abort"
+codegen-units = 1
+debug = false
+strip = true
+
+# Every kernel is on by default. Build one alone to see its size:
+# cargo build --release --no-default-features --features cluster
+[features]
+default = ["cluster", "distinct"]
+cluster = []
+distinct = []

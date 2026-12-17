@@ -1,6 +1,7 @@
 'use strict';
 
 var cluster = require('@plotly/point-cluster');
+var buildTree = require('../../lib/cluster_tree').buildTree;
 
 var Lib = require('../../lib');
 var AxisIDs = require('../../plots/cartesian/axis_ids');
@@ -76,7 +77,7 @@ module.exports = function calc(gd, trace) {
     // and it is also
     if(hasTooManyPoints && (xa.type !== 'log' && ya.type !== 'log')) {
         // FIXME: delegate this to webworker
-        stash.tree = cluster(positions);
+        stash.tree = buildTree(positions) || cluster(positions);
     } else {
         stash.ids = _ids;
     }
