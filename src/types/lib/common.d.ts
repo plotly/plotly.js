@@ -59,6 +59,9 @@ export type DTickValue = number | string;
  */
 export type MarkerSymbol = string | number | Array<string | number>;
 
+/** Keys we may respond to while interacting with a plot. */
+export type KeyboardModifierKeys = Pick<KeyboardEvent, 'shiftKey' | 'ctrlKey' | 'altKey'>;
+
 /** Horizontal anchor position for components (legend, annotation, etc.). */
 export type XAnchor = 'auto' | 'left' | 'center' | 'right';
 /** Vertical anchor position for components (legend, annotation, etc.). */

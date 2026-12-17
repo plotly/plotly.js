@@ -1,6 +1,7 @@
 'use strict';
 
 var Ternary = require('./ternary');
+var dragCursor = require('../../components/dragelement/helpers').dragCursor;
 
 var Registry = require('../../registry');
 var getSubplotCalcData = require('../../plots/get_data').getSubplotCalcData;
@@ -99,5 +100,5 @@ exports.updateFx = function(gd) {
     var fullLayout = gd._fullLayout;
     fullLayout._ternarylayer
         .selectAll('g.toplevel')
-        .style('cursor', fullLayout.dragmode === 'pan' ? 'move' : 'crosshair');
+        .style('cursor', dragCursor(fullLayout.dragmode));
 };
