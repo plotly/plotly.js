@@ -1,0 +1,1 @@
+- Bin histograms and space bars and boxes faster on large data: `distinctVals` sorts numbers in a typed array [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
