@@ -513,7 +513,7 @@ export namespace _internal {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -798,7 +798,7 @@ export interface BarData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -4155,7 +4155,7 @@ export interface HistogramData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -7014,6 +7014,20 @@ export interface SankeyData {
          * @default []
          */
         target?: Datum[] | Datum[][] | TypedArray;
+        /** Sets the font for the permanent link labels. */
+        textfont?: Font;
+        /**
+         * Determines which trace information appears permanently on the links. Any combination of *label* and *value* joined with a *+* OR *none*.
+         * @default 'none'
+         */
+        textinfo?: 'label' | 'value' | 'none' | (string & {});
+        /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available.  Finally, the template string has access to variables `label`, `value`, `valueLabel`, `source`, `target`, `customdata` and `meta`. */
+        texttemplate?: string | string[];
+        /**
+         * Fallback string that's displayed when a variable referenced in a template is missing. If the boolean value 'false' is passed in, the specifier with the missing variable will be displayed.
+         * @default '-'
+         */
+        texttemplatefallback?: any;
         /**
          * A numeric value representing the flow volume value.
          * @default []
@@ -7078,12 +7092,12 @@ export interface SankeyData {
          */
         thickness?: number;
         /**
-         * The normalized horizontal position of the node.
+         * The normalized position of the node center along the flow axis, measured from the source end. For `orientation` *h* the flow axis is horizontal. For `orientation` *v* the flow axis is vertical. With `direction` *reversed* the source end is the right or bottom edge.
          * @default []
          */
         x?: Datum[] | Datum[][] | TypedArray;
         /**
-         * The normalized vertical position of the node.
+         * The normalized position of the node center across the flow axis. For `orientation` *h* the value counts down from the top edge. For `orientation` *v* the value counts from the left edge. The value does not depend on `direction`.
          * @default []
          */
         y?: Datum[] | Datum[][] | TypedArray;
@@ -7167,7 +7181,7 @@ export interface ScatterData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -7480,7 +7494,7 @@ export interface Scatter3dData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -7528,7 +7542,7 @@ export interface Scatter3dData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -8438,7 +8452,7 @@ export interface ScatterglData {
          * Minimum: 0
          */
         tracerefminus?: number;
-        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. */
+        /** Determines the rule used to generate the error bars. If *constant*, the bar lengths are of a constant value. Set this constant in `value`. If *percent*, the bar lengths correspond to a percentage of underlying data. Set this percentage in `value`. If *sqrt*, the bar lengths correspond to the square of the underlying data. If *data*, the bar lengths are set with data set `array`. If the axis `type` is *date*, set the bar lengths in milliseconds. For example, to set one-hour bars, set `value` to 3600000. *percent* and *sqrt* have no effect if the axis `type` is *date*. */
         type?: 'percent' | 'constant' | 'sqrt' | 'data';
         /**
          * Sets the value of either the percentage (if `type` is set to *percent*) or the constant (if `type` is set to *constant*) corresponding to the lengths of the error bars.
@@ -12994,7 +13008,7 @@ export interface Legend {
      */
     itemwidth?: number;
     /**
-     * Sets the max height (in px) of the legend, or max height ratio (reference height * ratio) if less than or equal to 1. Default value is: 0.5 for horizontal legends; 1 for vertical legends. The minimum allowed height is 30px. For a ratio of 0.5, the legend will take up to 50% of the reference height before displaying a scrollbar. The reference height is the full layout height with the following exception: vertically oriented legends with a `yref` of `"paper", located to the side of the plot. In this case, the reference height is the plot height.
+     * Sets the max height (in px) of the legend, or max height ratio (reference height * ratio) if less than or equal to 1. Default value is: 1 for vertically oriented legends with a `yref` of `"paper"`, located to the side of the plot; 0.5 for all other legends. The minimum allowed height is 30px. For a ratio of 0.5, the legend will take up to 50% of the reference height before displaying a scrollbar. The reference height is the full layout height with the following exception: vertically oriented legends with a `yref` of `"paper"`, located to the side of the plot. In this case, the reference height is the plot height. For a legend with a `yref` of `"container"`, the max height is also limited to the space between the legend anchor and the container edge.
      * Minimum: 0
      */
     maxheight?: number;
@@ -16474,7 +16488,7 @@ export interface Layout {
      */
     hoveranywhere?: boolean;
     /**
-     * Sets the default distance (in pixels) to look for data to add hover labels (-1 means no cutoff, 0 means no looking for data). This is only a real distance for hovering on point-like objects, like scatter points. For area-like objects (bars, scatter fills, etc) hovering is on inside the area and off outside, but these objects will not supersede hover on point-like objects in case of conflict.
+     * Sets the default distance (in pixels) to look for data to add hover labels (-1 means no cutoff, 0 means no looking for data). This is only a real distance for hovering on point-like objects, like scatter points. For area-like objects (bars, scatter fills, etc) hovering is on inside the area and off outside, but these objects will not supersede hover on point-like objects in case of conflict. For hovermodes *x*, *y*, *x unified* and *y unified* on a category axis, only points that fall in the hovered category are shown in the hover label, regardless of this distance.
      * @default 20
      * Minimum: -1
      */

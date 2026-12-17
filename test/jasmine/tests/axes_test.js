@@ -13,7 +13,7 @@ var Cartesian = require('../../../src/plots/cartesian');
 var Axes = require('../../../src/plots/cartesian/axes');
 var Fx = require('../../../src/components/fx');
 var supplyLayoutDefaults = require('../../../src/plots/cartesian/layout_defaults');
-const {BADNUM, MINUS_SIGN, ONEDAY, ONEWEEK} = require('../../../src/constants/numerical');
+const {BADNUM, MINUS_SIGN, ONEDAY, ONEHOUR, ONEWEEK} = require('../../../src/constants/numerical');
 
 var createGraphDiv = require('../assets/create_graph_div');
 var destroyGraphDiv = require('../assets/destroy_graph_div');
@@ -1185,6 +1185,33 @@ describe('Test axes', function() {
             _assertMatchingAxes(['yaxis', 'yaxis2'], false, [0, 1]);
             _assertMatchingAxes(['xaxis3', 'yaxis3'], false, [-1, 1]);
             _assertMatchingAxes(['xaxis4', 'yaxis4'], false, [-1, 3]);
+        });
+
+        it('should not disable autorange on a matching group because an earlier group has a range', function() {
+            // shared x and y axes on a 2x2 grid, with a range on the x axes only
+            layoutIn = {
+                xaxis: {range: [0, 100], matches: 'x3'},
+                xaxis2: {range: [0, 100], matches: 'x4'},
+                xaxis3: {range: [0, 100]},
+                xaxis4: {range: [0, 100]},
+                yaxis: {},
+                yaxis2: {matches: 'y'},
+                yaxis3: {},
+                yaxis4: {matches: 'y3'}
+            };
+            layoutOut._subplots.cartesian.push('x2y2', 'x3y3', 'x4y4');
+            layoutOut._subplots.xaxis.push('x2', 'x3', 'x4');
+            layoutOut._subplots.yaxis.push('y2', 'y3', 'y4');
+
+            supplyLayoutDefaults(layoutIn, layoutOut, fullData);
+
+            expect(layoutOut._axisMatchGroups.length).toBe(4);
+            ['xaxis', 'xaxis2', 'xaxis3', 'xaxis4'].forEach(function(n) {
+                expect(layoutOut[n].autorange).toBe(false, n);
+            });
+            ['yaxis', 'yaxis2', 'yaxis3', 'yaxis4'].forEach(function(n) {
+                expect(layoutOut[n].autorange).toBe(true, n);
+            });
         });
 
         it('should match set axis range value for matching axes even when matching a *missing* axis', function() {
@@ -4776,6 +4803,36 @@ describe('Test axes', function() {
             .then(done, done.fail);
         });
 
+        it('grows the right margin for a right-side y axis with directional automargin', async () => {
+            await Plotly.newPlot(gd, [{ x: [0, 1, 2], y: [1000, 2000, 3000] }], {
+                width: 500,
+                height: 300,
+                margin: { l: 40, r: 0, t: 30, b: 40 },
+                yaxis: { side: 'right', automargin: 'right+top+bottom' }
+            });
+            const rightMargin = gd._fullLayout._size.r;
+            expect(rightMargin).toBeGreaterThan(0);
+            expect(gd._fullLayout._size.l).toBe(40);
+
+            await Plotly.relayout(gd, { 'yaxis.automargin': true });
+            expect(gd._fullLayout._size.r).toBe(rightMargin);
+        });
+
+        it('grows the top margin for a top-side x axis with directional automargin', async () => {
+            await Plotly.newPlot(gd, [{ x: [0, 1, 2], y: [1000, 2000, 3000] }], {
+                width: 500,
+                height: 300,
+                margin: { l: 40, r: 30, t: 0, b: 40 },
+                xaxis: { side: 'top', automargin: 'top+left+right' }
+            });
+            const topMargin = gd._fullLayout._size.t;
+            expect(topMargin).toBeGreaterThan(0);
+            expect(gd._fullLayout._size.b).toBe(40);
+
+            await Plotly.relayout(gd, { 'xaxis.automargin': true });
+            expect(gd._fullLayout._size.t).toBe(topMargin);
+        });
+
         it('should handle partial automargin', function(done) {
             var initialSize;
 
@@ -6062,6 +6119,63 @@ describe('Test axes', function() {
                 })
                 .then(done, done.fail);
             });
+
+            it('should merge a holiday rangebreak that overlaps two located breaks', (done) => {
+                const assertBreaks = (msg, exp) => {
+                    const xa = gd._fullLayout.xaxis;
+                    const brks = xa._rangebreaks.map((brk) => [brk.min, brk.max]);
+
+                    for(let i = 1; i < brks.length; i++) {
+                        expect(brks[i][0])
+                            .withContext(`${msg} | break ${i} starts before break ${i - 1} ends`)
+                            .not.toBeLessThan(brks[i - 1][1]);
+                    }
+                    expect(brks).withContext(`${msg} | merged break`).toContain(exp.merged.map(Lib.dateTime2ms));
+                    expect(xa._lBreaks).withContext(`${msg} | total break length`).toBe(exp.lBreaks);
+                    expect(xa._m2).withContext(`${msg} | l2p slope`).toBeGreaterThan(0);
+                };
+                const layout = (range, rangebreaks) => ({xaxis: {range, rangebreaks}});
+
+                // Thanksgiving 2023 is a Thursday. Its break bridges the overnight breaks before and after it.
+                const thanksgivingRange = ['2023-11-20 09:30', '2023-11-24 13:00'];
+                const thanksgiving = [
+                    {pattern: 'day of week', bounds: [6, 1]},
+                    {pattern: 'hour', bounds: [16, 9.5]},
+                    {values: ['2023-11-23']}
+                ];
+                const thanksgivingBreaks = {
+                    merged: ['2023-11-22 16:00', '2023-11-24 09:30'],
+                    lBreaks: 76.5 * ONEHOUR
+                };
+
+                // Christmas 2020 is a Friday. Its break bridges the Thursday overnight break and the weekend break.
+                const christmasRange = ['2020-12-14 09:00', '2020-12-31 15:00'];
+                const christmas = [
+                    {pattern: 'hour', bounds: [15, 9]},
+                    {pattern: 'day of week', bounds: [6, 1]},
+                    {values: ['2020-12-25']}
+                ];
+
+                Plotly.newPlot(gd, [{x: thanksgivingRange}], layout(thanksgivingRange, thanksgiving))
+                    .then(() => {
+                        assertBreaks('Thanksgiving', thanksgivingBreaks);
+
+                        const reversed = thanksgiving.slice().reverse();
+                        return Plotly.react(gd, [{x: thanksgivingRange}], layout(thanksgivingRange, reversed));
+                    })
+                    .then(() => {
+                        assertBreaks('Thanksgiving, reversed rangebreaks', thanksgivingBreaks);
+
+                        return Plotly.react(gd, [{x: christmasRange}], layout(christmasRange, christmas));
+                    })
+                    .then(() => {
+                        assertBreaks('Christmas', {
+                            merged: ['2020-12-24 15:00', '2020-12-28 09:00'],
+                            lBreaks: 336 * ONEHOUR
+                        });
+                    })
+                    .then(done, done.fail);
+            });
         });
 
         describe('during calcTicks', function() {
@@ -7125,6 +7239,55 @@ describe('Test axes', function() {
                 })
                 .then(done, done.fail);
             });
+        });
+
+        [
+            [-1, 1],
+            [-4, 4]
+        ].forEach((ticklabelindex) => {
+            it(`with *ticklabelindex* ${ticklabelindex}, should label the partial periods at both range ends`, async () => {
+                await Plotly.newPlot(gd, [{ x: ['2017-01-01', '2017-12-31'] }], {
+                    width: 1000,
+                    xaxis: {
+                        range: ['2017-02-05', '2017-09-25'],
+                        dtick: 'M3',
+                        tickformat: '%b',
+                        ticklabelmode: 'period',
+                        ticklabelindex,
+                        minor: { dtick: 'M1' }
+                    }
+                });
+
+                const labels = gd._fullLayout.xaxis._vals.filter((d) => d.text).map((d) => d.text);
+                expect(labels).toEqual(['Feb', 'Mar', 'May', 'Jun', 'Aug', 'Sep']);
+            });
+        });
+
+        it('with *ticklabelindex*, should keep weekly minor ticks on their tick0 when major ticks are monthly', async () => {
+            await Plotly.newPlot(gd, [{ x: ['2017-01-01', '2017-06-30'] }], {
+                width: 1000,
+                xaxis: {
+                    range: ['2017-01-10', '2017-05-31'],
+                    dtick: 'M1',
+                    tickformat: '%b %d',
+                    ticklabelmode: 'period',
+                    ticklabelindex: -1,
+                    minor: { ticks: 'outside', dtick: ONEWEEK, tick0: '2016-07-03' }
+                }
+            });
+
+            const ax = gd._fullLayout.xaxis;
+            const minorTicks = ax._vals.filter((d) => d.minor && !d.noTick);
+            expect(minorTicks.length).toBe(20);
+            minorTicks.forEach((d) => {
+                // 2016-07-03 is a Sunday
+                expect(new Date(d.x).getUTCDay()).withContext(ax.c2d(d.x)).toBe(0);
+            });
+
+            // The last period ends on the hidden major tick of June 1
+            const labels = ax._vals.filter((d) => d.text);
+            expect(labels.map((d) => d.text)).toEqual(['Jan 29', 'Feb 26', 'Mar 26', 'Apr 30', 'May 28']);
+            expect(ax.c2d(labels[4].periodX)).toBe('2017-05-30');
         });
     });
 

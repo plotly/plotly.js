@@ -79,8 +79,8 @@ If you want to convert a component attribute file:
 
 1. Read [CONVERTING_ATTRIBUTES.md](CONVERTING_ATTRIBUTES.md)
 2. Pick a component file from the priority list at the bottom of that doc
-3. Claim it in a PR description
+3. File an issue for the conversion, and follow the
+   [contribution process](../../CONTRIBUTING.md#how-do-changes-get-made-to-plotlyjs)
 4. Follow the recipe
-5. Submit a PR
 
 Each conversion is a single self-contained commit.

@@ -864,6 +864,23 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
     sortHoverData();
 
     var axLetter = hovermode.charAt(0);
+
+    // On category axes drop points outside the category under the cursor
+    const isCategoryAxis = (ax) => ax && ['category', 'multicategory'].includes(ax.type);
+    const axArray = axLetter === 'x' ? xaArray : yaArray;
+    const valArray = axLetter === 'x' ? xvalArray : yvalArray;
+    if (helpers.isXYhover(_mode) && valArray) {
+        const filteredHoverData = hoverData.filter((point) => {
+            const ax = point[axLetter + 'a'];
+            const i = axArray.indexOf(ax);
+            // Rounding works only on a hovered category axis, so keep other points unchanged
+            if (!isCategoryAxis(ax) || i === -1) return true;
+            return point[axLetter + 'LabelVal'] === Math.round(valArray[i]);
+        });
+        // Keep the old behavior when no point falls in the hovered category
+        if (filteredHoverData.length) hoverData = filteredHoverData;
+    }
+
     var spikeOnWinning =
         (axLetter === 'x' || axLetter === 'y') && hoverData[0] && cartesianScatterPoints[hoverData[0].trace.type];
 
@@ -972,6 +989,21 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
         for (k = hoverData.length - 1; k > initLen - 1; k--) {
             insert(hoverData[k]);
         }
+
+        // on category axes only keep points that fall in the hovered category
+        var winAx = winningPoint[axLetter + 'a'];
+        if (winAx && (winAx.type === 'category' || winAx.type === 'multicategory')) {
+            var winCat = winningPoint[axLetter + 'LabelVal'];
+            finalPoints = finalPoints.filter(function (point) {
+                var pointAx = point[axLetter + 'a'];
+                if (!pointAx || (pointAx.type !== 'category' && pointAx.type !== 'multicategory')) {
+                    // rare case of data point on overlaying axis
+                    return true;
+                }
+                return point[axLetter + 'LabelVal'] === winCat;
+            });
+        }
+
         hoverData = finalPoints;
         sortHoverData();
     }
@@ -2394,12 +2426,17 @@ function cleanPoint(d, hovermode) {
         d.zLabel = String(d.zLabelVal);
     }
 
+    // An error is a span, not a position, so a date axis formatter would show it as a 1970 date
+    const errorText = (ax, err) =>
+        ax.type === 'date' ? `${Math.round(err)} ms` : Axes.tickText(ax, ax.c2l(err), 'hover').text;
+
     // for box means and error bars, add the range to the label
     if (!isNaN(d.xerr) && !(d.xa.type === 'log' && d.xerr <= 0)) {
-        var xeText = Axes.tickText(d.xa, d.xa.c2l(d.xerr), 'hover').text;
+        const xerrText = errorText(d.xa, d.xerr);
         if (d.xerrneg !== undefined) {
-            d.xLabel += ' +' + xeText + ' / -' + Axes.tickText(d.xa, d.xa.c2l(d.xerrneg), 'hover').text;
-        } else d.xLabel += ' ± ' + xeText;
+            const xerrnegText = errorText(d.xa, d.xerrneg);
+            d.xLabel += ` +${xerrText} / -${xerrnegText}`;
+        } else d.xLabel += ` ± ${xerrText}`;
 
         // small distance penalty for error bars, so that if there are
         // traces with errors and some without, the error bar label will
@@ -2407,10 +2444,11 @@ function cleanPoint(d, hovermode) {
         if (hovermode === 'x') d.distance += 1;
     }
     if (!isNaN(d.yerr) && !(d.ya.type === 'log' && d.yerr <= 0)) {
-        var yeText = Axes.tickText(d.ya, d.ya.c2l(d.yerr), 'hover').text;
+        const yerrText = errorText(d.ya, d.yerr);
         if (d.yerrneg !== undefined) {
-            d.yLabel += ' +' + yeText + ' / -' + Axes.tickText(d.ya, d.ya.c2l(d.yerrneg), 'hover').text;
-        } else d.yLabel += ' ± ' + yeText;
+            const yerrnegText = errorText(d.ya, d.yerrneg);
+            d.yLabel += ` +${yerrText} / -${yerrnegText}`;
+        } else d.yLabel += ` ± ${yerrText}`;
 
         if (hovermode === 'y') d.distance += 1;
     }
