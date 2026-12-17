@@ -2375,11 +2375,12 @@ describe('drag cursor', function() {
         .then(done, done.fail);
     });
 
-    it('keeps crosshair while shift is held when dragmode is false', function(done) {
+    it('keeps the default cursor while shift is held when dragmode is false', function(done) {
         plot({dragmode: false})
         .then(function() {
+            assertCursor('default');
             pressShift('keydown');
-            assertCursor('crosshair');
+            assertCursor('default');
         })
         .then(done, done.fail);
     });
