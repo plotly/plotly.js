@@ -1,1 +1,2 @@
 - Bin histograms and space bars and boxes faster on large data: `distinctVals` sorts numbers in a typed array [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw `box` and `violin` traces with many points faster: sort the points with a radix sort instead of a comparator [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
