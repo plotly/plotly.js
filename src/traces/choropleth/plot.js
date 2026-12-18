@@ -4,6 +4,7 @@ var d3 = require('@plotly/d3');
 
 var Lib = require('../../lib');
 var geoUtils = require('../../lib/geo_location_utils');
+const { rewindGeometry } = require('../../lib/geojson_utils');
 var getTopojsonFeatures = require('../../lib/topojson_utils').getTopojsonFeatures;
 var findExtremes = require('../../plots/cartesian/autorange').findExtremes;
 
@@ -53,7 +54,8 @@ function calcGeoJSON(calcTrace, fullLayout) {
                 : geoUtils.locationToFeature(locationmode, calcPt.loc, features);
 
         if (feature) {
-            calcPt.geojson = feature;
+            calcPt.geojson =
+                locationmode === 'geojson-id' ? { ...feature, geometry: rewindGeometry(feature.geometry) } : feature;
             calcPt.ct = feature.properties.ct;
             calcPt._polygons = geoUtils.feature2polygons(feature);
 

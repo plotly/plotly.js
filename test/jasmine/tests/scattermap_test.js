@@ -444,7 +444,8 @@ describe('scattermap convert', function() {
         var segment2 = [[20, 10], [10, 20]];
 
         var lineCoords = [segment1, segment2];
-        var fillCoords = [[segment1], [segment2]];
+        // Fill rings end on their first point
+        var fillCoords = [[[...segment1, [10, 20]]], [[...segment2, [20, 10]]]];
 
         expect(opts.line.geojson.coordinates).toEqual(lineCoords, 'line coords');
         expect(opts.fill.geojson.coordinates).toEqual(fillCoords, 'fill coords');
