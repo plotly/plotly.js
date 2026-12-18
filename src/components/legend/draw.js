@@ -770,7 +770,42 @@ function computeTextDimensions(g, gd, legendObj, aTitle) {
     var height, width;
 
     if(mathjaxNode) {
-        var mathjaxBB = Drawing.bBox(mathjaxNode);
+        var mathjaxBB;
+        var mjMathJaxVersion = svgTextUtils.mathJaxMajorVersion();
+        var mjInnerSvg = mathjaxNode.querySelector && mathjaxNode.querySelector('svg');
+        var mjViewBox = mjInnerSvg && mjInnerSvg.getAttribute('viewBox');
+        // MathJax v3/v4 (both built on the same MathJax-src engine) always
+        // draw into an internal coordinate system where 1000 units equal
+        // 1em (see output/svg.ts `createSVG` in
+        // https://github.com/mathjax/MathJax-src, and confirmation from a
+        // MathJax maintainer in mathjax/MathJax#2003). The viewBox's 3rd
+        // and 4th numbers are that em-relative width and height (height
+        // already includes the depth below the baseline), so converting
+        // them with the *typeset* em size in px - the same font.size we
+        // asked MathJax to typeset with (see
+        // `parseInt(_context.node().style.fontSize, 10)` in
+        // convertToTspans) - reconstructs the exact rendered pixel box.
+        // This sidesteps getBoundingClientRect() on a detached/cloned copy
+        // of the node (Drawing.bBox), which is what produces the
+        // too-small legend sizing seen in gh-559: unlike font.size, a
+        // computed style read here isn't reliable, since this group
+        // doesn't inherit the font-size set on the original <text> node (a
+        // sibling, not an ancestor, of this math group).
+        //
+        // MathJax v2's (legacy, pre-MathJax-src) SVG output does NOT use
+        // the same 1000-units-per-em convention for its viewBox - verified
+        // empirically to be off by ~5-10% on the height - so for v2 (or
+        // any unrecognized/future version) we keep using Drawing.bBox().
+        if(mjViewBox && (mjMathJaxVersion === 3 || mjMathJaxVersion === 4)) {
+            var vbParts = mjViewBox.trim().split(/[\s,]+/).map(Number);
+            var vbWidth = (vbParts[2] / 1000) * font.size;
+            var vbHeight = (vbParts[3] / 1000) * font.size;
+            mathjaxBB = (vbParts.length === 4 && isFinite(vbWidth) && isFinite(vbHeight) && vbWidth > 0 && vbHeight > 0)
+                ? {width: vbWidth, height: vbHeight}
+                : Drawing.bBox(mathjaxNode);
+        } else {
+            mathjaxBB = Drawing.bBox(mathjaxNode);
+        }
 
         height = mathjaxBB.height;
         width = mathjaxBB.width;
