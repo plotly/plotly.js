@@ -8420,6 +8420,11 @@ export interface ScattergeoData {
 
 export interface ScatterglData {
     /**
+     * Determines whether or not the subplot axes clip the markers. Lines, fills, error bars and text stay clipped.
+     * @default true
+     */
+    cliponaxis?: boolean;
+    /**
      * Determines whether or not gaps (i.e. {nan} or missing values) in the provided data arrays are connected.
      * @default false
      */
