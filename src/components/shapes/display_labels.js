@@ -8,6 +8,7 @@ var Drawing = require('../drawing');
 
 var readPaths = require('./draw_newshape/helpers').readPaths;
 var helpers = require('./helpers');
+const { extendLine, fitEndLabel } = require('./extend_line');
 var getPathString = helpers.getPathString;
 var shapeLabelTexttemplateVars = require('./label_texttemplate');
 
@@ -131,6 +132,15 @@ module.exports = function drawLabel(gd, index, options, shapeGroup) {
             shapey0 = y2p(options.y0, options.y0shift, ya0, yRefType0);
             shapey1 = y2p(options.y1, options.y1shift, ya1, yRefType1);
         }
+        // Labels follow the visible line, so a pan does not move a label off screen while its line is still visible
+        [shapex0, shapey0, shapex1, shapey1] = extendLine({
+            points: [shapex0, shapey0, shapex1, shapey1],
+            xa: xa0,
+            ya: ya0,
+            gs: gd._fullLayout._size,
+            extend: options.extend,
+            clip: true
+        });
     }
 
     // Handle `auto` angle
@@ -153,11 +163,38 @@ module.exports = function drawLabel(gd, index, options, shapeGroup) {
     });
     var textBB = Drawing.bBox(labelText.node());
 
+    // On an extended line, an end label with the default anchors can cross the edge of the plot area
+    const label = options.label;
+    let yanchor = label.yanchor;
+    let fit = { dx: 0, dy: 0 };
+    if (
+        label._yanchorDflt &&
+        label.textangle === 'auto' &&
+        label.xanchor === 'auto' &&
+        options.extend &&
+        options.extend !== 'none' &&
+        label.textposition !== 'middle'
+    ) {
+        const start = [shapex0, shapey0];
+        const end = [shapex1, shapey1];
+        const isStart = label.textposition === 'start';
+        fit = fitEndLabel({
+            end: isStart ? start : end,
+            other: isStart ? end : start,
+            textAngle: textangle,
+            reach: textBB.height + label.padding,
+            xa: Axes.getFromId(gd, options.xref),
+            ya: Axes.getFromId(gd, options.yref),
+            gs: gd._fullLayout._size
+        });
+        if (fit.flip) yanchor = 'top';
+    }
+
     // Calculate correct (x,y) for text
     // We also determine true xanchor since xanchor depends on position when set to 'auto'
-    var textPos = calcTextPosition(shapex0, shapey0, shapex1, shapey1, options, textangle, textBB);
-    var textx = textPos.textx;
-    var texty = textPos.texty;
+    const textPos = calcTextPosition(shapex0, shapey0, shapex1, shapey1, options, textangle, textBB, yanchor);
+    const textx = textPos.textx + fit.dx;
+    const texty = textPos.texty + fit.dy;
     var xanchor = textPos.xanchor;
 
     // Update (x,y) position, xanchor, and angle
@@ -186,7 +223,7 @@ function calcTextAngle(shapex0, shapey0, shapex1, shapey1) {
     return (-180 / Math.PI) * Math.atan2(dy, dx);
 }
 
-function calcTextPosition(shapex0, shapey0, shapex1, shapey1, shapeOptions, actualTextAngle, textBB) {
+const calcTextPosition = (shapex0, shapey0, shapex1, shapey1, shapeOptions, actualTextAngle, textBB, yanchor) => {
     var textPosition = shapeOptions.label.textposition;
     var textAngle = shapeOptions.label.textangle;
     var textPadding = shapeOptions.label.padding;
@@ -195,7 +232,6 @@ function calcTextPosition(shapex0, shapey0, shapex1, shapey1, shapeOptions, actu
     var sinA = Math.sin(textAngleRad);
     var cosA = Math.cos(textAngleRad);
     var xanchor = shapeOptions.label.xanchor;
-    var yanchor = shapeOptions.label.yanchor;
 
     var textx, texty, paddingX, paddingY;
 
@@ -303,4 +339,4 @@ function calcTextPosition(shapex0, shapey0, shapex1, shapey1, shapeOptions, actu
     var yshift = -(textHeight * shiftFraction - baselineAdjust) * cosA;
 
     return { textx: textx + xshift, texty: texty + yshift, xanchor: xanchor };
-}
+};

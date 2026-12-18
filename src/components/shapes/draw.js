@@ -170,7 +170,9 @@ function drawOne(gd, index) {
                 isActiveShape: true // i.e. to enable controllers
             };
 
-            var polygons = readPaths(d, gd);
+            // Outline edits write the outline points to x0, y0, x1, y1, so an extended line must not use its edge points
+            const outlinePath = options.extend ? getPathString(gd, { ...options, extend: 'none' }) : d;
+            const polygons = readPaths(outlinePath, gd);
             // display polygons on the screen
             displayOutlines(polygons, path, dragOptions);
         } else {
