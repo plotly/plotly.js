@@ -1244,6 +1244,9 @@ var TEXTOFFSETSIGN = {
 // px between the end of a leader line and the label it points at
 var LEADER_END_GAP = 2;
 
+// px width of a leader line, thinner than a data line so that the two do not mix up
+const LEADER_WIDTH = 0.6;
+
 /**
  * Compute the geometry of a text label relative to its point.
  *
@@ -1381,6 +1384,15 @@ drawing.textPointPosition = function (s, d, trace, markerRadius, dontTouchParent
     var isAuto = (d.tp || trace.textposition) === 'auto';
     var textPosition = getTextPosition(d, trace);
 
+    // A hidden *auto* label needs no geometry, only display none and no leader line
+    if (isAuto && textPosition === null && !dontTouchParent) {
+        const groupNode = group.node();
+        if (groupNode.style.display !== 'none') group.style('display', 'none');
+        const first = groupNode.firstChild;
+        if (first && first.nodeName === 'path' && first.classList.contains('textleader')) groupNode.removeChild(first);
+        return;
+    }
+
     var offset;
     let leaderSeg = d._tpAutoLeader;
     // Skip the box for an *auto* label that the placement did not reach yet,
@@ -1389,6 +1401,8 @@ drawing.textPointPosition = function (s, d, trace, markerRadius, dontTouchParent
         var symbol = d.mx || (trace.marker || {}).symbol;
         var bb = drawing.textPointBBox(s);
         offset = drawing.textPointBoxOffset(textPosition, markerRadius, symbol, bb, d._tpAutoGap);
+        // an end label of a line also moves up or down in its stack
+        if (d._tpAutoDy) offset.dy += d._tpAutoDy;
 
         // The placement set the leader for `d._tpAutoRadius`, so move each end by the change that another radius makes
         if (leaderSeg && offset.leader && (markerRadius || 0) !== d._tpAutoRadius) {
@@ -1432,7 +1446,7 @@ drawing.textPointPosition = function (s, d, trace, markerRadius, dontTouchParent
         var dy = offset.dy;
         d3.select(this)
             .attr('d', 'M' + (seg[0] - dx) + ',' + (seg[1] - dy) + 'L' + (seg[2] - dx) + ',' + (seg[3] - dy))
-            .style('stroke-width', 1)
+            .style('stroke-width', LEADER_WIDTH)
             .call(Color.stroke, s.node().style.fill);
     });
 };

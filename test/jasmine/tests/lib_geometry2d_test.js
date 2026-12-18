@@ -144,13 +144,115 @@ describe('placeLabels', function() {
         expect(out[0].position).toBe('middle left');
         expect(out[0].gap).toBe(0);
 
-        // 10px from the point, so a leader line must show which point owns the label
-        out = place([a], {markers: [marker(a), {x0: 200, y0: 95, x1: 210, y1: 105, owner: {}}]});
+        // The center is outside the area, and the marker is 7 px from the label next to its point.
+        // So the label moves out, and a leader line shows which point owns it.
+        out = place([a], { markers: [marker(a), { x0: 196, y0: 95, x1: 206, y1: 105, owner: {} }] });
         expect(out[0].gap).toBeGreaterThan(0);
 
         out = place([a], {markers: [marker(a), {x0: 995, y0: 95, x1: 1005, y1: 105, owner: {}}]});
         expect(out[0].position).toBe('middle left');
         expect(out[0].gap).toBe(0);
+    });
+
+    it('counts each nearby marker once, wherever the cells of the index split it', () => {
+        // The two markers below the point push the label up, and equally from left and right.
+        // The right marker spans the index cells at x = 128, and counted twice it pushes the label left.
+        const a = label(100, 100);
+        const left = { x0: 67, y0: 115, x1: 77, y1: 125, owner: {} };
+        const right = { x0: 123, y0: 115, x1: 133, y1: 125, owner: {} };
+        const out = place([a], { markers: [marker(a), left, right] });
+        expect(out[0].position).toBe('top center');
+        expect(out[0].gap).toBe(0);
+    });
+
+    it('keeps the first position when markers on both sides push it equally, after rounding', () => {
+        // The pixel positions of evenly spaced points differ by a rounding error.
+        // That push is noise, so the label stays at the first position and does not go to one side.
+        const a = label(100, 100, { fontSize: 12 });
+        const left = { x0: 54.99, y0: 95, x1: 64.99, y1: 105, owner: {} };
+        const right = { x0: 134.99, y0: 95, x1: 144.99, y1: 105, owner: {} };
+        const out = place([a], { markers: [marker(a), left, right] });
+        expect(out[0].position).toBe('top center');
+        expect(out[0].gap).toBe(0);
+    });
+
+    it('keeps a label off a data line through its point', () => {
+        const a = label(100, 100);
+        const lines = [
+            { x0: 100, y0: 40, x1: 100, y1: 100 },
+            { x0: 100, y0: 100, x1: 100, y1: 160 },
+            { x0: 40, y0: 100, x1: 100, y1: 100 },
+            { x0: 100, y0: 100, x1: 160, y1: 100 }
+        ];
+        const out = place([a], { markers: [marker(a)], lines });
+        expect(out[0].gap).toBe(0);
+        expect(['top left', 'top right', 'bottom left', 'bottom right']).toContain(out[0].position);
+    });
+
+    it('keeps a label off an axis line', () => {
+        const a = label(100, 100);
+        const axisLines = [{ x0: 0, y0: 90, x1: 200, y1: 90 }];
+        const out = place([a], { markers: [marker(a)], axisLines });
+        expect(out[0].position.indexOf('top')).toBe(-1);
+        expect(out[0].gap).toBe(0);
+    });
+
+    it('keeps every other marker 8 px from a label on a leader line', () => {
+        // At a gap of 10 px, the label of a sits 5 px below the marker of b, so a reader can take it for the label of b
+        const a = label(10, 20);
+        const b = label(20, 5);
+        const out = place([a], { width: 60, height: 30, markers: [marker(a), marker(b)] });
+        expect(out[0].position).toBe('middle right');
+        expect(out[0].gap).toBe(20);
+    });
+
+    // a slot 30 px right of the point and 25 px below it, with a leader line from the marker edge
+    const slotOf = () => ({
+        position: 'middle right',
+        gap: 24,
+        dy: 25,
+        box: { x0: 130, y0: 120, x1: 150, y1: 130, leader: [106, 100, 128, 125] }
+    });
+
+    it('puts a label in its slot when the slot is free', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const out = place([a], { markers: [marker(a)] });
+        expect(out[0].position).toBe('middle right');
+        expect(out[0].gap).toBe(24);
+        expect(out[0].dy).toBe(25);
+        expect(out[0].leader).toEqual([106, 100, 128, 125]);
+    });
+
+    it('places a label as usual when a marker blocks its slot', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const other = { x0: 135, y0: 118, x1: 145, y1: 128, owner: {} };
+        const out = place([a], { markers: [marker(a), other] });
+        expect(out[0].position).toBe('top center');
+        expect(out[0].gap).toBe(0);
+        expect(out[0].dy).toBeUndefined();
+    });
+
+    // b at (108, 110) sits on the leader line of the slot of a, like two line ends in one column of a slope chart
+    const neighborSlot = {
+        position: 'middle right',
+        gap: 16,
+        dy: 35,
+        box: { x0: 130, y0: 140, x1: 150, y1: 150, leader: [114, 110, 128, 145] }
+    };
+
+    it('lets a slot leader cross the marker of another label with a slot', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const b = label(108, 110, { slot: neighborSlot });
+        const out = place([a, b], { markers: [marker(a), marker(b)] });
+        expect(out[0].dy).toBe(25, 'a in its slot');
+        expect(out[1].dy).toBe(35, 'b in its slot');
+    });
+
+    it('keeps a slot leader off the marker of a label without a slot', () => {
+        const a = label(100, 100, { slot: slotOf() });
+        const b = label(108, 110);
+        const out = place([a, b], { markers: [marker(a), marker(b)] });
+        expect(out[0].dy).toBeUndefined();
     });
 
     it('hides a label outside the area', function() {

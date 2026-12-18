@@ -1,6 +1,10 @@
 'use strict';
 
 const Lib = require('../../lib');
+const { hasAutoTextPosition } = require('./subtypes');
+
+// px that the default font of *auto* labels is smaller than the layout font, so that more labels fit
+const AUTO_FONT_SHRINK = 2;
 
 /*
  * opts: object of flags to control features not all text users support
@@ -8,11 +12,17 @@ const Lib = require('../../lib');
  *   noAutoPosition: caller has no *auto* textposition, so no textrank
  */
 module.exports = (traceIn, traceOut, layout, coerce, opts = {}) => {
-    const textposition = coerce('textposition');
-    // An array can hold *auto* even where `textposition` does not accept it, because its items are not checked
-    const hasAuto = textposition === 'auto' || (Lib.isArrayOrTypedArray(textposition) && textposition.includes('auto'));
-    if (hasAuto && !opts.noAutoPosition) coerce('textrank');
-    Lib.coerceFont(coerce, 'textfont', opts.font || layout.font, opts);
+    coerce('textposition');
+    const font = opts.font || layout.font;
+    let fontOpts = opts;
+    if (hasAutoTextPosition(traceOut) && !opts.noAutoPosition) {
+        coerce('textrank');
+        if (font?.size > 0) {
+            const size = Math.max(1, font.size - AUTO_FONT_SHRINK);
+            fontOpts = { ...opts, overrideDflt: { ...opts.overrideDflt, size } };
+        }
+    }
+    Lib.coerceFont(coerce, 'textfont', font, fontOpts);
 
     if (!opts.noSelect) {
         coerce('selected.textfont.color');
