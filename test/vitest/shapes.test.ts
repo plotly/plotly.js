@@ -1,5 +1,6 @@
 import { describe, expect } from 'vitest';
 import Plotly from '../../lib/index';
+import { fitEndLabel } from '../../src/components/shapes/extend_line';
 import type { GraphDiv, Layout, Shape } from '../../src/types';
 import { test } from './fixtures';
 
@@ -114,29 +115,6 @@ describe('Line shapes with extend', () => {
         expect(outside.top).toBeLessThan(50);
     });
 
-    test('slides a default end label back along the line at a corner of the plot area', async ({ gd }) => {
-        await Plotly.newPlot(gd, [], {
-            ...getLayout(),
-            shapes: [
-                {
-                    type: 'line',
-                    x0: 1,
-                    y0: 0.75,
-                    x1: 2,
-                    y1: 1.5,
-                    extend: 'start+end',
-                    label: { text: 'a label at the corner', textposition: 'end' }
-                }
-            ]
-        });
-        // The extended line ends at the top right corner, (450, 50) px, so the label crosses an edge on either side
-        const [box] = labelBoxes(gd);
-        expect(box.left).toBeGreaterThanOrEqual(50);
-        expect(box.right).toBeLessThanOrEqual(450);
-        expect(box.top).toBeGreaterThanOrEqual(50);
-        expect(box.bottom).toBeLessThanOrEqual(350);
-    });
-
     test('keeps an end label at the visible end of the line', async ({ gd }) => {
         const label: Shape['label'] = { text: 'y = x', textposition: 'end' };
         await Plotly.newPlot(gd, [], {
@@ -175,5 +153,61 @@ describe('Line shapes with extend', () => {
         // (1, 1) is past the left edge, so the visible line starts at (1.5, 1.5)
         await Plotly.relayout(gd, { 'xaxis.range': [1.5, 5.5], 'shapes[0].x0': 1.5, 'shapes[0].y0': 1.5 });
         expectSameLabelBox();
+    });
+});
+
+describe('fitEndLabel', () => {
+    // The area spans x 50-450 px and y 50-350 px. A label reaches 20 px from the line.
+    const area = { xa: undefined, ya: undefined, gs: { l: 50, r: 50, t: 50, b: 50, w: 400, h: 300, p: 0 } };
+    const reach = 20;
+    const slide = 10 * Math.SQRT2;
+
+    test.for([
+        {
+            name: 'keeps a label that fits',
+            end: [250, 200],
+            other: [150, 200],
+            textAngle: 0,
+            expected: { flip: false, dx: 0, dy: 0 }
+        },
+        {
+            // The side above the text crosses the top edge, and the side below fits
+            name: 'flips a label below the line at the top edge',
+            end: [300, 50],
+            other: [200, 150],
+            textAngle: -45,
+            expected: { flip: true, dx: 0, dy: 0 }
+        },
+        {
+            // Each side crosses an edge and needs a 20 px slide, so the side above the text wins the tie
+            name: 'slides a label back along the line at a corner',
+            end: [450, 50],
+            other: [350, 150],
+            textAngle: -45,
+            expected: { flip: false, dx: -slide, dy: slide }
+        },
+        {
+            // The label is taller than the area, and a slide along a horizontal line cannot move it up or down
+            name: 'leaves a label that cannot fit',
+            end: [250, 200],
+            other: [150, 200],
+            textAngle: 0,
+            reach: 400,
+            expected: { flip: false, dx: 0, dy: 0 }
+        }
+    ] satisfies {
+        name: string;
+        end: [number, number];
+        other: [number, number];
+        textAngle: number;
+        reach?: number;
+        expected: { flip: boolean; dx: number; dy: number };
+    }[])('$name', ({ end, other, textAngle, reach: caseReach = reach, expected }) => {
+        const fit = fitEndLabel({ end, other, textAngle, reach: caseReach, ...area });
+        expect(fit).toEqual({
+            flip: expected.flip,
+            dx: expect.closeTo(expected.dx, 6),
+            dy: expect.closeTo(expected.dy, 6)
+        });
     });
 });
