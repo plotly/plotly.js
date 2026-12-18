@@ -1,0 +1,1 @@
+- Fix `Plotly.react` with an unchanged `uirevision` so that it keeps a panned or zoomed `map` view instead of fitting the view to the data again [[#XXXX](https://github.com/plotly/plotly.js/pull/XXXX)], with thanks to @aliassar for the contribution!
