@@ -2090,6 +2090,170 @@ describe('legend interaction', function () {
         });
     });
 
+    describe('editable mode interactions for legend group titles', () => {
+        let gd;
+
+        beforeEach(() => {
+            gd = createGraphDiv();
+        });
+
+        afterEach(destroyGraphDiv);
+
+        function _setValue(index, str) {
+            const item = d3SelectAll('text.legendtext')[0][index];
+            item.dispatchEvent(new MouseEvent('click'));
+            return delay(20)()
+                .then(() => {
+                    const input = d3Select('.plugin-editable.editable');
+                    input.text(str);
+                    input.node().dispatchEvent(new KeyboardEvent('blur'));
+                })
+                .then(delay(20));
+        }
+
+        function assertLabels(expected) {
+            const labels = [];
+            d3SelectAll('text.legendtext').each(function () {
+                labels.push(this.textContent.trim());
+            });
+            expect(labels).toEqual(expected);
+        }
+
+        it('updates the group title of the traces in the group and keeps the trace names', (done) => {
+            Plotly.newPlot(
+                gd,
+                [
+                    { y: [1, 2], name: 'a', legendgroup: 'g', legendgrouptitle: { text: 'Group' } },
+                    { y: [2, 1], name: 'b', legendgroup: 'g' },
+                    { y: [1, 3], name: 'c', legendgrouptitle: { text: 'Solo' } },
+                    { y: [3, 1], name: 'd' }
+                ],
+                {},
+                { edits: { legendText: true } }
+            )
+                .then(() => {
+                    assertLabels(['Group', 'a', 'b', 'Solo', 'c', 'd']);
+
+                    return _setValue(0, 'New group');
+                })
+                .then(() => {
+                    expect(gd.data.map((trace) => trace.name)).toEqual(['a', 'b', 'c', 'd']);
+                    expect(gd.data.map((trace) => trace.legendgrouptitle)).toEqual([
+                        { text: 'New group' },
+                        { text: 'New group' },
+                        { text: 'Solo' },
+                        undefined
+                    ]);
+                    assertLabels(['New group', 'a', 'b', 'Solo', 'c', 'd']);
+
+                    return _setValue(3, 'New solo');
+                })
+                .then(() => {
+                    expect(gd.data.map((trace) => trace.name)).toEqual(['a', 'b', 'c', 'd']);
+                    expect(gd.data.map((trace) => trace.legendgrouptitle)).toEqual([
+                        { text: 'New group' },
+                        { text: 'New group' },
+                        { text: 'New solo' },
+                        undefined
+                    ]);
+                    assertLabels(['New group', 'a', 'b', 'New solo', 'c', 'd']);
+                })
+                .then(done, done.fail);
+        });
+
+        it('updates only the trace that supplies the title when the traces have no legendgroup', (done) => {
+            Plotly.newPlot(
+                gd,
+                [
+                    { y: [1, 2], name: 'a' },
+                    { y: [2, 1], name: 'b', legendgrouptitle: { text: 'Title' } },
+                    { y: [1, 3], name: 'c' }
+                ],
+                {},
+                { edits: { legendText: true } }
+            )
+                .then(() => {
+                    assertLabels(['Title', 'a', 'b', 'c']);
+
+                    return _setValue(0, 'New title');
+                })
+                .then(() => {
+                    expect(gd.data.map((trace) => trace.name)).toEqual(['a', 'b', 'c']);
+                    expect(gd.data.map((trace) => trace.legendgrouptitle)).toEqual([
+                        undefined,
+                        { text: 'New title' },
+                        undefined
+                    ]);
+                    assertLabels(['New title', 'a', 'b', 'c']);
+                })
+                .then(done, done.fail);
+        });
+
+        it('updates only the legendgroup that supplies the title when traceorder is *normal*', (done) => {
+            Plotly.newPlot(
+                gd,
+                [
+                    { y: [1, 2], name: 'a', legendgroup: 'g1', legendgrouptitle: { text: 'G1' } },
+                    { y: [2, 1], name: 'b', legendgroup: 'g1' },
+                    { y: [1, 3], name: 'c', legendgroup: 'g2', legendgrouptitle: { text: 'G2' } }
+                ],
+                { legend: { traceorder: 'normal' } },
+                { edits: { legendText: true } }
+            )
+                .then(() => {
+                    assertLabels(['G1', 'a', 'b', 'c']);
+
+                    return _setValue(0, 'New G1');
+                })
+                .then(() => {
+                    expect(gd.data.map((trace) => trace.name)).toEqual(['a', 'b', 'c']);
+                    expect(gd.data.map((trace) => trace.legendgrouptitle)).toEqual([
+                        { text: 'New G1' },
+                        { text: 'New G1' },
+                        { text: 'G2' }
+                    ]);
+                    assertLabels(['New G1', 'a', 'b', 'c']);
+                })
+                .then(done, done.fail);
+        });
+
+        it('updates the group title of the shapes in the group', (done) => {
+            Plotly.newPlot(gd, {
+                data: [{ y: [1, 2], name: 'a', legendgroup: 'g', legendgrouptitle: { text: 'Group' } }],
+                layout: {
+                    shapes: [
+                        {
+                            showlegend: true,
+                            name: 's',
+                            legendgroup: 'g',
+                            type: 'line',
+                            xref: 'paper',
+                            yref: 'paper',
+                            x0: 0.1,
+                            y0: 0.2,
+                            x1: 0.2,
+                            y1: 0.1
+                        }
+                    ]
+                },
+                config: { edits: { legendText: true } }
+            })
+                .then(() => {
+                    assertLabels(['Group', 'a', 's']);
+
+                    return _setValue(0, 'New group');
+                })
+                .then(() => {
+                    expect(gd.data[0].name).toBe('a');
+                    expect(gd.data[0].legendgrouptitle.text).toBe('New group');
+                    expect(gd.layout.shapes[0].name).toBe('s');
+                    expect(gd.layout.shapes[0].legendgrouptitle.text).toBe('New group');
+                    assertLabels(['New group', 'a', 's']);
+                })
+                .then(done, done.fail);
+        });
+    });
+
     describe('staticPlot', function () {
         var gd;
 
