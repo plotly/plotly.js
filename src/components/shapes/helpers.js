@@ -1,6 +1,7 @@
 'use strict';
 
 var constants = require('./constants');
+const { extendLine } = require('./extend_line');
 
 var Lib = require('../../lib');
 var Axes = require('../../plots/cartesian/axes');
@@ -287,7 +288,10 @@ exports.getPathString = function(gd, options) {
         }
     }
 
-    if(shapeType === 'line') return 'M' + x0 + ',' + y0 + 'L' + x1 + ',' + y1;
+    if (shapeType === 'line') {
+        [x0, y0, x1, y1] = extendLine({ points: [x0, y0, x1, y1], xa, ya, gs, extend: options.extend });
+        return `M${x0},${y0}L${x1},${y1}`;
+    }
     if(shapeType === 'rect') return 'M' + x0 + ',' + y0 + 'H' + x1 + 'V' + y1 + 'H' + x0 + 'Z';
 
     // circle

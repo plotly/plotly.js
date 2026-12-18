@@ -15621,6 +15621,11 @@ export interface Shape {
      */
     editable?: boolean;
     /**
+     * Only applies to shapes of type *line*. Extends the line to the edges of the area that `xref` and `yref` span. With *start*, the line continues past (`x0`,`y0`). With *end*, the line continues past (`x1`,`y1`). Use *start+end* to draw a line from edge to edge. Only (`x0`,`y0`) and (`x1`,`y1`) count toward autorange. The extension is straight on screen, so on an axis with `rangebreaks` it follows the slope on screen, not the slope in data space. Labels follow the part of the line inside the area. A *start* or *end* label stays at the edge when its point lies outside the area, and a *middle* label stays at the middle of that part. A *start* or *end* label moves inside the area only if `label.textangle` and `label.xanchor` are *auto* and `label.yanchor` is not set. Other *start* and *end* labels at the edge can fall outside the area, where the shape clip hides them. Values in `label.texttemplate` come from (`x0`,`y0`) and (`x1`,`y1`). Note: `extend` is not supported when `xref` or `yref` is an array.
+     * @default 'none'
+     */
+    extend?: 'start' | 'end' | 'none' | (string & {});
+    /**
      * Sets the color filling the shape's interior. Only applies to closed shapes.
      * @default 'rgba(0,0,0,0)'
      */
