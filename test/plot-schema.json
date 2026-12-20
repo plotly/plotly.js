@@ -62432,17 +62432,26 @@
           "editType": "calc",
           "role": "object",
           "shape": {
-            "description": "Determines the line shape. The values correspond to step-wise line shapes.",
+            "description": "Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.",
             "dflt": "linear",
             "editType": "calc",
             "valType": "enumerated",
             "values": [
               "linear",
+              "spline",
               "hv",
               "vh",
               "hvh",
               "vhv"
             ]
+          },
+          "smoothing": {
+            "description": "Has an effect only if `shape` is set to *spline* Sets the amount of smoothing. *0* corresponds to no smoothing (equivalent to a *linear* shape).",
+            "dflt": 1,
+            "editType": "calc",
+            "max": 1.3,
+            "min": 0,
+            "valType": "number"
           },
           "width": {
             "description": "Sets the line width (in px).",

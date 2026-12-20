@@ -8536,10 +8536,16 @@ export interface ScatterglData {
          */
         dash?: Dash;
         /**
-         * Determines the line shape. The values correspond to step-wise line shapes.
+         * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
          */
-        shape?: 'linear' | 'hv' | 'vh' | 'hvh' | 'vhv';
+        shape?: 'linear' | 'spline' | 'hv' | 'vh' | 'hvh' | 'vhv';
+        /**
+         * Has an effect only if `shape` is set to *spline* Sets the amount of smoothing. *0* corresponds to no smoothing (equivalent to a *linear* shape).
+         * @default 1
+         * Range: [0, 1.3]
+         */
+        smoothing?: number;
         /**
          * Sets the line width (in px).
          * @default 2
