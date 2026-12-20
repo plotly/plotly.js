@@ -1,1 +1,0 @@
-- Add spline interpolation to `scattergl` lines [[#PR_NUMBER](https://github.com/plotly/plotly.js/pull/PR_NUMBER)]
