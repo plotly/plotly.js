@@ -503,6 +503,37 @@ describe('scattergeo drawing', function() {
         })
         .then(done, done.fail);
     });
+
+    it('fills a counterclockwise *toself* path inside the path, not outside', async () => {
+        const plotSquare = async (lon, lat) => {
+            await Plotly.newPlot(gd, [{
+                type: 'scattergeo',
+                mode: 'lines',
+                fill: 'toself',
+                lon,
+                lat
+            }], { width: 500, height: 400, geo: { fitbounds: false } });
+
+            const path = gd.querySelector('.scattergeo path.js-line');
+            const bgRect = gd.querySelector('.geo .layer.bg rect');
+
+            return {
+                d: path.getAttribute('d'),
+                pathWidth: path.getBBox().width,
+                frameWidth: bgRect.getBBox().width
+            };
+        };
+
+        // An open ring: the last point does not repeat the first
+        const ccw = await plotSquare([0, 10, 10, 0], [0, 0, 10, 10]);
+
+        // With the whole world in view, a 10 degree square covers a small part of the map
+        expect(ccw.pathWidth).toBeGreaterThan(0);
+        expect(ccw.pathWidth).toBeLessThan(ccw.frameWidth / 10);
+
+        const cw = await plotSquare([0, 0, 10, 10], [0, 10, 10, 0]);
+        expect(ccw.d).toBe(cw.d);
+    });
 });
 
 describe('Test scattergeo texttemplate:', function() {
