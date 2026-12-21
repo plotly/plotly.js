@@ -655,6 +655,33 @@ describe('A funnel plot', function() {
         };
     }
 
+    it('should render marker.line.dash as stroke-dasharray on funnel paths', function(done) {
+        var mock = {
+            data: [{
+                type: 'funnel',
+                x: ['a', 'b', 'c'],
+                y: [10, 8, 5],
+                marker: {
+                    line: {
+                        width: 3,
+                        dash: ['dash', 'dot', 'solid']
+                    }
+                }
+            }]
+        };
+
+        Plotly.newPlot(gd, mock)
+        .then(function() {
+            var nodes = gd.querySelectorAll('g.point > path');
+            expect(nodes.length).toBe(3, '# of bars');
+
+            expect(nodes[0].style.strokeDasharray).toBe('9px, 9px');
+            expect(nodes[1].style.strokeDasharray).toBe('3px, 3px');
+            expect(nodes[2].style.strokeDasharray).toBe('');
+        })
+        .then(done, done.fail);
+    });
+
     it('should show texts (inside case)', function(done) {
         var data = [{
             y: [10, 20, 30],

@@ -696,6 +696,31 @@ describe('A waterfall plot', function() {
         };
     }
 
+    it('should render increasing/decreasing/totals marker.line.dash as stroke-dasharray', function(done) {
+        var mock = {
+            data: [{
+                type: 'waterfall',
+                x: ['a', 'b', 'c'],
+                y: [10, -5, 5],
+                measure: ['relative', 'relative', 'total'],
+                increasing: {marker: {line: {width: 3, dash: 'dash'}}},
+                decreasing: {marker: {line: {width: 3, dash: 'dot'}}},
+                totals: {marker: {line: {width: 3, dash: 'solid'}}}
+            }]
+        };
+
+        Plotly.newPlot(gd, mock)
+        .then(function() {
+            var nodes = gd.querySelectorAll('g.point > path');
+            expect(nodes.length).toBe(3, '# of bars');
+
+            expect(nodes[0].style.strokeDasharray).toBe('9px, 9px'); // increasing -> dash
+            expect(nodes[1].style.strokeDasharray).toBe('3px, 3px'); // decreasing -> dot
+            expect(nodes[2].style.strokeDasharray).toBe(''); // totals -> solid
+        })
+        .then(done, done.fail);
+    });
+
     it('should show texts (inside case)', function(done) {
         var data = [{
             y: [10, 20, 30],

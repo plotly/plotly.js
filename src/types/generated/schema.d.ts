@@ -614,7 +614,7 @@ export namespace _internal {
          */
         colorscale?: ColorScale;
         /**
-         * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
+         * Sets the dash style of the lines bounding the marker points.
          * @default 'solid'
          */
         dash?: Dash | Dash[];
@@ -625,6 +625,7 @@ export namespace _internal {
         reversescale?: boolean;
         /**
          * Sets the width (in px) of the lines bounding the marker points.
+         * @default 0
          * Minimum: 0
          */
         width?: number | number[] | TypedArray;
@@ -11634,7 +11635,21 @@ export interface WaterfallData {
         marker?: {
             /** Sets the marker color of all decreasing values. */
             color?: Color;
-            line?: _internal.ErrorY;
+            line?: {
+                /** Sets the line color of all decreasing values. */
+                color?: Color;
+                /**
+                 * Sets the dash style of the lines of all decreasing values.
+                 * @default 'solid'
+                 */
+                dash?: Dash;
+                /**
+                 * Sets the line width of all decreasing values.
+                 * @default 0
+                 * Minimum: 0
+                 */
+                width?: number;
+            };
         };
     };
     /**
@@ -11668,7 +11683,21 @@ export interface WaterfallData {
         marker?: {
             /** Sets the marker color of all increasing values. */
             color?: Color;
-            line?: _internal.ErrorY;
+            line?: {
+                /** Sets the line color of all increasing values. */
+                color?: Color;
+                /**
+                 * Sets the dash style of the lines of all increasing values.
+                 * @default 'solid'
+                 */
+                dash?: Dash;
+                /**
+                 * Sets the line width of all increasing values.
+                 * @default 0
+                 * Minimum: 0
+                 */
+                width?: number;
+            };
         };
     };
     /**
@@ -11753,7 +11782,21 @@ export interface WaterfallData {
         marker?: {
             /** Sets the marker color of all intermediate sums and total values. */
             color?: Color;
-            line?: _internal.ErrorY;
+            line?: {
+                /** Sets the line color of all intermediate sums and total values. */
+                color?: Color;
+                /**
+                 * Sets the dash style of the lines of all intermediate sums and total values.
+                 * @default 'solid'
+                 */
+                dash?: Dash;
+                /**
+                 * Sets the line width of all intermediate sums and total values.
+                 * @default 0
+                 * Minimum: 0
+                 */
+                width?: number;
+            };
         };
     };
     type?: 'waterfall';

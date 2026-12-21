@@ -28,6 +28,11 @@ function directionAttrs(dirTxt) {
                     editType: 'style',
                     description: 'Sets the line width of all ' + dirTxt + ' values.'
                 }),
+                dash: extendFlat({}, barAttrs.marker.line.dash, {
+                    arrayOk: false,
+                    editType: 'style',
+                    description: 'Sets the dash style of the lines of all ' + dirTxt + ' values.'
+                }),
                 editType: 'style'
             },
             editType: 'style'
