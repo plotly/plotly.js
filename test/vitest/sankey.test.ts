@@ -98,3 +98,74 @@ describe('sankey drag interactions', () => {
         }
     );
 });
+
+/**
+ * Expect every node rect to lie inside the plot area.
+ *
+ * @param gd - Graph div with a sankey plot
+ */
+function expectNodesInPlotArea(gd: GraphDiv) {
+    // Measure against `_size`, not the `.sankey` layer box. The layer box grows to contain any node that overflows.
+    const size = gd._fullLayout?._size;
+    if (!size) throw new Error('No plot area size');
+    const { l, t, w, h } = size;
+    const { left, top } = gd.getBoundingClientRect();
+    const nodeRects = [...gd.querySelectorAll('.sankey-node .node-rect')];
+
+    expect(nodeRects.length, 'node rects').toBeGreaterThan(0);
+    nodeRects.forEach((el, i) => {
+        const rect = el.getBoundingClientRect();
+        expect(rect.top, `node ${i} top`).toBeGreaterThan(top + t - 1);
+        expect(rect.bottom, `node ${i} bottom`).toBeLessThan(top + t + h + 1);
+        expect(rect.left, `node ${i} left`).toBeGreaterThan(left + l - 1);
+        expect(rect.right, `node ${i} right`).toBeLessThan(left + l + w + 1);
+    });
+}
+
+describe('sankey explicit node positions', () => {
+    const margin = { l: 10, r: 10, t: 10, b: 10 };
+
+    test.for(['h', 'v'] as const)(
+        'should keep a node near the edge inside the plot area - orientation %s',
+        async (orientation, { gd }) => {
+            // `fixed` skips the collision passes, so only the clamp of the node center acts
+            await Plotly.newPlot(
+                gd,
+                [
+                    {
+                        type: 'sankey',
+                        orientation,
+                        arrangement: 'fixed',
+                        node: { label: ['A', 'B', 'C'], x: [0.1, 0.1, 0.9], y: [0.3, 0.98, 0.5], pad: 10 },
+                        link: { source: [0, 1], target: [2, 2], value: [10, 10] }
+                    }
+                ],
+                // The cross axis is the short side, so a clamp against the flow axis fails
+                orientation === 'h' ? { width: 600, height: 300, margin } : { width: 300, height: 600, margin }
+            );
+            expectNodesInPlotArea(gd);
+        }
+    );
+
+    test('should keep a snapped column inside the plot area when collisions cascade', async ({ gd }) => {
+        // Every y is at most 0.92, so the clamp alone cannot keep B, C and D inside. Only the upward collision pass can.
+        await Plotly.newPlot(
+            gd,
+            [
+                {
+                    type: 'sankey',
+                    arrangement: 'snap',
+                    node: {
+                        label: ['A', 'B', 'C', 'D', 'E'],
+                        x: [0.1, 0.5, 0.5, 0.5, 0.9],
+                        y: [0.5, 0.8, 0.86, 0.92, 0.5],
+                        pad: 10
+                    },
+                    link: { source: [0, 0, 0, 1, 2, 3], target: [1, 2, 3, 4, 4, 4], value: [8, 8, 8, 8, 8, 8] }
+                }
+            ],
+            { width: 600, height: 400, margin }
+        );
+        expectNodesInPlotArea(gd);
+    });
+});
