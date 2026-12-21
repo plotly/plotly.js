@@ -6,7 +6,6 @@ var Registry = require('../registry');
 var Lib = require('../lib');
 var Plots = require('../plots/plots');
 var AxisIds = require('../plots/cartesian/axis_ids');
-var Color = require('../components/color');
 
 var cleanId = AxisIds.cleanId;
 var getFromTrace = AxisIds.getFromTrace;
@@ -140,10 +139,6 @@ exports.cleanLayout = function (layout) {
      */
     if (layout.dragmode === 'rotate') layout.dragmode = 'orbit';
 
-    // sanitize rgb(fractions) and rgba(fractions) that old tinycolor
-    // supported, but new tinycolor does not because they're not valid css
-    Color.clean(layout);
-
     // clean the layout container in layout.template
     if (layout.template && layout.template.layout) {
         exports.cleanLayout(layout.template.layout);
@@ -210,11 +205,12 @@ exports.cleanData = function (data) {
 
         if (!traceIs(trace, 'pie-like') && !traceIs(trace, 'bar-like')) {
             if (Array.isArray(trace.textposition)) {
+                const keepAuto = acceptsAutoTextPosition(trace);
                 for (i = 0; i < trace.textposition.length; i++) {
-                    trace.textposition[i] = cleanTextPosition(trace.textposition[i]);
+                    trace.textposition[i] = cleanTextPosition(trace.textposition[i], keepAuto);
                 }
             } else if (trace.textposition) {
-                trace.textposition = cleanTextPosition(trace.textposition);
+                trace.textposition = cleanTextPosition(trace.textposition, acceptsAutoTextPosition(trace));
             }
         }
 
@@ -279,10 +275,6 @@ exports.cleanData = function (data) {
             if (emptyContainer(trace, 'marker')) delete trace.marker;
         }
 
-        // sanitize rgb(fractions) and rgba(fractions) that old tinycolor
-        // supported, but new tinycolor does not because they're not valid css
-        Color.clean(trace);
-
         // remove obsolete autobin(x|y) attributes, but only if true
         // if false, this needs to happen in Histogram.calc because it
         // can be a one-time autobin so we need to know the results before
@@ -330,9 +322,17 @@ function commonPrefix(name1, name2, show1, show2) {
     return out.trim();
 }
 
+// Only some trace types accept *auto*, so the others clean it like any other incorrect value
+function acceptsAutoTextPosition(trace) {
+    const values = Registry.getModule(trace.type || 'scatter')?.attributes?.textposition?.values;
+    return Array.isArray(values) && values.includes('auto');
+}
+
 // textposition - support partial attributes (ie just 'top')
 // and incorrect use of middle / center etc.
-function cleanTextPosition(textposition) {
+function cleanTextPosition(textposition, keepAuto) {
+    if (keepAuto && textposition === 'auto') return textposition;
+
     var posY = 'middle';
     var posX = 'center';
 
@@ -354,7 +354,7 @@ function emptyContainer(outer, innerStr) {
 // swap all the data and data attributes associated with x and y
 exports.swapXYData = function (trace) {
     var i;
-    Lib.swapAttrs(trace, ['?', '?0', 'd?', '?bins', 'nbins?', 'autobin?', '?src', 'error_?']);
+    Lib.swapAttrs(trace, ['?', '?0', 'd?', '?bins', 'nbins?', 'autobin?', 'error_?']);
     if (Array.isArray(trace.z) && Array.isArray(trace.z[0])) {
         if (trace.transpose) delete trace.transpose;
         else trace.transpose = true;

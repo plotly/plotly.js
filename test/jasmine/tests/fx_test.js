@@ -234,6 +234,38 @@ describe('Fx defaults', function() {
             }
         });
     });
+
+    it('should coerce hoversort for x unified hovermode', function() {
+        var out = _supply([{type: 'bar', y: [1, 2, 3]}], {
+            hovermode: 'x unified',
+            hoversort: 'value descending'
+        });
+        expect(out.layout.hoversort).toBe('value descending');
+    });
+
+    it('should coerce hoversort for y unified hovermode', function() {
+        var out = _supply([{type: 'bar', y: [1, 2, 3]}], {
+            hovermode: 'y unified',
+            hoversort: 'value ascending'
+        });
+        expect(out.layout.hoversort).toBe('value ascending');
+    });
+
+    it('should default hoversort to trace in unified hovermode', function() {
+        var out = _supply([{type: 'bar', y: [1, 2, 3]}], {
+            hovermode: 'x unified'
+        });
+        expect(out.layout.hoversort).toBe('trace');
+    });    
+
+    it('should not coerce hoversort for non-unified hovermode', function() {
+        var out = _supply([{type: 'bar', y: [1, 2, 3]}], {
+            hovermode: 'closest',
+            hoversort: 'value descending'
+        });
+        expect(out.layout.hoversort).toBeUndefined();
+    });
+
 });
 
 describe('relayout', function() {
@@ -278,19 +310,19 @@ describe('relayout', function() {
             return Plotly.relayout(gd, 'yaxis.fixedrange', true);
         }).then(function() {
             // still active with fixedrange because we're handling clicks here too.
-            assertMainDrag('pointer', true);
+            assertMainDrag('default', true);
 
             return Plotly.relayout(gd, 'dragmode', 'drag');
         }).then(function() {
-            assertMainDrag('pointer', true);
+            assertMainDrag('default', true);
 
             return Plotly.relayout(gd, 'dragmode', 'lasso');
         }).then(function() {
-            assertMainDrag('pointer', true);
+            assertMainDrag('default', true);
 
             return Plotly.relayout(gd, 'dragmode', 'select');
         }).then(function() {
-            assertMainDrag('pointer', true);
+            assertMainDrag('default', true);
 
             return Plotly.relayout(gd, 'xaxis.fixedrange', false);
         }).then(function() {

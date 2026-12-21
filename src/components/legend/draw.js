@@ -111,7 +111,6 @@ function drawOne(gd, opts) {
 
             var shapeLegend = {
                 _isShape: true,
-                _fullInput: shape,
                 index: shape._index,
                 name: shape.name || shape.label.text || ('shape ' + shape._index),
                 legend: shape.legend,
@@ -545,7 +544,7 @@ function clickOrDoubleClick(gd, legend, legendItem, numClicks, evt) {
         if(clickVal === false) return;
         legend._clickTimeout = setTimeout(function() {
             if(!gd._fullLayout) return;
-            if(itemClick) handleItemClick(legendItem, gd, legend, itemClick);
+            if(itemClick) handleItemClick(legendItem, gd, legend, itemClick, numClicks);
         }, gd._context.doubleClickDelay);
     } else if(numClicks === 2) {
         if(legend._clickTimeout) clearTimeout(legend._clickTimeout);
@@ -554,7 +553,7 @@ function clickOrDoubleClick(gd, legend, legendItem, numClicks, evt) {
         var dblClickVal = Events.triggerHandler(gd, 'plotly_legenddoubleclick', evtData);
         // Activate default double click behaviour only when both single click and double click values are not false
         if(dblClickVal !== false && clickVal !== false && itemDoubleClick) {
-            handleItemClick(legendItem, gd, legend, itemDoubleClick);
+            handleItemClick(legendItem, gd, legend, itemDoubleClick, numClicks);
         }
     }
 }
@@ -599,12 +598,11 @@ function drawTexts(g, gd, legendObj) {
                 this.text(ensureLength(newName, maxNameLength))
                     .call(textLayout, g, gd, legendObj);
 
-                var fullInput = legendItem.trace._fullInput || {};
                 var update = {};
 
                 update.name = newName;
 
-                if(fullInput._isShape) {
+                if(legendItem.trace._isShape) {
                     return Registry.call('_guiRelayout', gd, 'shapes[' + trace.index + '].name', update.name);
                 } else {
                     return Registry.call('_guiRestyle', gd, update, trace.index);
@@ -735,7 +733,7 @@ function setupTitleToggle(scrollBox, gd, legendObj, legendId) {
 
 
 function textLayout(s, g, gd, legendObj, aTitle) {
-    if(legendObj._inHover) s.attr('data-notex', true); // do not process MathJax for unified hover
+    if(legendObj._inHover) s.attr('data-notex', svgTextUtils.isPureTex(s.text()) ? null : true);
     svgTextUtils.convertToTspans(s, gd, function() {
         computeTextDimensions(g, gd, legendObj, aTitle);
     });
@@ -826,7 +824,9 @@ function computeTextDimensions(g, gd, legendObj, aTitle) {
         legendObj._titleHeight = height;
     } else { // legend item
         legendItem.lineHeight = lineHeight;
-        legendItem.height = Math.max(height, 16) + 3;
+        // A taller fill swatch keeps the space that the default row gives the default swatch
+        const fillItemHeight = constants.itemMinHeight + legendObj.itemheight - constants.dfltFillHeight;
+        legendItem.height = Math.max(height, constants.itemMinHeight, fillItemHeight) + constants.itemHeightPad;
         legendItem.width = width;
     }
 }
@@ -891,6 +891,12 @@ function computeLegendDimensions(gd, groups, traces, legendObj, scrollBox) {
     const heightToBeScaled = useFullLayoutHeight ? fullLayout.height : gs.h;
     legendObj._maxHeight = Math.max(maxheight > 1 ? maxheight : maxheight * heightToBeScaled, 30);
 
+    // Margins do not expand for a container legend, so keep the legend inside the container
+    if (yref === 'container') {
+        const roomHeight = getContainerRoom(legendObj.y, yanchor) * fullLayout.height;
+        legendObj._maxHeight = Math.max(Math.min(legendObj._maxHeight, roomHeight), 30);
+    }
+
     var toggleRectWidth = 0;
     legendObj._width = 0;
     legendObj._height = 0;
@@ -932,6 +938,13 @@ function computeLegendDimensions(gd, groups, traces, legendObj, scrollBox) {
             isRightOfPlotArea ? ((isBeyondPlotAreaY && xanchor === 'right') ? gs.r + gs.w : hw) :
             gs.w,
         2 * textGap);
+
+        // The plot-area rules above do not apply to a container legend, so use the room on its anchor side
+        if (legendObj.xref === 'container') {
+            const roomWidth = getContainerRoom(legendObj.x, xanchor) * fullLayout.width;
+            legendObj._maxWidth = Math.max(roomWidth, 2 * textGap);
+        }
+
         var maxItemWidth = 0;
         var combinedItemWidth = 0;
         traces.each(function(d) {
@@ -1066,6 +1079,17 @@ function computeLegendDimensions(gd, groups, traces, legendObj, scrollBox) {
         Drawing.setRect(traceToggle, 0, -h / 2, w, h);
     });
 
+    if (legendObj._inHover) {
+        const textRight = legendObj._width - bw2 - itemGap - titleSize[0];
+        traces.each(function (d) {
+            if (d[0].textAlign !== 'right') return;
+            d3.select(this)
+                .select('.' + legendId + 'text')
+                .attr('text-anchor', 'end')
+                .call(svgTextUtils.positionText, textRight);
+        });
+    }
+
     // align legend title horizontally
     var titleEl = scrollBox.select('.' + legendId + 'titletext');
     if(titleEl.node()) {
@@ -1137,4 +1161,24 @@ function getYanchor(legendObj) {
     return Lib.isBottomAnchor(legendObj) ? 'bottom' :
         Lib.isMiddleAnchor(legendObj) ? 'middle' :
         'top';
+}
+
+/**
+ * Get the fraction of the container that a legend has room to fill on its anchor side.
+ *
+ * @param pos - Legend `x` or `y` as a fraction of the container
+ * @param anchor - Legend anchor from `getXanchor` or `getYanchor`
+ * @returns The room as a fraction of the container width or height
+ */
+function getContainerRoom(pos, anchor) {
+    switch (anchor) {
+        case 'left':
+        case 'bottom':
+            return 1 - pos;
+        case 'right':
+        case 'top':
+            return pos;
+        default:
+            return 2 * Math.min(pos, 1 - pos);
+    }
 }

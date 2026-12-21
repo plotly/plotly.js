@@ -3,7 +3,6 @@
 var d3 = require('@plotly/d3');
 var Lib = require('../../lib');
 var numberFormat = Lib.numberFormat;
-var tinycolor = require('tinycolor2');
 var supportsPassive = require('has-passive-events');
 
 var Registry = require('../../registry');
@@ -18,6 +17,7 @@ var dragElement = require('../../components/dragelement');
 var helpers = require('../../components/dragelement/helpers');
 var selectingOrDrawing = helpers.selectingOrDrawing;
 var freeMode = helpers.freeMode;
+var effectiveDragmode = helpers.effectiveDragmode;
 
 var FROM_TL = require('../../constants/alignment').FROM_TL;
 var clearGlCanvases = require('../../lib/clear_gl_canvases');
@@ -169,12 +169,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
             if(isMainDrag) {
                 // main dragger handles all drag modes, and changes
                 // to pan (or to zoom if it already is pan) on shift
-                if(e.shiftKey) {
-                    if(dragModeNow === 'pan') dragModeNow = 'zoom';
-                    else if(!selectingOrDrawing(dragModeNow)) dragModeNow = 'pan';
-                } else if(e.ctrlKey) {
-                    dragModeNow = 'pan';
-                }
+                dragModeNow = effectiveDragmode(dragModeNow, e);
             } else {
                 // all other draggers just pan
                 dragModeNow = 'pan';
@@ -334,9 +329,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
         y0 = transformedCoords[1];
 
         box = {l: x0, r: x0, w: 0, t: y0, b: y0, h: 0};
-        lum = gd._hmpixcount ?
-            (gd._hmlumcount / gd._hmpixcount) :
-            tinycolor(gd._fullLayout.plot_bgcolor).getLuminance();
+        lum = gd._hmpixcount
+            ? (gd._hmlumcount / gd._hmpixcount)
+            : Color.luminosity(gd._fullLayout.plot_bgcolor);
         path0 = 'M0,0H' + pw + 'V' + ph + 'H0V0';
         dimmed = false;
         zoomMode = 'xy';
@@ -486,6 +481,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
             Lib.log('Did not find wheel motion attributes: ', e);
             return;
         }
+
+        // Keep automargin from changing plot size while wheel zoom is still
+        // debouncing. The final dragTail relayout will release this guard.
+        gd._fullLayout._replotting = true;
 
         var zoom = Math.exp(-Math.min(Math.max(wheelDelta, -20), 20) / 200);
         var gbb = mainplot.draglayer.select('.nsewdrag').node().getBoundingClientRect();
@@ -732,7 +731,10 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
             for(i = 0; i < axList.length; i++) {
                 var axListI = axList[i];
                 var axListIType = axListI[axisType];
-                if(!axListI.fixedrange && axListIType.tickmode === 'sync') activeAxIds.push(axListIType._id);
+                var axId = axListIType._id;
+                if(!axListI.fixedrange && axListIType.tickmode === 'sync' && !activeAxIds.includes(axId)) {
+                    activeAxIds.push(axId);
+                }
             }
         }
 
@@ -792,9 +794,9 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
                     r1 !== undefined;
 
                 if((hasRangeInitial && (
-                        (r0 !== undefined && r0 !== ax.range[0]) ||
-                        (r1 !== undefined && r1 !== ax.range[1])
-                    )) ||
+                    (r0 !== undefined && r0 !== ax.range[0]) ||
+                    (r1 !== undefined && r1 !== ax.range[1])
+                )) ||
                     (!hasRangeInitial && ax.autorange !== true)
                 ) {
                     doubleClickConfig = 'reset';
@@ -1147,7 +1149,7 @@ function dZoom(d) {
 }
 
 function getDragCursor(nsew, dragmode, isMainDrag) {
-    if(!nsew) return 'pointer';
+    if(!nsew) return 'default';
     if(nsew === 'nsew') {
         // in this case here, clear cursor and
         // use the cursor style set on <g .draglayer>
@@ -1209,7 +1211,7 @@ function removeZoombox(gd) {
 
 function showDoubleClickNotifier(gd) {
     if(SHOWZOOMOUTTIP && gd.data && gd._context.showTips) {
-        Lib.notifier(Lib._(gd, 'Double-click to zoom back out'), 'long');
+        Lib.notifier(Lib._(gd, 'Double-click to zoom back out'), 'long', gd);
         SHOWZOOMOUTTIP = false;
     }
 }

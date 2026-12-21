@@ -5,7 +5,7 @@ var baseAttrs = require('../../plots/attributes');
 var colorAttrs = require('../../components/color/attributes');
 var fxAttrs = require('../../components/fx/attributes');
 var domainAttrs = require('../../plots/domain').attributes;
-const { hovertemplateAttrs, templatefallbackAttrs } = require('../../plots/template_attributes');
+const { hovertemplateAttrs, texttemplateAttrs, templatefallbackAttrs } = require('../../plots/template_attributes');
 var colorAttributes = require('../../components/colorscale/attributes');
 var templatedArray = require('../../plot_api/plot_template').templatedArray;
 var descriptionOnlyNumbers = require('../../plots/cartesian/axis_format_attributes').descriptionOnlyNumbers;
@@ -19,7 +19,7 @@ var attrs = (module.exports = overrideAll(
             flags: [],
             arrayOk: false,
             description: [
-                'Determines which trace information appear on hover.',
+                'Determines what trace information appears on hover.',
                 'If `none` or `skip` are set, no information is displayed upon hovering.',
                 'But, if `none` is set, click and hover events are still fired.',
                 'Note that this attribute is superseded by `node.hoverinfo` and `node.hoverinfo`',
@@ -33,7 +33,23 @@ var attrs = (module.exports = overrideAll(
             valType: 'enumerated',
             values: ['v', 'h'],
             dflt: 'h',
-            description: 'Sets the orientation of the Sankey diagram.'
+            description: [
+                'Sets the orientation of the Sankey diagram.',
+                'With `h` (the default), the flow runs horizontally.',
+                'With `v`, the flow runs vertically.',
+                'Use `direction` to control which side the sources are placed on.'
+            ].join(' ')
+        },
+
+        direction: {
+            valType: 'enumerated',
+            values: ['forward', 'reversed'],
+            dflt: 'forward',
+            description: [
+                'Sets the direction of the flow along the `orientation` axis.',
+                'With `forward` (the default), sources are on the left (horizontal) or top (vertical).',
+                'With `reversed`, sources are on the right (horizontal) or bottom (vertical).',
+            ].join(' ')
         },
 
         valueformat: {
@@ -94,12 +110,24 @@ var attrs = (module.exports = overrideAll(
             x: {
                 valType: 'data_array',
                 dflt: [],
-                description: 'The normalized horizontal position of the node.'
+                description: [
+                    'The normalized position of the node center along the flow axis, measured from the source end.',
+                    'For `orientation` *h* the flow axis is horizontal.',
+                    'For `orientation` *v* the flow axis is vertical.',
+                    'With `direction` *reversed* the source end is the right or bottom edge.'
+                ].join(' ')
             },
             y: {
                 valType: 'data_array',
                 dflt: [],
-                description: 'The normalized vertical position of the node.'
+                description: [
+                    'The normalized position of the node center across the flow axis.',
+                    'For `orientation` *h* the value counts down from the top edge.',
+                    'For `orientation` *v* the value counts from the left edge.',
+                    'The value does not depend on `direction`.',
+                    'If the node would extend past the domain edge, the node moves inside the domain.',
+                    'With `arrangement` *snap*, overlapping nodes also move to stay inside the domain.'
+                ].join(' ')
             },
             color: {
                 valType: 'color',
@@ -150,7 +178,7 @@ var attrs = (module.exports = overrideAll(
                 values: ['all', 'none', 'skip'],
                 dflt: 'all',
                 description: [
-                    'Determines which trace information appear when hovering nodes.',
+                    'Determines what trace information appears when hovering nodes.',
                     'If `none` or `skip` are set, no information is displayed upon hovering.',
                     'But, if `none` is set, click and hover events are still fired.'
                 ].join(' ')
@@ -170,6 +198,15 @@ var attrs = (module.exports = overrideAll(
                 dflt: 'justify',
                 description: 'Sets the alignment method used to position the nodes along the horizontal axis.'
             },
+            sort: {
+                valType: 'enumerated',
+                values: ['auto', 'input'],
+                dflt: 'auto',
+                description: [
+                    'For `auto` (the default), the vertical order of nodes will be determined automatically by the layout.',
+                    'For `input`, the vertical order of nodes is kept the same as the order in the input array.'
+                ].join(' ')
+            },
             description: 'The nodes of the Sankey plot.'
         },
 
@@ -185,6 +222,31 @@ var attrs = (module.exports = overrideAll(
                 dflt: [],
                 description: 'The shown name of the link.'
             },
+            textinfo: {
+                valType: 'flaglist',
+                flags: ['label', 'value'],
+                extras: ['none'],
+                dflt: 'none',
+                description: [
+                    'Determines which trace information appears permanently on the links.',
+                    'Any combination of *label* and *value* joined with a *+* OR *none*.'
+                ].join(' ')
+            },
+            texttemplate: texttemplateAttrs({editType: 'calc'}, {
+                description: [
+                    '*%{label}: %{valueLabel}* renders the link label and its formatted',
+                    'value; `valueLabel` is the value formatted with `valueformat`/`valuesuffix`.',
+                    'When set per link, an empty entry makes that link fall back to `textinfo`',
+                    'rather than leaving it unlabeled; to label only some of the links,',
+                    'set `textinfo` to *none* and give a template to those links alone.'
+                ].join(' '),
+                keys: ['label', 'value', 'valueLabel', 'source', 'target', 'customdata', 'meta']
+            }),
+            texttemplatefallback: templatefallbackAttrs(),
+            textfont: fontAttrs({
+                autoShadowDflt: true,
+                description: 'Sets the font for the permanent link labels.'
+            }),
             color: {
                 valType: 'color',
                 arrayOk: true,
@@ -242,7 +304,7 @@ var attrs = (module.exports = overrideAll(
                 values: ['all', 'none', 'skip'],
                 dflt: 'all',
                 description: [
-                    'Determines which trace information appear when hovering links.',
+                    'Determines what trace information appears when hovering links.',
                     'If `none` or `skip` are set, no information is displayed upon hovering.',
                     'But, if `none` is set, click and hover events are still fired.'
                 ].join(' ')
@@ -283,6 +345,15 @@ var attrs = (module.exports = overrideAll(
                     ]
                 })
             }),
+            sort: {
+                valType: 'enumerated',
+                values: ['auto', 'input'],
+                dflt: 'auto',
+                description: [
+                    'For `auto` (the default), the order of links attached to each node is determined automatically by the layout.',
+                    'For `input`, the order of links at each node is kept the same as the order in the input array.'
+                ].join(' ')
+            },
             description: 'The links of the Sankey plot.'
         }
     },

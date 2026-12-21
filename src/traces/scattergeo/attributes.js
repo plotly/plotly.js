@@ -14,11 +14,6 @@ var scatterMarkerAttrs = scatterAttrs.marker;
 var scatterLineAttrs = scatterAttrs.line;
 var scatterMarkerLineAttrs = scatterMarkerAttrs.line;
 
-const breakingChangeWarning = [
-    'The library used by the *country names* `locationmode` option is changing in an upcoming version.',
-    'Country names in existing plots may not work in the new version.'
-].join(' ');
-
 module.exports = overrideAll(
     {
         lon: {
@@ -43,12 +38,13 @@ module.exports = overrideAll(
             values: ['ISO-3', 'USA-states', 'country names', 'geojson-id'],
             dflt: 'ISO-3',
             description: [
-                breakingChangeWarning,
                 'Determines the set of locations used to match entries in `locations`',
                 'to regions on the map.',
                 'Values *ISO-3*, *USA-states*, *country names* correspond to features on',
                 'the base map and value *geojson-id* corresponds to features from a custom',
-                'GeoJSON linked to the `geojson` attribute.'
+                'GeoJSON linked to the `geojson` attribute.',
+                '*USA-states* accepts both two-letter abbreviations (e.g. *CA*) and',
+                'full state names (e.g. *California*).'
             ].join(' ')
         },
 
@@ -108,7 +104,11 @@ module.exports = overrideAll(
         }),
 
         textfont: scatterAttrs.textfont,
-        textposition: scatterAttrs.textposition,
+        textposition: extendFlat({}, scatterAttrs.textposition, {
+            // *auto* placement runs in the svg scatter plot code only
+            values: scatterAttrs.textposition.values.filter((v) => v !== 'auto'),
+            description: 'Sets the positions of the `text` elements with respects to the (x,y) coordinates.'
+        }),
 
         line: {
             color: scatterLineAttrs.color,

@@ -7,7 +7,6 @@ var d3Sankey = require('@plotly/d3-sankey');
 var d3SankeyCircular = require('@plotly/d3-sankey-circular');
 
 var c = require('./constants');
-var tinycolor = require('tinycolor2');
 var Color = require('../../components/color');
 var Drawing = require('../../components/drawing');
 var Lib = require('../../lib');
@@ -33,6 +32,9 @@ function sankeyModel(layout, d, traceIndex) {
     var trace = calcData.trace;
     var domain = trace.domain;
     var horizontal = trace.orientation === 'h';
+    // reversed flips the source side along the flow axis: horizontal -> sources on the
+    // right (flow leftward), vertical -> sources at the bottom (flow upward).
+    var reversed = trace.direction === 'reversed';
     var nodePad = trace.node.pad;
     var nodeThickness = trace.node.thickness;
     var nodeAlign = {
@@ -70,6 +72,21 @@ function sankeyModel(layout, d, traceIndex) {
       .nodeAlign(nodeAlign)
       .nodes(nodes)
       .links(links);
+
+    function applyInputSort(type) {
+        if (trace[type].sort === 'input') {
+            if (circular) {
+                Lib.warn(
+                    `Circular Sankey diagrams do not support the "input" ${type}.sort mode; falling back to the default sort.`
+                );
+            } else {
+                // Passing null maintains the input order
+                sankey[`${type}Sort`](null);
+            }
+        }
+    }
+    applyInputSort('link');
+    applyInputSort('node');
 
     var graph = sankey();
 
@@ -151,7 +168,7 @@ function sankeyModel(layout, d, traceIndex) {
                         links: flowLinks
                     };
                     if(link.concentrationscale) {
-                        link.color = tinycolor(link.concentrationscale(link.flow.labelConcentration));
+                        link.color = link.concentrationscale(link.flow.labelConcentration);
                     }
                 }
             }
@@ -203,24 +220,24 @@ function sankeyModel(layout, d, traceIndex) {
         });
     }
 
-    // Push any overlapping nodes up, bounded by the bottom of the plot area.
-    // Counterpart to resolveCollisionsTopToBottom: that pass only ever moves
-    // nodes down, so a column clustered near the bottom edge gets walked off
-    // the plot area. Mirrors the like-named helper in @plotly/d3-sankey, which
-    // bounds its result on both edges. Nodes that already fit do not move.
+    // Length of the plot area across the flow axis, which bounds node y0/y1
+    const crossExtent = horizontal ? height : width;
+
+    // Push any overlapping nodes up, bounded by the end of the cross axis.
+    // resolveCollisionsTopToBottom only moves nodes down, so a column near the end edge
+    // can leave the plot area. @plotly/d3-sankey bounds its own collision pass on both edges.
+    // Nodes that already fit do not move.
     function resolveCollisionsBottomToTop(columns) {
-        columns.forEach(function(nodes) {
-            var node;
-            var dy;
-            var y = height;
-            var i;
-            nodes.sort(function(a, b) {
-                return a.y0 - b.y0;
-            });
-            for(i = nodes.length - 1; i >= 0; --i) {
-                node = nodes[i];
-                dy = node.y1 - y;
-                if(dy > 1e-6) node.y0 -= dy, node.y1 -= dy;
+        columns.forEach((nodes) => {
+            nodes.sort((a, b) => a.y0 - b.y0);
+            let y = crossExtent;
+            for (let i = nodes.length - 1; i >= 0; --i) {
+                const node = nodes[i];
+                const dy = node.y1 - y;
+                if (dy > 1e-6) {
+                    node.y0 -= dy;
+                    node.y1 -= dy;
+                }
                 y = node.y0 - nodePad;
             }
         });
@@ -267,21 +284,29 @@ function sankeyModel(layout, d, traceIndex) {
 
     // Force node position
     if(trace.node.x.length && trace.node.y.length) {
-        for(i = 0; i < Math.min(trace.node.x.length, trace.node.y.length, graph.nodes.length); i++) {
-            if(trace.node.x[i] && trace.node.y[i]) {
-                var pos = [trace.node.x[i] * width, trace.node.y[i] * height];
-                graph.nodes[i].x0 = pos[0] - nodeThickness / 2;
-                graph.nodes[i].x1 = pos[0] + nodeThickness / 2;
+        // graph.nodes omits unlinked nodes and may have transient group
+        // children unshifted to its front, so its order does not match
+        // trace.node.x/y. Index the explicit positions by each node's
+        // original pointNumber rather than by array position.
+        for(i = 0; i < graph.nodes.length; i++) {
+            var forcedNode = graph.nodes[i];
+            if(forcedNode.partOfGroup) continue;
 
-                var nodeHeight = graph.nodes[i].y1 - graph.nodes[i].y0;
-                // Keep the node inside the plot area: trace.node.y positions the
-                // node's centre, so y near 1 would put half the node below the
-                // bottom edge. When the node is taller than the plot area the
-                // bounds invert and Lib.constrain pins it to the top edge, which
-                // beats letting it hang off the top.
-                var yCenter = Lib.constrain(pos[1], nodeHeight / 2, height - nodeHeight / 2);
-                graph.nodes[i].y0 = yCenter - nodeHeight / 2;
-                graph.nodes[i].y1 = yCenter + nodeHeight / 2;
+            var p = forcedNode.pointNumber;
+            if (trace.node.x[p] && trace.node.y[p]) {
+                const pos = horizontal
+                    ? [trace.node.x[p] * width, trace.node.y[p] * height]
+                    : [trace.node.x[p] * height, trace.node.y[p] * width];
+                forcedNode.x0 = pos[0] - nodeThickness / 2;
+                forcedNode.x1 = pos[0] + nodeThickness / 2;
+
+                var nodeHeight = forcedNode.y1 - forcedNode.y0;
+                // trace.node.y positions the node center, so a value near 1 would put
+                // half the node outside the plot area. If the node is longer than the
+                // cross axis, the bounds invert and Lib.constrain pins the node to the start edge.
+                const center = Lib.constrain(pos[1], nodeHeight / 2, crossExtent - nodeHeight / 2);
+                forcedNode.y0 = center - nodeHeight / 2;
+                forcedNode.y1 = center + nodeHeight / 2;
             }
         }
         if(trace.arrangement === 'snap') {
@@ -301,6 +326,7 @@ function sankeyModel(layout, d, traceIndex) {
         trace: trace,
         guid: Lib.randstr(),
         horizontal: horizontal,
+        reversed: reversed,
         width: width,
         height: height,
         nodePad: trace.node.pad,
@@ -328,8 +354,6 @@ function sankeyModel(layout, d, traceIndex) {
 }
 
 function linkModel(d, l, i) {
-    var tc = tinycolor(l.color);
-    var htc = tinycolor(l.hovercolor);
     var basicKey = l.source.label + '|' + l.target.label;
     var key = basicKey + '__' + i;
 
@@ -343,10 +367,10 @@ function linkModel(d, l, i) {
         traceId: d.key,
         pointNumber: l.pointNumber,
         link: l,
-        tinyColorHue: Color.tinyRGB(tc),
-        tinyColorAlpha: tc.getAlpha(),
-        tinyColorHoverHue: Color.tinyRGB(htc),
-        tinyColorHoverAlpha: htc.getAlpha(),
+        rgb: Color.rgb(l.color),
+        alpha: Color.parse(l.color).alpha,
+        hoverRgb: Color.rgb(l.hovercolor),
+        hoverAlpha: Color.parse(l.hovercolor).alpha,
         linkPath: linkPath,
         linkLineColor: d.linkLineColor,
         linkLineWidth: d.linkLineWidth,
@@ -358,6 +382,17 @@ function linkModel(d, l, i) {
         interactionState: d.interactionState,
         flow: l.flow
     };
+}
+
+// The link paths and their permanent labels are two joins over the same links,
+// so the models are built once per draw and shared between both selections.
+function linkModels(d) {
+    if(!d._linkModels) {
+        d._linkModels = d.graph.links
+            .filter((l) => l.value)
+            .map((l, i) => linkModel(d, l, i));
+    }
+    return d._linkModels;
 }
 
 function createCircularClosedPathString(link, arrowLen) {
@@ -564,8 +599,97 @@ function linkPath() {
     return path;
 }
 
+// Builds the permanent-label string for a link from textinfo / texttemplate.
+// Returns null when the feature is opted out, so that traces which do not use it
+// do no per-link work at all.
+function linkTextGetter(gd, trace) {
+    const linkAttr = trace.link;
+    const textinfo = linkAttr.textinfo;
+    const texttemplate = linkAttr.texttemplate;
+    const flags = (textinfo && textinfo !== 'none') ? textinfo.split('+') : [];
+    const hasTemplate = Array.isArray(texttemplate) ? texttemplate.length > 0 : !!texttemplate;
+    if(!flags.length && !hasTemplate) return null;
+
+    // the formatter depends on the trace only, so build it once per draw
+    const formatValue = Lib.numberFormat(trace.valueformat);
+    const vSuf = trace.valuesuffix;
+    const locale = gd._fullLayout._d3locale;
+
+    return (l, i) => {
+        const valueLabel = `${formatValue(l.value)}${vSuf}`;
+
+        const tt = Array.isArray(texttemplate) ? texttemplate[i] : texttemplate;
+        if(tt) {
+            return Lib.texttemplateString({
+                template: tt,
+                labels: {valueLabel: valueLabel},
+                data: [{
+                    label: l.label,
+                    value: l.value,
+                    valueLabel: valueLabel,
+                    source: l.source,
+                    target: l.target,
+                    customdata: l.customdata
+                }, trace._meta],
+                locale: locale,
+                fallback: linkAttr.texttemplatefallback
+            });
+        }
+
+        if(!flags.length) return '';
+        const parts = [];
+        if(flags.indexOf('label') !== -1 && l.label) parts.push(l.label);
+        if(flags.indexOf('value') !== -1) parts.push(valueLabel);
+        return parts.join('<br>');
+    };
+}
+
+// Counter-transform that cancels the group matrix applied in sankeyTransform, so
+// the label glyphs always read left-to-right and upright. For every combination
+// the product (group matrix x this) is the identity:
+//   h + forward : matrix( 1  0 0 1) -> ''
+//   h + reversed: matrix(-1  0 0 1) -> scale(-1,1)
+//   v + forward : matrix( 0  1 1 0) -> scale(-1,1) rotate(90)
+//   v + reversed: matrix( 0 -1 1 0) -> rotate(90)
+// Shared by the node labels and the permanent link labels.
+function uprightTransform(d) {
+    if(d.horizontal) return d.reversed ? 'scale(-1,1)' : '';
+    return d.reversed ? strRotate(90) : `scale(-1,1)${strRotate(90)}`;
+}
+
+// Positions a permanent link label at the link midpoint (layout frame) and keeps
+// the glyphs upright. The midpoint stays in the layout frame: the enclosing
+// `.sankey` group already carries the orientation/direction transform, so the
+// coordinates themselves must not be mirrored here. The trailing translate runs
+// in the already uprighted frame and is therefore a plain screen-space shift: it
+// centres the whole text block on the anchor instead of its first baseline,
+// using the same block metric as the node labels.
+function linkLabelTransform(d) {
+    const l = d.link;
+    let midX, midY;
+    if(l.circular) {
+        // same anchor as the hover label (see hoverCenterPosition in plot.js)
+        midX = (l.circularPathData.leftInnerExtent + l.circularPathData.rightInnerExtent) / 2;
+        midY = l.circularPathData.verticalFullExtent;
+    } else {
+        // Anchor at the middle of the arrow body: when arrows are shown, the
+        // head occupies the end of the link at the target side, so it is
+        // excluded from the span. The clamping matches linkPath() exactly
+        // (arrow head capped at half the straight span), so the anchor always
+        // agrees with the drawn path, including on drag frames where the
+        // layout moves after the link models were built.
+        const maxArrowLength = Math.abs((l.target.x0 - l.source.x1) / 2);
+        const arrowLen = Math.min(d.linkArrowLength, maxArrowLength);
+        midX = (l.source.x1 + l.target.x0 - arrowLen) / 2;
+        midY = (l.y0 + l.y1) / 2;
+    }
+    const blockShift = l.trace.link.textfont.size *
+        (CAP_SHIFT - ((d.linkLabelLines || 1) - 1) * LINE_SPACING) / 2;
+
+    return `${strTranslate(midX, midY)}${uprightTransform(d.parent)}${strTranslate(0, blockShift)}`;
+}
+
 function nodeModel(d, n) {
-    var tc = tinycolor(n.color);
     var zoneThicknessPad = c.nodePadAcross;
     var zoneLengthPad = d.nodePad / 2;
     n.dx = n.x1 - n.x0;
@@ -607,9 +731,9 @@ function nodeModel(d, n) {
         sizeAcross: d.width,
         forceLayouts: d.forceLayouts,
         horizontal: d.horizontal,
-        darkBackground: tc.getBrightness() <= 128,
-        tinyColorHue: Color.tinyRGB(tc),
-        tinyColorAlpha: tc.getAlpha(),
+        reversed: d.reversed,
+        rgb: Color.rgb(n.color),
+        alpha: Color.parse(n.color).alpha,
         valueFormat: d.valueFormat,
         valueSuffix: d.valueSuffix,
         sankey: d.sankey,
@@ -634,9 +758,11 @@ function updateNodeShapes(sankeyNode) {
     sankeyNode.call(updateNodePositions);
 }
 
-function updateShapes(sankeyNode, sankeyLink) {
+function updateShapes(sankeyNode, sankeyLink, sankeyLinkLabel) {
     sankeyNode.call(updateNodeShapes);
     sankeyLink.attr('d', linkPath());
+    // empty selection when the permanent labels are not opted in
+    sankeyLinkLabel.attr('transform', linkLabelTransform);
 }
 
 function sizeNode(rect) {
@@ -648,8 +774,21 @@ function sizeNode(rect) {
 function salientEnough(d) {return (d.link.width > 1 || d.linkLineWidth > 0);}
 
 function sankeyTransform(d) {
-    var offset = strTranslate(d.translateX, d.translateY);
-    return offset + (d.horizontal ? 'matrix(1 0 0 1 0 0)' : 'matrix(0 1 1 0 0 0)');
+    if(d.horizontal) {
+        if(d.reversed) {
+            // horizontal + reversed: sources on the right, flow leftward; a mirror of forward.
+            return strTranslate(d.translateX + d.width, d.translateY) + 'matrix(-1 0 0 1 0 0)';
+        }
+        // horizontal + forward: sources on the left, flow rightward.
+        return strTranslate(d.translateX, d.translateY) + 'matrix(1 0 0 1 0 0)';
+    }
+    if(d.reversed) {
+        // vertical + reversed: sources at the bottom, flow upward; a mirror of forward.
+        // Pure 90deg rotation (det +1) keeps the cross axis intact.
+        return strTranslate(d.translateX, d.translateY + d.height) + 'matrix(0 -1 1 0 0 0)';
+    }
+    // vertical + forward: reflection about y=x, sources at the top, flow downward.
+    return strTranslate(d.translateX, d.translateY) + 'matrix(0 1 1 0 0 0)';
 }
 
 // event handling
@@ -686,7 +825,7 @@ function attachPointerEvents(selection, sankey, eventSet) {
         });
 }
 
-function attachDragHandler(sankeyNode, sankeyLink, callbacks, gd) {
+function attachDragHandler(sankeyNode, sankeyLink, sankeyLinkLabel, callbacks, gd) {
     var dragBehavior = d3.behavior.drag()
         .origin(function(d) {
             return {
@@ -715,7 +854,7 @@ function attachDragHandler(sankeyNode, sankeyLink, callbacks, gd) {
                 } else { // make a forceLayout if needed
                     attachForce(sankeyNode, forceKey, d, gd);
                 }
-                startForce(sankeyNode, sankeyLink, d, forceKey, gd);
+                startForce(sankeyNode, sankeyLink, sankeyLinkLabel, d, forceKey, gd);
             }
         })
 
@@ -741,7 +880,7 @@ function attachDragHandler(sankeyNode, sankeyLink, callbacks, gd) {
             saveCurrentDragPosition(d.node);
             if(d.arrangement !== 'snap') {
                 d.sankey.update(d.graph);
-                updateShapes(sankeyNode.filter(sameLayer(d)), sankeyLink);
+                updateShapes(sankeyNode.filter(sameLayer(d)), sankeyLink, sankeyLinkLabel);
             }
         })
 
@@ -777,7 +916,7 @@ function attachForce(sankeyNode, forceKey, d, gd) {
         .stop();
 }
 
-function startForce(sankeyNode, sankeyLink, d, forceKey, gd) {
+function startForce(sankeyNode, sankeyLink, sankeyLinkLabel, d, forceKey, gd) {
     window.requestAnimationFrame(function faster() {
         var i;
         for(i = 0; i < c.forceTicksPerFrame; i++) {
@@ -788,7 +927,7 @@ function startForce(sankeyNode, sankeyLink, d, forceKey, gd) {
         switchToSankeyFormat(nodes);
 
         d.sankey.update(d.graph);
-        updateShapes(sankeyNode.filter(sameLayer(d)), sankeyLink);
+        updateShapes(sankeyNode.filter(sameLayer(d)), sankeyLink, sankeyLinkLabel);
 
         if(d.forceLayouts[forceKey].alpha() > 0) {
             window.requestAnimationFrame(faster);
@@ -827,13 +966,20 @@ function snappingForce(sankeyNode, forceKey, nodes, d) {
 // basic data utilities
 
 function persistFinalNodePositions(d, gd) {
-    var x = [];
-    var y = [];
-    for(var i = 0; i < d.graph.nodes.length; i++) {
-        var nodeX = (d.graph.nodes[i].x0 + d.graph.nodes[i].x1) / 2;
-        var nodeY = (d.graph.nodes[i].y0 + d.graph.nodes[i].y1) / 2;
-        x.push(nodeX / d.figure.width);
-        y.push(nodeY / d.figure.height);
+    // Write by pointNumber because graph.nodes omits unlinked nodes
+    const x = [...d.trace.node.x];
+    const y = [...d.trace.node.y];
+    for (const node of d.graph.nodes) {
+        if (node.partOfGroup) continue;
+        const nodeX = (node.x0 + node.x1) / 2;
+        const nodeY = (node.y0 + node.y1) / 2;
+        if (d.horizontal) {
+            x[node.pointNumber] = nodeX / d.figure.width;
+            y[node.pointNumber] = nodeY / d.figure.height;
+        } else {
+            x[node.pointNumber] = nodeX / d.figure.height;
+            y[node.pointNumber] = nodeY / d.figure.width;
+        }
     }
     Registry.call('_guiRestyle', gd, {
         'node.x': [x],
@@ -954,12 +1100,7 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
         .style('fill', 'none');
 
     var sankeyLink = sankeyLinks.selectAll('.' + c.cn.sankeyLink)
-          .data(function(d) {
-              var links = d.graph.links;
-              return links
-                .filter(function(l) {return l.value;})
-                .map(linkModel.bind(null, d));
-          }, keyFun);
+          .data(linkModels, keyFun);
 
     sankeyLink
           .enter().append('path')
@@ -967,21 +1108,11 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
           .call(attachPointerEvents, sankey, callbacks.linkEvents);
 
     sankeyLink
-        .style('stroke', function(d) {
-            return salientEnough(d) ? Color.tinyRGB(tinycolor(d.linkLineColor)) : d.tinyColorHue;
-        })
-        .style('stroke-opacity', function(d) {
-            return salientEnough(d) ? Color.opacity(d.linkLineColor) : d.tinyColorAlpha;
-        })
-        .style('fill', function(d) {
-            return d.tinyColorHue;
-        })
-        .style('fill-opacity', function(d) {
-            return d.tinyColorAlpha;
-        })
-        .style('stroke-width', function(d) {
-            return salientEnough(d) ? d.linkLineWidth : 1;
-        })
+        .style('stroke', d => salientEnough(d) ? Color.rgb(d.linkLineColor) : d.rgb)
+        .style('stroke-opacity', d => salientEnough(d) ? Color.opacity(d.linkLineColor) : d.alpha)
+        .style('fill', d => d.rgb)
+        .style('fill-opacity', d => d.alpha)
+        .style('stroke-width', d => salientEnough(d) ? d.linkLineWidth : 1)
         .attr('d', linkPath());
 
     sankeyLink
@@ -991,6 +1122,60 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
         .style('opacity', 1);
 
     sankeyLink.exit()
+        .transition()
+        .ease(c.ease).duration(c.duration)
+        .style('opacity', 0)
+        .remove();
+
+    // Own group, appended between the links and the nodes: entering link paths
+    // of a later draw must not end up on top of already rendered labels.
+    const sankeyLinkLabelSet = sankey.selectAll(`.${c.cn.sankeyLinkLabelSet}`)
+        .data(repeat, keyFun);
+
+    sankeyLinkLabelSet.enter()
+        .append('g')
+        .classed(c.cn.sankeyLinkLabelSet, true)
+        .style('pointer-events', 'none');
+
+    const sankeyLinkLabel = sankeyLinkLabelSet.selectAll(`.${c.cn.sankeyLinkLabel}`)
+        .data((d) => {
+            const getText = linkTextGetter(gd, d.trace);
+            if(!getText) return [];
+            const out = [];
+            linkModels(d).forEach((m) => {
+                // pointNumber indexes the input arrays, so it is the one an
+                // arrayOk texttemplate has to be looked up with
+                const txt = getText(m.link, m.pointNumber);
+                if(!txt) return;
+                m.linkLabelText = txt;
+                out.push(m);
+            });
+            return out;
+        }, keyFun);
+
+    sankeyLinkLabel.enter()
+        .append('text')
+        .classed(c.cn.sankeyLinkLabel, true)
+        .attr('text-anchor', 'middle');
+
+    sankeyLinkLabel
+        .attr('data-notex', 1)
+        .text((d) => d.linkLabelText)
+        .each(function(d) {
+            const e = d3.select(this);
+            Drawing.font(e, d.link.trace.link.textfont);
+            svgTextUtils.convertToTspans(e, gd);
+            // cached for linkLabelTransform, which is re-applied on every drag
+            // frame and must not query the DOM there
+            d.linkLabelLines = svgTextUtils.lineCount(e);
+        })
+        .attr('transform', linkLabelTransform)
+        .style('opacity', () => (gd._context.staticPlot || firstRender || dragcover) ? 1 : 0)
+        .transition()
+        .ease(c.ease).duration(c.duration)
+        .style('opacity', 1);
+
+    sankeyLinkLabel.exit()
         .transition()
         .ease(c.ease).duration(c.duration)
         .style('opacity', 0)
@@ -1028,7 +1213,7 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
 
     sankeyNode
         .call(attachPointerEvents, sankey, callbacks.nodeEvents)
-        .call(attachDragHandler, sankeyLink, callbacks, gd); // has to be here as it binds sankeyLink
+        .call(attachDragHandler, sankeyLink, sankeyLinkLabel, callbacks, gd); // has to be here as it binds sankeyLink
 
     sankeyNode
         .transition()
@@ -1052,10 +1237,10 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
 
     nodeRect
         .style('stroke-width', function(d) {return d.nodeLineWidth;})
-        .style('stroke', function(d) {return Color.tinyRGB(tinycolor(d.nodeLineColor));})
+        .style('stroke', function(d) {return Color.rgb(d.nodeLineColor);})
         .style('stroke-opacity', function(d) {return Color.opacity(d.nodeLineColor);})
-        .style('fill', function(d) {return d.tinyColorHue;})
-        .style('fill-opacity', function(d) {return d.tinyColorAlpha;});
+        .style('fill', d => d.rgb)
+        .style('fill-opacity', d => d.alpha);
 
     nodeRect.transition()
         .ease(c.ease).duration(c.duration)
@@ -1078,7 +1263,10 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
             svgTextUtils.convertToTspans(e, gd);
         })
         .attr('text-anchor', function(d) {
-            return (d.horizontal && d.left) ? 'end' : 'start';
+            // horizontal: aligned to the outer edge (reversed flips which side is outer).
+            // vertical: inside-node placement, anchored at 'start'.
+            if(!d.horizontal) return 'start';
+            return (d.left !== d.reversed) ? 'end' : 'start';
         })
         .attr('transform', function(d) {
             var e = d3.select(this);
@@ -1088,24 +1276,31 @@ module.exports = function(gd, svg, calcData, layout, callbacks) {
                 (nLines - 1) * LINE_SPACING - CAP_SHIFT
             );
 
-            var posX = d.nodeLineWidth / 2 + TEXTPAD;
-            var posY = ((d.horizontal ? d.visibleHeight : d.visibleWidth) - blockHeight) / 2;
-            if(d.horizontal) {
-                if(d.left) {
-                    posX = -posX;
-                } else {
-                    posX += d.visibleWidth;
-                }
+            var pad = d.nodeLineWidth / 2 + TEXTPAD;
+
+            if(!d.horizontal) {
+                // vertical: label sits inside the node, centered along its length. 
+                // forward's local flip (scale(-1,1) + rotate(90)) is a reflection, 
+                // reversed's (rotate(90) alone) a pure rotation; the group
+                // matrix has the same opposing handedness. That flips the sign with which
+                // the CAP_SHIFT baseline correction (baked into blockHeight) lands on
+                // screen, so it must be applied with the opposite sign for reversed -
+                // otherwise the label renders about half a line height too high.
+                var posY = d.reversed
+                    ? (d.visibleWidth + blockHeight) / 2
+                    : (d.visibleWidth - blockHeight) / 2;
+                return strTranslate(posY, pad) + uprightTransform(d);
             }
 
-            var flipText = d.horizontal ? '' : (
-                'scale(-1,1)' + strRotate(90)
-            );
-
-            return strTranslate(
-                d.horizontal ? posX : posY,
-                d.horizontal ? posY : posX
-            ) + flipText;
+            // horizontal: center along the node length, place just past the thickness edge.
+            var posX = pad;
+            var posY = (d.visibleHeight - blockHeight) / 2;
+            if(d.left) {
+                posX = -posX;
+            } else {
+                posX += d.visibleWidth;
+            }
+            return strTranslate(posX, posY) + uprightTransform(d);
         });
 
     nodeLabel
