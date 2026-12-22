@@ -1,0 +1,18 @@
+<section id="combined-all-4">
+<p class="eyebrow">New, Dec 22 · perf/combined-all-3 plus lazy-components, bundle-d3-subset, label-batch-measure, gl-shared-context and the new scattergl-occlusion · <b>perf/combined-all-4</b> · +2,700 −548 lines in src, lib and tasks</p>
+<h2>Everything combined: labels, small plots, transparency, size</h2>
+<table class="tight"><tr><th style="width:40%">Case</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">combined, ms</th><th class="n" style="width:18%">Change, ms</th><th class="n" style="width:14%">ECharts</th></tr>
+<tr><td>Page load + first scatter, 10 Mbit/s</td><td class="n">1,293</td><td class="n">297</td><td class="n gain">−996 (−77%)</td><td class="n gain">380</td></tr>
+<tr><td>Page load + first bar chart, 10 Mbit/s</td><td class="n">1,286</td><td class="n">313</td><td class="n gain">−973 (−76%)</td><td class="n gain">385</td></tr>
+<tr><td>Page load + first pie, 10 Mbit/s</td><td class="n">1,283</td><td class="n">313</td><td class="n gain">−970 (−76%)</td><td class="n gain">380</td></tr>
+<tr><td>8k bars, each with its own label</td><td class="n">1,814</td><td class="n">574</td><td class="n gain">−1,240 (−68%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Sunburst, 2k slices with labels</td><td class="n">304</td><td class="n">195</td><td class="n gain">−109 (−36%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 1M points</td><td class="n">4,680</td><td class="n">165</td><td class="n gain">−4,515 (−96%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>1M WebGL markers at 20% opacity</td><td class="n">280</td><td class="n">80.6</td><td class="n gain">−200 (−71%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>The same in a 300 x 240 plot</td><td class="n">397</td><td class="n">52.2</td><td class="n gain">−345 (−87%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>20 plots of 1k WebGL markers</td><td class="n">372</td><td class="n">238</td><td class="n gain">−135 (−36%)</td><td class="n loss">48.3</td></tr>
+<tr><td>200 traces with a legend</td><td class="n">98.7</td><td class="n">61.7</td><td class="n gain">−37.0 (−37%)</td><td class="n loss">47.0</td></tr>
+</table>
+<p>The first file of the lazy bundle is now 264 KB gzip; the full ECharts is 360, a tree-shaken one 172. ECharts still wins with 20 small WebGL plots and with 200 legend items.</p>
+<p class="note">The load rows for bar and pie name the trace file in a script tag, so that it loads with the core. All 1,224 image mocks that need no network draw without an error on main and on this branch. Full and lazy bundle: same SVG on all but two 3D annotation mocks, which also differ between two runs of one build. Checked: types, lint and the jasmine specs near each change, in a small runner. Not run: karma and image tests. <b>Two bugs of ours, found and fixed in this pass:</b> a crash with <code>scatterternarygl</code> (new on main on Dec 21), and the order of points in the event of a second selection.</p>
+</section>

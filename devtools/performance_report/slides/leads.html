@@ -1,11 +1,12 @@
 <section id="leads">
-<p class="eyebrow">New, Dec 22 · found in the profiles, no branch</p>
-<h2>Still slow, not built</h2>
-<table><tr><th style="width:30%">Where</th><th style="width:36%">What we measured</th><th style="width:34%">Why there is no branch</th></tr>
-<tr><td>Text on bars and sunburst slices</td><td>8,000 bar labels take 2.7 s: each label forces its own layout</td><td>Measuring them off the page cut 2,000 labels from 324 to 178 ms, but it can change text sizes</td></tr>
-<tr><td>Sunburst with many slices</td><td>The parent lookup scans the whole tree: about 18% of the time at 4,000 slices</td><td>Small gain next to the labels</td></tr>
-<tr><td>Covered points in a selection</td><td>With <code>perf/selectedpoints-fast-path</code>, 20 plots of 1M points still take 1.1 s: all 20M points are drawn</td><td>A prototype that drops covered points takes 134 ms. It needs a cull per selection</td></tr>
-<tr><td>SVG lines with many gaps</td><td>Each piece of the line is its own path, styled alone: about a quarter of the time in a line with thousands of gaps</td><td>One path for all pieces changes the DOM that users and tests read</td></tr>
-<tr><td>Transparent markers</td><td>Covered points add to the color, so they can't be dropped</td><td>Idea, not tested: draw one marker per cell, with the opacity of all the markers in it</td></tr>
+<p class="eyebrow">New, Dec 22 · where ECharts or a lighter library still wins, and what is next</p>
+<h2>Still slow or still big</h2>
+<table><tr><th style="width:28%">Where</th><th style="width:38%">What we measured</th><th style="width:34%">What it needs</th></tr>
+<tr><td>brotli on <code>cdn.plot.ly</code></td><td>The CDN sends 1,378 KB gzip for plotly 3.0.0</td><td>A CDN setting: 12% less at level 5, 24% at level 11</td></tr>
+<tr><td>20 small WebGL plots</td><td>238 ms, ECharts 48. Creating contexts and compiling shaders is most of it</td><td>One context for all plots from the first, and plotly/regl <code>perf/shader-cache-key</code>: 99 ms</td></tr>
+<tr><td>First chart before the hover code</td><td><code>perf/lazy-interaction</code>: 21 KB less, paints 18 ms sooner, but takes the mouse 18 ms later</td><td>Built and pushed. Not in the combined branch: small gain, Medium risk</td></tr>
+<tr><td>Legend code only when shown</td><td>About 12 KB gzip of the 264</td><td>The legend sets the margins, so it must load before the draw</td></tr>
+<tr><td>Newer minifier</td><td>terser: about 5% less gzip</td><td>A new dev dependency</td></tr>
+<tr><td>Sunburst with many slices</td><td>The parent lookup scans the whole tree, about 18% of the time at 4,000 slices</td><td>A map from id to slice</td></tr>
 </table>
 </section>

@@ -14,6 +14,6 @@
 <tr><td>Crossfilter, 20 SVG plots of 2k points</td><td class="n">307</td><td class="n">35.8</td><td class="n gain">−271 (−88%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
 <tr><td>Heatmap of 160k x, y, z rows</td><td class="n">63.0</td><td class="n">34.0</td><td class="n gain">−29.0 (−46%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
 </table>
-<p>The load rows use the lazy bundle, which is 346 KB gzip with the size branches in it; ECharts is 359. For a scatter chart, plotly.js now loads and draws as fast as ECharts. For other chart types ECharts still wins on a slow network, because the trace is a second request.</p>
+<p>The load rows use the lazy bundle, which is 341 KB gzip with the size branches in it; ECharts is 360. For a scatter chart, plotly.js now loads and draws as fast as ECharts. For other chart types ECharts still wins on a slow network, because the trace is a second request.</p>
 <p class="note">The cases on the slide before were not timed again on this branch. Load: page start to first chart, no cache. Crossfilter: 20 linked plots, median of 3 steps. ECharts at 100k did not finish in 90 s, first draw included. Checked: types, lint and the jasmine specs near each change, in a small runner. Not run: karma and image tests.</p>
 </section>

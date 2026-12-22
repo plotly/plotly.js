@@ -1,0 +1,41 @@
+<section id="lazy-components">
+<p class="eyebrow">New, Dec 22 · <b>perf/lazy-components</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Load the components on demand too</h2>
+<div class="fix">
+<div class="left">
+<p><code>perf/lazy-traces</code> still has every component in the first file. Now annotations, shapes, selections, images, menus, sliders, range slider, error bars and colorbar load when a figure uses them, before it draws.</p>
+<div class="meta"><span><b>+280 −114</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> as <code>perf/lazy-traces</code>: a new file to ship, and a list of attribute names to keep up to date.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Scatter, 10 Mbit/s</td><td class="n">1,293 ms</td><td class="n">332 ms</td><td class="n gain">−961 (−74%)</td><td class="n gain">380</td></tr>
+<tr><td>Bar, 10 Mbit/s</td><td class="n">1,286 ms</td><td class="n">442 ms</td><td class="n gain">−844 (−66%)</td><td class="n loss">385</td></tr>
+<tr><td>Pie, 10 Mbit/s</td><td class="n">1,283 ms</td><td class="n">432 ms</td><td class="n gain">−851 (−66%)</td><td class="n loss">385</td></tr>
+<tr><td>Heatmap, 10 Mbit/s</td><td class="n">1,287 ms</td><td class="n">450 ms</td><td class="n gain">−837 (−65%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">First file, gzip: 365 → 307 KB, and 264 with the size branches. Same SVG as the full bundle on 1,213 of 1,216 image mocks. 94 mocks that need a network were skipped. ECharts: full build, not the tree-shaken one. Jasmine suites to run: lazy_traces, plus all that load <code>lib/index</code>.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lazy_components.ts</b></span>
+<span class="add">+const BY_ATTRIBUTE: Record&lt;string, string[]&gt; = {</span>
+<span class="add">+    annotations: [&#x27;annotations&#x27;, &#x27;annotations3d&#x27;],</span>
+<span class="add">+    coloraxis: [&#x27;colorbar&#x27;],</span>
+<span class="add">+    colorbar: [&#x27;colorbar&#x27;],</span>
+<span class="add">+    error_x: [&#x27;errorbars&#x27;],</span>
+<span class="add">+    error_y: [&#x27;errorbars&#x27;],</span>
+<span class="add">+    error_z: [&#x27;errorbars&#x27;],</span>
+<span class="add">+    images: [&#x27;images&#x27;],</span>
+<span class="add">+    rangeselector: [&#x27;rangeselector&#x27;],</span>
+<span class="add">+    rangeslider: [&#x27;rangeslider&#x27;],</span>
+<span class="add">+    selections: [&#x27;selections&#x27;, &#x27;shapes&#x27;],</span>
+<span class="add">+    shapes: [&#x27;shapes&#x27;],</span>
+<span class="hunk">…</span>
+<span class="add">+export function findComponents(container: Record&lt;string, unknown&gt;, found: Set…</span>
+<span class="add">+    for (const [path, v] of Object.entries(container)) {</span>
+<span class="add">+        if (isOff(v)) continue;</span>
+<span class="add">+        if (path === &#x27;template&#x27;) {</span>
+<span class="add">+            findInTemplate(v, found);</span>
+<span class="add">+            continue;</span>
+<span class="add">+        }</span>
+<span class="add">+        const names = path.split(/[.[\]]+/);</span></pre>
+</div>
+<aside>dragmode and clickmode count too: select, lasso and draw need the selection code.</aside>
+</section>

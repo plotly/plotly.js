@@ -1,0 +1,38 @@
+<section id="label-batch-measure">
+<p class="eyebrow">New, Dec 22 · <b>perf/label-batch-measure</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Labels: measure all of them in one layout pass</h2>
+<div class="fix">
+<div class="left">
+<p>To fit a label into its bar or slice, the code added it to the page and read its size. Each read made the browser compute the layout again. All labels now go in together, and one pass measures them.</p>
+<div class="meta"><span><b>+126 −28</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>8k bars, each with its own label</td><td class="n">1,771 ms</td><td class="n">648 ms</td><td class="n gain">−1,123 (−63%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>8k bars, repeated labels</td><td class="n">549 ms</td><td class="n">456 ms</td><td class="n gain">−93.0 (−17%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>2k bars, automatic position</td><td class="n">342 ms</td><td class="n">180 ms</td><td class="n gain">−162 (−47%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Sunburst, 2k slices</td><td class="n">306 ms</td><td class="n">218 ms</td><td class="n gain">−88.0 (−29%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Icicle, 2k slices</td><td class="n">307 ms</td><td class="n">219 ms</td><td class="n gain">−88.0 (−29%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Treemap, 2k slices</td><td class="n">169 ms</td><td class="n">166 ms</td><td class="n gain">−3.0 (−2%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Same text and positions as main in each case. Treemap does not gain. Median of 5 runs. Jasmine suites to run: bar, sunburst, icicle, treemap, funnel, waterfall, drawing.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/drawing/index.js</b></span>
+<span class="add">+drawing.bBoxes = function (nodes) {</span>
+<span class="add">+    const tester = drawing.tester.append(&#x27;g&#x27;);</span>
+<span class="add">+    const copies = new Map();</span>
+<span class="add">+    for (const node of nodes) {</span>
+<span class="add">+        const hash = nodeHash(node);</span>
+<span class="add">+        if (!hash || drawing.savedBBoxes[hash] || copies.has(hash)) continue;</span>
+<span class="add">+        const copy = node.cloneNode(true);</span>
+<span class="add">+        tester.node().appendChild(copy);</span>
+<span class="add">+        d3.select(copy).attr(&#x27;transform&#x27;, null).call(svgTextUtils.positionTex…</span>
+<span class="add">+        copies.set(hash, copy);</span>
+<span class="hunk">…</span>
+<span class="add">+    const refRect = drawing.testref.node().getBoundingClientRect();</span>
+<span class="add">+    for (const [hash, copy] of copies) {</span>
+<span class="add">+        drawing.savedBBoxes[hash] = relativeBox(copy.getBoundingClientRect(),…</span>
+<span class="add">+        savedBBoxesCount++;</span>
+<span class="add">+    }</span>
+<span class="add">+    tester.remove();</span></pre>
+</div>
+<aside>Without this branch, perf/bar-merged-bars makes labelled bars slower: 1,792 to 2,860 ms at 8k. The combined branch has both.</aside>
+</section>

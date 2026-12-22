@@ -3,44 +3,35 @@
 <h2>WebGL scatter: do not draw covered markers</h2>
 <div class="fix">
 <div class="left">
-<p>Occlusion culling, from an idea by Alex J. Go from the last point to the first, and keep a point only if its 1 px cell is still empty. Of 1M points, about 106k are left to draw.</p>
-<div class="meta"><span><b>+98 −3</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
-<p class="note"><b>Why Medium:</b> Some pixels change (0.05 to 0.6% of the inked ones), so it needs new image baselines.</p>
+<p>Occlusion culling, from an idea by Alex J. Go from the last point to the first, and keep the top points of each 1 px cell: 2 for opaque markers, more for transparent ones, until the rest adds less than 0.2% of color.</p>
+<div class="meta"><span><b>+165 −7</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> pixels at the last 3 px of dense edges change, so it needs new image baselines.</p>
 <table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
-<tr><td>Pan 1M markers, per mouse move</td><td class="n">55.1 ms</td><td class="n">11.2 ms</td><td class="n gain">−43.9 (−80%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
 <tr><td>Pan 1M markers, mouse up</td><td class="n">119 ms</td><td class="n">19.0 ms</td><td class="n gain">−99.8 (−84%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
-<tr><td>1M markers, newPlot + GPU</td><td class="n">278 ms</td><td class="n">237 ms</td><td class="n gain">−41.7 (−15%)</td><td class="n gain">468</td></tr>
-<tr><td>1M markers, relayout, JS only</td><td class="n">8.6 ms</td><td class="n">11.3 ms</td><td class="n loss">+2.7 (+31%)</td><td class="n gain">253</td></tr>
+<tr><td>Pan 1M markers, per mouse move</td><td class="n">55.1 ms</td><td class="n">11.2 ms</td><td class="n gain">−43.9 (−80%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>1M markers, newPlot + GPU</td><td class="n">307 ms</td><td class="n">256 ms</td><td class="n gain">−50.4 (−16%)</td><td class="n gain">468</td></tr>
+<tr><td>1M, 20% opacity, newPlot + GPU</td><td class="n">285 ms</td><td class="n">258 ms</td><td class="n gain">−27.0 (−9%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>The same in a 300 x 240 plot</td><td class="n">412 ms</td><td class="n">231 ms</td><td class="n gain">−180 (−44%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
 </table>
-<p class="note">Applies to 200k or more opaque markers of one closed symbol and one size of 4 px or more. Relayout loses 2.7 ms: that case does not count the GPU time saved. ECharts first draw is timed from its own case. Median of 5 to 7 runs. Jasmine suites to run: scattergl, gl2d_plot_interact.</p>
+<p class="note">Applies to 100k or more markers of one closed symbol and one size of 4 px or more. Selected and unselected points are culled too. Median of 5 runs; the pan rows are from the first, opaque version. The first draw gains more with the calc branches: see the combined slide. Jasmine suites to run: scattergl, scattergl_select, gl2d_plot_interact.</p>
 </div>
 <pre class="code"><span class="hunk"><b>src/traces/scattergl/covered_points.ts</b></span>
-<span class="add">+    const covered = new Uint8Array(cols * rows);</span>
-<span class="add">+    const count = positions.length / 2;</span>
-<span class="add">+    const ids = new Uint32Array(Math.min(count, cols * rows));</span>
-<span class="add">+    let first = ids.length;</span>
-<span class="add">+</span>
-<span class="add">+    for (let i = count - 1; i &gt;= 0; i--) {</span>
+<span class="add">+    const markers = opacity === 1 ? 0 : Math.log(VISIBLE) / Math.log(1 - opac…</span>
+<span class="add">+    return MIN_LAYERS + Math.ceil(markers / size);</span>
+<span class="hunk">…</span>
+<span class="add">+    for (let k = count - 1; k &gt;= 0; k--) {</span>
+<span class="add">+        const i = ids ? ids[k] : k;</span>
 <span class="add">+        const col = Math.floor(positions[2 * i] * xScale) - xFirst;</span>
 <span class="add">+        const row = Math.floor(positions[2 * i + 1] * yScale) - yFirst;</span>
 <span class="add">+        // also false for the NaN of a missing point</span>
 <span class="add">+        if (!(col &gt;= 0 &amp;&amp; col &lt; cols &amp;&amp; row &gt;= 0 &amp;&amp; row &lt; rows)) continue;</span>
 <span class="add">+</span>
 <span class="add">+        const cell = row * cols + col;</span>
-<span class="add">+        if (covered[cell]) continue;</span>
-<span class="add">+        covered[cell] = 1;</span>
-<span class="add">+        ids[--first] = i;</span>
+<span class="add">+        if (pointsIn[cell] === layers) continue;</span>
+<span class="add">+        pointsIn[cell]++;</span>
+<span class="add">+        kept[--first] = i;</span>
 <span class="add">+    }</span>
-<span class="add">+    return ids.subarray(first);</span>
-<span class="hunk"><b>src/traces/scattergl/scene_update.js</b></span>
-                     } else if(!selectBatch[i].length) {
-<span class="del">-                        scatter2d.draw(i);</span>
-<span class="add">+                        const { hidesCoveredPoints, positions } = scene.marke…</span>
-<span class="add">+                        if(hidesCoveredPoints &amp;&amp; scene.view) {</span>
-<span class="add">+                            const ids = Lib.repeat([], count);</span>
-<span class="add">+                            const margin = scene.markerOptions[i].size;</span>
-<span class="add">+                            ids[i] = uncoveredPoints(positions, scene.view, m…</span>
-<span class="add">+                            scatter2d.draw(...ids);</span></pre>
+<span class="add">+    return kept.subarray(first);</span></pre>
 </div>
 <aside>The cells start at the origin of the data, not at the edge of the plot, so a pan does not change which points are kept.</aside>
 </section>

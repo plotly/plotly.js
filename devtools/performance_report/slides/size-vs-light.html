@@ -1,0 +1,18 @@
+<section id="size-vs-light">
+<p class="eyebrow">New, Dec 22 · bundle size against the libraries that people call lightweight · KB</p>
+<h2>Size: smaller than ECharts, unless you tree-shake it</h2>
+<table class="tight"><tr><th style="width:33%">First file</th><th class="n" style="width:9%">min</th><th class="n" style="width:9%">gzip</th><th class="n" style="width:9%">brotli</th><th class="n" style="width:14%">Load + scatter, ms</th><th style="width:26%">What is in it</th></tr>
+<tr><td>plotly.js <code>main</code>, full bundle</td><td class="n">4,685</td><td class="n">1,453</td><td class="n">1,104</td><td class="n">1,293</td><td></td></tr>
+<tr><td><b>plotly.js lazy, combined-all-4</b></td><td class="n"><b>751</b></td><td class="n"><b>264</b></td><td class="n"><b>220</b></td><td class="n"><b>291</b></td><td>Every trace type, loaded on demand</td></tr>
+<tr><td>ECharts 6.1, full build</td><td class="n">1,096</td><td class="n">360</td><td class="n">292</td><td class="n">376</td><td>Every chart type</td></tr>
+<tr><td>ECharts, scatter + tooltip + legend</td><td class="n">505</td><td class="n">172</td><td class="n">146</td><td class="n">223</td><td>Tree-shaken: what a bundler gives</td></tr>
+<tr><td>ECharts, plus title, toolbox, zoom, brush</td><td class="n">593</td><td class="n">201</td><td class="n">170</td><td class="n">not timed</td><td>Closest to a plotly scatter chart</td></tr>
+<tr><td>Chart.js 4.6, full build</td><td class="n">217</td><td class="n">73</td><td class="n">63</td><td class="n">141</td><td>8 chart types, canvas</td></tr>
+<tr><td>Chart.js, scatter + tooltip + legend</td><td class="n">169</td><td class="n">59</td><td class="n">52</td><td class="n">not timed</td><td></td></tr>
+<tr><td>uPlot</td><td class="n">51</td><td class="n">23</td><td class="n">20</td><td class="n">not timed</td><td>Time series lines</td></tr>
+</table>
+<p><b>An app that imports only the ECharts parts it needs still loads faster than we do:</b> 172 KB, not 360. Our older load slides use the full ECharts build.</p>
+<p><b>What is left in our 264 KB:</b> axes, layout, plot API, d3, colors, hover and legend. Every chart runs most of it, so cuts of 100 KB more need a new core.</p>
+<p><b>No code change needed:</b> <code>cdn.plot.ly</code> sends gzip only, jsDelivr sends brotli. For the full bundle, brotli is 1,280 KB at level 5 and 1,104 at level 11, not 1,453 as gzip.</p>
+<p class="note">10 Mbit/s, 40 ms latency, gzip, no cache, 7 runs, page start to first paint; the main row is from an earlier run. Chart.js draws a line of the same 50 points. The lazy chart takes the mouse 34 ms after it paints.</p>
+</section>

@@ -3,8 +3,8 @@
 <h2>Load each trace type when a figure uses it</h2>
 <div class="fix">
 <div class="left">
-<p>Time to load follows bytes: of 74 ms on localhost, 58 is parse and 14 is run. <code>plotly-lazy.min.js</code> is an ES module with the core and scatter: 371 KB gzip, not 1,458 (ECharts 359). The API reads the trace types in a call, loads what is missing, then draws.</p>
-<div class="meta"><span><b>+313 −5</b> in src, lib and tasks</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p>Time to load follows bytes: of 74 ms on localhost, 58 is parse and 14 is run. <code>plotly-lazy.min.js</code> is an ES module with the core and scatter: 365 KB gzip, not 1,453 (ECharts 360). The API reads the trace types in a call, loads what is missing, then draws.</p>
+<div class="meta"><span><b>+320 −5</b> in src, lib and tasks</span><span>Risk: <b class="risk med">Medium</b></span></div>
 <p class="note"><b>Why Medium:</b> a new file to ship and support. The first figure of a new type waits for the network.</p>
 <table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
 <tr><td>Scatter, 10 Mbit/s</td><td class="n">1,293 ms</td><td class="n">381 ms</td><td class="n gain">−912 (−71%)</td><td class="n gain">385</td></tr>
@@ -14,7 +14,7 @@
 <tr><td>3D surface, 10 Mbit/s</td><td class="n">1,392 ms</td><td class="n">665 ms</td><td class="n gain">−727 (−52%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
 <tr><td>Scatter, localhost</td><td class="n">82.0 ms</td><td class="n">48.0 ms</td><td class="n gain">−34.0 (−41%)</td><td class="n gain">49.0</td></tr>
 </table>
-<p class="note">Page start to first chart, no cache, 40 ms latency. Opt-in: other bundles do not change. Same SVG as the full bundle for 44 trace types. Limits: no global <code>Plotly</code>, and a calendar set only in a template is not found. Median of 3 runs, localhost 9. Jasmine suite to run: lazy_traces.</p>
+<p class="note">Page start to first chart, no cache, 40 ms latency. Opt-in: other bundles do not change. Same SVG as the full bundle for 44 trace types. Limits: no global <code>Plotly</code>, and a calendar set only in a template is not found. Fixed on Dec 22: a button or slider that changes the trace type. Median of 3 runs, localhost 9. Jasmine suite to run: lazy_traces.</p>
 </div>
 <pre class="code"><span class="hunk"><b>src/lazy_traces.ts</b></span>
 <span class="add">+    function wrap(name: string): ApiMethod {</span>

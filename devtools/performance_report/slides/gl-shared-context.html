@@ -1,0 +1,27 @@
+<section id="gl-shared-context">
+<p class="eyebrow">New, Dec 22 · <b>perf/gl-shared-context</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>WebGL: a page can have more than 8 plots</h2>
+<div class="fix">
+<div class="left">
+<p>Chrome keeps 16 WebGL contexts per page and drops the oldest. On <code>main</code> each plot takes two, so on a page with 20 WebGL scatter plots <b>12 are blank</b>. With this branch, plots after the tenth context draw on one shared context and copy the picture.</p>
+<div class="meta"><span><b>+130 −25</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> a shared plot has a 2D canvas, so <code>getContext("webgl")</code> on it gives null.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>20 plots of 1k markers</td><td class="n">372 ms</td><td class="n">243 ms</td><td class="n gain">−129 (−35%)</td><td class="n loss">48.3</td></tr>
+</table>
+<p class="note">Blank plots, main → branch: 10 plots 2 → 0, 20 plots 12 → 0, 40 plots 32 → 0. Shared plots have the same pixels as others. Only for <code>scattergl</code>; other WebGL traces keep their own. On top of <code>perf/gl-lazy-focus-context</code>. Median of 7 runs. Jasmine suites to run: scattergl, gl2d_plot_interact, splom, parcoords.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/prepare_regl.js</b></span>
+<span class="add">+        if(hasRoomForContext() || !canShareContext(gd._fullData)) {</span>
+<span class="add">+            d.regl = create(canvas);</span>
+<span class="add">+            countOwnContext(canvas);</span>
+<span class="add">+        } else {</span>
+<span class="add">+            d.shared = getSharedContext(d.key + pixelRatio, create);</span>
+<span class="add">+            canvas = d.shared.canvas;</span>
+<span class="add">+            d.regl = d.shared.regl;</span>
+<span class="hunk"><b>src/lib/shared_gl.ts</b></span>
+<span class="add">+    ctx.globalCompositeOperation = &#x27;copy&#x27;;</span>
+<span class="add">+    ctx.drawImage(shared.canvas, 0, shared.canvas.height - height, width, hei…</span></pre>
+</div>
+<aside>ECharts is still 5 times faster here. Sharing from the first plot, with the regl cache key, takes 99 ms.</aside>
+</section>

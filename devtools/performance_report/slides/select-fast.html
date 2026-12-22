@@ -11,6 +11,7 @@
 <tr><td>Box select 1M markers, mouse up</td><td class="n">67.6 ms</td><td class="n">123 ms</td><td class="n loss">+55.2 (+82%)</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
 </table>
 <p class="note"><b>The slower mouse up is a timer, not work:</b> the code waits for the rest of a 100 ms throttle. <code>perf/select-flush-on-release</code> removes that wait. With both, mouse up at 1M is 65.0 → 50.6 ms.</p>
+<p class="note">Fixed on Dec 22: with an earlier selection on the plot, the event had its points in another order.</p>
 <p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: select, scattergl_select, splom.</p>
 </div>
 <pre class="code"><span class="hunk"><b>src/traces/scattergl/select.js</b></span>

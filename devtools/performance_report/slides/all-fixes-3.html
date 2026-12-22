@@ -1,0 +1,15 @@
+<section id="all-fixes-3" style="padding-top:44px;gap:16px">
+<p class="eyebrow">Every speed branch, one at a time against main · sorted by ms saved · 25 to 33 of 33</p>
+<h2>All fixes, the smallest</h2>
+<table class="tight xtight"><tr><th style="width:16%">Chart type</th><th style="width:21%">Branch</th><th style="width:18%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:11%">Change, ms</th><th style="width:17%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Heatmap and contour with x, y, z columns</b></td><td class="b">perf/heatmap-column-bins</td><td>Heatmap of 160k x, y, z rows</td><td class="n">61.7 → 42.3</td><td class="n gain">−19.4 (−31%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Select: scatter and splom</b></td><td class="b">perf/select-fast</td><td>Box select 1M markers, per mouse move</td><td class="n">35.1 → 16.8</td><td class="n gain">−18.3 (−52%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: Changes when select builds event data</span></td><td class="n gain">84.5</td></tr>
+<tr><td><b>Any cartesian chart</b></td><td class="b">perf/tick-overflow-once</td><td>100 x and 50 y tick labels</td><td class="n">29.7 → 13.8</td><td class="n gain">−15.9 (−54%)</td><td class="risk low">Low</td><td class="n gain">25.6</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/shader-cache-key</td><td>1k scattergl markers</td><td class="n">34.9 → 22.8</td><td class="n gain">−12.1 (−35%)</td><td class="risk low">Low</td><td class="n loss">19.2</td></tr>
+<tr><td><b>Any chart with a legend</b></td><td class="b">perf/legend-batch-measure</td><td>200 traces with a legend</td><td class="n">95.4 → 86.2</td><td class="n gain">−9.2 (−10%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: 14 mocks change SVG attribute order</span></td><td class="n loss">53.5</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/scattergl-upload-once</td><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.4 → 0.7</td><td class="n gain">−7.7 (−92%)</td><td class="risk low">Low</td><td class="n gain">250</td></tr>
+<tr><td><b>Line, SVG</b></td><td class="b">perf/scatter-reverse-path</td><td>10 SVG lines of 10k points</td><td class="n">32.3 → 26.3</td><td class="n gain">−6.0 (−19%)</td><td class="risk low">Low</td><td class="n gain">53.9</td></tr>
+<tr><td><b>Scatter and splom, WebGL</b></td><td class="b">perf/gl-lazy-focus-context</td><td>1k scattergl markers</td><td class="n">34.4 → 28.6</td><td class="n gain">−5.8 (−17%)</td><td class="risk low">Low</td><td class="n loss">19.2</td></tr>
+<tr><td><b>Any chart: page load</b></td><td class="b">perf/lazy-map-3d-modules</td><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">66.9 → 62.7</td><td class="n gain">−4.2 (−6%)</td><td class="risk low">Low</td><td class="n loss">18.6</td></tr>
+</table>
+</section>
