@@ -7,6 +7,7 @@ var Plots = require('../plots/plots');
 var Lib = require('../lib');
 var svgTextUtils = require('../lib/svg_text_utils');
 var clearGlCanvases = require('../lib/clear_gl_canvases');
+const { copyFromShared } = require('../lib/shared_gl');
 
 var Color = require('../components/color');
 var Drawing = require('../components/drawing');
@@ -805,6 +806,10 @@ exports.redrawReglTraces = function(gd) {
             sp = fullLayout[polarIds[i]]._subplot;
             if(sp._scene) sp._scene.draw();
         }
+
+        fullLayout._glcanvas.each(function(d) {
+            copyFromShared(d, this);
+        });
     }
 };
 

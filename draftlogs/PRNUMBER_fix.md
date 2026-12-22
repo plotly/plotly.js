@@ -1,0 +1,1 @@
+- Fix blank `scattergl` plots on pages with many WebGL plots: after 10 WebGL contexts, the next plots share one [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
