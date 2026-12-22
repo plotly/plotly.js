@@ -13,6 +13,30 @@ var destroyGraphDiv = require('../assets/destroy_graph_div');
 describe('Test lib.js:', function () {
     'use strict';
 
+    describe('throttle', function() {
+        afterEach(function() { Lib.clearThrottle(); });
+
+        it('should run the waiting callback at once when the train of events is done', function(done) {
+            const calls = [];
+            const event = (name) => Lib.throttle('id', 1000, () => calls.push(name));
+
+            event('first');
+            event('dropped');
+            event('last');
+            expect(calls).toEqual(['first']);
+
+            const t0 = performance.now();
+            Lib.throttleDone('id').then(function() {
+                expect(calls).toEqual(['first', 'last']);
+                expect(performance.now() - t0).toBeLessThan(500);
+                // nothing waits now, so a second call runs nothing
+                return Lib.throttleDone('id');
+            }).then(function() {
+                expect(calls).toEqual(['first', 'last']);
+            }).then(done, done.fail);
+        });
+    });
+
     describe('interp() should', function () {
         it('return 1.75 as Q1 of [1, 2, 3, 4, 5]:', function () {
             var input = [1, 2, 3, 4, 5];

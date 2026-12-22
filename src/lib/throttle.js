@@ -31,7 +31,7 @@ exports.throttle = function throttle(id, minInterval, callback) {
                 delete timerCache[idi];
             }
         }
-        cache = timerCache[id] = {ts: 0, timer: null};
+        cache = timerCache[id] = {ts: 0, timer: null, exec: null};
     }
 
     _clearTimeout(cache);
@@ -39,10 +39,6 @@ exports.throttle = function throttle(id, minInterval, callback) {
     function exec() {
         callback();
         cache.ts = Date.now();
-        if(cache.onDone) {
-            cache.onDone();
-            cache.onDone = null;
-        }
     }
 
     if(now > cache.ts + minInterval) {
@@ -50,24 +46,26 @@ exports.throttle = function throttle(id, minInterval, callback) {
         return;
     }
 
+    cache.exec = exec;
     cache.timer = setTimeout(function() {
-        exec();
         cache.timer = null;
+        exec();
     }, minInterval);
 };
 
+/**
+ * Finish a train of events: run the waiting callback now, if there is one.
+ *
+ * @param {string} id: the identifier given to `throttle`
+ * @return {Promise} resolves after the last callback
+ */
 exports.done = function(id) {
     var cache = timerCache[id];
-    if(!cache || !cache.timer) return Promise.resolve();
-
-    return new Promise(function(resolve) {
-        var previousOnDone = cache.onDone;
-        cache.onDone = function onDone() {
-            if(previousOnDone) previousOnDone();
-            resolve();
-            cache.onDone = null;
-        };
-    });
+    if(cache && cache.timer !== null) {
+        _clearTimeout(cache);
+        cache.exec();
+    }
+    return Promise.resolve();
 };
 
 /**

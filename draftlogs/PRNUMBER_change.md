@@ -1,0 +1,1 @@
+- Finish a box or lasso selection up to 100 ms sooner: run the last waiting `plotly_selecting` update on mouse up instead of after a timer [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
