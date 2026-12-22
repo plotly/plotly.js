@@ -342,6 +342,8 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
             _res = reselect(gd, false, selectionTesters, searchTraces, dragOptions);
             selectionTesters = _res.selectionTesters;
             eventData = _res.eventData;
+            // reselect also tests the earlier selections. Without those, its points are the ones of this drag.
+            const testedPoints = _res.hasEarlierSelections ? null : eventData.points;
 
             var poly;
             if(filterPoly) {
@@ -354,8 +356,7 @@ function prepSelect(evt, startX, startY, dragOptions, mode) {
                 throttleID,
                 constants.SELECTDELAY,
                 function() {
-                    // reselect above already ran the testers on these traces
-                    selection = eventData ? eventData.points : _doSelect(selectionTesters, searchTraces);
+                    selection = testedPoints || _doSelect(selectionTesters, searchTraces);
 
                     var newPoints = selection.slice();
 
@@ -1284,6 +1285,7 @@ function reselect(gd, mayEmitSelected, selectionTesters, searchTraces, dragOptio
 
     return {
         eventData: eventData,
+        hasEarlierSelections: layoutPolygons.length > 0,
         selectionTesters: selectionTesters
     };
 }
