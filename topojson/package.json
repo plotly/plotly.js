@@ -7,9 +7,9 @@
   },
   "devDependencies": {
     "@mapbox/geojson-rewind": "^0.5.2",
-    "d3-geo": "^3.1.1",
-    "d3-geo-projection": "^4.0.0",
-    "mapshaper": "^0.8.6",
+    "d3-geo": "^3.1.2",
+    "d3-geo-projection": "^4.0.1",
+    "mapshaper": "^0.8.25",
     "topojson-server": "^3.0.1"
   }
 }

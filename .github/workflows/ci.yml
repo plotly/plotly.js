@@ -43,7 +43,7 @@ jobs:
           # If any of the directories listed below have changed, we need to re-run the regl-codegen step
           # stackgl_modules/ is listed here too because the regl-* shader libs live there;
           # changes can alter shader output and require regenerating the precompiled shaders.
-          if git diff --name-only "$BASE"...HEAD -- src/traces/scattergl/ src/traces/scatterpolargl/ src/traces/splom/ src/traces/parcoords/ src/lib/prepare_regl.js stackgl_modules/ devtools/regl_codegen/ | grep -q .; then
+          if git diff --name-only "$BASE"...HEAD -- src/traces/scattergl/ src/traces/scatterpolargl/ src/traces/scatterternarygl/ src/traces/splom/ src/traces/parcoords/ src/lib/prepare_regl.js stackgl_modules/ devtools/regl_codegen/ | grep -q .; then
             echo "regl_codegen=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -252,6 +252,22 @@ jobs:
         uses: ./.github/actions/run-xvfb
         with:
           run: .github/scripts/test.sh mathjax-firefox
+
+  # ============================================================
+  # Vitest browser tests
+  # ============================================================
+  vitest:
+    needs: install-and-cibuild
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: ./.github/actions/setup-workspace
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Vitest tests
+        run: npx vitest run
 
   # ============================================================
   # noCI tests
@@ -781,6 +797,7 @@ jobs:
               src/generated/regl-codegen/ \
               src/traces/scattergl/regl_precompiled.js \
               src/traces/scatterpolargl/regl_precompiled.js \
+              src/traces/scatterternarygl/regl_precompiled.js \
               src/traces/splom/regl_precompiled.js \
               src/traces/parcoords/regl_precompiled.js; then
             echo "::error::Regl precompiled shaders are out of date. Download the 'regl-codegen' artifact from this workflow run, extract it into src/, and commit the updated files to this pull request."
@@ -797,5 +814,6 @@ jobs:
             src/generated/regl-codegen/
             src/traces/scattergl/regl_precompiled.js
             src/traces/scatterpolargl/regl_precompiled.js
+            src/traces/scatterternarygl/regl_precompiled.js
             src/traces/splom/regl_precompiled.js
             src/traces/parcoords/regl_precompiled.js
