@@ -293,6 +293,7 @@ module.exports = function style(s, gd, legend) {
             d[0].mc = cont.color;
             d[0].mlw = cont.line.width;
             d[0].mlc = cont.line.color;
+            d[0].mld = cont.line.dash;
             return styleBarLike(d, this, 'waterfall');
         }
 
@@ -329,6 +330,7 @@ module.exports = function style(s, gd, legend) {
 
             if (lw) {
                 pt.call(Color.stroke, cont.line.color);
+                pt.call(Drawing.dashLine, cont.line.dash, lw);
             }
         });
     }
@@ -373,6 +375,7 @@ module.exports = function style(s, gd, legend) {
             var w = boundLineWidth(d0.mlw, marker.line, MAX_MARKER_LINE_WIDTH, CST_MARKER_LINE_WIDTH);
 
             p.style('stroke-width', w + 'px');
+            p.call(Drawing.dashLine, d0.mld || markerLine.dash, w);
 
             var mcc = d0.mcc;
             if (!legend._inHover && 'mc' in d0) {
