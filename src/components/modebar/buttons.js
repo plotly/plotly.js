@@ -4,7 +4,6 @@ var Registry = require('../../registry');
 var Plots = require('../../plots/plots');
 var axisIds = require('../../plots/cartesian/axis_ids');
 var Icons = require('../../fonts/ploticon');
-var eraseActiveShape = require('../shapes/draw').eraseActiveShape;
 var confirmCloudDialog = require('./share_chart/dialog');
 var Lib = require('../../lib');
 var _ = Lib._;
@@ -230,7 +229,9 @@ modeBarButtons.eraseshape = {
         return _(gd, 'Erase active shape');
     },
     icon: Icons.eraseshape,
-    click: eraseActiveShape
+    click: function(gd) {
+        Registry.getComponentMethod('shapes', 'eraseActiveShape')(gd);
+    }
 };
 
 modeBarButtons.zoomIn2d = {

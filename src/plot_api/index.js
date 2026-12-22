@@ -1,5 +1,6 @@
 'use strict';
 
+var Registry = require('../registry');
 var main = require('./plot_api');
 
 exports._doPlot = main._doPlot;
@@ -25,9 +26,8 @@ exports.animate = main.animate;
 exports.setPlotConfig = main.setPlotConfig;
 
 var getGraphDiv = require('../lib/dom').getGraphDiv;
-var eraseActiveShape = require('../components/shapes/draw').eraseActiveShape;
 exports.deleteActiveShape = function(gd) {
-    return eraseActiveShape(getGraphDiv(gd));
+    return Registry.getComponentMethod('shapes', 'eraseActiveShape')(getGraphDiv(gd));
 };
 
 exports.toImage = require('./to_image');

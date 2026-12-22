@@ -26,9 +26,7 @@ var redrawReglTraces = require('../../plot_api/subroutines').redrawReglTraces;
 var Plots = require('../plots');
 
 var getFromId = require('./axis_ids').getFromId;
-var prepSelect = require('../../components/selections').prepSelect;
-var clearOutline = require('../../components/selections').clearOutline;
-var selectOnClick = require('../../components/selections').selectOnClick;
+var clearOutline = require('../../components/shapes/handle_outline').clearOutline;
 var scaleZoom = require('./scale_zoom');
 
 var constants = require('./constants');
@@ -183,7 +181,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
             dragOptions.xaxes = xaxes;
             dragOptions.yaxes = yaxes;
             // this attaches moveFn, clickFn, doneFn on dragOptions
-            prepSelect(e, startX, startY, dragOptions, dragModeNow);
+            Registry.getComponentMethod('selections', 'prepSelect')(e, startX, startY, dragOptions, dragModeNow);
         } else {
             dragOptions.clickFn = clickFn;
             if(selectingOrDrawing(dragModePrev)) {
@@ -255,7 +253,7 @@ function makeDragBox(gd, plotinfo, x, y, w, h, ns, ew) {
 
         if(isMainDrag) {
             if(clickmode.indexOf('select') > -1) {
-                selectOnClick(evt, gd, xaxes, yaxes, plotinfo.id, dragOptions);
+                Registry.getComponentMethod('selections', 'selectOnClick')(evt, gd, xaxes, yaxes, plotinfo.id, dragOptions);
             }
 
             if(clickmode.indexOf('event') > -1) {

@@ -11,7 +11,6 @@ var clearGlCanvases = require('../lib/clear_gl_canvases');
 var Color = require('../components/color');
 var Drawing = require('../components/drawing');
 var Titles = require('../components/titles');
-var ModeBar = require('../components/modebar');
 
 var Axes = require('../plots/cartesian/axes');
 var alignmentConstants = require('../constants/alignment');
@@ -69,7 +68,7 @@ function lsInner(gd) {
     gd._context.setBackground(gd, fullLayout.paper_bgcolor);
 
     exports.drawMainTitle(gd);
-    ModeBar.manage(gd);
+    Registry.getComponentMethod('modebar', 'manage')(gd);
 
     // _has('cartesian') means SVG specifically
     if(!fullLayout._has('cartesian')) {
@@ -727,7 +726,7 @@ exports.doTicksRelayout = function(gd) {
 exports.doModeBar = function(gd) {
     var fullLayout = gd._fullLayout;
 
-    ModeBar.manage(gd);
+    Registry.getComponentMethod('modebar', 'manage')(gd);
 
     for(var i = 0; i < fullLayout._basePlotModules.length; i++) {
         var updateFx = fullLayout._basePlotModules[i].updateFx;
