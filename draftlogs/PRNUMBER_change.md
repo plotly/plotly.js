@@ -1,0 +1,1 @@
+- Draw `heatmap` and `contour` traces with `x`, `y` and `z` columns faster: search the position of each distinct coordinate once [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
