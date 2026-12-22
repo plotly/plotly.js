@@ -1,5 +1,7 @@
 'use strict';
 
+require('./interaction').setParts(require('./interaction_parts'));
+
 module.exports = require('./create_core')([
     require('./components/annotations'),
     require('./components/annotations3d'),

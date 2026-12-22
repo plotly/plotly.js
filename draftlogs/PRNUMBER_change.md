@@ -1,0 +1,1 @@
+- Draw the first plot of the lazy bundle sooner: load the code for hover, drag and the mode bar after the draw [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

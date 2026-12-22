@@ -760,5 +760,6 @@ exports.toSVG = function(gd) {
     canvases.each(canvasToImage);
 };
 
-exports.updateFx = require('./graph_interact').updateFx;
-exports.updateCursor = require('./graph_interact').updateCursor;
+const { updateCursor, updateFx } = require('../../interaction');
+exports.updateFx = updateFx;
+exports.updateCursor = updateCursor;

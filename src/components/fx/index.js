@@ -5,7 +5,7 @@ var Lib = require('../../lib');
 var dragElement = require('../dragelement');
 var helpers = require('./helpers');
 var layoutAttributes = require('./layout_attributes');
-var hoverModule = require('./hover');
+const { hover, loneHover } = require('../../interaction');
 
 module.exports = {
     moduleType: 'component',
@@ -34,10 +34,10 @@ module.exports = {
     castHoverOption: castHoverOption,
     castHoverinfo: castHoverinfo,
 
-    hover: hoverModule.hover,
+    hover,
     unhover: dragElement.unhover,
 
-    loneHover: hoverModule.loneHover,
+    loneHover,
     loneUnhover: loneUnhover,
 
     click: require('./click')

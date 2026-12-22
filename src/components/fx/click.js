@@ -2,7 +2,7 @@
 
 var Registry = require('../../registry');
 var helpers = require('./helpers');
-var hover = require('./hover').hover;
+const { hover } = require('../../interaction');
 
 module.exports = function click(gd, evt, subplot) {
     var annotationsDone = Registry.getComponentMethod('annotations', 'onClick')(gd, gd._hoverdata);

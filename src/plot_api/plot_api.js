@@ -20,7 +20,7 @@ var handleRangeDefaults = require('../plots/cartesian/range_defaults');
 var cartesianLayoutAttributes = require('../plots/cartesian/layout_attributes');
 var Drawing = require('../components/drawing');
 var Color = require('../components/color');
-var initInteractions = require('../plots/cartesian/graph_interact').initInteractions;
+const interaction = require('../interaction');
 var modifierKeys = require('../components/dragelement/modifier_keys');
 var xmlnsNamespaces = require('../constants/xmlns_namespaces');
 var clearOutline = require('../components/shapes/handle_outline').clearOutline;
@@ -391,10 +391,8 @@ function _doPlot(gd, data, layout, config) {
         });
     }
 
-    seq.push(
-        subroutines.drawData,
-        subroutines.finalDraw,
-        initInteractions,
+    const interact = [
+        interaction.initInteractions,
         modifierKeys.track,
         Plots.rehover,
         Plots.redrag,
@@ -405,7 +403,21 @@ function _doPlot(gd, data, layout, config) {
         // component drawing - see https://github.com/plotly/plotly.js/issues/2704
         Plots.doAutoMargin,
         Plots.previousPromises
-    );
+    ];
+
+    function addInteraction(gd) {
+        const loading = interaction.load();
+        if (!loading) return Lib.syncOrAsync(interact, gd);
+
+        return loading.then(() => {
+            // a page can remove the plot during the load
+            if (!gd._fullLayout) return;
+            interaction.manageModeBar(gd);
+            return Lib.syncOrAsync(interact, gd);
+        });
+    }
+
+    seq.push(subroutines.drawData, subroutines.finalDraw, addInteraction);
 
     // even if everything we did was synchronous, return a promise
     // so that the caller doesn't care which route we took
@@ -413,6 +425,7 @@ function _doPlot(gd, data, layout, config) {
     if (!plotDone || !plotDone.then) plotDone = Promise.resolve();
 
     return plotDone.then(function () {
+        if (!gd._fullLayout) return gd;
         redrawAfterFontLoads(gd, unloadedFaces);
         emitAfterPlot(gd);
         return gd;

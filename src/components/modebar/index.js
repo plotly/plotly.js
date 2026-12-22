@@ -7,5 +7,5 @@ module.exports = {
     layoutAttributes: require('./attributes').default,
     supplyLayoutDefaults: require('./defaults'),
 
-    manage: require('./manage')
+    manage: require('../../interaction').manageModeBar
 };
