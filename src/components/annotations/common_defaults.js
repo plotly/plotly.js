@@ -18,7 +18,7 @@ module.exports = function handleAnnotationCommonDefaults(annIn, annOut, fullLayo
 
     coerce('text', showArrow ? ' ' : fullLayout._dfltTitle.annotation);
     coerce('textangle');
-    Lib.coerceFont(coerce, 'font', fullLayout.font);
+    Lib.coerceFont(coerce, 'font', fullLayout.font, { lineheight: true });
 
     coerce('width');
     coerce('align');

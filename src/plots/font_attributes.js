@@ -1,5 +1,7 @@
 'use strict';
 
+const { LINE_SPACING } = require('../constants/alignment');
+
 /*
  * make a font attribute group
  *
@@ -10,6 +12,8 @@
  *     should each part (family, size, color) be arrayOk? default false.
  *   @param {string} editType:
  *     the editType for all pieces of this font
+ *   @param {optional bool} lineheight:
+ *     does the component that uses this font support `lineheight`? default false.
  *   @param {optional string} colorEditType:
  *     a separate editType just for color
  *
@@ -128,6 +132,16 @@ module.exports = function(opts) {
                 'See https://developer.mozilla.org/en-US/docs/Web/CSS/text-shadow for additional options.'
             ].join(' ')
         },
+
+        lineheight: opts.lineheight ? {
+            editType: editType,
+            valType: 'number',
+            min: 0,
+            dflt: LINE_SPACING,
+            description: [
+                'Sets the distance between lines of text, as a multiple of the font size.'
+            ].join(' ')
+        } : undefined,
 
         editType: editType,
         // blank strings so compress_attributes can remove

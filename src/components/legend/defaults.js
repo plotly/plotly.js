@@ -18,7 +18,7 @@ function groupDefaults(legendId, layoutIn, layoutOut, fullData, legendCount) {
     }
 
     // N.B. unified hover needs to inherit from font, bgcolor & bordercolor even when legend.visible is false
-    var itemFont = Lib.coerceFont(coerce, 'font', layoutOut.font);
+    var itemFont = Lib.coerceFont(coerce, 'font', layoutOut.font, { lineheight: true });
     coerce('bgcolor', layoutOut.paper_bgcolor);
     coerce('bordercolor');
 
@@ -34,6 +34,7 @@ function groupDefaults(legendId, layoutIn, layoutOut, fullData, legendCount) {
 
     var globalFont = layoutOut.font || {};
     var grouptitlefont = Lib.coerceFont(coerce, 'grouptitlefont', globalFont, {
+        lineheight: true,
         overrideDflt: {
             size: Math.round(globalFont.size * 1.1)
         }
@@ -239,7 +240,7 @@ function groupDefaults(legendId, layoutIn, layoutOut, fullData, legendCount) {
             size: Lib.bigFont(itemFont.size)
         });
 
-        Lib.coerceFont(coerce, 'title.font', dfltTitleFont);
+        Lib.coerceFont(coerce, 'title.font', dfltTitleFont, { lineheight: true });
 
         const hasMultipleLegends = legendCount > 1;
         coerce('titleclick', hasMultipleLegends ? 'toggle' : false);

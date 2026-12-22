@@ -28,6 +28,7 @@ var MID_SHIFT = require('../../constants/alignment').MID_SHIFT;
 var constants = require('./constants');
 var helpers = require('./helpers');
 
+const textFlow = require('../text_flow');
 var smithHelpers = require('../smith/helpers');
 var smith = smithHelpers.smith;
 var reactanceArc = smithHelpers.reactanceArc;
@@ -768,6 +769,13 @@ proto.updateAngularAxis = function(fullLayout, polarLayout) {
         });
     }
 
+    if(textFlow.isFlow(fullLayout) && fullLayout._replotting) {
+        _this.pushAngularLabelMargin(fullLayout, d => [
+            cx + radius * Math.cos(t2g(d)),
+            cy - radius * Math.sin(t2g(d))
+        ]);
+    }
+
     // TODO maybe two arcs is better here?
     // maybe split style attributes between inner and outer angular axes?
 
@@ -777,6 +785,27 @@ proto.updateAngularAxis = function(fullLayout, polarLayout) {
     })
     .attr('stroke-width', angularLayout.linewidth)
     .call(Color.stroke, angularLayout.linecolor);
+};
+
+// Reserve the space that the angular tick labels need around the subplot box
+proto.pushAngularLabelMargin = function(fullLayout, getCenter) {
+    const { angularAxis: ax, xDomain2, yDomain2, xOffset2, yOffset2, xLength2, yLength2 } = this;
+    const push = { l: 0, r: 0, t: 0, b: 0 };
+    this.layers['angular-axis'].selectAll(`g.${ax._id}tick`).each(function(d) {
+        const text = d3.select(this).select('text');
+        // bBox measures the text at (0, 0), so add the offset of the text from the edge of the circle
+        const [cx, cy] = getCenter(d);
+        const x = cx + (+text.attr('x') || 0);
+        const y = cy + (+text.attr('y') || 0);
+        const bb = Drawing.bBox(text.node());
+        push.l = Math.max(push.l, xOffset2 - x - bb.left);
+        push.r = Math.max(push.r, x + bb.right - xOffset2 - xLength2);
+        push.t = Math.max(push.t, yOffset2 - y - bb.top);
+        push.b = Math.max(push.b, y + bb.bottom - yOffset2 - yLength2);
+    });
+    const [xl, xr] = xDomain2;
+    const [yb, yt] = yDomain2;
+    Plots.autoMargin(this.gd, textFlow.polarMarginId(this.id), { ...push, xl, xr, yb, yt, pad: 2 });
 };
 
 proto.updateFx = function(fullLayout, polarLayout) {

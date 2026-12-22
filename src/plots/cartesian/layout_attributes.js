@@ -213,6 +213,7 @@ module.exports = {
         },
         font: fontAttrs({
             editType: 'ticks',
+            lineheight: true,
             description: "Sets this axis' title font."
         }),
         standoff: {

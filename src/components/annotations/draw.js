@@ -15,6 +15,8 @@ var setCursor = require('../../lib/setcursor');
 var dragElement = require('../dragelement');
 var arrayEditor = require('../../plot_api/plot_template').arrayEditor;
 
+const textFlow = require('../../plots/text_flow');
+
 var drawArrowHead = require('./draw_arrow_head');
 
 // Annotations are stored in gd.layout.annotations, an array of objects
@@ -237,7 +239,10 @@ function drawRaw(gd, options, index, subplotId, xa, ya) {
 
     var font = options.font;
 
-    var text = fullLayout._meta ?
+    const flow = textFlow.isFlow(fullLayout) && !subplotId && options._flow;
+    const inStack = flow && flow.anchor;
+    const align = inStack ? flow.anchor : options.align;
+    var text = flow ? flow.text : fullLayout._meta ?
         Lib.templateString(options.text, fullLayout._meta) :
         options.text;
 
@@ -251,7 +256,7 @@ function drawRaw(gd, options, index, subplotId, xa, ya) {
             'text-anchor': {
                 left: 'start',
                 right: 'end'
-            }[options.align] || 'middle'
+            }[align] || 'middle'
         });
 
         svgTextUtils.convertToTspans(s, gd, drawGraphicalElements);
@@ -443,6 +448,21 @@ function drawRaw(gd, options, index, subplotId, xa, ya) {
             options['_' + axLetter + 'shift'] = textShift;
         }
 
+        if(inStack) {
+            const halfWidth = outerWidth / 2;
+            const shift = { left: halfWidth, center: 0, right: -halfWidth }[flow.anchor];
+            const anchorPx = flow.ownX ? gs.l + gs.w * options.x : textFlow.anchorX(fullLayout, flow.anchor);
+            annPosPx.x.text = Lib.constrain(anchorPx + shift, halfWidth, Math.max(halfWidth, fullLayout.width - halfWidth));
+            annPosPx.y.text = textFlow.annotationTop(fullLayout, options) + outerHeight / 2;
+        } else if(textFlow.isFlow(fullLayout) && !subplotId && !annotationIsOffscreen) {
+            const { x, y } = annPosPx;
+            const size = { x: options._xsize, y: options._ysize };
+            // move the margins only in a full replot, so that they stay in place during a zoom or a pan
+            if(fullLayout._replotting && gs.w > 0 && gs.h > 0) {
+                Plots.autoMargin(gd, textFlow.marginId(options), textFlow.getAnnotationPush(gs, { x: x.text, y: y.text }, size));
+            }
+        }
+
         if(annotationIsOffscreen) {
             annTextGroupInner.remove();
             return;
@@ -451,8 +471,8 @@ function drawRaw(gd, options, index, subplotId, xa, ya) {
         var xShift = 0;
         var yShift = 0;
 
-        if(options.align !== 'left') {
-            xShift = (annWidth - textWidth) * (options.align === 'center' ? 0.5 : 1);
+        if(align !== 'left') {
+            xShift = (annWidth - textWidth) * (align === 'center' ? 0.5 : 1);
         }
         if(options.valign !== 'top') {
             yShift = (annHeight - textHeight) * (options.valign === 'middle' ? 0.5 : 1);

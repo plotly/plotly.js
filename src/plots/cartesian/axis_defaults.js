@@ -120,7 +120,7 @@ module.exports = function handleAxisDefaults(containerIn, containerOut, coerce, 
     if(!visible) return containerOut;
 
     coerce('title.text', dfltTitle);
-    Lib.coerceFont(coerce, 'title.font', font, { overrideDflt: {
+    Lib.coerceFont(coerce, 'title.font', font, { lineheight: true, overrideDflt: {
         size: Lib.bigFont(font.size),
         color: dfltFontColor
     }});

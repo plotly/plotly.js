@@ -595,12 +595,17 @@ module.exports = function setConvert(ax, fullLayout) {
         // the length in pixels of the domain band, before `domainpad`
         const bandLength = (isY ? gs.h : gs.w) * (ax.domain[1] - ax.domain[0]);
         const pad = ax.domainpad;
+        const gutter = fullLayout._flowGutters?.[ax.overlaying || ax._id];
         let padStart = 0;
         let padEnd = 0;
 
-        if(pad) {
-            padStart = (isY ? pad.top : pad.left) || 0;
-            padEnd = (isY ? pad.bottom : pad.right) || 0;
+        if(pad || gutter) {
+            padStart = (isY ? pad?.top : pad?.left) || 0;
+            padEnd = (isY ? pad?.bottom : pad?.right) || 0;
+            if(gutter) {
+                padStart += gutter[0];
+                padEnd += gutter[1];
+            }
 
             const fits = padFactor(padStart + padEnd, bandLength);
             padStart *= fits;

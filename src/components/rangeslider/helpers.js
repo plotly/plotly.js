@@ -3,7 +3,7 @@
 var axisIDs = require('../../plots/cartesian/axis_ids');
 var svgTextUtils = require('../../lib/svg_text_utils');
 var constants = require('./constants');
-var LINE_SPACING = require('../../constants/alignment').LINE_SPACING;
+const textFlow = require('../../plots/text_flow');
 var name = constants.name;
 
 function isVisible(ax) {
@@ -46,8 +46,8 @@ exports.autoMarginOpts = function(gd, ax) {
             // as in rangeslider/draw.js
             titleHeight = 1.5 * ax.title.font.size + 10 + opts._offsetShift;
             // multi-line extra bump
-            var extraLines = (ax.title.text.match(svgTextUtils.BR_TAG_ALL) || []).length;
-            titleHeight += extraLines * ax.title.font.size * LINE_SPACING;
+            var extraLines = (textFlow.axisTitleText(fullLayout, ax).match(svgTextUtils.BR_TAG_ALL) || []).length;
+            titleHeight += extraLines * textFlow.lineHeight(ax.title.font);
         }
     }
 

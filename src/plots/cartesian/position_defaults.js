@@ -28,7 +28,7 @@ module.exports = function handlePositionDefaults(containerIn, containerOut, coer
     dfltSide = dfltSide || (letter === 'x' ? 'bottom' : 'left');
     dfltPosition = dfltPosition || 0;
     dfltShift = 0;
-    dfltAutomargin = false;
+    dfltAutomargin = !!options.isFlow;
 
     var anchor = Lib.coerce(containerIn, containerOut, {
         anchor: {
@@ -48,7 +48,10 @@ module.exports = function handlePositionDefaults(containerIn, containerOut, coer
 
     if(anchor === 'free') {
         if(letter === 'y') {
-            var autoshift = coerce('autoshift');
+            // a position outside the figure shows that the axis needs its own space beside the others
+            const needsShift = options.isFlow && containerIn.overlaying &&
+                !(containerIn.position >= 0 && containerIn.position <= 1);
+            var autoshift = coerce('autoshift', needsShift || undefined);
             if(autoshift) {
                 dfltPosition = side === 'left' ? overlayingDomain[0] : overlayingDomain[1];
                 dfltAutomargin = containerOut.automargin ? containerOut.automargin : true;

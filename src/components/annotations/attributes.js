@@ -66,6 +66,7 @@ module.exports = templatedArray('annotation', {
     font: fontAttrs({
         editType: 'calc+arraydraw',
         colorEditType: 'arraydraw',
+        lineheight: true,
         description: 'Sets the annotation text font.'
     }),
     width: {

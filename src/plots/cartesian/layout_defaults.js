@@ -29,6 +29,7 @@ function appendList(cont, k, item) {
 }
 
 module.exports = function supplyLayoutDefaults(layoutIn, layoutOut, fullData) {
+    const isFlow = layoutOut.textmode === 'flow';
     var autotypenumbersDflt = layoutOut.autotypenumbers;
 
     var ax2traces = {};
@@ -243,7 +244,8 @@ module.exports = function supplyLayoutDefaults(layoutIn, layoutOut, fullData) {
             reverseDflt: reverseDflt,
             autotypenumbersDflt: autotypenumbersDflt,
             splomStash: ((layoutOut._splomAxes || {})[axLetter] || {})[axId],
-            noAutotickangles: axLetter === 'y'
+            noAutotickangles: axLetter === 'y',
+            isFlow
         };
 
         coerce('uirevision', layoutOut.uirevision);
@@ -283,11 +285,12 @@ module.exports = function supplyLayoutDefaults(layoutIn, layoutOut, fullData) {
             counterAxes: counterAxes[axLetter],
             overlayableAxes: getOverlayableAxes(axLetter, axName),
             grid: layoutOut.grid,
-            overlayingDomain: overlayingAnchorDomain
+            overlayingDomain: overlayingAnchorDomain,
+            isFlow
 
         });
 
-        coerce('title.standoff');
+        coerce('title.standoff', isFlow ? 8 : undefined);
 
         addMissingMatchedAxis();
 

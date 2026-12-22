@@ -87,6 +87,12 @@ export interface Font {
     /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
     family?: string;
     /**
+     * Sets the distance between lines of text, as a multiple of the font size.
+     * @default 1.3
+     * Minimum: 0
+     */
+    lineheight?: number;
+    /**
      * Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.
      * @default 'none'
      */
@@ -13693,7 +13699,12 @@ export interface PolarLayout {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /**
          * Sets the axis type. By default, plotly attempts to determined the axis type by looking into the data of the traces that referenced the axis in question.
          * @default '-'
@@ -14191,7 +14202,12 @@ export interface Scene {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /**
          * Sets the axis type. By default, plotly attempts to determined the axis type by looking into the data of the traces that referenced the axis in question.
          * @default '-'
@@ -14429,7 +14445,12 @@ export interface Scene {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /**
          * Sets the axis type. By default, plotly attempts to determined the axis type by looking into the data of the traces that referenced the axis in question.
          * @default '-'
@@ -14667,7 +14688,12 @@ export interface Scene {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /**
          * Sets the axis type. By default, plotly attempts to determined the axis type by looking into the data of the traces that referenced the axis in question.
          * @default '-'
@@ -15108,7 +15134,12 @@ export interface TernaryLayout {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /** Controls persistence of user-driven changes in axis `min`, and `title` if in `editable: true` configuration. Defaults to `ternary<N>.uirevision`. */
         uirevision?: any;
     };
@@ -15297,7 +15328,12 @@ export interface TernaryLayout {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /** Controls persistence of user-driven changes in axis `min`, and `title` if in `editable: true` configuration. Defaults to `ternary<N>.uirevision`. */
         uirevision?: any;
     };
@@ -15491,7 +15527,12 @@ export interface TernaryLayout {
          * Minimum: 0
          */
         tickwidth?: number;
-        title?: LegendGroupTitle;
+        title?: {
+            /** Sets this axis' title font. */
+            font?: Font;
+            /** Sets the title of this axis. */
+            text?: string;
+        };
         /** Controls persistence of user-driven changes in axis `min`, and `title` if in `editable: true` configuration. Defaults to `ternary<N>.uirevision`. */
         uirevision?: any;
     };
@@ -16349,6 +16390,12 @@ export interface Layout {
      * @default 'gregorian'
      */
     calendar?: Calendar;
+    caption?: {
+        /** Sets the caption font. */
+        font?: Font;
+        /** Sets the caption, for example a data source or a note, at the bottom of the figure. Only has an effect when `textmode` is *flow*. */
+        text?: string;
+    };
     /**
      * If true, `plotly_click` events will fire for any click position within the plot area, not just over traces. When clicking where there is no trace data, the event will have an empty `points` array but will include `xvals` and `yvals` with click coordinates in data space, and `xPixel` and `yPixel` with click coordinates in pixels, relative to the top-left corner of the graph div.
      * @default false
@@ -16812,6 +16859,11 @@ export interface Layout {
     /** Default attributes to be applied to the plot. Templates can be created from existing plots using `Plotly.makeTemplate`, or created manually. They should be objects with format: `{layout: layoutTemplate, data: {[type]: [traceTemplate, ...]}, ...}` `layoutTemplate` and `traceTemplate` are objects matching the attribute structure of `layout` and a data trace.  Trace templates are applied cyclically to traces of each type. Container arrays (eg `annotations`) have special handling: An object ending in `defaults` (eg `annotationdefaults`) is applied to each array item. But if an item has a `templateitemname` key we look in the template array for an item with matching `name` and apply that instead. If no matching `name` is found we mark the item invisible. Any named template item not referenced is appended to the end of the array, so you can use this for a watermark annotation or a logo image, for example. To omit one of these items on the plot, make an item with matching `templateitemname` and `visible: false`. */
     template?: any;
     ternary?: TernaryLayout;
+    /**
+     * Determines how the text around the plot is positioned. With *free*, each element goes to its own coordinates and can overlap other elements. With *flow*, the title, subtitle, caption, legends, and text annotations outside the plot stack from the edges of the figure, and long text wraps to the available width. Coordinates then only select a side and an alignment. For example, a horizontal legend with `y` below *0* goes to the bottom stack. The plot gets the space that is left, so the sizes in `margin` have no effect.
+     * @default 'free'
+     */
+    textmode?: 'free' | 'flow';
     title?: {
         /**
          * Determines whether the title can automatically push the figure margins. If `yref='paper'` then the margin will expand to ensure that the title doesn’t overlap with the edges of the container. If `yref='container'` then the margins will ensure that the title doesn’t overlap with the plot area, tick labels, and axis titles. If `automargin=true` and the margins need to be expanded, then y will be set to a default 1 and yanchor will be set to an appropriate default to ensure that minimal margin space is needed. Note that when `yref='paper'`, only 1 or 0 are allowed y values. Invalid values will be reset to the default 1.
@@ -16843,7 +16895,12 @@ export interface Layout {
              */
             t?: number;
         };
-        subtitle?: LegendGroupTitle;
+        subtitle?: {
+            /** Sets the subtitle font. */
+            font?: Font;
+            /** Sets the plot's subtitle. */
+            text?: string;
+        };
         /** Sets the plot's title. */
         text?: string;
         /**

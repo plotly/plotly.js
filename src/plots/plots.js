@@ -14,6 +14,7 @@ var Lib = require('../lib');
 var Color = require('../components/color');
 var BADNUM = require('../constants/numerical').BADNUM;
 
+const textFlow = require('./text_flow');
 var axisIDs = require('./cartesian/axis_ids');
 var clearOutline = require('../components/shapes/handle_outline').clearOutline;
 var modifierKeys = require('../components/dragelement/modifier_keys');
@@ -1170,10 +1171,17 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
 
     coerce('autotypenumbers');
 
-    var font = Lib.coerceFont(coerce, 'font');
+    var font = Lib.coerceFont(coerce, 'font', undefined, { lineheight: true });
     var fontSize = font.size;
 
-    Lib.coerceFont(coerce, 'title.font', font, { overrideDflt: {
+    const isFlow = coerce('textmode') === 'flow';
+    if(isFlow && coerce('caption.text')) {
+        Lib.coerceFont(coerce, 'caption.font', font, { lineheight: true, overrideDflt: {
+            size: Math.max(1, Math.round(fontSize * 0.9))
+        }});
+    }
+
+    Lib.coerceFont(coerce, 'title.font', font, { lineheight: true, overrideDflt: {
         size: Math.round(fontSize * 1.4)
     }});
 
@@ -1184,7 +1192,7 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
     coerce('title.pad.r');
     coerce('title.pad.b');
     coerce('title.pad.l');
-    var titleAutomargin = coerce('title.automargin');
+    var titleAutomargin = !isFlow && coerce('title.automargin');
 
     coerce('title.x');
     coerce('title.xanchor');
@@ -1193,6 +1201,7 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
 
     coerce('title.subtitle.text', layoutOut._dfltTitle.subtitle);
     Lib.coerceFont(coerce, 'title.subtitle.font', font, {
+        lineheight: true,
         overrideDflt: {
             size: Math.round(layoutOut.title.font.size * 0.7)
         }
@@ -1248,7 +1257,12 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
     coerce('margin.t');
     coerce('margin.b');
     coerce('margin.pad');
-    coerce('margin.autoexpand');
+    coerce('margin.autoexpand', isFlow || undefined);
+    if(isFlow) {
+        // the stacks and the automargins find the space, so fixed margins would only take it from the plot
+        for(const side of ['l', 'r', 't', 'b']) layoutOut.margin[side] = textFlow.EDGE_PAD;
+        layoutOut.margin.autoexpand = true;
+    }
 
     if(layoutIn.width && layoutIn.height) plots.sanitizeMargins(layoutOut);
 
@@ -1810,8 +1824,10 @@ plots.doAutoMargin = function(gd) {
         minreducedheight
     );
 
-    var maxSpaceW = Math.max(0, width - minFinalWidth);
-    var maxSpaceH = Math.max(0, height - minFinalHeight);
+    // the text flow stacks take their space first, so the other margins must fit in the rest
+    const isFlow = textFlow.isFlow(fullLayout);
+    var maxSpaceW = Math.max(0, width - minFinalWidth - (isFlow ? reservedMargins.l + reservedMargins.r : 0));
+    var maxSpaceH = Math.max(0, height - minFinalHeight - (isFlow ? reservedMargins.t + reservedMargins.b : 0));
 
     if(maxSpaceW) {
         var rW = (ml + mr) / maxSpaceW;
@@ -1839,7 +1855,8 @@ plots.doAutoMargin = function(gd) {
     gs.h = Math.round(height) - gs.t - gs.b;
 
     // if things changed and we're not already redrawing, trigger a redraw
-    if(!fullLayout._replotting && (plots.didMarginChange(oldMargins, gs) || needsRedrawForShift(gd))) {
+    const didGuttersChange = !fullLayout._replotting && textFlow.updateGutters(gd);
+    if(!fullLayout._replotting && (plots.didMarginChange(oldMargins, gs) || needsRedrawForShift(gd) || didGuttersChange)) {
         if('_redrawFromAutoMarginCount' in fullLayout) {
             fullLayout._redrawFromAutoMarginCount++;
         } else {

@@ -17,6 +17,7 @@ var Axes = require('../plots/cartesian/axes');
 var alignmentConstants = require('../constants/alignment');
 var axisConstraints = require('../plots/cartesian/constraints');
 var enforceAxisConstraints = axisConstraints.enforce;
+const textFlow = require('../plots/text_flow');
 var cleanAxisConstraints = axisConstraints.clean;
 var doAutoRange = require('../plots/cartesian/autorange').doAutoRange;
 
@@ -405,7 +406,52 @@ function findCounterAxisLineWidth(ax, side, counterAx, axList) {
     return 0;
 }
 
+// Draw the title and the caption in the stacks of flow mode
+function drawFlowText(gd) {
+    const fullLayout = gd._fullLayout;
+    textFlow.update(gd);
+
+    // the caption can only exist in flow mode, so this also removes an old one
+    const { caption } = fullLayout;
+    const flow = fullLayout._flow;
+    if(!flow || !flow.caption) fullLayout._infolayer.selectAll('.g-gcaption').remove();
+    if(!flow) return false;
+
+    const anchors = { left: SVG_TEXT_ANCHOR_START, center: SVG_TEXT_ANCHOR_MIDDLE, right: SVG_TEXT_ANCHOR_END };
+    const { title } = flow;
+    Titles.draw(gd, 'gtitle', {
+        propContainer: fullLayout,
+        propName: 'title.text',
+        subtitlePropName: 'title.subtitle.text',
+        placeholder: fullLayout._dfltTitle.plot,
+        subtitlePlaceholder: fullLayout._dfltTitle.subtitle,
+        wrapWidth: title && title.width,
+        subtitleY: flow.subtitleY,
+        attributes: {
+            x: title ? textFlow.anchorX(fullLayout, title.anchor) : 0,
+            y: title ? title.y : 0,
+            'text-anchor': title ? anchors[title.anchor] : SVG_TEXT_ANCHOR_START
+        }
+    });
+    if(flow.caption) {
+        const { y, baseline, anchor, width } = flow.caption;
+        Titles.draw(gd, 'gcaption', {
+            propContainer: { title: caption },
+            propName: 'caption.text',
+            wrapWidth: width,
+            attributes: {
+                x: textFlow.anchorX(fullLayout, anchor),
+                y: fullLayout.height - y + baseline,
+                'text-anchor': anchors[anchor]
+            }
+        });
+    }
+    return true;
+}
+
 exports.drawMainTitle = function(gd) {
+    if(drawFlowText(gd)) return;
+
     var title = gd._fullLayout.title;
     var fullLayout = gd._fullLayout;
     var textAnchor = getMainTitleTextAnchor(fullLayout);
@@ -864,6 +910,7 @@ exports.finalDraw = function(gd) {
 };
 
 exports.drawMarginPushers = function(gd) {
+    textFlow.update(gd);
     Registry.getComponentMethod('legend', 'draw')(gd);
     Registry.getComponentMethod('rangeselector', 'draw')(gd);
     Registry.getComponentMethod('sliders', 'draw')(gd);

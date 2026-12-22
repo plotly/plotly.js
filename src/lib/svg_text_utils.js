@@ -629,6 +629,7 @@ function buildSVGText(containerNode, str) {
      */
     str = str.replace(NEWLINES, ' ');
 
+    const lineheight = containerNode._lineheight || LINE_SPACING;
     var hasLink = false;
 
     // as we're building the text, keep track of what elements we're nested inside
@@ -644,7 +645,7 @@ function buildSVGText(containerNode, str) {
         var lineNode = document.createElementNS(xmlnsNamespaces.svg, 'tspan');
         d3.select(lineNode).attr({
             class: 'line',
-            dy: (currentLine * LINE_SPACING) + 'em'
+            dy: (currentLine * lineheight) + 'em'
         });
         containerNode.appendChild(lineNode);
 

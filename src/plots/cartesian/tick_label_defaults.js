@@ -46,7 +46,7 @@ module.exports = function handleTickLabelDefaults(containerIn, containerOut, coe
 
         if(!options.noAng) {
             var tickAngle = coerce('tickangle');
-            if(!options.noAutotickangles && tickAngle === 'auto') {
+            if(!options.noAutotickangles && (tickAngle === 'auto' || (options.isFlow && tickAngle === 0))) {
                 coerce('autotickangles');
             }
         }

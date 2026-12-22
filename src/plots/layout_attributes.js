@@ -10,6 +10,7 @@ var extendFlat = require('../lib/extend').extendFlat;
 
 var globalFont = fontAttrs({
     editType: 'calc',
+    lineheight: true,
     description: [
         'Sets the global font.',
         'Note that fonts used in traces and other',
@@ -30,6 +31,7 @@ module.exports = {
         },
         font: fontAttrs({
             editType: 'layoutstyle',
+            lineheight: true,
             description: 'Sets the title font.'
         }),
         subtitle: {
@@ -40,6 +42,7 @@ module.exports = {
             },
             font: fontAttrs({
                 editType: 'layoutstyle',
+                lineheight: true,
                 description: 'Sets the subtitle font.'
             }),
             editType: 'layoutstyle',
@@ -220,6 +223,37 @@ module.exports = {
         dflt: 64,
         editType: 'plot',
         description: 'Minimum height of the plot with margin.automargin applied (in px)'
+    },
+    textmode: {
+        valType: 'enumerated',
+        values: ['free', 'flow'],
+        dflt: 'free',
+        editType: 'plot',
+        description: [
+            'Determines how the text around the plot is positioned.',
+            'With *free*, each element goes to its own coordinates and can overlap other elements.',
+            'With *flow*, the title, subtitle, caption, legends, and text annotations outside the plot',
+            'stack from the edges of the figure, and long text wraps to the available width.',
+            'Coordinates then only select a side and an alignment. For example, a horizontal legend',
+            'with `y` below *0* goes to the bottom stack. The plot gets the space that is left,',
+            'so the sizes in `margin` have no effect.'
+        ].join(' ')
+    },
+    caption: {
+        text: {
+            valType: 'string',
+            editType: 'plot',
+            description: [
+                'Sets the caption, for example a data source or a note, at the bottom of the figure.',
+                'Only has an effect when `textmode` is *flow*.'
+            ].join(' ')
+        },
+        font: fontAttrs({
+            editType: 'plot',
+            lineheight: true,
+            description: 'Sets the caption font.'
+        }),
+        editType: 'plot'
     },
     margin: {
         l: {

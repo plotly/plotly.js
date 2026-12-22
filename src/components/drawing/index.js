@@ -52,6 +52,10 @@ drawing.font = function (s, font) {
             'text-shadow',
             shadow === 'auto' ? svgTextUtils.makeTextShadow(Color.contrast(color)) : dropNone(shadow)
         );
+    // convertToTspans reads the line height when it builds the lines
+    s.each(function () {
+        this._lineheight = font.lineheight;
+    });
     if (lineposition) s.style('text-decoration-line', dropNone(lineposition2decorationLine(lineposition)));
 };
 

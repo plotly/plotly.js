@@ -15,7 +15,7 @@ var handleTitleClick = require('./handle_click').handleTitleClick;
 
 var constants = require('./constants');
 var alignmentConstants = require('../../constants/alignment');
-var LINE_SPACING = alignmentConstants.LINE_SPACING;
+const textFlow = require('../../plots/text_flow');
 var FROM_TL = alignmentConstants.FROM_TL;
 var FROM_BR = alignmentConstants.FROM_BR;
 
@@ -60,7 +60,7 @@ function horizontalAlignTitle(titleEl, legendObj, bw) {
     if((legendObj.title.side !== 'top center') && (legendObj.title.side !== 'top right')) return;
 
     var font = legendObj.title.font;
-    var lineHeight = font.size * LINE_SPACING;
+    var lineHeight = textFlow.lineHeight(font);
     var titleOffset = 0;
     var textNode = titleEl.node();
 
@@ -149,6 +149,7 @@ function drawOne(gd, opts) {
     if(!inHover && (!fullLayout.showlegend || !legendData.length)) {
         layer.selectAll('.' + legendId).remove();
         fullLayout._topdefs.select('#' + clipId).remove();
+        if(!inHover) textFlow.removeLegend(gd, legendId);
         return Plots.autoMargin(gd, legendId);
     }
 
@@ -172,6 +173,8 @@ function drawOne(gd, opts) {
     var title = legendObj.title;
     legendObj._titleWidth = 0;
     legendObj._titleHeight = 0;
+    const inFlow = !inHover && textFlow.isFlow(fullLayout);
+    legendObj._flowHorizontal = false;
     var titleEl;
     if(title.text) {
         titleEl = Lib.ensureSingle(scrollBox, 'text', legendId + 'titletext');
@@ -273,7 +276,16 @@ function drawOne(gd, opts) {
                     ly = fullLayout.height * (1 - legendObj.y) - FROM_TL[getYanchor(legendObj)] * legendObj._effHeight;
                 }
 
-                var expMargin = expandMargin(gd, legendId, lx, ly);
+                const flowPosition = inFlow && textFlow.placeLegend(gd, legendId, legendObj);
+                if(flowPosition) {
+                    lx = flowPosition.x;
+                    ly = flowPosition.y;
+                }
+
+                // a legend in a stack takes reserved space, so it must not push the margins too
+                var expMargin = flowPosition ?
+                    Plots.autoMargin(gd, legendId) :
+                    expandMargin(gd, legendId, lx, ly);
 
                 // IF expandMargin return a Promise (which is truthy),
                 // we're under a doAutoMargin redraw, so we don't have to
@@ -582,6 +594,12 @@ function drawTexts(g, gd, legendObj) {
         }
     }
 
+    if(!legendObj._inHover && !isEditable && textFlow.isFlow(gd._fullLayout)) {
+        const room = textFlow.maxLegendWidth(gd._fullLayout, legendObj) -
+            legendObj.indentation - legendObj.itemwidth - constants.itemGap * 4;
+        name = textFlow.wrapText(name, font, room);
+    }
+
     var textEl = Lib.ensureSingle(g, 'text', legendId + 'text');
 
     textEl.attr('text-anchor', 'start')
@@ -766,7 +784,7 @@ function computeTextDimensions(g, gd, legendObj, aTitle) {
     } else {
         font = legendObj.font;
     }
-    var lineHeight = font.size * LINE_SPACING;
+    var lineHeight = textFlow.lineHeight(font);
     var height, width;
 
     if(mathjaxNode) {
@@ -866,7 +884,8 @@ function computeLegendDimensions(gd, groups, traces, legendObj, scrollBox) {
     }
     var gs = fullLayout._size;
 
-    var isVertical = helpers.isVertical(legendObj);
+    const isInStack = !legendObj._inHover && textFlow.isFlow(fullLayout) && textFlow.getLegendSide(legendObj);
+    var isVertical = helpers.isVertical(legendObj) && !legendObj._flowHorizontal;
     var isGrouped = helpers.isGrouped(legendObj);
     var isFraction = legendObj.entrywidthmode === 'fraction';
 
@@ -943,6 +962,10 @@ function computeLegendDimensions(gd, groups, traces, legendObj, scrollBox) {
         if (legendObj.xref === 'container') {
             const roomWidth = getContainerRoom(legendObj.x, xanchor) * fullLayout.width;
             legendObj._maxWidth = Math.max(roomWidth, 2 * textGap);
+        }
+
+        if(isInStack) {
+            legendObj._maxWidth = Math.max(textFlow.maxLegendWidth(fullLayout, legendObj) - titleSize[0], 2 * textGap);
         }
 
         var maxItemWidth = 0;
@@ -1052,6 +1075,13 @@ function computeLegendDimensions(gd, groups, traces, legendObj, scrollBox) {
             legendObj._titleWidth + 2 * (bw + constants.titlePad)
         )
     );
+
+    // a column that does not fit beside the plot becomes a row in the top stack
+    const isSideLegend = isInStack === 'left' || isInStack === 'right';
+    if(isSideLegend && textFlow.needsRow(fullLayout, legendObj, traces.size())) {
+        legendObj._flowHorizontal = true;
+        return computeLegendDimensions(gd, groups, traces, legendObj, scrollBox);
+    }
 
     legendObj._height = Math.ceil(
         Math.max(

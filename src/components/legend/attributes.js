@@ -58,10 +58,12 @@ module.exports = {
     },
     font: fontAttrs({
         editType: 'legend',
+        lineheight: true,
         description: 'Sets the font used to text the legend items.'
     }),
     grouptitlefont: fontAttrs({
         editType: 'legend',
+        lineheight: true,
         description: [
             'Sets the font for group titles in legend.',
             'Defaults to `legend.font` with its size increased about 10%.'
@@ -332,6 +334,7 @@ module.exports = {
         },
         font: fontAttrs({
             editType: 'legend',
+            lineheight: true,
             description: [
                 'Sets this legend\'s title font.',
                 'Defaults to `legend.font` with its size increased about 20%.'

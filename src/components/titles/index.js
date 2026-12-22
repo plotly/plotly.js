@@ -9,6 +9,7 @@ var Lib = require('../../lib');
 var strTranslate = Lib.strTranslate;
 var Drawing = require('../drawing');
 var Color = require('../color');
+const { wrapText } = require('../../plots/text_flow');
 var svgTextUtils = require('../../lib/svg_text_utils');
 var interactConstants = require('../../constants/interactions');
 
@@ -44,6 +45,8 @@ var SUBTITLE_PADDING_EM = 1.6;
  *          offset - shift up/down in the rotated frame (unused?)
  *      containerGroup - if an svg <g> element already exists to hold this
  *          title, include here. Otherwise it will go in fullLayout._infolayer
+ *      wrapWidth - if given, wrap the title and the subtitle to this width in pixels
+ *      subtitleY - if given, the baseline of the subtitle in pixels, instead of below the title
  *      _meta {object (optional} - meta key-value to for title with
  *          Lib.templateString, default to fullLayout._meta, if not provided
  *
@@ -75,6 +78,7 @@ function draw(gd, titleClass, options) {
     var fontTextcase = font.textcase;
     var fontLineposition = font.lineposition;
     var fontShadow = font.shadow;
+    const { wrapWidth, subtitleY: fixedSubtitleY } = options;
 
     // Get subtitle properties
     var subtitleProp = options.subtitlePropName;
@@ -134,6 +138,11 @@ function draw(gd, titleClass, options) {
         txt = Lib.templateString(txt, options._meta);
     } else if(fullLayout._meta) {
         txt = Lib.templateString(txt, fullLayout._meta);
+    }
+
+    if(wrapWidth && !editable) {
+        txt = wrapText(txt, font, wrapWidth);
+        subtitleTxt = wrapText(subtitleTxt, subtitleFont, wrapWidth);
     }
 
     var elShouldExist = txt || subtitleTxt || editable;
@@ -227,6 +236,7 @@ function draw(gd, titleClass, options) {
             textcase: fontTextcase,
             shadow: fontShadow,
             lineposition: fontLineposition,
+            lineheight: font.lineheight,
         })
         .attr(attributes)
             .call(svgTextUtils.convertToTspans, gd, adjustSubtitlePosition);
@@ -238,7 +248,7 @@ function draw(gd, titleClass, options) {
             var titleElMathGroup = group.select('.' + titleClass + '-math-group');
             var titleElBbox = titleEl.node().getBBox();
             var titleElMathBbox = titleElMathGroup.node() ? titleElMathGroup.node().getBBox() : undefined;
-            var subtitleY = titleElMathBbox ? titleElMathBbox.y + titleElMathBbox.height + (SUBTITLE_PADDING_MATHJAX_EM * subFontSize) : titleElBbox.y + titleElBbox.height + (SUBTITLE_PADDING_EM * subFontSize);
+            var subtitleY = fixedSubtitleY !== undefined ? fixedSubtitleY : titleElMathBbox ? titleElMathBbox.y + titleElMathBbox.height + (SUBTITLE_PADDING_MATHJAX_EM * subFontSize) : titleElBbox.y + titleElBbox.height + (SUBTITLE_PADDING_EM * subFontSize);
 
             var subtitleAttributes = Lib.extendFlat({}, attributes, {
                 y: subtitleY
@@ -256,6 +266,7 @@ function draw(gd, titleClass, options) {
                 textcase: subFontTextcase,
                 shadow: subFontShadow,
                 lineposition: subFontLineposition,
+                lineheight: subtitleFont.lineheight,
             })
             .attr(subtitleAttributes)
                 .call(svgTextUtils.convertToTspans, gd);

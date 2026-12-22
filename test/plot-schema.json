@@ -773,6 +773,13 @@
                 "strict": true,
                 "valType": "string"
               },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "calc+arraydraw",
+                "min": 0,
+                "valType": "number"
+              },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
                 "dflt": "none",
@@ -1169,6 +1176,111 @@
           "thai",
           "ummalqura"
         ]
+      },
+      "caption": {
+        "editType": "plot",
+        "font": {
+          "color": {
+            "editType": "plot",
+            "valType": "color"
+          },
+          "description": "Sets the caption font.",
+          "editType": "plot",
+          "family": {
+            "description": "HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available.",
+            "editType": "plot",
+            "noBlank": true,
+            "strict": true,
+            "valType": "string"
+          },
+          "lineheight": {
+            "description": "Sets the distance between lines of text, as a multiple of the font size.",
+            "dflt": 1.3,
+            "editType": "plot",
+            "min": 0,
+            "valType": "number"
+          },
+          "lineposition": {
+            "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
+            "dflt": "none",
+            "editType": "plot",
+            "extras": [
+              "none"
+            ],
+            "flags": [
+              "under",
+              "over",
+              "through"
+            ],
+            "valType": "flaglist"
+          },
+          "role": "object",
+          "shadow": {
+            "description": "Sets the shape and color of the shadow behind text. *auto* places minimal shadow and applies contrast text font color. See https://developer.mozilla.org/en-US/docs/Web/CSS/text-shadow for additional options.",
+            "dflt": "none",
+            "editType": "plot",
+            "valType": "string"
+          },
+          "size": {
+            "editType": "plot",
+            "min": 1,
+            "valType": "number"
+          },
+          "style": {
+            "description": "Sets whether a font should be styled with a normal or italic face from its family.",
+            "dflt": "normal",
+            "editType": "plot",
+            "valType": "enumerated",
+            "values": [
+              "normal",
+              "italic"
+            ]
+          },
+          "textcase": {
+            "description": "Sets capitalization of text. It can be used to make text appear in all-uppercase or all-lowercase, or with each word capitalized.",
+            "dflt": "normal",
+            "editType": "plot",
+            "valType": "enumerated",
+            "values": [
+              "normal",
+              "word caps",
+              "upper",
+              "lower"
+            ]
+          },
+          "variant": {
+            "description": "Sets the variant of the font.",
+            "dflt": "normal",
+            "editType": "plot",
+            "valType": "enumerated",
+            "values": [
+              "normal",
+              "small-caps",
+              "all-small-caps",
+              "all-petite-caps",
+              "petite-caps",
+              "unicase"
+            ]
+          },
+          "weight": {
+            "description": "Sets the weight (or boldness) of the font.",
+            "dflt": "normal",
+            "editType": "plot",
+            "extras": [
+              "normal",
+              "bold"
+            ],
+            "max": 1000,
+            "min": 1,
+            "valType": "integer"
+          }
+        },
+        "role": "object",
+        "text": {
+          "description": "Sets the caption, for example a data source or a note, at the bottom of the figure. Only has an effect when `textmode` is *flow*.",
+          "editType": "plot",
+          "valType": "string"
+        }
       },
       "clickanywhere": {
         "description": "If true, `plotly_click` events will fire for any click position within the plot area, not just over traces. When clicking where there is no trace data, the event will have an empty `points` array but will include `xvals` and `yvals` with click coordinates in data space, and `xPixel` and `yPixel` with click coordinates in pixels, relative to the top-left corner of the graph div.",
@@ -2009,6 +2121,13 @@
           "noBlank": true,
           "strict": true,
           "valType": "string"
+        },
+        "lineheight": {
+          "description": "Sets the distance between lines of text, as a multiple of the font size.",
+          "dflt": 1.3,
+          "editType": "calc",
+          "min": 0,
+          "valType": "number"
         },
         "lineposition": {
           "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -3258,6 +3377,13 @@
             "strict": true,
             "valType": "string"
           },
+          "lineheight": {
+            "description": "Sets the distance between lines of text, as a multiple of the font size.",
+            "dflt": 1.3,
+            "editType": "legend",
+            "min": 0,
+            "valType": "number"
+          },
           "lineposition": {
             "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
             "dflt": "none",
@@ -3365,6 +3491,13 @@
             "noBlank": true,
             "strict": true,
             "valType": "string"
+          },
+          "lineheight": {
+            "description": "Sets the distance between lines of text, as a multiple of the font size.",
+            "dflt": 1.3,
+            "editType": "legend",
+            "min": 0,
+            "valType": "number"
           },
           "lineposition": {
             "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -3526,6 +3659,13 @@
               "noBlank": true,
               "strict": true,
               "valType": "string"
+            },
+            "lineheight": {
+              "description": "Sets the distance between lines of text, as a multiple of the font size.",
+              "dflt": 1.3,
+              "editType": "legend",
+              "min": 0,
+              "valType": "number"
             },
             "lineposition": {
               "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -5909,6 +6049,13 @@
                 "strict": true,
                 "valType": "string"
               },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "ticks",
+                "min": 0,
+                "valType": "number"
+              },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
                 "dflt": "none",
@@ -6157,6 +6304,13 @@
                   "noBlank": true,
                   "strict": true,
                   "valType": "string"
+                },
+                "lineheight": {
+                  "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                  "dflt": 1.3,
+                  "editType": "calc",
+                  "min": 0,
+                  "valType": "number"
                 },
                 "lineposition": {
                   "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -7315,6 +7469,13 @@
                 "strict": true,
                 "valType": "string"
               },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "plot",
+                "min": 0,
+                "valType": "number"
+              },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
                 "dflt": "none",
@@ -8035,6 +8196,13 @@
                 "strict": true,
                 "valType": "string"
               },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "plot",
+                "min": 0,
+                "valType": "number"
+              },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
                 "dflt": "none",
@@ -8754,6 +8922,13 @@
                 "noBlank": true,
                 "strict": true,
                 "valType": "string"
+              },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "plot",
+                "min": 0,
+                "valType": "number"
               },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -11148,6 +11323,13 @@
                 "strict": true,
                 "valType": "string"
               },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "plot",
+                "min": 0,
+                "valType": "number"
+              },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
                 "dflt": "none",
@@ -11705,6 +11887,13 @@
                 "noBlank": true,
                 "strict": true,
                 "valType": "string"
+              },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "plot",
+                "min": 0,
+                "valType": "number"
               },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -12270,6 +12459,13 @@
                 "strict": true,
                 "valType": "string"
               },
+              "lineheight": {
+                "description": "Sets the distance between lines of text, as a multiple of the font size.",
+                "dflt": 1.3,
+                "editType": "plot",
+                "min": 0,
+                "valType": "number"
+              },
               "lineposition": {
                 "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
                 "dflt": "none",
@@ -12437,6 +12633,16 @@
           "valType": "any"
         }
       },
+      "textmode": {
+        "description": "Determines how the text around the plot is positioned. With *free*, each element goes to its own coordinates and can overlap other elements. With *flow*, the title, subtitle, caption, legends, and text annotations outside the plot stack from the edges of the figure, and long text wraps to the available width. Coordinates then only select a side and an alignment. For example, a horizontal legend with `y` below *0* goes to the bottom stack. The plot gets the space that is left, so the sizes in `margin` have no effect.",
+        "dflt": "free",
+        "editType": "plot",
+        "valType": "enumerated",
+        "values": [
+          "free",
+          "flow"
+        ]
+      },
       "title": {
         "automargin": {
           "description": "Determines whether the title can automatically push the figure margins. If `yref='paper'` then the margin will expand to ensure that the title doesn’t overlap with the edges of the container. If `yref='container'` then the margins will ensure that the title doesn’t overlap with the plot area, tick labels, and axis titles. If `automargin=true` and the margins need to be expanded, then y will be set to a default 1 and yanchor will be set to an appropriate default to ensure that minimal margin space is needed. Note that when `yref='paper'`, only 1 or 0 are allowed y values. Invalid values will be reset to the default 1.",
@@ -12458,6 +12664,13 @@
             "noBlank": true,
             "strict": true,
             "valType": "string"
+          },
+          "lineheight": {
+            "description": "Sets the distance between lines of text, as a multiple of the font size.",
+            "dflt": 1.3,
+            "editType": "layoutstyle",
+            "min": 0,
+            "valType": "number"
           },
           "lineposition": {
             "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -12579,6 +12792,13 @@
               "noBlank": true,
               "strict": true,
               "valType": "string"
+            },
+            "lineheight": {
+              "description": "Sets the distance between lines of text, as a multiple of the font size.",
+              "dflt": 1.3,
+              "editType": "layoutstyle",
+              "min": 0,
+              "valType": "number"
             },
             "lineposition": {
               "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
@@ -14597,6 +14817,13 @@
               "strict": true,
               "valType": "string"
             },
+            "lineheight": {
+              "description": "Sets the distance between lines of text, as a multiple of the font size.",
+              "dflt": 1.3,
+              "editType": "ticks",
+              "min": 0,
+              "valType": "number"
+            },
             "lineposition": {
               "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",
               "dflt": "none",
@@ -15878,6 +16105,13 @@
               "noBlank": true,
               "strict": true,
               "valType": "string"
+            },
+            "lineheight": {
+              "description": "Sets the distance between lines of text, as a multiple of the font size.",
+              "dflt": 1.3,
+              "editType": "ticks",
+              "min": 0,
+              "valType": "number"
             },
             "lineposition": {
               "description": "Sets the kind of decoration line(s) with text, such as an *under*, *over* or *through* as well as combinations e.g. *under+over*, etc.",

@@ -636,13 +636,13 @@ exports.clean = function clean(gd, ax) {
 };
 
 function domainPadFraction(ax, fullLayout) {
-    const pad = ax.domainpad;
-    if(!pad) return 0;
+    const pad = ax.domainpad || {};
+    const gutter = fullLayout._flowGutters?.[ax._id] || [0, 0];
 
     const gs = fullLayout._size;
     return ax._id.charAt(0) === 'y' ?
-        ((pad.top || 0) + (pad.bottom || 0)) / gs.h :
-        ((pad.left || 0) + (pad.right || 0)) / gs.w;
+        ((pad.top || 0) + (pad.bottom || 0) + gutter[0] + gutter[1]) / gs.h :
+        ((pad.left || 0) + (pad.right || 0) + gutter[0] + gutter[1]) / gs.w;
 }
 
 function updateDomain(ax, factor, fullLayout) {

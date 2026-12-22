@@ -479,6 +479,7 @@ exports.coerceFont = function (coerce, attr, dfltObj, opts) {
     if (!opts.noFontVariant) out.variant = coerce(attr + '.variant', dfltObj.variant);
     if (!opts.noFontLineposition) out.lineposition = coerce(attr + '.lineposition', dfltObj.lineposition);
     if (!opts.noFontTextcase) out.textcase = coerce(attr + '.textcase', dfltObj.textcase);
+    if (opts.lineheight) out.lineheight = coerce(attr + '.lineheight', dfltObj.lineheight);
     if (!opts.noFontShadow) {
         var dfltShadow = dfltObj.shadow;
         if (dfltShadow === 'none' && opts.autoShadowDflt) {

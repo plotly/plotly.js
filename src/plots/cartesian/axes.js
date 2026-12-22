@@ -55,6 +55,7 @@ var alignmentConstants = require('../../constants/alignment');
 var MID_SHIFT = alignmentConstants.MID_SHIFT;
 var CAP_SHIFT = alignmentConstants.CAP_SHIFT;
 var LINE_SPACING = alignmentConstants.LINE_SPACING;
+const textFlow = require('../text_flow');
 var OPPOSITE_SIDE = alignmentConstants.OPPOSITE_SIDE;
 
 var TEXTPAD = 3;
@@ -2966,7 +2967,7 @@ axes.drawOne = function(gd, ax, opts) {
             if(ax.title.text !== fullLayout._dfltTitle[axLetter]) {
                 titleDepth = (ax._titleStandoff || 0) + (ax._titleScoot || 0);
                 if(s === 'l') {
-                    titleDepth += approxTitleDepth(ax);
+                    titleDepth += approxTitleDepth(fullLayout, ax);
                 }
             }
 
@@ -3026,7 +3027,7 @@ axes.drawOne = function(gd, ax, opts) {
                 ax._anchorAxis.domain[domainIndices[0]];
 
             if(ax.title.text !== fullLayout._dfltTitle[axLetter]) {
-                push[s] += approxTitleDepth(ax) + (ax.title.standoff || 0);
+                push[s] += approxTitleDepth(fullLayout, ax) + (ax.title.standoff || 0);
             }
 
             if(ax.mirror && ax.anchor !== 'free') {
@@ -3050,6 +3051,9 @@ axes.drawOne = function(gd, ax, opts) {
             filterPush(push, ax.automargin);
             filterPush(mirrorPush, ax.automargin);
         }
+
+        // space in px that the labels take past each side of the subplot
+        ax._outerDepth = push && { l: push.l, r: push.r, t: push.t, b: push.b };
 
         Plots.autoMargin(gd, axAutoMarginID(ax), push);
         Plots.autoMargin(gd, axMirrorAutoMarginID(ax), mirrorPush);
@@ -3777,6 +3781,12 @@ axes.drawLabels = function(gd, ax, opts) {
     var cls = opts.cls || axId + 'tick';
 
     var vals = opts.vals.filter(function(d) { return d.text; });
+    if(
+        textFlow.isFlow(fullLayout) && axId.charAt(0) === 'x' && !opts.secondary && ax.autotickangles &&
+        (ax.type === 'category' || ax.tickmode === 'array')
+    ) {
+        textFlow.wrapTickLabels(ax, vals);
+    }
 
     var labelFns = opts.labelFns;
     var tickAngle = opts.secondary ? 0 : ax.tickangle;
@@ -4147,12 +4157,16 @@ axes.drawLabels = function(gd, ax, opts) {
     // N.B. during auto-margin redraws, if the axis fixed its label overlaps
     // by rotating 90 degrees, do not attempt to re-fix its label overlaps
     // as this can lead to infinite redraw loops!
-    if(ax.automargin && fullLayout._redrawFromAutoMarginCount && prevAngle === 90) {
+    // In flow mode the legend can move after the first draw. Fix the overlaps again
+    // if that made the axis much longer. The length only grows, so this cannot loop.
+    const isMuchLonger = textFlow.isFlow(fullLayout) && ax._length > 1.2 * ax._lengthAtTickAngle;
+    if(ax.automargin && fullLayout._redrawFromAutoMarginCount && prevAngle === 90 && !isMuchLonger) {
         autoangle = prevAngle;
         seq.push(function() {
             positionLabels(tickLabels, prevAngle);
         });
     } else {
+        ax._lengthAtTickAngle = ax._length;
         seq.push(fixLabelOverlaps);
     }
 
@@ -4371,20 +4385,22 @@ axes.getPxPosition = function(gd, ax) {
 /**
  * Approximate axis title depth (w/o computing its bounding box)
  *
+ * @param {object} fullLayout
  * @param {object} ax (full) axis object
  *  - {string} title.text
  *  - {number} title.font.size
  *  - {number} title.standoff
  * @return {number} (in px)
  */
-function approxTitleDepth(ax) {
+function approxTitleDepth(fullLayout, ax) {
     var fontSize = ax.title.font.size;
-    var extraLines = (ax.title.text.match(svgTextUtils.BR_TAG_ALL) || []).length;
+    const lineSpacing = ax.title.font.lineheight || LINE_SPACING;
+    var extraLines = (textFlow.axisTitleText(fullLayout, ax).match(svgTextUtils.BR_TAG_ALL) || []).length;
     if(ax.title.hasOwnProperty('standoff')) {
-        return fontSize * (CAP_SHIFT + (extraLines * LINE_SPACING));
+        return fontSize * (CAP_SHIFT + (extraLines * lineSpacing));
     } else {
         return extraLines ?
-            fontSize * (extraLines + 1) * LINE_SPACING :
+            fontSize * (extraLines + 1) * lineSpacing :
             fontSize;
     }
 }
@@ -4412,7 +4428,7 @@ function drawTitle(gd, ax) {
     var axLetter = axId.charAt(0);
     var fontSize = ax.title.font.size;
     var titleStandoff;
-    var extraLines = (ax.title.text.match(svgTextUtils.BR_TAG_ALL) || []).length;
+    var extraLines = (textFlow.axisTitleText(fullLayout, ax).match(svgTextUtils.BR_TAG_ALL) || []).length;
 
     if(ax.title.hasOwnProperty('standoff')) {
         // With ax._depth the initial drawing baseline is at the outer axis border (where the
@@ -4424,7 +4440,7 @@ function drawTitle(gd, ax) {
         if(ax.side === 'bottom' || ax.side === 'right') {
             titleStandoff = ax._depth + ax.title.standoff + fontSize * CAP_SHIFT;
         } else if(ax.side === 'top' || ax.side === 'left') {
-            titleStandoff = ax._depth + ax.title.standoff + fontSize * (MID_SHIFT + (extraLines * LINE_SPACING));
+            titleStandoff = ax._depth + ax.title.standoff + fontSize * (MID_SHIFT + (extraLines * (ax.title.font.lineheight || LINE_SPACING)));
         }
     } else {
         var isInside = insideTicklabelposition(ax);
@@ -4496,6 +4512,7 @@ function drawTitle(gd, ax) {
         placeholder: fullLayout._dfltTitle[axLetter],
         avoid: avoid,
         transform: transform,
+        wrapWidth: textFlow.isFlow(fullLayout) && ax._length > 0 && ax._length,
         attributes: {x: x, y: y, 'text-anchor': 'middle'}
     });
 }
