@@ -122,21 +122,45 @@ function convertTextStyle(gd, trace) {
     var plotGlPixelRatio = gd._context.plotGlPixelRatio;
 
     var texttemplate = trace.texttemplate;
+    let pointTags;
     if (texttemplate) {
         optsOut.text = [];
 
         var d3locale = fullLayout._d3locale;
         var isArray = Array.isArray(texttemplate);
         var N = isArray ? Math.min(texttemplate.length, count) : count;
-        var txt = isArray
-            ? function (i) {
-                  return texttemplate[i];
-              }
-            : function () {
-                  return texttemplate;
-              };
+        // gl-text uses one font per label, so only translate whole-label wrappers.
+        const wrapper = /^<(b|i|em)>([^<>]*)<\/\1>$/i;
+        let warned;
+        let template;
 
         for (i = 0; i < N; i++) {
+            if (isArray || i === 0) {
+                template = isArray ? texttemplate[i] : texttemplate;
+                if (typeof template === 'string' && template.includes('<')) {
+                    const match = wrapper.exec(template);
+                    if (match) {
+                        const tag = match[1].toLowerCase();
+                        template = match[2];
+                        if (isArray) {
+                            if (!pointTags) pointTags = [];
+                            pointTags[i] = tag;
+                        } else {
+                            if (tag !== 'i') tfw = 'bold';
+                            if (tag !== 'b') tfy = 'italic';
+                        }
+                    } else {
+                        for (const tag of template.matchAll(/<\/?([a-z][\w-]*)\b[^<>]*>/gi)) {
+                            const name = tag[1].toLowerCase();
+                            if (!warned) warned = new Set();
+                            if (!warned.has(name)) {
+                                Lib.warn(`Unsupported markup in WebGL texttemplate: <${name}>`);
+                                warned.add(name);
+                            }
+                        }
+                    }
+                }
+            }
             var d = { i: i };
             var labels = trace._module.formatLabels(d, trace, fullLayout);
             var pointValues = {};
@@ -147,7 +171,7 @@ function convertTextStyle(gd, trace) {
                     fallback: trace.texttemplatefallback,
                     labels,
                     locale: d3locale,
-                    template: txt(i)
+                    template
                 })
             );
         }
@@ -206,6 +230,7 @@ function convertTextStyle(gd, trace) {
     }
 
     if (
+        pointTags ||
         isArrayOrTypedArray(tfs) ||
         Array.isArray(tff) ||
         isArrayOrTypedArray(tfw) ||
@@ -225,6 +250,10 @@ function convertTextStyle(gd, trace) {
             fonti.weight = weightFallBack(isArrayOrTypedArray(tfw) ? tfw[i] : tfw);
             fonti.style = Array.isArray(tfy) ? tfy[i] : tfy;
             fonti.variant = Array.isArray(tfv) ? tfv[i] : tfv;
+            if (pointTags && pointTags[i]) {
+                if (pointTags[i] !== 'i') fonti.weight = 'bold';
+                if (pointTags[i] !== 'b') fonti.style = 'italic';
+            }
         }
     } else {
         // if both are single values, make render fast single-value

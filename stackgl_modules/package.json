@@ -48,8 +48,8 @@
   },
   "devDependencies": {
     "ify-loader": "1.1.0",
-    "webpack": "^5.105.4",
-    "webpack-cli": "7.2.3"
+    "webpack": "^5.114.2",
+    "webpack-cli": "7.3.3"
   },
   "overrides": {
     "is-mobile": "^5.0.0",

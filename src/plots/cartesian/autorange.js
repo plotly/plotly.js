@@ -401,8 +401,10 @@ function doAutoRange(gd, ax, presetRange) {
             if(axeRangeOpts.rangemode === 'auto') {
                 axeRangeOpts.range = getAutoRange(gd, ax);
             }
+            // _template is internal to fullLayout, so keep it out of layout
+            const { _template, ...rangeOptions } = axeRangeOpts;
+            anchorAx._input.rangeslider[ax._name] = rangeOptions;
         }
-        anchorAx._input.rangeslider[ax._name] = Lib.extendFlat({}, axeRangeOpts);
     }
 }
 

@@ -106,6 +106,13 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
 
     Lib.coerceFont(coerce, 'textfont', layout.font, { autoShadowDflt: true });
 
+    const linkTextInfo = coerceLink('textinfo');
+    const linkTextTemplate = coerceLink('texttemplate');
+    if(linkTextInfo !== 'none' || linkTextTemplate) {
+        Lib.coerceFont(coerceLink, 'textfont', traceOut.textfont, { autoShadowDflt: true });
+        if(linkTextTemplate) coerceLink('texttemplatefallback');
+    }
+
     // Ensure _length is defined
     traceOut._length = null;
 };
