@@ -7,6 +7,50 @@ var showNoWebGlMsg = require('./show_no_webgl_msg');
 // so that bundles with non-regl only don't include
 // regl and all its bytes.
 var createRegl = require('@plotly/regl');
+const { canShareContext, countOwnContext, fitSharedCanvas, getSharedContext, hasRoomForContext } = require('./shared_gl');
+
+function createLayerRegl(gd, ownCanvas, d, extensions, reglPrecompiled) {
+    const pixelRatio = gd._context.plotGlPixelRatio || global.devicePixelRatio;
+    const create = (canvas) => createRegl({
+        canvas,
+        attributes: {
+            antialias: !d.pick,
+            preserveDrawingBuffer: true
+        },
+        pixelRatio,
+        extensions: extensions || [],
+        cachedCode: reglPrecompiled || {}
+    });
+    let canvas = ownCanvas;
+
+    try {
+        if(hasRoomForContext() || !canShareContext(gd._fullData)) {
+            d.regl = create(canvas);
+            countOwnContext(canvas);
+        } else {
+            d.shared = getSharedContext(d.key + pixelRatio, create);
+            canvas = d.shared.canvas;
+            d.regl = d.shared.regl;
+            d.regl.preloadCachedCode(reglPrecompiled || {});
+            // the picture of another plot can still be on it
+            fitSharedCanvas(d, ownCanvas);
+            d.regl.clear({ color: [0, 0, 0, 0], depth: 1 });
+        }
+    } catch(e) {
+        return null;
+    }
+
+    canvas.addEventListener('webglcontextlost', (event) => {
+        if(gd && gd.emit) {
+            gd.emit('plotly_webglcontextlost', {
+                event,
+                layer: d.key
+            });
+        }
+    }, false);
+
+    return d.regl;
+}
 
 function createLayerRegl(gd, canvas, d, extensions, reglPrecompiled) {
     const fullLayout = gd._fullLayout;

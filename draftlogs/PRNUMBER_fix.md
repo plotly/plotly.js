@@ -1,1 +1,2 @@
 - Fix `categoryorder` `median ascending` and `median descending` for values with more than one digit: the medians sorted as strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Fix blank `scattergl` plots on pages with many WebGL plots: after 10 WebGL contexts, the next plots share one [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

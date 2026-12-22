@@ -11,6 +11,7 @@ var Events = require('../lib/events');
 var Queue = require('../lib/queue');
 
 var Registry = require('../registry');
+const { canShareContext } = require('../lib/shared_gl');
 var PlotSchema = require('./plot_schema');
 var Plots = require('../plots/plots');
 
@@ -211,6 +212,14 @@ function _doPlot(gd, data, layout, config) {
     // draw framework first so that margin-pushing
     // components can position themselves correctly
     var drawFrameworkCalls = 0;
+    function plotAgain() {
+        Plots.cleanPlot([], {}, gd._fullData, fullLayout);
+        Plots.supplyDefaults(gd);
+        fullLayout = gd._fullLayout;
+        Plots.doCalcdata(gd);
+        drawFrameworkCalls++;
+        return drawFramework();
+    }
     function drawFramework() {
         var basePlotModules = fullLayout._basePlotModules;
 
@@ -218,6 +227,11 @@ function _doPlot(gd, data, layout, config) {
             if (basePlotModules[i].drawFramework) {
                 basePlotModules[i].drawFramework(gd);
             }
+        }
+
+        // a figure with a shared WebGL context can get a trace type that needs its own: start again
+        if (fullLayout._glcanvas?.data().some((d) => d.shared) && !canShareContext(gd._fullData)) {
+            return plotAgain();
         }
 
         if (!fullLayout._glcanvas && fullLayout._has('gl')) {
@@ -268,7 +282,7 @@ function _doPlot(gd, data, layout, config) {
                 .style('height', fullLayout.height + 'px');
 
             var regl = fullLayout._glcanvas.data()[0].regl;
-            if (regl) {
+            if (regl && !fullLayout._glcanvas.data()[0].shared) {
                 // Unfortunately, this can happen when relayouting to large
                 // width/height on some browsers.
                 if (
@@ -280,12 +294,7 @@ function _doPlot(gd, data, layout, config) {
                         Lib.error(msg);
                     } else {
                         Lib.log(msg + ' Clearing graph and plotting again.');
-                        Plots.cleanPlot([], {}, gd._fullData, fullLayout);
-                        Plots.supplyDefaults(gd);
-                        fullLayout = gd._fullLayout;
-                        Plots.doCalcdata(gd);
-                        drawFrameworkCalls++;
-                        return drawFramework();
+                        return plotAgain();
                     }
                 }
             }
