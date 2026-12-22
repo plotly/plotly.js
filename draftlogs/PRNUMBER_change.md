@@ -27,6 +27,6 @@
 - Finish a box or lasso selection up to 100 ms sooner: run the last waiting `plotly_selecting` update on mouse up instead of after a timer [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Parse full date strings, such as `2026-01-31` or `2026-01-31T12:30:00Z`, without a regular expression, for faster plots with many dates [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw axes with many `rangebreaks` faster: find the break of each point with a binary search [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
-- Pan and draw `scattergl` traces with 200,000 or more opaque markers faster: skip the markers that a later marker covers [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Update the plot faster when only `selectedpoints` changes, for `scatter`, `bar` and `scattergl` traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `heatmap` and `contour` traces with `x`, `y` and `z` columns faster: search the position of each distinct coordinate once [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Pan, draw and select points in `scattergl` traces with 100,000 or more markers faster: skip the markers that later markers cover [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
