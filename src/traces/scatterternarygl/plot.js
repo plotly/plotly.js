@@ -1,6 +1,6 @@
 'use strict';
 
-const Lib = require("../../lib");
+const Lib = require('../../lib');
 const prepareRegl = require('../../lib/prepare_regl');
 
 const scatterglPlot = require('../scattergl/plot');
