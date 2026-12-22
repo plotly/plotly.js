@@ -16651,7 +16651,7 @@ export interface Layout {
     /** Assigns extra meta information that can be used in various `text` attributes. Attributes such as the graph, axis and colorbar `title.text`, annotation `text` `trace.name` in legend items, `rangeselector`, `updatemenus` and `sliders` `label` text all support `meta`. One can access `meta` fields using template strings: `%{meta[i]}` where `i` is the index of the `meta` item in question. `meta` can also be an object for example `{key: value}` which can be accessed %{meta[key]}. */
     meta?: any;
     /**
-     * Minimum height of the plot with margin.automargin applied (in px)
+     * Minimum height of the plot with margin.automargin applied (in px). If `textmode` is *flow*, the default is *120*, and the figure becomes taller than `height` when the text and a plot of this height do not fit in it.
      * @default 64
      * Minimum: 2
      */
@@ -16860,7 +16860,7 @@ export interface Layout {
     template?: any;
     ternary?: TernaryLayout;
     /**
-     * Determines how the text around the plot is positioned. With *free*, each element goes to its own coordinates and can overlap other elements. With *flow*, the title, subtitle, caption, legends, and text annotations outside the plot stack from the edges of the figure, and long text wraps to the available width. Coordinates then only select a side and an alignment. For example, a horizontal legend with `y` below *0* goes to the bottom stack. The plot gets the space that is left, so the sizes in `margin` have no effect.
+     * Determines how the text around the plot is positioned. With *free*, each element goes to its own coordinates and can overlap other elements. With *flow*, the title, subtitle, caption, legends, and text annotations outside the plot stack from the edges of the figure, and long text wraps to the available width. Coordinates then only select a side and an alignment. For example, a horizontal legend with `y` below *0* goes to the bottom stack. The plot gets the space that is left, so the sizes in `margin` have no effect. If `height` and the container do not set a height, the figure becomes taller to keep a comfortable plot size.
      * @default 'free'
      */
     textmode?: 'free' | 'flow';

@@ -249,7 +249,7 @@ plots.supplyDefaults = function(gd, opts) {
     if(oldFullLayout._initialAutoSizeIsDone) {
         // coerce the updated layout while preserving width and height
         var oldWidth = oldFullLayout.width;
-        var oldHeight = oldFullLayout.height;
+        var oldHeight = textFlow.getBaseHeight(oldFullLayout);
 
         plots.supplyLayoutGlobalDefaults(newLayout, newFullLayout, formatObj);
 
@@ -274,6 +274,8 @@ plots.supplyDefaults = function(gd, opts) {
             newLayout.height = newFullLayout.height;
         }
     }
+
+    textFlow.supplyHeight(newLayout, newFullLayout, oldFullLayout);
 
     newFullLayout._d3locale = getFormatter(formatObj, newFullLayout.separators);
     newFullLayout._extraFormat = getFormatObj(gd, extraFormatKeys);
@@ -1250,7 +1252,7 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
     coerce('width');
     coerce('height');
     coerce('minreducedwidth');
-    coerce('minreducedheight');
+    coerce('minreducedheight', isFlow ? textFlow.MIN_PLOT_HEIGHT : undefined);
 
     coerce('margin.l');
     coerce('margin.r');
@@ -1335,6 +1337,10 @@ plots.plotAutoSize = function plotAutoSize(gd, layout, fullLayout) {
 
     if(isPlotDiv) gd.emit('plotly_autosize');
 
+    const drawnHeight = fullLayout.height;
+    fullLayout.height = textFlow.getBaseHeight(fullLayout);
+    fullLayout._hasContainerHeight = !!context.fillFrame;
+
     // embedded in an iframe - just take the full iframe size
     // if we get to this point, with no aspect ratio restrictions
     if(context.fillFrame) {
@@ -1352,7 +1358,14 @@ plots.plotAutoSize = function plotAutoSize(gd, layout, fullLayout) {
         var computedStyle = isPlotDiv ? window.getComputedStyle(gd) : {};
 
         newWidth = getComputedSize(computedStyle.width) || getComputedSize(computedStyle.maxWidth) || fullLayout.width;
-        newHeight = getComputedSize(computedStyle.height) || getComputedSize(computedStyle.maxHeight) || fullLayout.height;
+        // a figure in flow mode can be taller than its base height, so measure the container without it
+        const paperNode = textFlow.isFlow(fullLayout) && gd._fullLayout?._paperdiv?.node();
+        const paperHeight = paperNode && paperNode.style.height;
+        if(paperNode) paperNode.style.height = '0';
+        const containerHeight = getComputedSize(computedStyle.height) || getComputedSize(computedStyle.maxHeight);
+        if(paperNode) paperNode.style.height = paperHeight;
+        fullLayout._hasContainerHeight = !!containerHeight;
+        newHeight = containerHeight || fullLayout.height;
 
         if(isNumeric(frameMargins) && frameMargins > 0) {
             var factor = 1 - 2 * frameMargins;
@@ -1375,6 +1388,9 @@ plots.plotAutoSize = function plotAutoSize(gd, layout, fullLayout) {
         if(widthHasChanged) fullLayout.width = newWidth;
         if(heightHasChanged) fullLayout.height = newHeight;
     }
+    // the base height is the same, so keep the height that the text needs
+    if(heightHasChanged) fullLayout._flowHeight = undefined;
+    else fullLayout.height = drawnHeight;
 
     // cache initial autosize value, used in relayout when
     // width or height values are set to null
@@ -1837,6 +1853,11 @@ plots.doAutoMargin = function(gd) {
         }
     }
 
+    // height in px that the text and a plot of the minimum height need
+    const flowHeight = isFlow && textFlow.getNeededHeight(gd, mt + mb + reservedMargins.t + reservedMargins.b);
+    if(isFlow && !maxSpaceH) mt = mb = 0;
+    if(isFlow && !maxSpaceW) ml = mr = 0;
+
     if(maxSpaceH) {
         var rH = (mb + mt) / maxSpaceH;
         if(rH > 1) {
@@ -1856,7 +1877,8 @@ plots.doAutoMargin = function(gd) {
 
     // if things changed and we're not already redrawing, trigger a redraw
     const didGuttersChange = !fullLayout._replotting && textFlow.updateGutters(gd);
-    if(!fullLayout._replotting && (plots.didMarginChange(oldMargins, gs) || needsRedrawForShift(gd) || didGuttersChange)) {
+    const didHeightChange = !fullLayout._replotting && textFlow.updateHeight(gd, flowHeight);
+    if(!fullLayout._replotting && (plots.didMarginChange(oldMargins, gs) || needsRedrawForShift(gd) || didGuttersChange || didHeightChange)) {
         if('_redrawFromAutoMarginCount' in fullLayout) {
             fullLayout._redrawFromAutoMarginCount++;
         } else {

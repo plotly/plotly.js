@@ -4158,8 +4158,10 @@ axes.drawLabels = function(gd, ax, opts) {
     // by rotating 90 degrees, do not attempt to re-fix its label overlaps
     // as this can lead to infinite redraw loops!
     // In flow mode the legend can move after the first draw. Fix the overlaps again
-    // if that made the axis much longer. The length only grows, so this cannot loop.
-    const isMuchLonger = textFlow.isFlow(fullLayout) && ax._length > 1.2 * ax._lengthAtTickAngle;
+    // if that made the axis much longer, but only in the first redraws, because the new angle
+    // can make the axis shorter again.
+    const isMuchLonger = textFlow.isFlow(fullLayout) &&
+        fullLayout._redrawFromAutoMarginCount <= 2 && ax._length > 1.2 * ax._lengthAtTickAngle;
     if(ax.automargin && fullLayout._redrawFromAutoMarginCount && prevAngle === 90 && !isMuchLonger) {
         autoangle = prevAngle;
         seq.push(function() {

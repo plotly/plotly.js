@@ -222,7 +222,11 @@ module.exports = {
         min: 2,
         dflt: 64,
         editType: 'plot',
-        description: 'Minimum height of the plot with margin.automargin applied (in px)'
+        description: [
+            'Minimum height of the plot with margin.automargin applied (in px).',
+            'If `textmode` is *flow*, the default is *120*, and the figure becomes taller than `height`',
+            'when the text and a plot of this height do not fit in it.'
+        ].join(' ')
     },
     textmode: {
         valType: 'enumerated',
@@ -236,7 +240,8 @@ module.exports = {
             'stack from the edges of the figure, and long text wraps to the available width.',
             'Coordinates then only select a side and an alignment. For example, a horizontal legend',
             'with `y` below *0* goes to the bottom stack. The plot gets the space that is left,',
-            'so the sizes in `margin` have no effect.'
+            'so the sizes in `margin` have no effect. If `height` and the container do not set a height,',
+            'the figure becomes taller to keep a comfortable plot size.'
         ].join(' ')
     },
     caption: {

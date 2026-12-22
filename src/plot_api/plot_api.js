@@ -13,6 +13,7 @@ var Queue = require('../lib/queue');
 var Registry = require('../registry');
 var PlotSchema = require('./plot_schema');
 var Plots = require('../plots/plots');
+const textFlow = require('../plots/text_flow');
 
 var Axes = require('../plots/cartesian/axes');
 var handleRangeDefaults = require('../plots/cartesian/range_defaults');
@@ -2014,14 +2015,16 @@ function _relayout(gd, aobj) {
                 // explicitly set the other one. Note that doextra will
                 // ignore this if the same relayout call also provides oppositeAttr
                 var oppositeAttr = ai === 'height' ? 'width' : 'height';
-                doextra(oppositeAttr, fullLayout[oppositeAttr]);
+                // except in flow mode, where the figure finds its own height
+                if (oppositeAttr === 'width') doextra('width', fullLayout.width);
+                else if (!textFlow.isHeightFree(gd)) doextra('height', textFlow.getBaseHeight(fullLayout));
             } else {
                 fullLayout[ai] = gd._initialAutoSize[ai];
             }
         } else if (ai === 'autosize') {
             // depends on vi here too, so again can't use impliedEdits
             doextra('width', vi ? null : fullLayout.width);
-            doextra('height', vi ? null : fullLayout.height);
+            doextra('height', vi ? null : textFlow.getBaseHeight(fullLayout));
         } else if (pleafPlus.match(AX_RANGE_RE)) {
             // check autorange vs range
 

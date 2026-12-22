@@ -12,6 +12,12 @@ import svgTextUtils from '../lib/svg_text_utils';
 
 /** Space in px between the figure edge and the first text block. Also the default margin in flow mode. */
 export const EDGE_PAD = 14;
+/** Default of `minreducedheight` in flow mode, in px. */
+export const MIN_PLOT_HEIGHT = 120;
+/** Smallest plot height in px if nothing sets the height of the figure. */
+const COMFORTABLE_PLOT_HEIGHT = 240;
+const MAX_HEIGHT_GROWTH = 3;
+const MAX_HEIGHT_UPDATES = 5;
 const GAP = 6;
 const SUB_SUP_SCALE = 0.7;
 const MAX_SIDE_LEGEND_FRACTION = 0.34;
@@ -42,7 +48,11 @@ type FlowState = {
     topText: number;
     topRows: number;
     bottomText: number;
+    /** Height in px that both stacks need, before `reserve` fits them in the figure. */
+    demand?: number;
     legends: Record<string, LegendBlock>;
+    /** Legends that became a row since the last settled draw. */
+    rowLegends?: Set<string>;
 };
 
 let context: CanvasRenderingContext2D | null = null;
@@ -323,6 +333,8 @@ export function update(gd: any): void {
         if (legends[id]) flow.legends[id] = legends[id];
     }
 
+    if (fullLayout._redrawFromAutoMarginCount) flow.rowLegends = fullLayout._flow?.rowLegends;
+
     let y = EDGE_PAD;
     const hasTitle = title.text && title.text !== fullLayout._dfltTitle.plot;
     const hasSubtitle = title.subtitle.text && title.subtitle.text !== fullLayout._dfltTitle.subtitle;
@@ -396,9 +408,11 @@ function reserve(fullLayout: any): void {
         l: stack(0, legendSpan(flow, 'left', 'width')),
         r: stack(0, legendSpan(flow, 'right', 'width'))
     };
-    // in a figure that is too small for its text, the text overlaps instead of leaving no plot
+    // until `updateHeight` makes room, keep some plot in a figure that is too small for its text
     const fitX = Math.min(1, (fullLayout.width * MAX_STACK_FRACTION) / (size.l + size.r || 1));
-    const fitY = Math.min(1, (fullLayout.height * MAX_STACK_FRACTION) / (size.t + size.b || 1));
+    flow.demand = size.t + size.b;
+    const hasRoom = flow.demand + fullLayout.minreducedheight <= fullLayout.height;
+    const fitY = hasRoom ? 1 : Math.min(1, (fullLayout.height * MAX_STACK_FRACTION) / (flow.demand || 1));
     fullLayout._reservedMargin.flow = {
         t: Math.floor(size.t * fitY),
         b: Math.floor(size.b * fitY),
@@ -423,8 +437,15 @@ export function getLegendSide(legendObj: any): string | undefined {
 
 /** Whether a side legend has to become a row: too wide for its side, or too tall for the plot. */
 export function needsRow(fullLayout: any, legendObj: any, nItems: number): boolean {
-    if (legendObj._width > maxLegendWidth(fullLayout, legendObj)) return true;
-    return nItems <= MAX_ROW_ITEMS && legendObj._height > legendObj._maxHeight;
+    const legendId = legendObj._id || 'legend';
+    const flow: FlowState = fullLayout._flow;
+    // a row makes the plot wider, so the column can fit again. Keep the row, or the layout never settles.
+    if (flow?.rowLegends?.has(legendId)) return true;
+
+    const isTooWide = legendObj._width > maxLegendWidth(fullLayout, legendObj);
+    const isTooTall = nItems <= MAX_ROW_ITEMS && legendObj._height > legendObj._maxHeight;
+    if (flow && (isTooWide || isTooTall)) (flow.rowLegends ||= new Set()).add(legendId);
+    return isTooWide || isTooTall;
 }
 
 /** Widest legend that fits the side: a full row above or below the plot, a column beside it. */
@@ -600,4 +621,91 @@ export function updateGutters(gd: any): boolean {
 
     fullLayout._flowGutters = gutters;
     return Object.keys(gutters).some((id) => gutters[id].some((v, i) => Math.abs(v - (old[id]?.[i] || 0)) > 1));
+}
+
+/** Height of the figure before `updateHeight` made it taller. */
+export function getBaseHeight(fullLayout: any): number {
+    const { height, _flowHeight: flowHeight } = fullLayout;
+    // other code can replace the height, for example to set it back to the autosize height
+    return flowHeight && height === flowHeight.base + flowHeight.extra ? flowHeight.base : height;
+}
+
+/** Whether neither the layout nor the container sets the height of the figure. */
+export function isHeightFree(gd: any): boolean {
+    const { _flowHeight: flowHeight, _hasContainerHeight: hasContainerHeight } = gd._fullLayout;
+    return isFlow(gd._fullLayout) && !flowHeight?.isSet && !hasContainerHeight;
+}
+
+/** Apply the extra height of the last draw to a new full layout. */
+export function supplyHeight(layout: any, fullLayout: any, oldFullLayout: any): void {
+    // set the key in both modes, so that the value of the old layout does not come back
+    fullLayout._flowHeight = undefined;
+    if (!isFlow(fullLayout)) return;
+    const old = oldFullLayout._flowHeight;
+    const extra = old?.extra || 0;
+    // `Plots.resize` deletes `layout.height` but keeps the height, so the height still counts as set
+    const isSet = !!layout.height || !!(old?.isSet && oldFullLayout.height === old.base + extra);
+    fullLayout._flowHeight = { base: fullLayout.height, extra, isSet };
+    fullLayout.height += extra;
+}
+
+/**
+ * Compute the figure height that fits the text and a plot of the minimum height.
+ *
+ * @param marginHeight - top and bottom margins in px, before they shrink to fit the figure
+ */
+export function getNeededHeight(gd: any, marginHeight: number): number {
+    const fullLayout = gd._fullLayout;
+    const { minreducedheight, _flow: flow, _flowGutters: gutters, _reservedMargin } = fullLayout;
+    const minHeight = isHeightFree(gd) ? Math.max(minreducedheight, COMFORTABLE_PLOT_HEIGHT) : minreducedheight;
+
+    // merge the y domains into rows of subplots, from bottom to top
+    const rows: { start: number; end: number; gutter: number }[] = [];
+    const axes = (fullLayout._subplots?.yaxis || [])
+        .map((id: string) => fullLayout[id.replace('y', 'yaxis')])
+        .filter((ax: any) => ax && !ax.overlaying)
+        .sort((a: any, b: any) => a.domain[0] - b.domain[0]);
+    for (const { _id, domain } of axes) {
+        const [top, bottom] = gutters?.[_id] || [0, 0];
+        const row = rows[rows.length - 1];
+        if (row && domain[0] < row.end) {
+            row.end = Math.max(row.end, domain[1]);
+            row.gutter = Math.max(row.gutter, top + bottom);
+        } else {
+            rows.push({ start: domain[0], end: domain[1], gutter: top + bottom });
+        }
+    }
+    const domainShare = rows.reduce((sum, { start, end }) => sum + end - start, 0) || 1;
+    const gutterHeight = rows.reduce((sum, { gutter }) => sum + gutter, 0);
+    const plotHeight = (minHeight * Math.max(1, rows.length / 2) + gutterHeight) / domainShare;
+
+    const stacks = _reservedMargin.flow || { t: 0, b: 0 };
+    return marginHeight + (flow?.demand || 0) - stacks.t - stacks.b + plotHeight;
+}
+
+/**
+ * Make the figure taller than its base height if the text needs it.
+ *
+ * @returns whether the height changed, so that the plot has to draw again
+ */
+export function updateHeight(gd: any, neededHeight: number): boolean {
+    const fullLayout = gd._fullLayout;
+    const flowHeight = fullLayout._flowHeight;
+    if (!isFlow(fullLayout) || !flowHeight) return false;
+
+    const nRedraws = fullLayout._redrawFromAutoMarginCount || 0;
+    if (nRedraws >= MAX_HEIGHT_UPDATES) return false;
+
+    const base = getBaseHeight(fullLayout);
+    const limited = Math.min(neededHeight, base * MAX_HEIGHT_GROWTH);
+    let extra = Math.max(0, Math.ceil(limited - base));
+    // after the first redraws the figure only grows, so that the layout settles
+    if (nRedraws > 1) extra = Math.max(extra, flowHeight.extra);
+    if (Math.abs(base + extra - fullLayout.height) <= 1) return false;
+
+    // the next `supplyDefaults` applies it
+    flowHeight.extra = extra;
+    fullLayout.height = base + extra;
+    flowHeight.base = base;
+    return true;
 }
