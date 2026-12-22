@@ -6,23 +6,25 @@ const destroyGraphDiv = require('../assets/destroy_graph_div');
 
 describe('Lazy traces', () => {
     describe('withLazyTraces', () => {
-        let calls, core, loaders, lazy;
+        let api, calls, core, loaders, lazy, methods;
         beforeEach(() => {
             calls = [];
             const log = (name) => (...args) => {
                 calls.push(name);
                 return args[0];
             };
+            methods = {};
             core = { version: '1', register: (m) => calls.push('register ' + m) };
-            for (const name of ['newPlot', 'react', 'restyle', 'update', 'addTraces', 'addFrames', 'animate', 'redraw', 'relayout', 'toImage', 'downloadImage']) {
-                core[name] = log(name);
+            for (const name of ['newPlot', 'react', 'restyle', 'update', 'addTraces', 'addFrames', 'animate', 'redraw', 'relayout', 'toImage', 'downloadImage', '_guiRelayout', '_guiRestyle', '_guiUpdate']) {
+                methods[name] = log(name);
             }
+            api = { ...methods };
             const loader = (name) => () => {
                 calls.push('load ' + name);
                 return Promise.resolve({ default: name });
             };
             loaders = { traces: { bar: loader('bar'), pie: loader('pie') }, calendars: loader('calendars') };
-            lazy = withLazyTraces(core, loaders);
+            lazy = withLazyTraces(core, loaders, api);
         });
 
         it('calls the method at once when nothing is missing', () => {
@@ -61,6 +63,12 @@ describe('Lazy traces', () => {
             });
         });
 
+        it('wraps the methods in the registry too', async () => {
+            await api._guiRestyle('gd', 'type', 'pie');
+            await api.restyle('gd', { type: 'bar' });
+            expect(calls).toEqual(['load pie', 'register pie', '_guiRestyle', 'load bar', 'register bar', 'restyle']);
+        });
+
         it('finds new trace types in the data of a graph div', async () => {
             const gd = createGraphDiv();
             gd.data = [{ type: 'pie' }];
@@ -85,7 +93,7 @@ describe('Lazy traces', () => {
         it('rejects when a trace fails to load, and can try again', async () => {
             const { bar } = loaders.traces;
             let fail = true;
-            lazy = withLazyTraces(core, { ...loaders, traces: { bar: () => (fail ? Promise.reject(new Error('offline')) : bar()) } });
+            lazy = withLazyTraces(core, { ...loaders, traces: { bar: () => (fail ? Promise.reject(new Error('offline')) : bar()) } }, { ...methods });
             await expectAsync(lazy.newPlot('gd', [{ type: 'bar' }])).toBeRejectedWithError('offline');
             fail = false;
             await lazy.newPlot('gd', [{ type: 'bar' }]);
@@ -104,5 +112,17 @@ describe('Lazy traces', () => {
             await Plotly.react(gd, [{ type: 'bar', y: [1, 2, 3] }], { width: 400, height: 300 });
             expect(gd.querySelectorAll('.barlayer .point').length).toBe(3);
         });
+    });
+
+    it('loads a trace type that a button switches to', async () => {
+        const gd = createGraphDiv();
+        const buttons = [{ method: 'restyle', args: ['type', 'waterfall'], label: 'waterfall' }];
+        await Plotly.newPlot(gd, [{ type: 'scatter', y: [1, 2] }], { updatemenus: [{ type: 'buttons', buttons }] });
+        const drawn = new Promise((resolve) => gd.once('plotly_afterplot', resolve));
+        gd.querySelector('.updatemenu-button').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+        await drawn;
+        expect(gd._fullData[0].type).toBe('waterfall');
+        expect(gd.querySelectorAll('.waterfalllayer .point').length).toBe(2);
+        destroyGraphDiv();
     });
 });

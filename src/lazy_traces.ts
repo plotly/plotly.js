@@ -23,6 +23,9 @@ const METHODS = [
     'update'
 ];
 
+/** The same for buttons, sliders and drags, which call these through the registry. */
+const GUI_METHODS = ['_guiRelayout', '_guiRestyle', '_guiUpdate'];
+
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
 
 /** Whether a trace or a layout sets a calendar, which needs the calendars component. */
@@ -60,8 +63,10 @@ function collect(v: unknown, types: Set<string>): void {
  *
  * A method that needs a new trace type waits for it. Calls in the meantime wait too, so that all
  * calls run in the order that they came in. When nothing is missing, a call runs at once.
+ *
+ * @param apiMethods the methods of the registry. A button or a slider calls these, so this wraps them in place.
  */
-export function withLazyTraces(plotly: Plotly, loaders: Loaders): Plotly {
+export function withLazyTraces(plotly: Plotly, loaders: Loaders, apiMethods: Record<string, ApiMethod>): Plotly {
     const all: Record<string, Loader> = Object.assign(Object.create(null), loaders.traces, {
         calendars: loaders.calendars
     });
@@ -79,13 +84,13 @@ export function withLazyTraces(plotly: Plotly, loaders: Loaders): Plotly {
     }
 
     function wrap(name: string): ApiMethod {
-        const method = plotly[name] as ApiMethod;
+        const method = apiMethods[name];
 
         return (...args) => {
             const types = new Set<string>();
             for (const arg of args) collect(arg, types);
             // Plotly.restyle(gd, 'type', 'bar')
-            if (name === 'restyle' && args[1] === 'type') collect({ type: args[2] }, types);
+            if (/restyle$/i.test(name) && args[1] === 'type') collect({ type: args[2] }, types);
             // Plotly.redraw(gd) with an id
             if (typeof args[0] === 'string') collect(document.getElementById(args[0]), types);
 
@@ -103,6 +108,7 @@ export function withLazyTraces(plotly: Plotly, loaders: Loaders): Plotly {
     }
 
     const lazy = { ...plotly };
-    for (const name of METHODS) lazy[name] = wrap(name);
+    for (const name of METHODS) lazy[name] = apiMethods[name] = wrap(name);
+    for (const name of GUI_METHODS) apiMethods[name] = wrap(name);
     return lazy;
 }
