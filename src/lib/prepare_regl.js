@@ -47,10 +47,11 @@ function createLayerRegl(gd, canvas, d, extensions, reglPrecompiled) {
  * in the correct canvases with the correct attributes and
  * options
  *
- * Only parcoords draws to the focus layer on every render. Other regl
- * traces draw selections there, so they create that context on the
- * first selection with `prepareRegl.focus`. Each WebGL context costs
- * time to create, and browsers limit how many a page can hold.
+ * Only parcoords and scatterternarygl use the focus layer on every
+ * render. Other regl traces draw selections there, so they create that
+ * context on the first selection with `prepareRegl.focus`. Each WebGL
+ * context costs time to create, and browsers limit how many a page can
+ * hold.
  *
  * @param {DOM node or object} gd : graph div object
  * @param {array} extensions : list of extension to pass to createRegl
@@ -60,6 +61,7 @@ function createLayerRegl(gd, canvas, d, extensions, reglPrecompiled) {
 function prepareRegl(gd, extensions, reglPrecompiled) {
     var fullLayout = gd._fullLayout;
     var hasParcoords = fullLayout._has('parcoords');
+    const needsFocus = hasParcoords || gd._fullData.some(({ type }) => type === 'scatterternarygl');
     var success = true;
 
     fullLayout._glcanvas.each(function(d) {
@@ -70,7 +72,7 @@ function prepareRegl(gd, extensions, reglPrecompiled) {
         // only parcoords needs pick layer
         if(d.pick && !hasParcoords) return;
 
-        if(d.key === 'focusLayer' && !hasParcoords) {
+        if(d.key === 'focusLayer' && !needsFocus) {
             d.reglArgs = { extensions, reglPrecompiled };
             return;
         }
