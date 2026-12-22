@@ -14,6 +14,7 @@ var subTypes = require('../scatter/subtypes');
 var linkTraces = require('../scatter/link_traces');
 
 var styleTextSelection = require('./edit_style').styleTextSelection;
+const { getUnselected } = require('./update_selection');
 
 var reglPrecompiled = {};
 
@@ -293,17 +294,8 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
 
             // regenerate scene batch, if traces number changed during selection
             if(trace.selectedpoints) {
-                var selPts = scene.selectBatch[index] = trace.selectedpoints;
-
-                var selDict = new Uint8Array(len);
-                for(j = 0; j < selPts.length; j++) {
-                    selDict[selPts[j]] = 1;
-                }
-                var unselPts = [];
-                for(j = 0; j < len; j++) {
-                    if(!selDict[j]) unselPts.push(j);
-                }
-                scene.unselectBatch[index] = unselPts;
+                scene.selectBatch[index] = trace.selectedpoints;
+                scene.unselectBatch[index] = getUnselected(trace.selectedpoints, len);
             }
 
             // precalculate px coords since we are not going to pan during select

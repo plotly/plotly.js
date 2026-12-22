@@ -1,8 +1,8 @@
 'use strict';
 
 var subTypes = require('../scatter/subtypes');
-var styleTextSelection = require('./edit_style').styleTextSelection;
 var BADNUM = require('../../constants/numerical').BADNUM;
+const { updateBatches } = require('./update_selection');
 
 module.exports = function select(searchInfo, selectionTester) {
     var cd = searchInfo.cd;
@@ -15,7 +15,6 @@ module.exports = function select(searchInfo, selectionTester) {
     var x = stash.x;
     var y = stash.y;
     var scene = stash._scene;
-    var index = stash.index;
 
     if(!scene) return selection;
 
@@ -64,29 +63,7 @@ module.exports = function select(searchInfo, selectionTester) {
         }
     }
 
-    if(hasMarkers) {
-        var scatter2d = scene.scatter2d;
-
-        if(!els.length && !unels.length) {
-            // reset to base styles when clearing
-            var baseOpts = new Array(scene.count);
-            baseOpts[index] = scene.markerOptions[index];
-            scatter2d.update.apply(scatter2d, baseOpts);
-        } else if(!scene.selectBatch[index].length && !scene.unselectBatch[index].length) {
-            // set unselected styles on 'context' canvas (if not done already)
-            var unselOpts = new Array(scene.count);
-            unselOpts[index] = scene.markerUnselectedOptions[index];
-            scatter2d.update.apply(scatter2d, unselOpts);
-            scene.markerStylesChanged = true;
-        }
-    }
-
-    scene.selectBatch[index] = els;
-    scene.unselectBatch[index] = unels;
-
-    if(hasText) {
-        styleTextSelection(cd);
-    }
+    updateBatches(cd, els, unels);
 
     return selection;
 };

@@ -5,6 +5,7 @@ var Color = require('../../components/color');
 var Drawing = require('../../components/drawing');
 var Lib = require('../../lib');
 var Registry = require('../../registry');
+const calcSelection = require('../scatter/calc_selection');
 
 var resizeText = require('./uniform_text').resizeText;
 var attributes = require('./attributes');
@@ -193,10 +194,13 @@ function getBarColor(cd, trace) {
     return cd.mcc || cd.mc || trace.marker.color;
 }
 
+const updateSelection = (gd, cd) => calcSelection.updateSelection(gd, cd, stylePoints);
+
 module.exports = {
     style: style,
     styleTextPoints: styleTextPoints,
     styleOnSelect: styleOnSelect,
+    updateSelection: updateSelection,
     getInsideTextFont: getInsideTextFont,
     getOutsideTextFont: getOutsideTextFont,
     getBarColor: getBarColor,

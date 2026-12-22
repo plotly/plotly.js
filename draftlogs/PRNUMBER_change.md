@@ -28,3 +28,4 @@
 - Parse full date strings, such as `2026-01-31` or `2026-01-31T12:30:00Z`, without a regular expression, for faster plots with many dates [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw axes with many `rangebreaks` faster: find the break of each point with a binary search [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Pan and draw `scattergl` traces with 200,000 or more opaque markers faster: skip the markers that a later marker covers [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Update the plot faster when only `selectedpoints` changes, for `scatter`, `bar` and `scattergl` traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
