@@ -138,7 +138,7 @@ module.exports = function drawLabel(gd, index, options, shapeGroup) {
             xa: xa0,
             ya: ya0,
             gs: gd._fullLayout._size,
-            ends: options.extend?.ends,
+            ends: options.extension?.ends,
             clip: true
         });
     }
@@ -171,8 +171,8 @@ module.exports = function drawLabel(gd, index, options, shapeGroup) {
         label._yanchorDflt &&
         label.textangle === 'auto' &&
         label.xanchor === 'auto' &&
-        options.extend?.ends &&
-        options.extend.ends !== 'none' &&
+        options.extension?.ends &&
+        options.extension.ends !== 'none' &&
         label.textposition !== 'middle'
     ) {
         const start = [shapex0, shapey0];

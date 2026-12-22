@@ -207,7 +207,7 @@ function handleShapeDefaults(shapeIn, shapeOut, fullLayout) {
     }
 
     const isLine = shapeType === 'line';
-    if (isLine && !Array.isArray(shapeOut.xref) && !Array.isArray(shapeOut.yref)) coerce('extend.ends');
+    if (isLine && !Array.isArray(shapeOut.xref) && !Array.isArray(shapeOut.yref)) coerce('extension.ends');
 
     // Label options
     var labelTextTemplate, labelText;

@@ -42,7 +42,7 @@
         "y0": 2,
         "x1": 4,
         "y1": 3,
-        "extend": { "ends": "start+end" },
+        "extension": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "start+end", "textposition": "end" }
       },
@@ -52,7 +52,7 @@
         "y0": 7,
         "x1": 4,
         "y1": 7.5,
-        "extend": { "ends": "end" },
+        "extension": { "ends": "end" },
         "line": { "color": "orange", "dash": "dash" },
         "label": { "text": "end", "textposition": "end" }
       },
@@ -62,7 +62,7 @@
         "y0": 2,
         "x1": 7,
         "y1": 1,
-        "extend": { "ends": "start" },
+        "extension": { "ends": "start" },
         "line": { "color": "purple", "dash": "dot" },
         "label": { "text": "start", "textposition": "start" }
       },
@@ -74,7 +74,7 @@
         "y0": 10,
         "x1": 100,
         "y1": 100,
-        "extend": { "ends": "start+end" },
+        "extension": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "log: y = x", "textposition": "end" }
       },
@@ -86,7 +86,7 @@
         "y0": 1,
         "x1": "2026-02-15",
         "y1": 2,
-        "extend": { "ends": "start+end" },
+        "extension": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "date", "textposition": "end" }
       },
@@ -98,7 +98,7 @@
         "y0": 1,
         "x1": "b",
         "y1": 2,
-        "extend": { "ends": "start+end" },
+        "extension": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "category", "textposition": "end" }
       },
@@ -110,7 +110,7 @@
         "y0": 1.5,
         "x1": 0.6,
         "y1": 1.5,
-        "extend": { "ends": "start+end" },
+        "extension": { "ends": "start+end" },
         "line": { "color": "gray", "dash": "dash" },
         "label": { "text": "domain ref", "textposition": "start" }
       }

@@ -289,7 +289,7 @@ exports.getPathString = function(gd, options) {
     }
 
     if (shapeType === 'line') {
-        [x0, y0, x1, y1] = extendLine({ points: [x0, y0, x1, y1], xa, ya, gs, ends: options.extend?.ends });
+        [x0, y0, x1, y1] = extendLine({ points: [x0, y0, x1, y1], xa, ya, gs, ends: options.extension?.ends });
         return `M${x0},${y0}L${x1},${y1}`;
     }
     if(shapeType === 'rect') return 'M' + x0 + ',' + y0 + 'H' + x1 + 'V' + y1 + 'H' + x0 + 'Z';

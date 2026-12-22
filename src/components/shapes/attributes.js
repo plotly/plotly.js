@@ -104,7 +104,7 @@ module.exports = templatedArray('shape', {
         ].join(' ')
     },
 
-    extend: {
+    extension: {
         ends: {
             valType: 'flaglist',
             flags: ['start', 'end'],
@@ -127,7 +127,7 @@ module.exports = templatedArray('shape', {
                 'are *auto* and `label.yanchor` is not set.',
                 'Other *start* and *end* labels at the edge can fall outside the area, where the shape clip hides them.',
                 'Values in `label.texttemplate` come from (`x0`,`y0`) and (`x1`,`y1`).',
-                'Note: `extend` is not supported when `xref` or `yref` is an array.'
+                'Note: `extension` is not supported when `xref` or `yref` is an array.'
             ].join(' ')
         },
         editType: 'arraydraw'

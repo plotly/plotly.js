@@ -42,8 +42,8 @@ interface ShapeArea {
 interface ExtendLineOptions extends ShapeArea {
     /** Line points [x0, y0, x1, y1] in pixels */
     points: LinePoints;
-    /** Value of the shape `extend.ends` attribute */
-    ends: NonNullable<Shape['extend']>['ends'];
+    /** Value of the shape `extension.ends` attribute */
+    ends: NonNullable<Shape['extension']>['ends'];
     /** Whether an end without a flag also stops at the edge. The default is false. */
     clip?: boolean;
 }
