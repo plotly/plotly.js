@@ -31,6 +31,37 @@ export type TypedArray =
     | Float64Array;
 
 /**
+ * A typed array in encoded form, as plotly.py and other serializers send it.
+ * plotly.js decodes it to the matching `TypedArray`, and throws on an unknown `dtype`.
+ */
+export interface TypedArraySpec {
+    /** Element type. Each short name has a long alias, for example `'f8'` and `'float64'` */
+    dtype:
+        | 'f8'
+        | 'f4'
+        | 'i4'
+        | 'u4'
+        | 'i2'
+        | 'u2'
+        | 'i1'
+        | 'u1'
+        | 'u1c'
+        | 'float64'
+        | 'float32'
+        | 'int32'
+        | 'uint32'
+        | 'int16'
+        | 'uint16'
+        | 'int8'
+        | 'uint8'
+        | 'uint8c';
+    /** Base64-encoded bytes, or the bytes as an `ArrayBuffer` */
+    bdata: string | ArrayBuffer;
+    /** Dimensions separated by commas, for example `'5,100'`. Optional for a 1-D array */
+    shape?: string | number;
+}
+
+/**
  * A color value. Accepts CSS color strings, raw numeric values (mapped via
  * a colorscale), or arrays/2-D arrays for per-point/per-grid coloring.
  */

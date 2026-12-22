@@ -43,3 +43,16 @@ const gridSubplots: Partial<Layout> = {
 };
 // @ts-expect-error the subplot grid is a 2-D array
 const flatGridSubplots: Partial<Layout> = { grid: { subplots: ['xy', 'x2y'] } };
+
+// ---------------------------------------------------------------------------
+// Encoded typed arrays
+// ---------------------------------------------------------------------------
+
+const encodedX: Data = { type: 'scatter', x: { dtype: 'f8', bdata: 'AAAAAAAA8D8=' } };
+const encodedZ: Data = { type: 'heatmap', z: { dtype: 'int16', bdata: new ArrayBuffer(8), shape: '2,2' } };
+const encodedSize: Data = { type: 'scatter', marker: { size: { dtype: 'u1', bdata: 'CgoK' } } };
+const encodedCustomdata: Data = { type: 'scatter', customdata: { dtype: 'f4', bdata: 'AACAPw==' } };
+// @ts-expect-error the decoder throws on an unknown dtype
+const unknownDtype: Data = { type: 'scatter', x: { dtype: 'f16', bdata: 'AAA=' } };
+// @ts-expect-error as with `TypedArray`, only attributes that take numbers accept an encoded array
+const encodedText: Data = { type: 'scatter', text: { dtype: 'f8', bdata: 'AAAAAAAA8D8=' } };

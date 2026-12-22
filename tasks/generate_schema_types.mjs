@@ -61,7 +61,7 @@ const VALUES_TO_COMMON_TYPE = new Map();
 /** Attribute name patterns that should use a specific common type. */
 const ATTR_NAME_OVERRIDES = new Map([['marker.symbol', 'MarkerSymbol']]);
 
-/** Value types whose `arrayOk` form also accepts a `TypedArray` */
+/** Value types whose `arrayOk` form also accepts a `TypedArray` or a `TypedArraySpec` */
 const NUMERIC_ARRAY_OK_VAL_TYPES = new Set(['number', 'integer', 'angle', 'color']);
 
 /**
@@ -399,7 +399,7 @@ function valTypeToTS(attr, attrPath) {
         case 'data_array':
             // Loose union — `data_array` has no dimensionality in the schema. See the
             // dimensionality TODO in src/types/README.md for the precise long-term fix.
-            return 'Datum[] | Datum[][] | TypedArray';
+            return 'Datum[] | Datum[][] | TypedArray | TypedArraySpec';
 
         case 'number':
         case 'integer': {
@@ -496,7 +496,7 @@ function valTypeToTS(attr, attrPath) {
         const needsParens = base.includes('|');
         const arrayType = needsParens ? `${base} | (${base})[]` : `${base} | ${base}[]`;
         // A typed array holds only numbers, so allow one only for value types that accept numeric values
-        return NUMERIC_ARRAY_OK_VAL_TYPES.has(valType) ? `${arrayType} | TypedArray` : arrayType;
+        return NUMERIC_ARRAY_OK_VAL_TYPES.has(valType) ? `${arrayType} | TypedArray | TypedArraySpec` : arrayType;
     }
 
     return base;
@@ -1243,6 +1243,7 @@ export function generateSchemaTypes(schema, outputPath) {
         '    Datum,',
         '    MarkerSymbol,',
         '    TypedArray,',
+        '    TypedArraySpec,',
         '    XAxisName,',
         '    YAxisName',
         "} from '../lib/common';",

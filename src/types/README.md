@@ -34,7 +34,7 @@ This directory documents the TypeScript conversion in progress.
   are genuinely 2D (heatmap/contour/contourcarpet `z`, surface `z` and
   `surfacecolor`, 2D `text`/`customdata`/`hovertext` on those traces) or 3D
   (`image.z`). The generator currently emits the loose union
-  `Datum[] | Datum[][] | TypedArray` for *every* `data_array` so 2D/3D usage
+  `Datum[] | Datum[][] | TypedArray | TypedArraySpec` for *every* `data_array` so 2D/3D usage
   typechecks, but the trade-off is that 1D-only fields also accept 2D arrays.
 
 The published consumer surface has two parts. [`lib/index.d.ts`](../../lib/index.d.ts)
