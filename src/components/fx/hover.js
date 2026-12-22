@@ -20,6 +20,7 @@ var Registry = require('../../registry');
 var helpers = require('./helpers');
 var constants = require('./constants');
 const hoverCard = require('./hover_card');
+const hoverTag = require('./hover_tag');
 
 var legendSupplyDefaults = require('../legend/defaults');
 var legendDraw = require('../legend/draw');
@@ -1058,8 +1059,9 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
     gd._hoverdata = newhoverdata;
 
     var rotateLabels =
-        (hovermode === 'y' && (searchData.length > 1 || hoverData.length > 1)) ||
-        (hovermode === 'closest' && hasOneHorizontalTrace && hoverData.length > 1);
+        !hoverTag.isEnabled(fullLayout) &&
+        ((hovermode === 'y' && (searchData.length > 1 || hoverData.length > 1)) ||
+            (hovermode === 'closest' && hasOneHorizontalTrace && hoverData.length > 1));
 
     var bgColor = Color.combine(fullLayout.plot_bgcolor || Color.background, fullLayout.paper_bgcolor);
 
@@ -1155,6 +1157,9 @@ function createHoverText(hoverData, opts) {
     var commonLabelOpts = opts.commonLabelOpts || {};
     // Early exit if no labels are drawn
     if (hoverData.length === 0) return [[]];
+
+    const useTags = hoverTag.isEnabled(fullLayout);
+    if (useTags) hoverData = hoverTag.dropRepeatedFences(hoverData);
 
     var mathjaxPromises = [];
 
@@ -1254,7 +1259,10 @@ function createHoverText(hoverData, opts) {
 
         lpath.style({
             fill: commonBgColor,
-            stroke: commonStroke
+            stroke: useTags ? commonBgColor : commonStroke,
+            // A wide stroke in the fill color rounds the corners
+            'stroke-width': useTags ? '4px' : '1px',
+            'stroke-linejoin': useTags ? 'round' : null
         });
 
         var commonLabelTex = svgTextUtils.isPureTex(String(t0));
@@ -1711,6 +1719,10 @@ function createHoverText(hoverData, opts) {
         .classed('hovertext', true)
         .each(function () {
             var g = d3.select(this);
+            if (useTags) {
+                hoverTag.create(g);
+                return;
+            }
             // trace name label (rect and text.name)
             g.append('rect').call(Color.fill, Color.addOpacity(bgColor, 0.8));
             g.append('text').classed('name', true);
@@ -1749,8 +1761,10 @@ function createHoverText(hoverData, opts) {
         var contrastColor = d.borderColor || Color.contrast(numsColor);
 
         var texts = getHoverLabelText(d, showCommonLabel, hovermode, fullLayout, t0, g);
+        if (useTags) texts = hoverTag.splitStatistic(d) || texts;
         var text = texts[0];
         var name = texts[1];
+        const tagColors = useTags ? hoverTag.getColors(d, fullLayout, dColor && nameColor) : null;
         var hasName = !!(name && name !== text);
 
         var numsTex = svgTextUtils.isPureTex(text);
@@ -1777,8 +1791,8 @@ function createHoverText(hoverData, opts) {
             .call(Drawing.font, {
                 family: d.fontFamily || fontFamily,
                 size: d.fontSize || fontSize,
-                color: d.fontColor || contrastColor,
-                weight: d.fontWeight || fontWeight,
+                color: useTags ? tagColors.text : d.fontColor || contrastColor,
+                weight: useTags ? hoverTag.getValueWeight(d, text) : d.fontWeight || fontWeight,
                 style: d.fontStyle || fontStyle,
                 variant: d.fontVariant || fontVariant,
                 textcase: d.fontTextcase || fontTextcase,
@@ -1797,7 +1811,7 @@ function createHoverText(hoverData, opts) {
             tx2.call(Drawing.font, {
                 family: d.fontFamily || fontFamily,
                 size: d.fontSize || fontSize,
-                color: nameColor,
+                color: useTags ? tagColors.name : nameColor,
                 weight: d.fontWeight || fontWeight,
                 style: d.fontStyle || fontStyle,
                 variant: d.fontVariant || fontVariant,
@@ -1811,7 +1825,7 @@ function createHoverText(hoverData, opts) {
                 .call(svgTextUtils.convertToTspans, gd, nameTex ? onLabelPartReady : undefined);
         } else {
             tx2.remove();
-            g.select('rect').remove();
+            if (!useTags) g.select('rect').remove();
         }
 
         finalizePosition();
@@ -1825,10 +1839,14 @@ function createHoverText(hoverData, opts) {
                 svgTextUtils.repositionMathGroup(tx2);
             }
 
-            g.select('path').style({
-                fill: numsColor,
-                stroke: contrastColor
-            });
+            if (useTags) {
+                hoverTag.style(g, tagColors);
+            } else {
+                g.select('path').style({
+                    fill: numsColor,
+                    stroke: contrastColor
+                });
+            }
 
             var htx = d.xa._offset + (d.x0 + d.x1) / 2;
             var hty = d.ya._offset + (d.y0 + d.y1) / 2;
@@ -1854,6 +1872,20 @@ function createHoverText(hoverData, opts) {
             d.txwidth = tbbWidth;
             d.tx2width = tx2width;
             d.offset = 0;
+
+            if (useTags) {
+                hoverTag.measure(d, {
+                    hasKey: !!tagColors.key,
+                    name: hasName ? getHoverTextBBox(gd, tx2) : null,
+                    outerTop,
+                    scaleX: fullLayout._invScaleX,
+                    scaleY: fullLayout._invScaleY,
+                    value: tbb,
+                    valueLines: svgTextUtils.lineCount(tx)
+                });
+                tbbWidth = d.bx;
+                tx2width = 0;
+            }
 
             var txTotalWidth = (tbbWidth + HOVERARROWSIZE + HOVERTEXTPAD + tx2width) * fullLayout._invScaleX;
             var anchorStartOK, anchorEndOK;
@@ -2296,6 +2328,11 @@ function alignHoverText(hoverLabels, rotateLabels, scaleX, scaleY) {
     hoverLabels.each(function (d) {
         var g = d3.select(this);
         if (d.del) return g.remove();
+
+        if (d.tag) {
+            hoverTag.position(g, d, getHoverLabelOffsets(d, rotateLabels), pX, pY);
+            return;
+        }
 
         var tx = g.select('text.nums');
         var anchor = d.anchor;

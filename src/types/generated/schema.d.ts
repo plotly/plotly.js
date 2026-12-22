@@ -16539,7 +16539,7 @@ export interface Layout {
          */
         namelength?: number;
         /**
-         * Prototype. Sets how the hover label is drawn when `hovermode` is *x unified* or *y unified*. If *classic*, the label is drawn as a legend. If *svg*, the label is an animated card, and the hovered points are highlighted. If *html*, the card is an HTML element that can extend past the edge of the graph. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.
+         * Prototype. Sets how hover labels are drawn. If *classic*, the labels keep their original style. If *svg*, each label is a neutral tag with a color key, and the *x unified* and *y unified* label is an animated card that highlights the hovered points. If *html*, the unified card is an HTML element that can extend past the edge of the graph, and all other labels are drawn as in *svg*. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.
          * @default 'classic'
          */
         renderer?: 'classic' | 'svg' | 'html';

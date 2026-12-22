@@ -257,6 +257,7 @@ module.exports = function plot(gd, calcData) {
 
         tooltips.each(function() {
             var tooltip = this;
+            if(gd._fullLayout.hoverlabel.renderer !== 'classic') return;
             if(!d.link.concentrationscale) {
                 makeTranslucent(tooltip, 0.65);
             }
@@ -351,8 +352,10 @@ module.exports = function plot(gd, calcData) {
             gd: gd
         });
 
-        makeTranslucent(tooltip, 0.85);
-        makeTextContrasty(tooltip);
+        if(gd._fullLayout.hoverlabel.renderer === 'classic') {
+            makeTranslucent(tooltip, 0.85);
+            makeTextContrasty(tooltip);
+        }
     };
 
     var nodeUnhover = function(element, d, sankey) {

@@ -37,7 +37,7 @@ module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
     }
 
     handleHoverLabelDefaults(layoutIn, layoutOut, coerce);
-    if(hoverMode && hoverMode.includes('unified')) coerce('hoverlabel.renderer');
+    coerce('hoverlabel.renderer');
 
     Lib.coerceFont(coerce, 'hoverlabel.grouptitlefont', layoutOut.hoverlabel.font);
 };
