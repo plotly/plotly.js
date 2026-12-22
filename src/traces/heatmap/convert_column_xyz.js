@@ -40,11 +40,13 @@ module.exports = function convertColumnData(trace, ax1, ax2, var1Name, var2Name,
     }
 
     var after2before = Lib.init2dArray(nI, nJ);
+    var bin1 = binFinder(col1dv);
+    var bin2 = binFinder(col2dv);
 
     for(i = 0; i < colLen; i++) {
         if(col1[i] !== BADNUM && col2[i] !== BADNUM) {
-            var i1 = Lib.findBin(col1[i] + col1dv.minDiff / 2, col1vals);
-            var i2 = Lib.findBin(col2[i] + col2dv.minDiff / 2, col2vals);
+            var i1 = bin1(col1[i]);
+            var i2 = bin2(col2[i]);
 
             for(j = 0; j < arrayVarNames.length; j++) {
                 var arrayVarName = arrayVarNames[j];
@@ -77,3 +79,17 @@ module.exports = function convertColumnData(trace, ax1, ax2, var1Name, var2Name,
 
     trace._after2before = after2before;
 };
+
+// Finds the index of a value in the distinct values. The columns repeat their values, so search once for each.
+function binFinder({ vals, minDiff }) {
+    const bins = new Map();
+
+    return (v) => {
+        let bin = bins.get(v);
+        if(bin === undefined) {
+            bin = Lib.findBin(v + minDiff / 2, vals);
+            bins.set(v, bin);
+        }
+        return bin;
+    };
+}

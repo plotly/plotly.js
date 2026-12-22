@@ -29,3 +29,4 @@
 - Draw axes with many `rangebreaks` faster: find the break of each point with a binary search [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Pan and draw `scattergl` traces with 200,000 or more opaque markers faster: skip the markers that a later marker covers [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Update the plot faster when only `selectedpoints` changes, for `scatter`, `bar` and `scattergl` traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Draw `heatmap` and `contour` traces with `x`, `y` and `z` columns faster: search the position of each distinct coordinate once [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
