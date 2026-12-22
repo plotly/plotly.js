@@ -1,6 +1,7 @@
 'use strict';
 
 var Lib = require('../../lib');
+const { uncoveredPoints } = require('./covered_points');
 
 // make sure scene exists on subplot, return it
 module.exports = function sceneUpdate(gd, subplot) {
@@ -34,7 +35,9 @@ module.exports = function sceneUpdate(gd, subplot) {
         error2d: false,
         line2d: false,
         glText: false,
-        select2d: false
+        select2d: false,
+        // range and size of the subplot, set in the plot call
+        view: null
     };
 
     if(!subplot._scene) {
@@ -49,6 +52,7 @@ module.exports = function sceneUpdate(gd, subplot) {
         // apply new option to all regl components (used on drag)
         scene.update = function update(opt) {
             var opts = Lib.repeat(opt, scene.count);
+            if(opt.range && scene.view) scene.view.range = opt.range;
 
             if(scene.fill2d) scene.fill2d.update(opts);
             if(scene.scatter2d) scene.scatter2d.update(opts);
@@ -91,7 +95,15 @@ module.exports = function sceneUpdate(gd, subplot) {
                         arg[i] = unselectBatch[i];
                         scatter2d.draw(arg);
                     } else if(!selectBatch[i].length) {
-                        scatter2d.draw(i);
+                        const { hidesCoveredPoints, positions } = scene.markerOptions[i];
+                        if(hidesCoveredPoints && scene.view) {
+                            const ids = Lib.repeat([], count);
+                            const margin = scene.markerOptions[i].size;
+                            ids[i] = uncoveredPoints(positions, scene.view, margin);
+                            scatter2d.draw(...ids);
+                        } else {
+                            scatter2d.draw(i);
+                        }
                     }
                 }
                 if(glText[i] && scene.textOptions[i]) {
