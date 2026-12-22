@@ -32,17 +32,22 @@ describe('Line shapes with extend', () => {
     const labelBoxes = (gd: GraphDiv) =>
         Array.from(gd.querySelectorAll('.shape-label-text'), (node) => node.getBoundingClientRect());
 
-    test('coerces extend only for line shapes without array refs', async ({ gd }) => {
+    test('coerces extend.ends only for line shapes without array refs', async ({ gd }) => {
         await Plotly.newPlot(gd, [], {
             ...getLayout(),
             shapes: [
                 diagonal,
-                { ...diagonal, extend: 'end' },
-                { ...diagonal, type: 'rect', extend: 'start+end' },
-                { ...diagonal, xref: ['x', 'x'], extend: 'start+end' }
+                { ...diagonal, extend: { ends: 'end' } },
+                { ...diagonal, type: 'rect', extend: { ends: 'start+end' } },
+                { ...diagonal, xref: ['x', 'x'], extend: { ends: 'start+end' } }
             ]
         });
-        expect(gd._fullLayout?.shapes?.map((shape) => shape.extend)).toEqual(['none', 'end', undefined, undefined]);
+        expect(gd._fullLayout?.shapes?.map((shape) => shape.extend?.ends)).toEqual([
+            'none',
+            'end',
+            undefined,
+            undefined
+        ]);
     });
 
     test('extends each flagged end to the edges of the plot area', async ({ gd }) => {
@@ -50,10 +55,19 @@ describe('Line shapes with extend', () => {
             ...getLayout(),
             shapes: [
                 diagonal,
-                { ...diagonal, extend: 'start' },
-                { ...diagonal, extend: 'end' },
-                { ...diagonal, extend: 'start+end' },
-                { type: 'line', xref: 'paper', yref: 'paper', x0: 0.25, y0: 0.5, x1: 0.5, y1: 0.5, extend: 'start+end' }
+                { ...diagonal, extend: { ends: 'start' } },
+                { ...diagonal, extend: { ends: 'end' } },
+                { ...diagonal, extend: { ends: 'start+end' } },
+                {
+                    type: 'line',
+                    xref: 'paper',
+                    yref: 'paper',
+                    x0: 0.25,
+                    y0: 0.5,
+                    x1: 0.5,
+                    y1: 0.5,
+                    extend: { ends: 'start+end' }
+                }
             ]
         });
         expect([0, 1, 2, 3, 4].map((i) => linePoints(gd, i))).toEqual([
@@ -64,7 +78,7 @@ describe('Line shapes with extend', () => {
             closeTo([50, 200, 450, 200])
         ]);
 
-        await Plotly.relayout(gd, 'shapes[0].extend', 'start+end');
+        await Plotly.relayout(gd, 'shapes[0].extend.ends', 'start+end');
         expect(linePoints(gd, 0)).toEqual(closeTo([50, 350, 350, 50]));
 
         // At 200 px per x unit, the line enters at (1, 1) and leaves at (3, 3)
@@ -80,7 +94,7 @@ describe('Line shapes with extend', () => {
     test('puts the outline vertices of an active shape on the defining points', async ({ gd }) => {
         await Plotly.newPlot(gd, [], {
             ...getLayout(),
-            shapes: [{ ...diagonal, extend: 'start+end', editable: true }]
+            shapes: [{ ...diagonal, extend: { ends: 'start+end' }, editable: true }]
         });
         gd.querySelector('.shapelayer path[data-index="0"]')?.dispatchEvent(new MouseEvent('click'));
         await expect.poll(() => gd._fullLayout?._activeShapeIndex).toBe(0);
@@ -100,8 +114,8 @@ describe('Line shapes with extend', () => {
         await Plotly.newPlot(gd, [], {
             ...getLayout(),
             shapes: [
-                { ...diagonal, extend: 'start+end', label },
-                { ...diagonal, extend: 'start+end', label: { ...label, yanchor: 'bottom' } }
+                { ...diagonal, extend: { ends: 'start+end' }, label },
+                { ...diagonal, extend: { ends: 'start+end' }, label: { ...label, yanchor: 'bottom' } }
             ]
         });
         const [inside, outside] = labelBoxes(gd);
@@ -120,9 +134,9 @@ describe('Line shapes with extend', () => {
         await Plotly.newPlot(gd, [], {
             ...getLayout(),
             shapes: [
-                { ...diagonal, extend: 'start+end', label },
+                { ...diagonal, extend: { ends: 'start+end' }, label },
                 // (4, 4) is past the top edge, so the visible line ends at (3, 3), like the line above
-                { type: 'line', x0: 1, y0: 1, x1: 4, y1: 4, extend: 'start', label }
+                { type: 'line', x0: 1, y0: 1, x1: 4, y1: 4, extend: { ends: 'start' }, label }
             ]
         });
         const [flagged, clipped] = labelBoxes(gd);
@@ -144,7 +158,7 @@ describe('Line shapes with extend', () => {
             ...getLayout(),
             shapes: [
                 { type: 'line', x0: 1, y0: 1, x1: 3, y1: 3, label },
-                { ...diagonal, extend: 'end', label }
+                { ...diagonal, extend: { ends: 'end' }, label }
             ]
         });
         // The extended line runs from (1, 1) to the top edge at (3, 3)

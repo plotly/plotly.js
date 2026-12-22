@@ -1,7 +1,13 @@
 {
   "data": [
     { "x": [1, 3, 5, 7, 9], "y": [2, 3, 5, 6, 8], "mode": "markers" },
-    { "x": [1, 10, 100, 1000], "y": [1, 20, 300, 400], "mode": "markers", "xaxis": "x2", "yaxis": "y2" },
+    {
+      "x": [1, 10, 100, 1000],
+      "y": [1, 20, 300, 400],
+      "mode": "markers",
+      "xaxis": "x2",
+      "yaxis": "y2"
+    },
     {
       "x": ["2026-01-01", "2026-02-01", "2026-03-01", "2026-04-01"],
       "y": [1, 2, 2.5, 4],
@@ -9,7 +15,13 @@
       "xaxis": "x3",
       "yaxis": "y3"
     },
-    { "x": ["a", "b", "c", "d"], "y": [1, 3, 2, 4], "mode": "markers", "xaxis": "x4", "yaxis": "y4" }
+    {
+      "x": ["a", "b", "c", "d"],
+      "y": [1, 3, 2, 4],
+      "mode": "markers",
+      "xaxis": "x4",
+      "yaxis": "y4"
+    }
   ],
   "layout": {
     "width": 800,
@@ -30,7 +42,7 @@
         "y0": 2,
         "x1": 4,
         "y1": 3,
-        "extend": "start+end",
+        "extend": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "start+end", "textposition": "end" }
       },
@@ -40,7 +52,7 @@
         "y0": 7,
         "x1": 4,
         "y1": 7.5,
-        "extend": "end",
+        "extend": { "ends": "end" },
         "line": { "color": "orange", "dash": "dash" },
         "label": { "text": "end", "textposition": "end" }
       },
@@ -50,7 +62,7 @@
         "y0": 2,
         "x1": 7,
         "y1": 1,
-        "extend": "start",
+        "extend": { "ends": "start" },
         "line": { "color": "purple", "dash": "dot" },
         "label": { "text": "start", "textposition": "start" }
       },
@@ -62,7 +74,7 @@
         "y0": 10,
         "x1": 100,
         "y1": 100,
-        "extend": "start+end",
+        "extend": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "log: y = x", "textposition": "end" }
       },
@@ -74,7 +86,7 @@
         "y0": 1,
         "x1": "2026-02-15",
         "y1": 2,
-        "extend": "start+end",
+        "extend": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "date", "textposition": "end" }
       },
@@ -86,7 +98,7 @@
         "y0": 1,
         "x1": "b",
         "y1": 2,
-        "extend": "start+end",
+        "extend": { "ends": "start+end" },
         "line": { "color": "green" },
         "label": { "text": "category", "textposition": "end" }
       },
@@ -98,7 +110,7 @@
         "y0": 1.5,
         "x1": 0.6,
         "y1": 1.5,
-        "extend": "start+end",
+        "extend": { "ends": "start+end" },
         "line": { "color": "gray", "dash": "dash" },
         "label": { "text": "domain ref", "textposition": "start" }
       }

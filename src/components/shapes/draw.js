@@ -171,7 +171,7 @@ function drawOne(gd, index) {
             };
 
             // Outline edits write the outline points to x0, y0, x1, y1, so an extended line must not use its edge points
-            const outlinePath = options.extend ? getPathString(gd, { ...options, extend: 'none' }) : d;
+            const outlinePath = options.extend?.ends ? getPathString(gd, { ...options, extend: { ends: 'none' } }) : d;
             const polygons = readPaths(outlinePath, gd);
             // display polygons on the screen
             displayOutlines(polygons, path, dragOptions);

@@ -42,8 +42,8 @@ interface ShapeArea {
 interface ExtendLineOptions extends ShapeArea {
     /** Line points [x0, y0, x1, y1] in pixels */
     points: LinePoints;
-    /** Value of the shape `extend` attribute */
-    extend: Shape['extend'];
+    /** Value of the shape `extend.ends` attribute */
+    ends: NonNullable<Shape['extend']>['ends'];
     /** Whether an end without a flag also stops at the edge. The default is false. */
     clip?: boolean;
 }
@@ -74,16 +74,16 @@ function getAreaBox({ xa, ya, gs }: ShapeArea): AreaBox {
  * Extend a line shape to the edges of the area that its `xref` and `yref` span.
  *
  * The line keeps the direction from (`x0`,`y0`) to (`x1`,`y1`). An end moves only when
- * its flag is in `extend` and the line crosses the area. A flagged end moves to the edge,
+ * its flag is in `ends` and the line crosses the area. A flagged end moves to the edge,
  * also when its point lies past that edge. With `clip`, an end without a flag that lies
  * past the edge also moves to the edge, so the result is the part of the line inside the area.
  *
- * @param options - Line points, `extend` value, `clip` setting, and the area of the shape
+ * @param options - Line points, `ends` value, `clip` setting, and the area of the shape
  * @returns The new [x0, y0, x1, y1], or the input points when no end moves
  */
 export function extendLine(options: ExtendLineOptions): LinePoints {
-    const { points, extend, clip = false } = options;
-    if (!extend || extend === 'none') return points;
+    const { points, ends, clip = false } = options;
+    if (!ends || ends === 'none') return points;
 
     const [x0, y0, x1, y1] = points;
 
@@ -116,8 +116,8 @@ export function extendLine(options: ExtendLineOptions): LinePoints {
 
     let tStart = clip ? Math.max(0, tMin) : 0;
     let tEnd = clip ? Math.min(1, tMax) : 1;
-    if (extend.includes('start')) tStart = tMin;
-    if (extend.includes('end')) tEnd = tMax;
+    if (ends.includes('start')) tStart = tMin;
+    if (ends.includes('end')) tEnd = tMax;
 
     // The area lies past the unflagged end, so the flagged end cannot reach it
     if (tStart > tEnd) return points;
