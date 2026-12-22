@@ -132,6 +132,8 @@ function plot(gd, plotinfo, cdModule, traceLayer, opts, makeOnCompleteCallback) 
 
         bars.exit().remove();
 
+        measureBarTexts(gd, cd, xa, ya);
+
         bars.each(function (di, i) {
             var bar = d3.select(this);
 
@@ -528,28 +530,52 @@ function plot(gd, plotinfo, cdModule, traceLayer, opts, makeOnCompleteCallback) 
     Registry.getComponentMethod('errorbars', 'plot')(gd, bartraces, plotinfo, opts);
 }
 
+function appendTextNode(gd, parent, text, font, textPosition) {
+    return Lib.ensureSingle(parent, 'text')
+        .text(text)
+        .attr({
+            class: 'bartext bartext-' + textPosition,
+            'text-anchor': 'middle',
+            // prohibit tex interpretation until we can handle
+            // tex and regular text together
+            'data-notex': 1
+        })
+        .call(Drawing.font, font)
+        .call(svgTextUtils.convertToTspans, gd);
+}
+
+/** Measure the labels of all bars at once, so that appendBarText finds their sizes in the cache. */
+function measureBarTexts(gd, cd, xa, ya) {
+    const { font: layoutFont } = gd._fullLayout;
+    const { trace } = cd[0];
+    const group = Drawing.tester.append('g');
+    const nodes = [];
+    const seen = new Set();
+    for (let i = 0; i < cd.length; i++) {
+        const position = getTextPosition(trace, i);
+        const text = position !== 'none' && getText(gd._fullLayout, cd, i, xa, ya);
+        if (!text) continue;
+        // an automatic label tries the inside first
+        const font =
+            position === 'outside'
+                ? style.getOutsideTextFont(trace, i, layoutFont)
+                : style.getInsideTextFont(trace, i, layoutFont, style.getBarColor(cd[i], trace));
+        // bars often share a label, and the color does not change the size
+        const key = text + JSON.stringify({ ...font, color: null });
+        if (seen.has(key)) continue;
+        seen.add(key);
+        nodes.push(appendTextNode(gd, group.append('g'), text, Lib.ensureUniformFontSize(gd, font), position).node());
+    }
+    Drawing.bBoxes(nodes);
+    group.remove();
+}
+
 function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, opts, makeOnCompleteCallback) {
     var xa = plotinfo.xaxis;
     var ya = plotinfo.yaxis;
 
     var fullLayout = gd._fullLayout;
     var textPosition;
-
-    function appendTextNode(bar, text, font) {
-        var textSelection = Lib.ensureSingle(bar, 'text')
-            .text(text)
-            .attr({
-                class: 'bartext bartext-' + textPosition,
-                'text-anchor': 'middle',
-                // prohibit tex interpretation until we can handle
-                // tex and regular text together
-                'data-notex': 1
-            })
-            .call(Drawing.font, font)
-            .call(svgTextUtils.convertToTspans, gd);
-
-        return textSelection;
-    }
 
     // get trace attributes
     var trace = cd[0].trace;
@@ -630,7 +656,7 @@ function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, op
 
             font = Lib.ensureUniformFontSize(gd, insideTextFont);
 
-            textSelection = appendTextNode(bar, text, font);
+            textSelection = appendTextNode(gd, bar, text, font, textPosition);
 
             textBB = Drawing.bBox(textSelection.node());
             textWidth = textBB.width;
@@ -685,7 +711,7 @@ function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, op
     if (!textSelection) {
         font = Lib.ensureUniformFontSize(gd, textPosition === 'outside' ? outsideTextFont : insideTextFont);
 
-        textSelection = appendTextNode(bar, text, font);
+        textSelection = appendTextNode(gd, bar, text, font, textPosition);
 
         var currentTransform = textSelection.attr('transform');
         textSelection.attr('transform', '');

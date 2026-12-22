@@ -1,0 +1,1 @@
+- Draw labels on many bars and on many `sunburst`, `treemap` and `icicle` sectors faster: measure all labels in one layout pass [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

@@ -235,6 +235,9 @@ function plotOne(gd, cd, element, transitionOpts) {
         });
     }
 
+    // write all labels first, then measure them together
+    const labels = new Map();
+
     updateSlices.each(function (pt) {
         var sliceTop = d3.select(this);
 
@@ -293,6 +296,14 @@ function plotOne(gd, cd, element, transitionOpts) {
             .attr('text-anchor', 'middle')
             .call(Drawing.font, font)
             .call(svgTextUtils.convertToTspans, gd);
+
+        labels.set(pt, { sliceText, font });
+    });
+
+    Drawing.bBoxes([...labels.values()].map(({ sliceText }) => sliceText.node()));
+
+    updateSlices.each(function (pt) {
+        const { sliceText, font } = labels.get(pt);
 
         // position the text relative to the slice
         var textBB = Drawing.bBox(sliceText.node());

@@ -1817,14 +1817,7 @@ drawing.bBox = function (node, inTester, hash) {
 
     if (!inTester) tester.removeChild(testNode);
 
-    var bb = {
-        height: testRect.height,
-        width: testRect.width,
-        left: testRect.left - refRect.left,
-        top: testRect.top - refRect.top,
-        right: testRect.right - refRect.left,
-        bottom: testRect.bottom - refRect.top
-    };
+    var bb = relativeBox(testRect, refRect);
 
     // make sure we don't have too many saved boxes,
     // or a long session could overload on memory
@@ -1841,12 +1834,59 @@ drawing.bBox = function (node, inTester, hash) {
     return Lib.extendFlat({}, bb);
 };
 
+/**
+ * Measure many texts with one layout, and put the results in the cache of `drawing.bBox`.
+ *
+ * `drawing.bBox` adds a copy of the text to the tester and then reads its size, so a loop of
+ * those makes the browser compute the layout again for each text.
+ *
+ * @param {array} nodes: <text> elements that went through `convertToTspans`
+ */
+drawing.bBoxes = function (nodes) {
+    const tester = drawing.tester.append('g');
+    const copies = new Map();
+    for (const node of nodes) {
+        const hash = nodeHash(node);
+        if (!hash || drawing.savedBBoxes[hash] || copies.has(hash)) continue;
+        const copy = node.cloneNode(true);
+        tester.node().appendChild(copy);
+        d3.select(copy).attr('transform', null).call(svgTextUtils.positionText, 0, 0);
+        copies.set(hash, copy);
+    }
+
+    // keep the new sizes together: the caller is about to use all of them
+    if (savedBBoxesCount + copies.size > maxSavedBBoxes) {
+        drawing.savedBBoxes = {};
+        savedBBoxesCount = 0;
+    }
+
+    const refRect = drawing.testref.node().getBoundingClientRect();
+    for (const [hash, copy] of copies) {
+        drawing.savedBBoxes[hash] = relativeBox(copy.getBoundingClientRect(), refRect);
+        savedBBoxesCount++;
+    }
+    tester.remove();
+};
+
+function relativeBox(rect, refRect) {
+    return {
+        height: rect.height,
+        width: rect.width,
+        left: rect.left - refRect.left,
+        top: rect.top - refRect.top,
+        right: rect.right - refRect.left,
+        bottom: rect.bottom - refRect.top
+    };
+}
+
 // capture everything about a node (at least in our usage) that
 // impacts its bounding box, given that bBox clears x, y, and transform
 function nodeHash(node) {
     var inputText = node.getAttribute('data-unformatted');
     if (inputText === null) return;
-    return inputText + node.getAttribute('data-math') + node.getAttribute('text-anchor') + node.getAttribute('style');
+    // the color does not change the size
+    const style = (node.getAttribute('style') || '').replace(/\bfill(-opacity)?:[^;]*;?/g, '');
+    return inputText + node.getAttribute('data-math') + node.getAttribute('text-anchor') + style;
 }
 
 /**
