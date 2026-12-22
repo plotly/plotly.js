@@ -5,6 +5,7 @@ var isNumeric = require('fast-isnumeric');
 var Axes = require('../../plots/cartesian/axes');
 var alignPeriod = require('../../plots/cartesian/align_period');
 var Lib = require('../../lib');
+var sortByValue = require('../../lib/sort_by_value');
 
 var BADNUM = require('../../constants/numerical').BADNUM;
 var _ = Lib._;
@@ -94,7 +95,7 @@ module.exports = function calc(gd, trace) {
                     }
                 }
             }
-            cdi.pts = pts.sort(sortByVal);
+            cdi.pts = sortByValue(pts, extractVal);
             boxVals = cdi[valLetter] = pts.map(extractVal);
             N = boxVals.length;
 
@@ -214,7 +215,7 @@ module.exports = function calc(gd, trace) {
                 cdi = {};
                 cdi.pos = cdi[posLetter] = posDistinct[i];
 
-                pts = cdi.pts = ptsPerBin[i].sort(sortByVal);
+                pts = cdi.pts = sortByValue(ptsPerBin[i], extractVal);
                 boxVals = cdi[valLetter] = pts.map(extractVal);
                 N = boxVals.length;
 
@@ -400,7 +401,6 @@ function calcSelection(cd, trace) {
     }
 }
 
-function sortByVal(a, b) { return a.v - b.v; }
 
 function extractVal(o) { return o.v; }
 

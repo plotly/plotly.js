@@ -47,13 +47,13 @@ module.exports = function calc(gd, trace) {
                 return cd;
             }
 
-            var kde = helpers.makeKDE(cdi, trace, vals);
+            var density = helpers.kdeOnGrid(cdi, vals, span[0], step, n);
             // n intervals means n + 1 sample points to include both endpoints
             cdi.density = new Array(n + 1);
 
             for(var k = 0; k < cdi.density.length; k++) {
                 var t = span[0] + k * step;
-                var v = kde(t);
+                var v = density[k];
                 cdi.density[k] = {v: v, t: t};
                 maxKDE = Math.max(maxKDE, v);
             }
