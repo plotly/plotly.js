@@ -1,0 +1,1 @@
+- Parse full date strings, such as `2026-01-31` or `2026-01-31T12:30:00Z`, without a regular expression, for faster plots with many dates [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

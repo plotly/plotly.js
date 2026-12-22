@@ -5,6 +5,7 @@ var isNumeric = require('fast-isnumeric');
 
 var Loggers = require('./loggers');
 var mod = require('./mod').mod;
+var fullDate2ms = require('./full_date_to_ms').fullDate2ms;
 
 var constants = require('../constants/numerical');
 var BADNUM = constants.BADNUM;
@@ -161,6 +162,12 @@ exports.dateTime2ms = function(s, calendar) {
     s = String(s);
 
     var isWorld = isWorldCalendar(calendar);
+
+    // most dates have the full form, which does not need the slower regexp
+    if(!isWorld) {
+        var ms = fullDate2ms(s);
+        if(!isNaN(ms)) return ms;
+    }
 
     // to handle out-of-range dates in international calendars, accept
     // 'G' as a prefix to force the built-in gregorian calendar.

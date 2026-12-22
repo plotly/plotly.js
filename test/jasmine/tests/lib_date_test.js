@@ -99,6 +99,19 @@ describe('dates', function() {
             });
         });
 
+        it('should give the same result with and without the fast path for full dates', function() {
+            // white space at the end is allowed, and it always takes the slower path
+            const slow = (v) => Lib.dateTime2ms(v + ' ');
+            const years = ['0000', '0001', '0004', '0100', '0400', '1600', '1900', '1969', '1970', '2000', '2023', '2024', '9999'];
+            const days = ['00-10', '01-00', '01-01', '02-28', '02-29', '02-30', '03-01', '12-31', '12-32', '13-01'];
+            const times = ['', ' 00:00', 'T23:59', 't24:00', ' 12:60', ' 12:34:56', ' 12:34:60', 'T12:34:56.7891', 'T12:34:56.789Z', ' 12:34z', ' 12:34:56.', ' 12:34:5', ' 12Z'];
+
+            years.forEach((year) => days.forEach((day) => times.forEach((time) => {
+                const v = year + '-' + day + time;
+                expect(Lib.dateTime2ms(v)).toBe(slow(v), v);
+            })));
+        });
+
         it('should accept 4-digit and 2-digit numbers', function() {
             // not sure if we really *want* this behavior, but it's what we have.
             // especially since the number 0 is *not* allowed it seems pretty unlikely
