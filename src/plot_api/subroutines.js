@@ -842,6 +842,7 @@ exports.redrawReglTraces = function(gd) {
             sp = fullLayout[ternaryIds[i]]._subplot;
             if(sp._scene) sp._scene.draw();
         }
+
         fullLayout._glcanvas.each(function(d) {
             copyFromShared(d, this);
         });
