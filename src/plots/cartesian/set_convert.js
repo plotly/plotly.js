@@ -224,18 +224,20 @@ module.exports = function setConvert(ax, fullLayout) {
             var signAx = flip ? -1 : 1;
             var pos = signAx * v;
 
+            // the breaks are sorted and don't overlap: find the first one that is not fully before pos
             var q = 0;
-            for(var i = 0; i < len; i++) {
-                var min = signAx * ax._rangebreaks[i].min;
-                var max = signAx * ax._rangebreaks[i].max;
-
-                if(pos < min) break;
-                if(pos > max) q = i + 1;
-                else {
-                    // when falls into break, pick 'closest' offset
-                    q = pos < (min + max) / 2 ? i : i + 1;
-                    break;
-                }
+            var hi = len;
+            while(q < hi) {
+                var mid = (q + hi) >> 1;
+                var brk = ax._rangebreaks[mid];
+                if(pos >= signAx * brk.min && pos > signAx * brk.max) q = mid + 1;
+                else hi = mid;
+            }
+            if(q < len) {
+                var min = signAx * ax._rangebreaks[q].min;
+                var max = signAx * ax._rangebreaks[q].max;
+                // when falls into break, pick 'closest' offset
+                if(pos >= min && pos >= (min + max) / 2) q++;
             }
             var b2 = ax._B[q] || 0;
             if(!isFinite(b2)) return 0; // avoid NaN translate e.g. in positionLabels if one keep zooming exactly into a break
