@@ -3,6 +3,7 @@ const { glsl } = require('esbuild-plugin-glsl');
 const InlineCSSPlugin = require('esbuild-plugin-inline-css');
 const path = require('path');
 const constants = require('./tasks/util/constants.js');
+const { esbuildPluginD3Subset } = require('./tasks/d3_subset.js');
 
 // Default config used when building library
 const esbuildConfig = {
@@ -12,7 +13,12 @@ const esbuildConfig = {
     bundle: true,
     minify: false,
     sourcemap: false,
-    plugins: [InlineCSSPlugin(), glsl({ minify: true }), environmentPlugin({ NODE_DEBUG: false })],
+    plugins: [
+        esbuildPluginD3Subset(),
+        InlineCSSPlugin(),
+        glsl({ minify: true }),
+        environmentPlugin({ NODE_DEBUG: false })
+    ],
     alias: {
         // Force users of regl (gl-text) to use the plotly flavor to deduplicate code
         regl: '@plotly/regl',

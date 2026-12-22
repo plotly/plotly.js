@@ -1,0 +1,1 @@
+- Reduce the size of all bundles by about 52 kB: include only the parts of d3 v3 that plotly.js calls [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

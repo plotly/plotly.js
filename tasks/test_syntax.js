@@ -1,5 +1,6 @@
 var path = require('path');
 var fs = require('fs');
+const vm = require('vm');
 
 const esbuild = require('esbuild');
 var falafel = require('falafel');
@@ -10,6 +11,7 @@ var trueCasePath = require('true-case-path').trueCasePathSync;
 
 const { esbuildConfig } = require('../esbuild-config.js');
 
+const { buildD3Subset, LIBRARY_MODULES } = require('./d3_subset.js');
 var common = require('./util/common');
 var isJasmineTestIt = common.isJasmineTestIt;
 var isJasmineTestDescribe = common.isJasmineTestDescribe;
@@ -29,6 +31,7 @@ assertSrcContents();
 assertFileNames();
 assertTrailingNewLine();
 assertCircularDeps();
+assertD3Subset();
 
 
 // check for for focus and exclude jasmine blocks
@@ -281,6 +284,25 @@ async function assertCircularDeps() {
     }
 
     log('circular dependencies: ' + cycles.length, logs);
+}
+
+// the bundles hold only a part of d3, so check that it has all that the code calls
+async function assertD3Subset() {
+    const d3 = { exports: {} };
+    vm.runInNewContext(`(function () { ${buildD3Subset(LIBRARY_MODULES)} }).call({})`, { module: d3, self: {} });
+
+    const logs = [];
+    const files = await glob([srcGlob.replace(/js$/, '{js,ts}'), libGlob, testGlob]);
+    for (const file of files) {
+        const code = fs.readFileSync(file, 'utf-8').replace(/\/\*[^]*?\*\/|\/\/.*/g, '');
+        if (!code.includes('@plotly/d3')) continue;
+        for (const [call, name, member] of code.matchAll(/\bd3\.(\w+)(?:\s*\.(\w+))?/g)) {
+            const isMissing = !(name in d3.exports) || (/^(behavior|scale|svg)$/.test(name) && !(member in d3.exports[name]));
+            // d3.event is set while an event handler runs
+            if (isMissing && name !== 'event') logs.push(`${path.basename(file)}: ${call} is not in tasks/d3_subset.js`);
+        }
+    }
+    log('d3 subset', logs);
 }
 
 function combineGlobs(arr) {
