@@ -266,6 +266,16 @@ function matchCommonType(values) {
 function infoArrayToTS(attr, attrPath) {
     if (!attr.items) return 'any[]';
 
+    const row = infoArrayRowToTS(attr, attrPath);
+
+    // `dimensions: 2` makes the value an array of rows. `'1-2'` accepts one row or an array of rows.
+    if (attr.dimensions === 2) return `${row}[]`;
+    if (attr.dimensions === '1-2') return `${row} | ${row}[]`;
+    return row;
+}
+
+/** Map the items of an info_array to the TypeScript type of one row */
+function infoArrayRowToTS(attr, attrPath) {
     // items can be an array of item descriptors or a single descriptor
     // (single descriptor = freeLength homogeneous array)
     if (!Array.isArray(attr.items)) {

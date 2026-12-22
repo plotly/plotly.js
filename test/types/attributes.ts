@@ -22,3 +22,24 @@ const arrayDash: Data = { type: 'scatter', line: { dash: [5, 10] } };
 const namedGlDash: Data = { type: 'scattergl', line: { dash: 'longdash' } };
 // @ts-expect-error scattergl does not draw a custom dash pattern
 const customGlDash: Data = { type: 'scattergl', line: { dash: '5px,10px' } };
+
+// ---------------------------------------------------------------------------
+// 2-D arrays
+// ---------------------------------------------------------------------------
+
+const sankeyGroups: Data = { type: 'sankey', node: { groups: [[0, 1], [2]] } };
+// @ts-expect-error each group is an array of node indices
+const flatSankeyGroups: Data = { type: 'sankey', node: { groups: [0, 1] } };
+
+const gridSubplots: Partial<Layout> = {
+    grid: {
+        rows: 2,
+        columns: 2,
+        subplots: [
+            ['xy', 'x2y'],
+            ['', 'x2y2']
+        ]
+    }
+};
+// @ts-expect-error the subplot grid is a 2-D array
+const flatGridSubplots: Partial<Layout> = { grid: { subplots: ['xy', 'x2y'] } };

@@ -6394,7 +6394,7 @@ export interface ParcoordsData {
     customdata?: Datum[] | Datum[][] | TypedArray;
     dimensions?: Array<{
         /** The domain range to which the filter on the dimension is constrained. Must be an array of `[fromValue, toValue]` with `fromValue <= toValue`, or if `multiselect` is not disabled, you may give an array of arrays, where each inner array is `[fromValue, toValue]`. */
-        constraintrange?: any[];
+        constraintrange?: any[] | any[][];
         /** The shown name of the dimension. */
         label?: string;
         /**
@@ -7054,7 +7054,7 @@ export interface SankeyData {
          * @default []
          * Setting this also sets: x = [], y = []
          */
-        groups?: number[];
+        groups?: number[][];
         /**
          * Determines what trace information appears when hovering nodes. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
          * @default 'all'
@@ -16282,7 +16282,7 @@ export interface Layout {
          */
         rows?: number;
         /** Used for freeform grids, where some axes may be shared across subplots but others are not. Each entry should be a cartesian subplot id, like *xy* or *x3y2*, or ** to leave that cell empty. You may reuse x axes within the same column, and y axes within the same row. Non-cartesian subplots and traces that support `domain` can place themselves in this grid separately using the `gridcell` attribute. */
-        subplots?: (CartesianSubplotId | '')[];
+        subplots?: (CartesianSubplotId | '')[][];
         /** Used with `yaxes` when the x and y axes are shared across columns and rows. Each entry should be an x axis id like *x*, *x2*, etc., or ** to not put an x axis in that column. Entries other than ** must be unique. Ignored if `subplots` is present. If missing but `yaxes` is present, will generate consecutive IDs. */
         xaxes?: (XAxisName | '')[];
         /**
