@@ -146,7 +146,6 @@ exports.convertToTspans = function(_context, gd, _callback) {
 
     function showText() {
         if(!parent.empty()) {
-            svgClass = _context.attr('class') + '-math';
             parent.select('svg.' + svgClass).remove();
         }
         // A failed render left the source text hidden, so show it again

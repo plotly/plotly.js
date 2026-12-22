@@ -117,6 +117,9 @@ module.exports = function drawDescendants(gd, cd, entry, slices, opts) {
         });
     }
 
+    // write all labels first, then measure them together
+    const labels = new Map();
+
     updateSlices.each(function(pt) {
         // for bbox
         pt._x0 = viewX(pt.x0);
@@ -187,6 +190,14 @@ module.exports = function drawDescendants(gd, cd, entry, slices, opts) {
             .attr('text-anchor', hasRight ? 'end' : hasLeft ? 'start' : 'middle')
             .call(Drawing.font, font)
             .call(svgTextUtils.convertToTspans, gd);
+
+        labels.set(pt, { sliceText, font });
+    });
+
+    Drawing.bBoxes([...labels.values()].map(({ sliceText }) => sliceText.node()));
+
+    updateSlices.each(function(pt) {
+        const { sliceText, font } = labels.get(pt);
 
         pt.textBB = Drawing.bBox(sliceText.node());
         pt.transform = toMoveInsideSlice(pt, {
