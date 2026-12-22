@@ -1,1 +1,1 @@
-- Pan and draw `scattergl` traces with 200,000 or more opaque markers faster: skip the markers that a later marker covers [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Pan, draw and select points in `scattergl` traces with 100,000 or more markers faster: skip the markers that later markers cover [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

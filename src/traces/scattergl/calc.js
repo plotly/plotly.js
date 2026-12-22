@@ -16,7 +16,7 @@ var convert = require('./convert');
 var sceneUpdate = require('./scene_update');
 
 var BADNUM = require('../../constants/numerical').BADNUM;
-const { hidesCoveredPoints } = require('./covered_points');
+const { layersPerCell } = require('./covered_points');
 var TOO_MANY_POINTS = require('./constants').TOO_MANY_POINTS;
 
 module.exports = function calc(gd, trace) {
@@ -109,7 +109,11 @@ module.exports = function calc(gd, trace) {
     if(opts.text && !scene.glText) scene.glText = true;
     if(opts.marker) {
         opts.marker.snap = len;
-        opts.marker.hidesCoveredPoints = hidesCoveredPoints(trace);
+        opts.marker.layers = {
+            base: layersPerCell(trace, undefined),
+            selected: layersPerCell(trace, trace.selected),
+            unselected: layersPerCell(trace, trace.unselected)
+        };
     }
 
     scene.lineOptions.push(opts.line);

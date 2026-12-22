@@ -66,6 +66,20 @@ module.exports = function sceneUpdate(gd, subplot) {
             }
         };
 
+        // the ids of a batch of points, without the ones that later points cover
+        const pointsToDraw = (i, ids, state, style) => {
+            // polar and ternary traces have no layers
+            const { layers, positions, size } = scene.markerOptions[i] || {};
+            if(!layers || !layers[state] || !scene.view || (ids && !ids.length)) return ids;
+            return uncoveredPoints(positions, ids, scene.view, style.size || size, layers[state]);
+        };
+
+        // regl-scatter2d takes a list of batches as one argument only if they are plain arrays
+        const drawBatches = (scatter, batches) => {
+            if(batches.some(ArrayBuffer.isView)) scatter.draw(...batches);
+            else scatter.draw(batches);
+        };
+
         // draw traces in proper order
         scene.draw = function draw() {
             var count = scene.count;
@@ -91,15 +105,14 @@ module.exports = function sceneUpdate(gd, subplot) {
                 }
                 if(scatter2d && scene.markerOptions[i]) {
                     if(unselectBatch[i].length) {
-                        var arg = Lib.repeat([], scene.count);
-                        arg[i] = unselectBatch[i];
-                        scatter2d.draw(arg);
+                        const ids = Lib.repeat([], count);
+                        ids[i] = pointsToDraw(i, unselectBatch[i], 'unselected', scene.markerUnselectedOptions[i]);
+                        drawBatches(scatter2d, ids);
                     } else if(!selectBatch[i].length) {
-                        const { hidesCoveredPoints, positions } = scene.markerOptions[i];
-                        if(hidesCoveredPoints && scene.view) {
+                        const points = pointsToDraw(i, null, 'base', scene.markerOptions[i]);
+                        if(points) {
                             const ids = Lib.repeat([], count);
-                            const margin = scene.markerOptions[i].size;
-                            ids[i] = uncoveredPoints(positions, scene.view, margin);
+                            ids[i] = points;
                             scatter2d.draw(...ids);
                         } else {
                             scatter2d.draw(i);
@@ -112,7 +125,9 @@ module.exports = function sceneUpdate(gd, subplot) {
             }
 
             if(select2d) {
-                select2d.draw(selectBatch);
+                drawBatches(select2d, selectBatch.map((batch, i) =>
+                    pointsToDraw(i, batch, 'selected', scene.markerSelectedOptions[i])
+                ));
             }
 
             scene.dirty = false;
