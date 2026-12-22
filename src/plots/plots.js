@@ -364,8 +364,8 @@ plots.supplyDefaults = function(gd, opts) {
         newFullLayout._basePlotModules[0].name === 'splom' &&
         splomXa.length > 15 &&
         splomYa.length > 15 &&
-        newFullLayout.shapes.length === 0 &&
-        newFullLayout.images.length === 0
+        !newFullLayout.shapes?.length &&
+        !newFullLayout.images?.length
     );
 
     // relink / initialize subplot axis objects

@@ -85,8 +85,8 @@ const DESCRIPTOR_INTERFACES = {
 /** `module.exports = require('../src/traces/scatter');` */
 const RE_EXPORT = /^module\.exports = require\('\.\.\/(src\/[\w/-]+)'\);$/m;
 
-/** `var Plotly = require('./core');` … `module.exports = Plotly;` */
-const RE_BUNDLE = /require\('\.\/core'\)/;
+/** `var Plotly = require('./core');` (or the lazy core) … `module.exports = Plotly;` */
+const RE_BUNDLE = /require\('(\.\/core|\.\.\/src\/core_lazy)'\)/;
 
 /**
  * Classify one `lib/` entry point from its source.

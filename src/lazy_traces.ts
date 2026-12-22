@@ -1,12 +1,23 @@
+import { BY_TRACE_TYPE, findComponents } from './lazy_components';
+
 /** Loads one trace module or component, for `Plotly.register`. */
 type Loader = () => Promise<{ default: unknown }>;
 type ApiMethod = (...args: unknown[]) => unknown;
 type Plotly = Record<string, unknown> & { register: (module: unknown) => void };
 
 export interface Loaders {
-    calendars: Loader;
+    components: Record<string, Loader>;
     traces: Record<string, Loader>;
 }
+
+/** The parts of src/registry.js that this changes. */
+interface Registry {
+    apiMethodRegistry: Record<string, ApiMethod>;
+    componentsRegistry: Record<string, unknown>;
+}
+
+/** The defaults of these use those of the other components, so they stay last, in this order. */
+const LAST_COMPONENTS = ['legend', 'fx', 'modebar'];
 
 /** The API methods that can bring in a trace type, or that draw what the user put in `gd.data`. */
 const METHODS = [
@@ -39,7 +50,7 @@ function hasCalendar(container: Record<string, unknown>): boolean {
 }
 
 /**
- * Add the trace types in `v` to `types`, and 'calendars' if it sets a calendar.
+ * Add the names of the trace types and the components that `v` needs to `types`.
  *
  * `v` is an argument of an API method: a graph div, a trace, a layout, a figure, a frame, a list of
  * those, or the attributes of a restyle call. It does not look into the data arrays.
@@ -50,26 +61,30 @@ function collect(v: unknown, types: Set<string>): void {
     } else if (isObject(v)) {
         const type = v.type;
         for (const t of Array.isArray(type) ? type : [type]) {
-            if (typeof t === 'string') types.add(t);
+            if (typeof t !== 'string') continue;
+            types.add(t);
+            if (BY_TRACE_TYPE[t]) types.add(BY_TRACE_TYPE[t]);
         }
-        const isGraphDiv = 'nodeType' in v;
-        if (!isGraphDiv && hasCalendar(v)) types.add('calendars');
         for (const key of ['data', 'layout', 'frames']) collect(v[key], types);
+        // a graph div
+        if ('nodeType' in v) return;
+        const { data, layout, frames, ...rest } = v;
+        if (hasCalendar(rest)) types.add('calendars');
+        findComponents(rest, types);
     }
 }
 
 /**
- * The same API, with traces that load when a figure first uses them.
+ * The same API, with traces and components that load when a figure first uses them.
  *
- * A method that needs a new trace type waits for it. Calls in the meantime wait too, so that all
+ * A method that needs a new one waits for it. Calls in the meantime wait too, so that all
  * calls run in the order that they came in. When nothing is missing, a call runs at once.
  *
- * @param apiMethods the methods of the registry. A button or a slider calls these, so this wraps them in place.
+ * @param registry a button or a slider calls the methods in the registry, so this wraps them in place
  */
-export function withLazyTraces(plotly: Plotly, loaders: Loaders, apiMethods: Record<string, ApiMethod>): Plotly {
-    const all: Record<string, Loader> = Object.assign(Object.create(null), loaders.traces, {
-        calendars: loaders.calendars
-    });
+export function withLazyTraces(plotly: Plotly, loaders: Loaders, registry: Registry): Plotly {
+    const { apiMethodRegistry: apiMethods, componentsRegistry } = registry;
+    const all: Record<string, Loader> = Object.assign(Object.create(null), loaders.traces, loaders.components);
     const loaded = new Set<string>();
     // the calls that wait for a trace, and a promise for the last of them
     let waiting = 0;
@@ -81,6 +96,11 @@ export function withLazyTraces(plotly: Plotly, loaders: Loaders, apiMethods: Rec
             plotly.register(module.default);
             loaded.add(names[i]);
         });
+        for (const name of LAST_COMPONENTS) {
+            const component = componentsRegistry[name];
+            delete componentsRegistry[name];
+            componentsRegistry[name] = component;
+        }
     }
 
     function wrap(name: string): ApiMethod {
@@ -89,8 +109,8 @@ export function withLazyTraces(plotly: Plotly, loaders: Loaders, apiMethods: Rec
         return (...args) => {
             const types = new Set<string>();
             for (const arg of args) collect(arg, types);
-            // Plotly.restyle(gd, 'type', 'bar')
-            if (/restyle$/i.test(name) && args[1] === 'type') collect({ type: args[2] }, types);
+            // Plotly.restyle(gd, 'type', 'bar') or Plotly.relayout(gd, 'dragmode', 'lasso')
+            if (/(restyle|relayout)$/i.test(name) && typeof args[1] === 'string') collect({ [args[1]]: args[2] }, types);
             // Plotly.redraw(gd) with an id
             if (typeof args[0] === 'string') collect(document.getElementById(args[0]), types);
 

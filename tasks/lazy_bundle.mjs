@@ -17,12 +17,20 @@ import constants from './util/constants.js';
 const CORE = 'plotly-lazy.min.js';
 const outdir = process.argv[2] ? path.resolve(process.argv[2]) : path.join(constants.pathToDist, 'lazy');
 
-// both lists are written by hand, so fail when a trace is in one of them only
-const modulesOf = (file) => {
-    const source = fsExtra.readFileSync(path.join(constants.pathToLib, file), 'utf8');
-    return [...source.matchAll(/(?:require|import)\('(\.\/\w+)'\)/g)].map((match) => match[1]).sort().join(' ');
-};
-if (modulesOf('index.js') !== modulesOf('index-lazy.js')) {
+// these lists are written by hand, so fail when a trace or a component is in one of them only
+const modulesOf = (pattern, ...files) =>
+    files
+        .flatMap((file) => [...fsExtra.readFileSync(path.join(constants.pathToRoot, file), 'utf8').matchAll(pattern)])
+        .map((match) => match[1])
+        .filter((name) => name !== './core')
+        .sort()
+        .join(' ');
+const TRACE = /(?:require|import)\('(\.\/\w+)'\)/g;
+const COMPONENT = /\/components\/(\w+)'\)/g;
+if (
+    modulesOf(TRACE, 'lib/index.js') !== modulesOf(TRACE, 'lib/index-lazy.js') ||
+    modulesOf(COMPONENT, 'src/core.js') !== modulesOf(COMPONENT, 'src/core_lazy.js', 'lib/index-lazy.js')
+) {
     throw new Error('lib/index.js and lib/index-lazy.js do not have the same traces and components.');
 }
 

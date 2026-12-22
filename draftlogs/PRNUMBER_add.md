@@ -1,1 +1,1 @@
-- Add a lazy bundle, `dist/lazy/plotly-lazy.min.js`: an ES module that loads each trace type when a figure first uses it [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Add a lazy bundle, `dist/lazy/plotly-lazy.min.js`: an ES module that loads each trace type, and components such as shapes, sliders and selections, when a figure first uses them [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

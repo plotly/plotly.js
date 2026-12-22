@@ -23,7 +23,7 @@ var Color = require('../components/color');
 var initInteractions = require('../plots/cartesian/graph_interact').initInteractions;
 var modifierKeys = require('../components/dragelement/modifier_keys');
 var xmlnsNamespaces = require('../constants/xmlns_namespaces');
-var clearOutline = require('../components/selections').clearOutline;
+var clearOutline = require('../components/shapes/handle_outline').clearOutline;
 
 var dfltConfig = require('./plot_config').dfltConfig;
 var manageArrays = require('./manage_arrays');
@@ -291,7 +291,7 @@ function _doPlot(gd, data, layout, config) {
             }
         }
 
-        if (fullLayout.modebar.orientation === 'h') {
+        if (fullLayout.modebar?.orientation === 'h') {
             fullLayout._modebardiv.style('height', null).style('width', '100%');
         } else {
             fullLayout._modebardiv.style('width', null).style('height', fullLayout.height + 'px');
@@ -2223,7 +2223,7 @@ function _relayout(gd, aobj) {
     if (updateAutosize(gd) || aobj.height || aobj.width) flags.plot = true;
 
     // update shape legends
-    var shapes = fullLayout.shapes;
+    var shapes = fullLayout.shapes || [];
     for (i = 0; i < shapes.length; i++) {
         if (shapes[i].showlegend) {
             flags.calc = true;
