@@ -567,7 +567,8 @@ describe('end-to-end scattergl tests', function() {
                 [1, 0, 0, 1]
             ]);
 
-            expect(opts.positions)
+            // positions are a typed array, and the matcher needs a plain one
+            expect(Array.from(opts.positions))
                 .toBeCloseToArray([1, 1, 2, 2, 3, 1]);
         })
         .then(done, done.fail);
