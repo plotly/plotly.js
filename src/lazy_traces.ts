@@ -110,7 +110,8 @@ export function withLazyTraces(plotly: Plotly, loaders: Loaders, registry: Regis
             const types = new Set<string>();
             for (const arg of args) collect(arg, types);
             // Plotly.restyle(gd, 'type', 'bar') or Plotly.relayout(gd, 'dragmode', 'lasso')
-            if (/(restyle|relayout)$/i.test(name) && typeof args[1] === 'string') collect({ [args[1]]: args[2] }, types);
+            if (/(restyle|relayout)$/i.test(name) && typeof args[1] === 'string')
+                collect({ [args[1]]: args[2] }, types);
             // Plotly.redraw(gd) with an id
             if (typeof args[0] === 'string') collect(document.getElementById(args[0]), types);
 

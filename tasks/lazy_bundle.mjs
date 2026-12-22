@@ -4,6 +4,9 @@
  *
  * esbuild splits the code by the set of traces that use it, which puts the core in about 40 files.
  * So a second pass joins the files that every page needs.
+ *
+ * The file of a trace or a component has its plain name, such as bar.js. So a page that knows its
+ * chart types can load them together with the core: <link rel="modulepreload" href="bar.js">.
  */
 import path from 'path';
 
@@ -64,7 +67,8 @@ function staticImports(file, found = new Set()) {
 }
 
 const coreFiles = staticImports(entry);
-const id = (file) => file.replace(/\W/g, '_');
+const coreIds = new Map([...coreFiles].map((file, i) => [file, `_${i.toString(36)}`]));
+const id = (file) => coreIds.get(file);
 
 /** The core has all files that every page needs, and exports what the trace files import from those. */
 const coreSource = [
@@ -122,6 +126,19 @@ await build({
     logLevel: 'warning'
 });
 
+const plainNames = new Map(
+    [...outputs]
+        .filter(([file, { entryPoint }]) => entryPoint && file !== entry)
+        .map(([file]) => [file, file.replace(/-\w+\.js$/, '.js')])
+);
+const usePlainNames = (text) =>
+    text.replace(/"\.\/([\w-]+\.js)"/g, (match, file) =>
+        plainNames.has(file) ? `"./${plainNames.get(file)}"` : match
+    );
+
+const coreFile = path.join(outdir, CORE);
+fsExtra.writeFileSync(coreFile, usePlainNames(fsExtra.readFileSync(coreFile, 'utf8')));
 for (const [file, text] of files) {
-    if (!coreFiles.has(file)) fsExtra.writeFileSync(path.join(outdir, file), importFromCore(text));
+    if (coreFiles.has(file)) continue;
+    fsExtra.writeFileSync(path.join(outdir, plainNames.get(file) || file), usePlainNames(importFromCore(text)));
 }
