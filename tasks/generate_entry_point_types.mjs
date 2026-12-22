@@ -179,17 +179,20 @@ function matchDescriptor(source) {
 function bundleDeclaration(name) {
     const bundle = name.replace(/^index-/, '');
     const traces = constants.partialBundleTraces[bundle];
+    const withoutTraces = {
+        core: 'It pre-registers no trace modules. Pass the ones you need to `Plotly.register`.',
+        'index-lazy': 'It has the traces of the full bundle, and loads each one when a figure first uses it.'
+    }[name];
 
-    if (name !== 'core' && !traces) {
+    if (!withoutTraces && !traces) {
         throw new Error(
             `No trace list for the ${bundle} bundle. Add it to partialBundleTraces in tasks/util/constants.js.`
         );
     }
 
-    const registered =
-        name === 'core'
-            ? ['It pre-registers no trace modules. Pass the ones you need to `Plotly.register`.']
-            : [`It pre-registers the ${traces.length} trace modules of the ${bundle} bundle:`, `${traces.join(', ')}.`];
+    const registered = withoutTraces
+        ? [withoutTraces]
+        : [`It pre-registers the ${traces.length} trace modules of the ${bundle} bundle:`, `${traces.join(', ')}.`];
 
     return toFileText([
         generatedHeader({ source: `lib/${name}.js`, task: TASK, command: COMMAND }),

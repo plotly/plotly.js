@@ -1,0 +1,1 @@
+- Add a lazy bundle, `dist/lazy/plotly-lazy.min.js`: an ES module that loads each trace type when a figure first uses it [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
