@@ -30,3 +30,4 @@
 - Update the plot faster when only `selectedpoints` changes, for `scatter`, `bar` and `scattergl` traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Draw `heatmap` and `contour` traces with `x`, `y` and `z` columns faster: search the position of each distinct coordinate once [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
 - Pan, draw and select points in `scattergl` traces with 100,000 or more markers faster: skip the markers that later markers cover [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
+- Reduce the size of all bundles by about 52 kB: include only the parts of d3 v3 that plotly.js calls [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
