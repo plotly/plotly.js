@@ -16539,6 +16539,11 @@ export interface Layout {
          */
         namelength?: number;
         /**
+         * Prototype. Sets how the hover label is drawn when `hovermode` is *x unified* or *y unified*. If *classic*, the label is drawn as a legend. If *svg*, the label is an animated card, and the hovered points are highlighted. If *html*, the card is an HTML element that can extend past the edge of the graph. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.
+         * @default 'classic'
+         */
+        renderer?: 'classic' | 'svg' | 'html';
+        /**
          * Sets whether or not to show the hover label arrow/triangle pointing to the data point.
          * @default true
          */

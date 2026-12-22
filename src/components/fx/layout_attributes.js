@@ -208,6 +208,19 @@ module.exports = {
                 '`namelength - 3` characters and add an ellipsis.'
             ].join(' ')
         },
+        renderer: {
+            valType: 'enumerated',
+            values: ['classic', 'svg', 'html'],
+            dflt: 'classic',
+            editType: 'none',
+            description: [
+                'Prototype. Sets how the hover label is drawn when `hovermode` is *x unified* or *y unified*.',
+                'If *classic*, the label is drawn as a legend.',
+                'If *svg*, the label is an animated card, and the hovered points are highlighted.',
+                'If *html*, the card is an HTML element that can extend past the edge of the graph.',
+                'Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.'
+            ].join(' ')
+        },
         showarrow: {
             valType: 'boolean',
             dflt: true,

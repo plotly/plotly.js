@@ -3,6 +3,7 @@
 var Registry = require('../../registry');
 var helpers = require('./helpers');
 var hover = require('./hover').hover;
+const hoverCard = require('./hover_card');
 
 module.exports = function click(gd, evt, subplot) {
     var annotationsDone = Registry.getComponentMethod('annotations', 'onClick')(gd, gd._hoverdata);
@@ -35,6 +36,8 @@ module.exports = function click(gd, evt, subplot) {
         if(annotationsDone && annotationsDone.then) {
             annotationsDone.then(emitClick);
         } else emitClick();
+
+        hoverCard.togglePin(gd);
 
         // why do we get a double event without this???
         if(evt.stopImmediatePropagation) evt.stopImmediatePropagation();

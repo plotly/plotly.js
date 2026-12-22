@@ -5,6 +5,7 @@ var d3 = require('@plotly/d3');
 var Events = require('../../lib/events');
 var overrideCursor = require('../../lib/override_cursor');
 var throttle = require('../../lib/throttle');
+const hoverCard = require('../fx/hover_card');
 var getGraphDiv = require('../../lib/dom').getGraphDiv;
 
 var hoverConstants = require('../fx/constants');
@@ -55,6 +56,7 @@ unhover.raw = function raw(gd, evt) {
         return false;
     }
 
+    hoverCard.hide(gd);
     fullLayout._hoverlayer.selectAll('g').remove();
     fullLayout._hoverlayer.selectAll('line').remove();
     fullLayout._hoverlayer.selectAll('circle').remove();

@@ -19,6 +19,7 @@ var Registry = require('../../registry');
 
 var helpers = require('./helpers');
 var constants = require('./constants');
+const hoverCard = require('./hover_card');
 
 var legendSupplyDefaults = require('../legend/defaults');
 var legendDraw = require('../legend/draw');
@@ -933,7 +934,7 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
     }
 
     if (hasCartesian) {
-        if (spikesChanged(oldspikepoints)) {
+        if (!isHoverCard(fullLayout, hovermode) && spikesChanged(oldspikepoints)) {
             createSpikelines(gd, spikePoints, spikelineOpts);
         }
     }
@@ -1070,7 +1071,8 @@ function _hover(gd, evt, subplot, noHoverEvent, eventTarget) {
         container: fullLayout._hoverlayer,
         outerContainer: fullLayout._paper.node(),
         commonLabelOpts: fullLayout.hoverlabel,
-        hoverdistance: fullLayout.hoverdistance
+        hoverdistance: fullLayout.hoverdistance,
+        event: evt
     });
     var hoverLabels = hoverText.hoverLabels;
 
@@ -1133,6 +1135,10 @@ function hoverDataKey(d) {
 }
 
 var EXTRA_STRING_REGEX = /<extra>([\s\S]*)<\/extra>/;
+
+function isHoverCard(fullLayout, hovermode) {
+    return helpers.isUnifiedHover(hovermode) && ['svg', 'html'].includes(fullLayout.hoverlabel.renderer);
+}
 
 function getHoverTextBBox(gd, textSel) {
     return getBoundingClientRect(gd, svgTextUtils.getMathOrTextNode(textSel));
@@ -1459,7 +1465,10 @@ function createHoverText(hoverData, opts) {
         container.selectAll('g.hovertext').remove();
         const groupedHoverData = hoverData.filter((data) => data.hoverinfo !== 'none');
         // Return early if nothing is hovered on
-        if (groupedHoverData.length === 0) return [];
+        if (groupedHoverData.length === 0) {
+            hoverCard.hide(gd);
+            return [];
+        }
 
         // mock legend
         var hoverlabel = fullLayout.hoverlabel;
@@ -1509,6 +1518,7 @@ function createHoverText(hoverData, opts) {
             var name = texts[1];
 
             pt.name = name;
+            pt._cardText = text;
             if (name !== '') {
                 pt.text = name + ' : ' + text;
             } else {
@@ -1542,6 +1552,25 @@ function createHoverText(hoverData, opts) {
             }
             return a[0].trace.index - b[0].trace.index;
         });
+
+        if (isHoverCard(fullLayout, hovermode)) {
+            container.selectAll('g.legend').remove();
+            const spikeAx = axLetter === 'x' ? xa : ya;
+            const rows = mockLegend.entries.map(([pt]) => ({ name: pt.name, text: pt._cardText, pt }));
+            if ((mockLegend.traceorder || '').includes('reversed')) rows.reverse();
+            hoverCard.draw(gd, {
+                axLetter,
+                crosshairSpan: spikeAx.showspikes
+                    ? getAcrossSpikeSpan(gd, spikeAx, fullLayout._size)
+                    : undefined,
+                pointerX: opts.event.pointerX,
+                pointerY: opts.event.pointerY,
+                rows,
+                title: String(mainText ?? '')
+            });
+            return [];
+        }
+
         mockLegend.layer = container;
 
         // Draw unified hover label
