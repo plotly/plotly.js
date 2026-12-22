@@ -52,40 +52,6 @@ function createLayerRegl(gd, ownCanvas, d, extensions, reglPrecompiled) {
     return d.regl;
 }
 
-function createLayerRegl(gd, canvas, d, extensions, reglPrecompiled) {
-    const fullLayout = gd._fullLayout;
-    let regl;
-
-    try {
-        regl = createRegl({
-            canvas,
-            attributes: {
-                antialias: !d.pick,
-                preserveDrawingBuffer: true
-            },
-            pixelRatio: gd._context.plotGlPixelRatio || global.devicePixelRatio,
-            extensions: extensions || [],
-            cachedCode: reglPrecompiled || {}
-        });
-    } catch(e) {
-        regl = null;
-    }
-
-    if(!regl) return null;
-
-    d.regl = regl;
-    canvas.addEventListener('webglcontextlost', (event) => {
-        if(gd && gd.emit) {
-            gd.emit('plotly_webglcontextlost', {
-                event,
-                layer: d.key
-            });
-        }
-    }, false);
-
-    return regl;
-}
-
 /**
  * Idempotent version of createRegl. Create regl instances
  * in the correct canvases with the correct attributes and
