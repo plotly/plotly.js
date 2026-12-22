@@ -6,7 +6,7 @@
  * So a second pass joins the files that every page needs.
  *
  * The file of a trace or a component has its plain name, such as bar.js. So a page that knows its
- * chart types can load them together with the core: <link rel="modulepreload" href="bar.js">.
+ * chart types can load them together with the core: <script type="module" src="bar.js"></script>.
  */
 import path from 'path';
 
