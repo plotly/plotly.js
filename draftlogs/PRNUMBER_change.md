@@ -1,0 +1,1 @@
+- Draw `contour` traces with many separate contour lines faster: list the crossings once for each level, not once for each path [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

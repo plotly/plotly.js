@@ -22,11 +22,16 @@ module.exports = function findAllPaths(pathinfo, xtol, ytol) {
             makePath(pi, startLoc, 'edge', xtol, ytol);
         }
 
+        // makePath only removes crossings, so one list of keys serves the whole level.
+        // A saddle stays in crossings after its first path: then the same key is used again.
+        var locStrs = Object.keys(pi.crossings);
         cnt = 0;
-        while(Object.keys(pi.crossings).length && cnt < 10000) {
-            cnt++;
-            startLoc = Object.keys(pi.crossings)[0].split(',').map(Number);
-            makePath(pi, startLoc, undefined, xtol, ytol);
+        for(var k = 0; k < locStrs.length && cnt < 10000; k++) {
+            while(pi.crossings[locStrs[k]] !== undefined && cnt < 10000) {
+                cnt++;
+                startLoc = locStrs[k].split(',').map(Number);
+                makePath(pi, startLoc, undefined, xtol, ytol);
+            }
         }
         if(cnt === 10000) Lib.log('Infinite loop in contour?');
     }

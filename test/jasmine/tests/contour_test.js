@@ -6,6 +6,8 @@ var Lib = require('../../../src/lib');
 
 var Contour = require('../../../src/traces/contour');
 var makeColorMap = require('../../../src/traces/contour/make_color_map');
+var makeCrossings = require('../../../src/traces/contour/make_crossings');
+var findAllPaths = require('../../../src/traces/contour/find_all_paths');
 var colorScales = require('../../../src/components/colorscale/scales').scales;
 
 
@@ -307,6 +309,34 @@ describe('contour makeColorMap', function() {
             'rgb(5,10,172)', 'rgb(106,137,247)', 'rgb(190,190,190)',
             'rgb(220,170,132)', 'rgb(230,145,90)', 'rgb(178,10,28)'
         ]);
+    });
+});
+
+describe('contour findAllPaths', function() {
+    it('should find every closed path, and both paths of a saddle', function() {
+        const identity = (v) => v;
+        const axis = { c2l: identity, l2c: identity, c2p: identity };
+        // two peaks that touch at a corner: the square between them is a saddle
+        const z = [
+            [0, 0, 0, 0],
+            [0, 1, 0, 0],
+            [0, 0, 1, 0],
+            [0, 0, 0, 0]
+        ];
+        const pathsAt = (level) => {
+            const pi = {
+                level, z, x: [0, 1, 2, 3], y: [0, 1, 2, 3], xaxis: axis, yaxis: axis,
+                crossings: {}, starts: [], paths: [], edgepaths: [], smoothing: 0
+            };
+            makeCrossings([pi]);
+            findAllPaths([pi]);
+            expect(pi.crossings).toEqual({});
+            expect(pi.edgepaths).toEqual([]);
+            return pi.paths.map((path) => path.length);
+        };
+
+        expect(pathsAt(0.4)).toEqual([8], 'one path around both peaks');
+        expect(pathsAt(0.6)).toEqual([4, 4], 'one path around each peak');
     });
 });
 
