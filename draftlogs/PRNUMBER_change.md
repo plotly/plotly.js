@@ -1,0 +1,1 @@
+- Draw axes with many `rangebreaks` faster: find the break of each point with a binary search [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

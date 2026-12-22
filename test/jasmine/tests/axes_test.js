@@ -5890,6 +5890,33 @@ describe('Test axes', function() {
                 .then(done, done.fail);
             });
 
+            ['x', 'y'].forEach((letter) => [false, true].forEach((reversed) => {
+                it('should skip each of many breaks - ' + letter + '-axis, reversed: ' + reversed, function(done) {
+                    const range = ['2020-01-01', '2024-01-01'];
+                    if(reversed) range.reverse();
+
+                    Plotly.newPlot(gd, [{ x: [0], y: [0] }], {
+                        [letter + 'axis']: { type: 'date', range, rangebreaks: [{ bounds: ['sat', 'mon'] }] }
+                    }).then(function() {
+                        const ax = gd._fullLayout[letter + 'axis'];
+                        const day = 864e5;
+                        const px = (ms) => ax.l2p(ms);
+                        const monday = Date.UTC(2020, 0, 6);
+                        const oneDay = px(monday + day) - px(monday);
+
+                        expect(ax._rangebreaks.length).toBeGreaterThan(200);
+                        for(let week = 0; week < 200; week++) {
+                            const start = monday + week * 7 * day;
+                            const msg = 'week ' + week;
+                            // five weekdays, then the weekend takes no space
+                            expect(px(start)).toBeCloseTo(px(monday) + week * 5 * oneDay, 3, msg);
+                            expect(px(start + 4.5 * day)).toBeCloseTo(px(start) + 4.5 * oneDay, 3, msg);
+                            expect(px(start + 5.5 * day)).toBeCloseTo(px(start + 7 * day), 3, msg + ', in the break');
+                        }
+                    }).then(done, done.fail);
+                });
+            }));
+
             it('should locate rangebreaks & compute l <-> p parameters - y-axis case', function(done) {
                 Plotly.newPlot(gd, [{
                     y: [
