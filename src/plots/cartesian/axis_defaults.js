@@ -87,8 +87,10 @@ module.exports = function handleAxisDefaults(containerIn, containerOut, coerce, 
         coerce('ticklabeloverflow',
             ticklabelposition.indexOf('inside') !== -1 ?
                 'hide past domain' :
+            // a flow layout moves the margin to fit the label, so it does not need to hide it
             axType === 'category' ||
-            axType === 'multicategory' ?
+            axType === 'multicategory' ||
+            options.isFlow ?
                 'allow' :
                 'hide past div'
         );
