@@ -617,7 +617,7 @@ export namespace _internal {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash | Dash[];
+        dash?: Dash | (string & {}) | (Dash | (string & {}))[];
         /**
          * Reverses the color mapping if true. Has an effect only if in `marker.line.color` is set to a numerical array. If true, `marker.line.cmin` will correspond to the last color in the array and `marker.line.cmax` will correspond to the first color.
          * @default false
@@ -1793,7 +1793,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the axis line.
          * @default 1
@@ -1846,7 +1846,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        minorgriddash?: Dash;
+        minorgriddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -2034,7 +2034,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the axis line.
          * @default 1
@@ -2087,7 +2087,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        minorgriddash?: Dash;
+        minorgriddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -2896,7 +2896,7 @@ export interface ContourData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the amount of smoothing for the contour lines, where *0* corresponds to no smoothing.
          * @default 1
@@ -3219,7 +3219,7 @@ export interface ContourcarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the amount of smoothing for the contour lines, where *0* corresponds to no smoothing.
          * @default 1
@@ -3463,7 +3463,7 @@ export interface FunnelData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 0
@@ -4762,7 +4762,7 @@ export interface Histogram2dcontourData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the amount of smoothing for the contour lines, where *0* corresponds to no smoothing.
          * @default 1
@@ -6056,7 +6056,7 @@ export interface OhlcData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 2
@@ -6123,7 +6123,7 @@ export interface OhlcData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 2
@@ -6155,7 +6155,7 @@ export interface OhlcData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Note that this style setting can also be set per direction via `increasing.line.dash` and `decreasing.line.dash`.
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px). Note that this style setting can also be set per direction via `increasing.line.width` and `decreasing.line.width`.
          * @default 2
@@ -6795,7 +6795,7 @@ export interface QuiverData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the width (in px) of the vector arrow lines.
              * @default 2
@@ -7276,7 +7276,7 @@ export interface ScatterData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -8020,7 +8020,7 @@ export interface ScattercarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -8215,7 +8215,7 @@ export interface ScattergeoData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px).
          * @default 2
@@ -9051,7 +9051,7 @@ export interface ScatterpolarData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -9454,7 +9454,7 @@ export interface ScattersmithData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -9643,7 +9643,7 @@ export interface ScatterternaryData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -11604,7 +11604,7 @@ export interface WaterfallData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 2
@@ -12005,7 +12005,7 @@ export interface GeoLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the graticule's stroke width (in px).
          * @default 1
@@ -12037,7 +12037,7 @@ export interface GeoLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the graticule's stroke width (in px).
          * @default 1
@@ -12289,7 +12289,7 @@ export interface LayoutAxis {
      * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
      * @default 'solid'
      */
-    griddash?: Dash;
+    griddash?: Dash | (string & {});
     /**
      * Sets the width (in px) of the grid lines.
      * @default 1
@@ -12354,7 +12354,7 @@ export interface LayoutAxis {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * Minimum: 0
@@ -12638,7 +12638,7 @@ export interface LayoutAxis {
      * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
      * @default 'dash'
      */
-    spikedash?: Dash;
+    spikedash?: Dash | (string & {});
     /**
      * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
      * @default 'toaxis'
@@ -13105,7 +13105,7 @@ export interface PolarLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -13345,7 +13345,7 @@ export interface PolarLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14521,7 +14521,7 @@ export interface SmithLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14626,7 +14626,7 @@ export interface SmithLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14757,7 +14757,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14851,7 +14851,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dash'
          */
-        spikedash?: Dash;
+        spikedash?: Dash | (string & {});
         /**
          * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
          * @default 'toaxis'
@@ -14946,7 +14946,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -15040,7 +15040,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dash'
          */
-        spikedash?: Dash;
+        spikedash?: Dash | (string & {});
         /**
          * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
          * @default 'toaxis'
@@ -15140,7 +15140,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -15234,7 +15234,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dash'
          */
-        spikedash?: Dash;
+        spikedash?: Dash | (string & {});
         /**
          * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
          * @default 'toaxis'
@@ -15578,7 +15578,7 @@ export interface LayoutSelection {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dot'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px).
          * @default 1
@@ -15693,7 +15693,7 @@ export interface Shape {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px).
          * @default 2
@@ -16451,7 +16451,7 @@ export interface Layout {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'dot'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 1
@@ -16544,7 +16544,7 @@ export interface Layout {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 4

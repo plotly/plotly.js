@@ -404,12 +404,11 @@ function valTypeToTS(attr, attrPath) {
 
         case 'string': {
             if (attr.values && Array.isArray(attr.values)) {
-                const common = matchCommonType(attr.values);
-                if (common) {
-                    base = common;
-                    break;
-                }
-                base = attr.values.map((v) => enumValueToTS(v, attrPath)).join(' | ');
+                // The `string` coercion does not enforce `values`, so any other string is valid too.
+                // `(string & {})` keeps editor autocomplete for the listed values.
+                const listed =
+                    matchCommonType(attr.values) ?? attr.values.map((v) => enumValueToTS(v, attrPath)).join(' | ');
+                base = `${listed} | (string & {})`;
             } else {
                 base = 'string';
             }
