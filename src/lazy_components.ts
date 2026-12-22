@@ -39,7 +39,11 @@ export const BY_TRACE_TYPE: Record<string, string> = {
 };
 
 const isOff = (v: unknown): boolean =>
-    v === null || v === undefined || v === false || (Array.isArray(v) && !v.length) || (isPlainObject(v) && (v as any).visible === false);
+    v === null ||
+    v === undefined ||
+    v === false ||
+    (Array.isArray(v) && !v.length) ||
+    (isPlainObject(v) && (v as any).visible === false);
 
 /** Drawing a shape and selecting points use the same code. */
 function componentsOfValue(name: string, v: unknown): string[] {
