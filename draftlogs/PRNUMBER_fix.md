@@ -1,0 +1,1 @@
+- Fix `categoryorder` `median ascending` and `median descending` for values with more than one digit: the medians sorted as strings [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
