@@ -1,0 +1,27 @@
+<section id="median-fix">
+<p class="eyebrow">Bug found on the way · <b>fix/median-numeric-sort</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>categoryorder "median ascending" sorted medians as strings</h2>
+<div class="fix">
+<div class="left">
+<p><code>Lib.median</code> called <code>sort()</code> with no compare function, which compares numbers as strings: 10 sorts before 9. <code>categoryorder: 'median ascending'</code> and <code>'median descending'</code> use it. The existing tests used one-digit values only.</p>
+<div class="meta"><span><b>+2 −1</b> in 1 file, <b>+5</b> test lines</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th>main</th><th>branch</th></tr>
+<tr><td>Bars a: [9, 9, 9], b: [2, 10, 30], median ascending</td><td class="loss">b, a</td><td class="gain">a, b</td></tr>
+<tr><td><code>Lib.median([2, 10, 30])</code></td><td class="loss">2</td><td class="gain">10</td></tr>
+<tr><td><code>Lib.median([100, 9, 25, 7])</code></td><td class="loss">16</td><td class="gain">17</td></tr>
+</table>
+<p class="note">The chart order was checked in Chrome on both builds. The new jasmine case is in lib_test.js; run it with <code>npm run test-jasmine -- lib --nowatch</code>. Draftlog: <code>PRNUMBER_fix.md</code>.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/stats.js</b></span>
+ exports.median = function(data) {
+<span class="del">-    var b = data.slice().sort();</span>
+<span class="add">+    // sort as numbers: the default sort compares strings, so 10 came before 9</span>
+<span class="add">+    var b = data.slice().sort(function(x, y) { return x - y; });</span>
+     return exports.interp(b, 0.5);
+<span class="hunk"><b>test/jasmine/tests/lib_test.js</b></span>
+<span class="add">+        it('sort values with more than one digit as numbers', function () {</span>
+<span class="add">+            expect(Lib.median([2, 10, 30])).toEqual(10);</span>
+<span class="add">+            expect(Lib.median([100, 9, 25, 7])).toEqual(17);</span>
+<span class="add">+        });</span></pre>
+</div>
+</section>

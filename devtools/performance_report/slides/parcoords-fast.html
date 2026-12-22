@@ -1,0 +1,40 @@
+<section id="parcoords-fast">
+<p class="eyebrow">18 of 18 · <b>perf/parcoords-fast</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Parcoords: no GPU wait per render, growing draw blocks</h2>
+<div class="fix">
+<div class="left">
+<p>Before each render, parcoords read one pixel to sync the regl state, which made the main thread wait for the GPU. <code>regl.poll()</code> syncs the state alone. The progressive draw doubles its block while a frame takes less than 25 ms.</p>
+<div class="meta"><span><b>+51 −42</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The 18 parcoords mocks are pixel-identical.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Parcoords 100k lines, all drawn + GPU</td><td class="n">612 ms</td><td class="n">214 ms</td><td class="n gain">−398 (−65%)</td><td class="n gain">3,765</td></tr>
+</table>
+<p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: parcoords.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/parcoords/lines.js</b></span>
+<span class="hunk">@@ line 207</span>
+     if(!renderState.drawCompleted) {
+<span class="del">-        ensureDraw(regl);</span>
+<span class="add">+        // Sync the GL state that regl tracks. A one-pixel read did this before,</span>
+<span class="add">+        // but it also made the main thread wait for the GPU.</span>
+<span class="add">+        regl.poll();</span>
+         renderState.drawCompleted = true;
+<span class="hunk">@@ line 194</span>
+         item.count = 2 * count;
+<span class="del">-        item.offset = 2 * blockNumber * blockLineCount;</span>
+<span class="add">+        item.offset = 2 * start;</span>
+         glAes(item);
+ 
+<span class="del">-        if(blockNumber * blockLineCount + count &lt; sampleCount) {</span>
+<span class="del">-            renderState.currentRafs[rafKey] = window.requestAnimationFrame(functio…</span>
+<span class="del">-                render(blockNumber + 1);</span>
+<span class="add">+        if(start + count &lt; sampleCount) {</span>
+<span class="add">+            renderState.currentRafs[rafKey] = window.requestAnimationFrame(functio…</span>
+<span class="add">+                // While the frames keep up, double the block, so that a fast GPU</span>
+<span class="add">+                // does not take one frame for each few thousand lines.</span>
+<span class="add">+                var nextSize = now - prevTime &lt; 25 ? 2 * blockSize : blockSize;</span>
+<span class="add">+                render(start + count, nextSize, now);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Before each render, parcoords read one pixel to sync the regl state, which made the main thread wait for the GPU. regl.poll() syncs the state alone. The progressive draw doubles its block while a frame takes less than 25 ms.</aside>
+</section>

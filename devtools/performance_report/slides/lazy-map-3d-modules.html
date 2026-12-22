@@ -1,0 +1,43 @@
+<section id="lazy-map-3d-modules">
+<p class="eyebrow">17 of 18 · <b>perf/lazy-map-3d-modules</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Load maplibre-gl, 3D modules and the country table on first use</h2>
+<div class="fix">
+<div class="left">
+<p>These modules ran at load on every page, also on pages with no map, no 3D scene and no country lookup. Requiring them where they are used moves that work to the first figure that needs it.</p>
+<div class="meta"><span><b>+71 −60</b> in 10 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same code. The first map or 3D figure pays the evaluation instead of every page. Part of the saving moves into the first plot: a small line chart draws about 4 ms slower, so load plus first plot is unchanged there.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">66.9 ms</td><td class="n">62.7 ms</td><td class="n gain">−4.2 (−6%)</td><td class="n loss">18.6</td></tr>
+<tr><td>Script load, CPU slowed 4x</td><td class="n">115 ms</td><td class="n">89.9 ms</td><td class="n gain">−24.7 (−22%)</td><td class="n loss">25.5</td></tr>
+<tr><td>Load + first plot, 1k SVG markers</td><td class="n">98.4 ms</td><td class="n">94.5 ms</td><td class="n gain">−3.9 (−4%)</td><td class="n loss">45.1</td></tr>
+<tr><td>Load + first plot, 10k SVG line</td><td class="n">94.3 ms</td><td class="n">94.9 ms</td><td class="n ">+0.6 (+1%)</td><td class="n loss">43.4</td></tr>
+</table>
+<p class="note">Median of 15 runs per build, alternating, fresh page per run. Jasmine suites to run: geo, map, gl3d_plot_interact.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/gl3d/scene.js</b></span>
+<span class="hunk">@@ line 2</span>
+ 
+<span class="del">-var glPlot3d = require(&#x27;../../../stackgl_modules&#x27;).gl_plot3d;</span>
+<span class="del">-var createCamera = glPlot3d.createCamera;</span>
+<span class="del">-var createPlot = glPlot3d.createScene;</span>
+<span class="add">+// stackgl_modules is large. Require it on first use, so that pages</span>
+<span class="add">+// without 3D traces do not evaluate it at load time.</span>
+<span class="add">+const stackgl = () =&gt; require(&#x27;../../../stackgl_modules&#x27;);</span>
+ 
+<span class="hunk">@@ line 141</span>
+     try {
+<span class="del">-        scene.glplot = createPlot(opts);</span>
+<span class="add">+        scene.glplot = stackgl().gl_plot3d.createScene(opts);</span>
+     } catch(e) {
+<span class="hunk">@@ line 179</span>
+ 
+<span class="del">-    scene.camera = createCamera(scene.container, {</span>
+<span class="add">+    scene.camera = stackgl().gl_plot3d.createCamera(scene.container, {</span>
+         center: [cameraData.center.x, cameraData.center.y, cameraData.center.z],
+<span class="hunk"><b>src/lib/geo_location_utils.js</b></span>
+<span class="hunk">@@ line 3</span>
+ var d3 = require(&#x27;@plotly/d3&#x27;);
+<span class="hunk">…</span></pre>
+</div>
+<aside>These modules ran at load on every page, also on pages with no map, no 3D scene and no country lookup. Requiring them where they are used moves that work to the first figure that needs it.</aside>
+</section>

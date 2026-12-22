@@ -1,0 +1,42 @@
+<section id="select-fast">
+<p class="eyebrow">11 of 18 · <b>perf/select-fast</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Select: bounds test first, no unused event data</h2>
+<div class="fix">
+<div class="left">
+<p>A box only needs a bounds test, so the per-point polygon call goes away. After a drag, the relayout runs the selection again and built event data for every point, though it emits no event. It now builds only the selected state.</p>
+<div class="meta"><span><b>+80 −19</b> in 5 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> It changes when the select code builds event data and runs the selection. The events were identical in 18 drag cases on scattergl, scatter and bar, but this code has many paths: clickmode, splom, shift and alt.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">35.1 ms</td><td class="n">16.8 ms</td><td class="n gain">−18.3 (−52%)</td><td class="n gain">84.5</td></tr>
+<tr><td>Box select 1M markers, mouse up</td><td class="n">67.6 ms</td><td class="n">123 ms</td><td class="n loss">+55.2 (+82%)</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+</table>
+<p class="note"><b>The slower mouse up is a timer, not work:</b> the code waits for the rest of a 100 ms throttle. <code>perf/select-flush-on-release</code> removes that wait. With both, mouse up at 1M is 65.0 → 50.6 ms.</p>
+<p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: select, scattergl_select, splom.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/select.js</b></span>
+<span class="hunk">@@ line 32</span>
+     if(selectionTester !== false &amp;&amp; !selectionTester.degenerate) {
+<span class="add">+        var xpx = stash.xpx;</span>
+<span class="add">+        var ypx = stash.ypx;</span>
+<span class="add">+        // A single polygon (a box or a lasso) has its points in pts.</span>
+<span class="add">+        // Its contains() starts with this bounding box test, so do it here first.</span>
+<span class="add">+        // In a box that test is all of contains().</span>
+<span class="add">+        var isPolygon = selectionTester.pts &amp;&amp; selectionTester.pts.length &gt; 0;</span>
+<span class="add">+        var isRect = isPolygon &amp;&amp; selectionTester.isRect;</span>
+<span class="add">+        var xmin = selectionTester.xmin;</span>
+<span class="add">+        var xmax = selectionTester.xmax;</span>
+<span class="add">+        var ymin = selectionTester.ymin;</span>
+<span class="add">+        var ymax = selectionTester.ymax;</span>
+<span class="add">+</span>
+         for(var i = 0; i &lt; len; i++) {
+<span class="del">-            if(selectionTester.contains([stash.xpx[i], stash.ypx[i]], false, i, se…</span>
+<span class="add">+            var px = xpx[i];</span>
+<span class="add">+            var py = ypx[i];</span>
+<span class="add">+            var inside;</span>
+<span class="add">+            if(isPolygon &amp;&amp; (px &lt; xmin || px &gt; xmax || py &lt; ymin || py &gt; ymax)) in…</span>
+<span class="add">+            else if(isRect) inside = px !== BADNUM &amp;&amp; py !== BADNUM;</span>
+<span class="add">+            else inside = selectionTester.contains([px, py], false, i, searchInfo);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>A box only needs a bounds test, so the per-point polygon call goes away. After a drag, the relayout runs the selection again and built event data for every point, though it emits no event. It now builds only the selected state.</aside>
+</section>

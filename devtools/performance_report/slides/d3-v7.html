@@ -1,0 +1,16 @@
+<section id="d3-v7">
+<p class="eyebrow">Measured, not proposed · upgrade @plotly/d3 (v3 fork) to d3 v7</p>
+<h2>d3 v7: no size gain, about 1.5 ms per 10k points</h2>
+<table class="tight">
+<tr><th style="width:42%">Measure</th><th class="n" style="width:20%">d3 v3 (today)</th><th class="n" style="width:20%">d3 v7</th><th style="width:18%">Change</th></tr>
+<tr><td>Size, min / gzip KB, full @plotly/d3</td><td class="n">104.8 / 38.4</td><td class="n">66.9 / 22.7</td><td>Lean v7 set, with interpolate and color</td></tr>
+<tr><td>Size against the v3 subset (<code>spike/bundle-d3-subset</code>)</td><td class="n">52.3 / 19.0</td><td class="n">66.9 / 22.7</td><td class="loss">v7 is 14.6 / 3.7 larger</td></tr>
+<tr><td>10k nodes: join + append</td><td class="n">3.3 ms</td><td class="n">3.6 ms</td><td class="loss">+9% to +15%</td></tr>
+<tr><td>10k nodes: 2 attr + 4 style</td><td class="n">6.7 ms</td><td class="n">6.7 ms</td><td>0%</td></tr>
+<tr><td>10k nodes: <code>each</code> + <code>select(this)</code></td><td class="n">4.2 ms</td><td class="n">2.6 ms</td><td class="gain">−32% to −38%</td></tr>
+<tr><td>10k nodes: all five steps</td><td class="n">16.7 ms</td><td class="n">14.8 ms</td><td class="gain">−8% to −11%</td></tr>
+</table>
+<p>The per-point <code>attr</code> and <code>style</code> work costs the same in both versions. v7 only cuts wrapper overhead: about 3 to 4 ms of a 63 ms 10k SVG scatter, and less after <code>perf/scatter-merged-markers</code>.</p>
+<p>A port touches about 180 files and 2,500 to 4,300 lines, 25 to 40 days: 200 <code>enter()</code> joins that rely on the v3 merge, 150 object-map <code>attr</code>/<code>style</code> calls, 149 event handlers, 71 transitions and the geo zoom. Missed sites break silently; only image tests would show it. Not proposed. The v3 subset takes the size win at no risk.</p>
+<p class="note">Headless Chrome 159, median of 15, three launches. Full report and scripts: devtools/benchmarks/ab/findings/d3-v7.md on claude/keen-bell-foykk2 (untracked).</p>
+</section>

@@ -1,0 +1,41 @@
+<section id="gl-lazy-focus-context">
+<p class="eyebrow">12 of 18 · <b>perf/gl-lazy-focus-context</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Create the WebGL focus context on the first selection</h2>
+<div class="fix">
+<div class="left">
+<p>Each scattergl and splom plot opened two WebGL contexts. The second one only draws selections. It now starts on the first selection, which halves the contexts of a page of plots.</p>
+<div class="meta"><span><b>+65 −28</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Parcoords still creates it up front. The first selection pays the context.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">34.4 ms</td><td class="n">28.6 ms</td><td class="n gain">−5.8 (−17%)</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">420 ms</td><td class="n">316 ms</td><td class="n gain">−104 (−25%)</td><td class="n loss">56.5</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_plot_interact, scattergl_select, splom.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/prepare_regl.js</b></span>
+<span class="hunk">@@ line 30</span>
+         // only parcoords needs pick layer
+<span class="del">-        if(d.pick &amp;&amp; !fullLayout._has(&#x27;parcoords&#x27;)) return;</span>
+<span class="add">+        if(d.pick &amp;&amp; !hasParcoords) return;</span>
+ 
+<span class="del">-        try {</span>
+<span class="del">-            d.regl = createRegl({</span>
+<span class="del">-                canvas: this,</span>
+<span class="del">-                attributes: {</span>
+<span class="del">-                    antialias: !d.pick,</span>
+<span class="del">-                    preserveDrawingBuffer: true</span>
+<span class="del">-                },</span>
+<span class="del">-                pixelRatio: gd._context.plotGlPixelRatio || global.devicePixelRati…</span>
+<span class="del">-                extensions: extensions || [],</span>
+<span class="del">-                cachedCode: reglPrecompiled || {}</span>
+<span class="del">-            });</span>
+<span class="del">-        } catch(e) {</span>
+<span class="del">-            success = false;</span>
+<span class="add">+        if(d.key === &#x27;focusLayer&#x27; &amp;&amp; !hasParcoords) {</span>
+<span class="add">+            d.reglArgs = { extensions, reglPrecompiled };</span>
+<span class="add">+            return;</span>
+         }
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each scattergl and splom plot opened two WebGL contexts. The second one only draws selections. It now starts on the first selection, which halves the contexts of a page of plots.</aside>
+</section>

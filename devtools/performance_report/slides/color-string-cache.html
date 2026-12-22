@@ -1,0 +1,40 @@
+<section id="color-string-cache">
+<p class="eyebrow">2 of 18 · <b>perf/color-string-cache</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Cache the parsed values of recent color strings</h2>
+<div class="fix">
+<div class="left">
+<p><code>Color.fill</code> and <code>Color.stroke</code> run once per SVG marker. Each call parsed the same color string twice. Most points share a few colors, so a bounded map of 1,000 strings removes almost all of the parsing.</p>
+<div class="meta"><span><b>+24 −4</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Invalid colors are not cached, so they still warn on every use.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">82.2 ms</td><td class="n">51.2 ms</td><td class="n gain">−31.0 (−38%)</td><td class="n loss">28.2</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: color, drawing.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/color/index.js</b></span>
+<span class="hunk">@@ line 92</span>
+ 
+<span class="add">+// The drawing code styles every data point, and most points share a few colors.</span>
+<span class="add">+// So remember the style values of recent color strings. Do not remember an</span>
+<span class="add">+// invalid specifier, so that each use of it still warns.</span>
+<span class="add">+const STYLE_CACHE_SIZE = 1000;</span>
+<span class="add">+const styleCache = new Map();</span>
+<span class="add">+const styleValues = (cstr) =&gt; {</span>
+<span class="add">+    let out = styleCache.get(cstr);</span>
+<span class="add">+    if (out) return out;</span>
+<span class="add">+</span>
+<span class="add">+    const c = parse(cstr);</span>
+<span class="add">+    out = { rgb: formatRgb({ ...c, alpha: 1 }), alpha: c.alpha };</span>
+<span class="add">+    if (c !== BLACK) {</span>
+<span class="add">+        if (styleCache.size &gt;= STYLE_CACHE_SIZE) styleCache.clear();</span>
+<span class="add">+        styleCache.set(cstr, out);</span>
+<span class="add">+    }</span>
+<span class="add">+    return out;</span>
+<span class="add">+};</span>
+<span class="add">+</span>
+ // TODO: rename to `rgbString` to better describe return value
+<span class="hunk">@@ line 290</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Color.fill and Color.stroke run once per SVG marker. Each call parsed the same color string twice. Most points share a few colors, so a bounded map of 1,000 strings removes almost all of the parsing.</aside>
+</section>

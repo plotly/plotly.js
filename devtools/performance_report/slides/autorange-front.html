@@ -1,0 +1,35 @@
+<section id="autorange-front">
+<p class="eyebrow">New, Dec 22 · <b>perf/autorange-front</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Bubble charts: autorange was quadratic</h2>
+<div class="fix">
+<div class="left">
+<p>Autorange keeps each point that can still set the edge of the range. When marker size grows with the value, that is most points, and each new point was compared with all of them. New points now wait in a batch, and one sorted pass merges it.</p>
+<div class="meta"><span><b>+123 −89</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>20k SVG bubbles, newPlot</td><td class="n">2,464 ms</td><td class="n">244 ms</td><td class="n gain">−2,220 (−90%)</td><td class="n gain">358</td></tr>
+<tr><td>10k SVG bubbles, newPlot</td><td class="n">742 ms</td><td class="n">129 ms</td><td class="n gain">−612 (−83%)</td><td class="n loss">59.1</td></tr>
+<tr><td>20k WebGL bubbles, newPlot + GPU</td><td class="n">2,301 ms</td><td class="n">64.6 ms</td><td class="n gain">−2,236 (−97%)</td><td class="n gain">108</td></tr>
+</table>
+<p class="note">Only when size grows with the value: other charts keep few points. Same extremes as main, in the same order, on 200,000 random sequences. Median of 5 to 7 runs. Jasmine suites to run: axes, scatter, scattergl.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/autorange.js</b></span>
+<span class="del">-    for(var j = 0; j &lt; array.length &amp;&amp; includeThis; j++) {</span>
+<span class="del">-        var v = array[j];</span>
+<span class="del">-        if(atLeastAsExtreme(v.val, newVal) &amp;&amp; v.pad &gt;= newPad &amp;&amp; (v.extrapad …</span>
+<span class="del">-            includeThis = false;</span>
+<span class="del">-            break;</span>
+<span class="del">-        } else if(atLeastAsExtreme(newVal, v.val) &amp;&amp; v.pad &lt;= newPad &amp;&amp; (extr…</span>
+<span class="del">-            array.splice(j, 1);</span>
+<span class="hunk"><b>src/plots/cartesian/extremes_front.ts</b></span>
+<span class="add">+        if (this.batch.length &gt;= Math.max(MIN_BATCH, this.kept.length)) this.…</span>
+<span class="hunk">…</span>
+<span class="add">+        let maxPad = -Infinity;</span>
+<span class="add">+        let maxPadExtra = -Infinity;</span>
+<span class="add">+        for (const item of items) {</span>
+<span class="add">+            if ((item.extrapad ? maxPadExtra : maxPad) &gt;= item.pad) continue;</span>
+<span class="add">+            maxPad = Math.max(maxPad, item.pad);</span>
+<span class="add">+            if (item.extrapad) maxPadExtra = item.pad;</span>
+<span class="add">+            this.kept.push(item);</span></pre>
+</div>
+<aside>The batch is merged when it is as long as the kept list, so the total cost is n log n.</aside>
+</section>

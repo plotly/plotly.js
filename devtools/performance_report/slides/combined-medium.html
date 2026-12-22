@@ -1,0 +1,16 @@
+<section id="combined-medium">
+<p class="eyebrow">Medium fixes stacked on one branch · <b>perf/combined-medium</b> · 413 changed lines in 13 files</p>
+<h2>Medium fixes, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">282 → 129</td><td class="n gain">−153 (−54%)</td><td class="n">−166</td><td style="font-size:17px">scattergl-calc-hover</td><td class="n gain">430</td></tr>
+<tr><td>5M scattergl markers, newPlot + GPU</td><td class="n">1,332 → 428</td><td class="n gain">−904 (−68%)</td><td class="n">–</td><td style="font-size:17px">–</td><td class="n gain">2,265</td></tr>
+<tr><td>10M scattergl markers, newPlot + GPU</td><td class="n">2,708 → 852</td><td class="n gain">−1,856 (−69%)</td><td class="n">−1,876</td><td style="font-size:17px">scattergl-calc-hover</td><td class="n" style="font-size:15px;white-space:normal">> 120 s</td></tr>
+<tr><td>First hover on 1M markers</td><td class="n">32.3 → 19.4</td><td class="n gain">−12.9 (−40%)</td><td class="n">−10.4</td><td style="font-size:17px">scattergl-calc-hover</td><td class="n" style="font-size:15px;white-space:normal">n/a: no hover in large mode</td></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">34.8 → 18.2</td><td class="n gain">−16.6 (−48%)</td><td class="n">−18.3</td><td style="font-size:17px">select-fast</td><td class="n gain">84.5</td></tr>
+<tr><td>Box select 1M markers, mouse up</td><td class="n">65.5 → 124</td><td class="n loss">+58.5 (+89%)</td><td class="n">+55.2</td><td style="font-size:17px">select-fast</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">36.2 → 29.3</td><td class="n gain">−6.9 (−19%)</td><td class="n">−5.8</td><td style="font-size:17px">gl-lazy-focus-context</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">388 → 303</td><td class="n gain">−84.2 (−22%)</td><td class="n">−104</td><td style="font-size:17px">gl-lazy-focus-context</td><td class="n loss">56.5</td></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">222 → 164</td><td class="n gain">−58.4 (−26%)</td><td class="n">−61.2</td><td style="font-size:17px">array-attributes-cache, nested-property-cache</td><td class="n loss">117</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on. Measured on a build that also held <code>perf/parcoords-fast</code>, which changes only parcoords files; the branch now leaves it out.</p>
+</section>

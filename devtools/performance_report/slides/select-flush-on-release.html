@@ -1,0 +1,39 @@
+<section id="select-flush-on-release">
+<p class="eyebrow">New, Dec 22 · <b>perf/select-flush-on-release</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Select: finish on mouse up, not 100 ms later</h2>
+<div class="fix">
+<div class="left">
+<p>Selection runs at most once per 100 ms while the mouse moves. On mouse up, the code waited for the rest of that timer before it finished the selection. It now runs the waiting call at once.</p>
+<div class="meta"><span><b>+14 −16</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Box select 1k markers, mouse up</td><td class="n">87.1 ms</td><td class="n">1.8 ms</td><td class="n gain">−85.3 (−98%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Box select 100k markers, mouse up</td><td class="n">94.9 ms</td><td class="n">8.2 ms</td><td class="n gain">−86.7 (−91%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">The wait was the same at any size, so small charts gain as much. select_test: 117 of 117 pass on main and on the branch. Median of 9 runs. Jasmine suites to run: select, lib_throttle, polar.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/throttle.js</b></span>
+<span class="add">+    cache.exec = exec;</span>
+     cache.timer = setTimeout(function() {
+<span class="del">-        exec();</span>
+         cache.timer = null;
+<span class="add">+        exec();</span>
+     }, minInterval);
+<span class="hunk">…</span>
+<span class="del">-    if(!cache || !cache.timer) return Promise.resolve();</span>
+<span class="del">-</span>
+<span class="del">-    return new Promise(function(resolve) {</span>
+<span class="del">-        var previousOnDone = cache.onDone;</span>
+<span class="del">-        cache.onDone = function onDone() {</span>
+<span class="del">-            if(previousOnDone) previousOnDone();</span>
+<span class="del">-            resolve();</span>
+<span class="del">-            cache.onDone = null;</span>
+<span class="del">-        };</span>
+<span class="del">-    });</span>
+<span class="add">+    if(cache &amp;&amp; cache.timer !== null) {</span>
+<span class="add">+        _clearTimeout(cache);</span>
+<span class="add">+        cache.exec();</span>
+<span class="add">+    }</span>
+<span class="add">+    return Promise.resolve();</span></pre>
+</div>
+<aside>The wait was the phase of the throttle timer: 0 to 100 ms.</aside>
+</section>

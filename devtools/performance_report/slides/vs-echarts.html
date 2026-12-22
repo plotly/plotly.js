@@ -1,0 +1,23 @@
+<section id="vs-echarts">
+<p class="eyebrow">Head to head · draw call until the GPU is done and two frames passed · median ms</p>
+<h2>plotly.js against ECharts 6.1</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:11%">plotly main</th><th class="n" style="width:13%">plotly combined</th><th class="n" style="width:11%">ECharts</th><th class="n" style="width:13%">ECharts lttb</th><th style="width:25%">Faster: combined plotly vs best ECharts</th></tr>
+<tr><td>1k SVG markers</td><td class="n ">19.9</td><td class="n gain">16.7</td><td class="n ">18.5</td><td class="n">–</td><td class="gain">plotly.js, 1.1× faster</td></tr>
+<tr><td>10k SVG markers</td><td class="n ">98.1</td><td class="n ">20.0</td><td class="n gain">18.9</td><td class="n">–</td><td class="">Level: ECharts ahead by 1.1 ms</td></tr>
+<tr><td>10k bars</td><td class="n ">171</td><td class="n ">17.4</td><td class="n gain">16.7</td><td class="n">–</td><td class="">Level: ECharts ahead by 0.7 ms</td></tr>
+<tr><td>1k WebGL markers</td><td class="n ">35.4</td><td class="n ">18.2</td><td class="n gain">17.8</td><td class="n">–</td><td class="">Level: ECharts ahead by 0.4 ms</td></tr>
+<tr><td>100k WebGL markers</td><td class="n ">65.8</td><td class="n gain">26.0</td><td class="n ">88.3</td><td class="n">–</td><td class="gain">plotly.js, 3.4× faster</td></tr>
+<tr><td>1M WebGL markers</td><td class="n ">248</td><td class="n gain">67.9</td><td class="n ">428</td><td class="n">–</td><td class="gain">plotly.js, 6.3× faster</td></tr>
+<tr><td>10 traces of 100k WebGL markers</td><td class="n ">220</td><td class="n gain">72.4</td><td class="n ">446</td><td class="n">–</td><td class="gain">plotly.js, 6.2× faster</td></tr>
+<tr><td>5M WebGL markers</td><td class="n ">1,208</td><td class="n gain">214</td><td class="n ">2,258</td><td class="n">–</td><td class="gain">plotly.js, 10.5× faster</td></tr>
+<tr><td>10M WebGL markers</td><td class="n ">2,437</td><td class="n gain">350</td><td class="n ">4,468</td><td class="n">–</td><td class="gain">plotly.js, 12.8× faster</td></tr>
+<tr><td>10k SVG line, newPlot + 2 frames</td><td class="n ">16.9</td><td class="n ">17.0</td><td class="n gain">16.7</td><td class="n ">16.8</td><td class="">Level: ECharts ahead by 0.3 ms</td></tr>
+<tr><td>100k point line</td><td class="n ">68.8</td><td class="n gain">32.0</td><td class="n ">40.8</td><td class="n ">33.1</td><td class="">Level: plotly.js ahead by 1.1 ms</td></tr>
+<tr><td>1M point line</td><td class="n ">222</td><td class="n gain">80.2</td><td class="n ">198</td><td class="n ">187</td><td class="gain">plotly.js, 2.3× faster</td></tr>
+<tr><td>10 lines of 100k points</td><td class="n ">218</td><td class="n gain">82.4</td><td class="n ">205</td><td class="n ">184</td><td class="gain">plotly.js, 2.2× faster</td></tr>
+<tr><td>100 SVG lines of 1k points</td><td class="n ">56.1</td><td class="n gain">40.1</td><td class="n ">53.9</td><td class="n ">53.2</td><td class="gain">plotly.js, 1.3× faster</td></tr>
+<tr><td>5M point line</td><td class="n ">856</td><td class="n gain">213</td><td class="n ">890</td><td class="n ">1,071</td><td class="gain">plotly.js, 4.2× faster</td></tr>
+<tr><td>10M point line</td><td class="n ">1,474</td><td class="n gain">593</td><td class="n ">2,528</td><td class="n ">1,873</td><td class="gain">plotly.js, 3.2× faster</td></tr>
+</table>
+<p class="note">ECharts: canvas renderer, <code>large</code> scatter, <code>progressive: 0</code>; "lttb" adds <code>sampling: 'lttb'</code> to lines. Data is made before the timer: typed arrays for plotly.js, [x, y] pairs for ECharts. plotly.js uses scattergl, except the rows that say SVG and the bars. 3 to 15 runs each. Level: within 1.5 ms, under one frame. Runs over the 120 s limit, which includes making the data, are left out of the median.</p>
+</section>

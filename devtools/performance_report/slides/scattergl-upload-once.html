@@ -1,0 +1,41 @@
+<section id="scattergl-upload-once">
+<p class="eyebrow">6 of 18 · <b>perf/scattergl-upload-once</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Stop uploading scattergl positions again on every redraw</h2>
+<div class="fix">
+<div class="left">
+<p>Each scattergl redraw reset the marker styles, so regl-scatter2d uploaded every position again. A relayout pan, an animation or linked axes pay this per step. A mouse drag takes another path and does not gain.</p>
+<div class="meta"><span><b>+13 −4</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The styles reset only after a selection changed them. 91 gl2d mocks pixel-identical.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.4 ms</td><td class="n">0.7 ms</td><td class="n gain">−7.7 (−92%)</td><td class="n gain">250</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">278 ms</td><td class="n">265 ms</td><td class="n gain">−12.8 (−5%)</td><td class="n gain">430</td></tr>
+<tr><td>10M scattergl markers, newPlot + GPU</td><td class="n">2,708 ms</td><td class="n">2,578 ms</td><td class="n ">−130 (−5%)</td><td class="n" style="font-size:15px;white-space:normal">> 120 s</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_plot_interact, scattergl_select.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/plot.js</b></span>
+<span class="hunk">@@ line 333</span>
+             scene.scatter2d.update(unselOpts);
+<span class="add">+            scene.markerStylesChanged = true;</span>
+         }
+<span class="hunk">@@ line 351</span>
+         // reset &#x27;context&#x27; scatter2d opts to base opts,
+<span class="del">-        // thus unsetting markerUnselectedOptions from selection</span>
+<span class="del">-        if(scene.scatter2d) {</span>
+<span class="add">+        // thus unsetting markerUnselectedOptions from selection.</span>
+<span class="add">+        // Only do it after a selection changed the styles: the dirty pass above</span>
+<span class="add">+        // already set the base opts, and an update with marker options makes</span>
+<span class="add">+        // regl-scatter2d process and upload every position again.</span>
+<span class="add">+        if(scene.scatter2d &amp;&amp; scene.markerStylesChanged) {</span>
+             scene.scatter2d.update(scene.markerOptions);
+         }
+<span class="add">+        scene.markerStylesChanged = false;</span>
+     }
+<span class="hunk"><b>src/traces/scattergl/select.js</b></span>
+<span class="hunk">@@ line 59</span>
+             scatter2d.update.apply(scatter2d, unselOpts);
+<span class="add">+            scene.markerStylesChanged = true;</span>
+         }</pre>
+</div>
+<aside>Each scattergl redraw reset the marker styles, so regl-scatter2d uploaded every position again. A relayout pan, an animation or linked axes pay this per step. A mouse drag takes another path and does not gain.</aside>
+</section>

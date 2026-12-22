@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>plotly.js: performance investigations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+* { margin: 0; }
+body { background: #e4e7ec; font-size: 32px; line-height: 1.2; zoom: 0.6; }
+body > section { width: 1920px; height: 1080px; overflow: hidden; position: relative; margin: 0 auto 32px; }
+aside { display: none; }
+table { border-collapse: separate; border-spacing: 0; }
+@page { size: 1920px 1080px; margin: 0; }
+@media print { body { zoom: 1; background: none; } body > section { margin: 0; break-after: page; } }
+:root {
+    --ink: #16213a;
+    --soft: #4a5568;
+    --line: #d5dae3;
+    --paper: #ffffff;
+    --tint: #f3f5f8;
+    --blue: #2f5bd3;
+    --green: #116329;
+    --greenbg: #e6f4ea;
+    --red: #8a1c1c;
+    --redbg: #fdecec;
+    --amber: #8a5a00;
+}
+
+body {
+    font-family: 'IBM Plex Sans', Arial, sans-serif;
+    color: var(--ink);
+}
+
+section {
+    background: var(--paper);
+    padding: 88px 112px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.eyebrow {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 22px;
+    color: var(--soft);
+}
+
+.eyebrow b {
+    color: var(--blue);
+    font-weight: 600;
+}
+
+h1 {
+    font-size: 72px;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+h2 {
+    font-size: 48px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+h3 {
+    font-size: 26px;
+    font-weight: 600;
+}
+
+p,
+li {
+    font-size: 26px;
+    line-height: 1.4;
+    color: var(--soft);
+}
+
+.note {
+    font-size: 20px;
+    color: var(--soft);
+}
+
+code,
+.mono {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+.fix {
+    display: grid;
+    grid-template-columns: 780px 1fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.fix .left {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+pre.code {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 17px;
+    line-height: 1.4;
+    background: var(--tint);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    margin: 0;
+    white-space: pre;
+    overflow: hidden;
+    color: var(--ink);
+}
+
+pre.code .add {
+    background: var(--greenbg);
+    color: var(--green);
+    display: inline-block;
+    width: 100%;
+}
+
+pre.code .del {
+    background: var(--redbg);
+    color: var(--red);
+    display: inline-block;
+    width: 100%;
+}
+
+pre.code .hunk {
+    color: var(--soft);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th,
+td {
+    font-size: 21px;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+th {
+    font-weight: 600;
+    color: var(--soft);
+    border-bottom: 2px solid var(--line);
+}
+
+td.n,
+th.n {
+    text-align: right;
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    white-space: nowrap;
+}
+
+td.b {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-size: 19px;
+}
+
+.gain {
+    color: var(--green);
+    font-weight: 600;
+}
+
+.loss {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.risk {
+    font-weight: 600;
+}
+
+.risk.low {
+    color: var(--green);
+}
+
+.risk.med {
+    color: var(--amber);
+}
+
+.risk.high {
+    color: var(--red);
+}
+
+.meta {
+    display: flex;
+    gap: 32px;
+    font-size: 22px;
+    color: var(--soft);
+}
+
+.meta span b {
+    color: var(--ink);
+}
+
+table.tight th,
+table.tight td {
+    font-size: 19px;
+    padding: 4px 10px;
+}
+
+table.xtight th,
+table.xtight td {
+    font-size: 17px;
+    padding: 3px 8px;
+}
+</style>
+</head>
+<body>
+<section id="cover" style="justify-content:center">
+<p class="eyebrow">plotly.js · speed and bundle size</p>
+<h1>Performance investigations</h1>
+<p style="font-size:34px">Every change we tried, each measured one at a time against <code>main</code>, then combined per table.</p>
+<ul style="margin:12px 0 0 28px;display:flex;flex-direction:column;gap:10px">
+<li>Each branch has one idea off the <code>main</code> of its day, plus a draftlog. The regl change is a branch of plotly/regl. A combined branch per table stacks its fixes.</li>
+<li>Each branch is timed against <code>main</code> in the same Chrome. Builds alternate, and each run gets a fresh page. WebGL times wait for the GPU.</li>
+<li>Machine: MacBook Pro, Apple M4 Pro, 64 GB, Chrome 159, macOS. Bundles are minified and served gzipped.</li>
+<li>The same harness times ECharts 6.1 on the same data, from the draw call to a frame on screen.</li>
+<li>Done: biome lint, and for the newest branches the jasmine specs near the change, in a small runner. Not done: karma suites and image tests. Each slide names the suites to run.</li>
+</ul>
+</section>
+<section id="ai-claim">
+<p class="eyebrow">Why this matters · what an AI assistant tells a team picking a chart library today</p>
+<h2>“Apache ECharts is the library to pick when plotting 100,000s of points”</h2>
+<div style="display:grid;grid-template-columns:640px 1fr;gap:48px;align-items:start">
+<p class="note" style="border:1px solid #d5dae3;border-radius:8px;padding:24px">Screenshot, described here: An AI assistant's answer to which JS charting library a team moving from BI to data apps should use. It recommends Apache ECharts for hundreds of thousands of points, calls Plotly heavy, and suggests lazy-loading it.</p>
+<div style="display:flex;flex-direction:column;gap:18px">
+<table class="tight">
+<tr><th style="width:34%">The answer says</th><th style="width:66%">What we measured, same data, same clock</th></tr>
+<tr><td>ECharts is the one for hundreds of thousands of points</td><td>100k markers: ECharts 85 ms, plotly.js <code>main</code> 68 ms, combined branch 26.5 ms. 1M markers: ECharts 435, <code>main</code> 263, combined 71.</td></tr>
+<tr><td>Lines at scale</td><td>1M point line: ECharts 181 ms with lttb sampling, <code>main</code> 222, combined 80.</td></tr>
+<tr><td>SVG is fine up to low thousands</td><td>True for <code>main</code>: 98 ms for 10k SVG markers, ECharts 19. The combined branch takes 20. 10k bars: 171, combined 17.4, ECharts 16.7.</td></tr>
+<tr><td>Plotly is heavy; lazy-load it</td><td>True: 1,458 KB gzip for the full bundle, 394 for plotly-basic, against 359 for ECharts. The size branches take basic to 366. <code>perf/lazy-traces</code> starts at 371 and loads the other traces on demand.</td></tr>
+</table>
+<p>plotly.js <code>main</code> already beats ECharts from 100k points up. The combined branch makes that 3× to 14×. With lazy traces, the first scatter chart is on screen as soon as in ECharts.</p>
+<p class="note">ECharts 6.1, canvas renderer with <code>large</code> mode. ECharts' WebGL renderer is a separate package, echarts-gl, not tested. M4 Pro, Chrome 159.</p>
+</div>
+</div>
+</section>
+<section id="all-fixes" style="padding-top:44px;gap:16px">
+<p class="eyebrow">Every speed branch, one at a time against main · sorted by ms saved · 1 to 14 of 30 · parcoords is on its own slide</p>
+<h2>All fixes, biggest change first</h2>
+<table class="tight xtight"><tr><th style="width:16%">Chart type</th><th style="width:21%">Branch</th><th style="width:18%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:11%">Change, ms</th><th style="width:17%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Crossfilter: scatter, bar, WebGL scatter</b></td><td class="b">perf/selectedpoints-fast-path</td><td>20 linked WebGL plots of 1M points, one selection</td><td class="n">4,680 → 1,107</td><td class="n gain">−3,573 (−76%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: No calc or full plot: skips <code>plotly_afterplot</code></span></td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Bubble: scatter SVG and WebGL</b></td><td class="b">perf/autorange-front</td><td>20k SVG bubbles, size grows with y</td><td class="n">2,464 → 244</td><td class="n gain">−2,220 (−90%)</td><td class="risk low">Low</td><td class="n gain">358</td></tr>
+<tr><td><b>Colorscale: scatter WebGL, heatmap</b></td><td class="b">perf/colorscale-fast</td><td>1M markers on a colorscale</td><td class="n">1,594 → 545</td><td class="n gain">−1,049 (−66%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: Replaces d3 in every colorscale path</span></td><td class="n loss">512</td></tr>
+<tr><td><b>Any chart: page load</b></td><td class="b">perf/lazy-traces</td><td>Page load + first scatter, 10 Mbit/s</td><td class="n">1,293 → 381</td><td class="n gain">−912 (−71%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: New file to ship; a first draw can wait for the network</span></td><td class="n gain">385</td></tr>
+<tr><td><b>Violin</b></td><td class="b">perf/violin-kde-grid</td><td>Violin of 1M points</td><td class="n">1,336 → 517</td><td class="n gain">−818 (−61%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td><b>Box and violin</b></td><td class="b">perf/box-radix-sort</td><td>Box of 1M points</td><td class="n">462 → 170</td><td class="n gain">−292 (−63%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td><b>Histogram, histogram2d</b></td><td class="b">perf/histogram-autobin-bound</td><td>Histogram of 1M values</td><td class="n">382 → 114</td><td class="n gain">−268 (−70%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a: no histogram</td></tr>
+<tr><td><b>Any chart with date strings</b></td><td class="b">perf/date-string-fast-path</td><td>1M point WebGL line on dates</td><td class="n">509 → 297</td><td class="n gain">−212 (−42%)</td><td class="risk low">Low</td><td class="n gain">340</td></tr>
+<tr><td><b>Histogram autobin; bar, box spacing</b></td><td class="b">perf/distinct-vals-typed-sort</td><td>Histogram of 1M values</td><td class="n">393 → 197</td><td class="n gain">−196 (−50%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a: no histogram</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/scattergl-calc-hover</td><td>1M scattergl markers</td><td class="n">278 → 112</td><td class="n gain">−166 (−60%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: hovermode x tie-break changes</span></td><td class="n gain">430</td></tr>
+<tr><td><b>Bar and histogram, 2,000+ bars</b></td><td class="b">perf/bar-merged-bars</td><td>10k bars, all positive</td><td class="n">152 → 19.8</td><td class="n gain">−133 (−87%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: Seams between thin bars change</span></td><td class="n gain">26.5</td></tr>
+<tr><td><b>Contour, noisy data</b></td><td class="b">perf/contour-path-scan</td><td>Contour 200 x 200, 10% noise</td><td class="n">192 → 62.0</td><td class="n gain">−130 (−68%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+<tr><td><b>Scatter, WebGL, 200k+ opaque markers</b></td><td class="b">perf/scattergl-occlusion</td><td>Pan 1M markers, mouse up</td><td class="n">119 → 19.0</td><td class="n gain">−99.8 (−84%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: Up to 0.6% of inked pixels change</span></td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Bar</b></td><td class="b">perf/bar-zero-direction</td><td>10k bars, all positive</td><td class="n">159 → 66.0</td><td class="n gain">−92.8 (−58%)</td><td class="risk low">Low</td><td class="n loss">26.5</td></tr>
+</table>
+</section>
+<section id="all-fixes-2" style="padding-top:44px;gap:16px">
+<p class="eyebrow">Every speed branch, one at a time against main · sorted by ms saved · 15 to 30 of 30</p>
+<h2>All fixes, continued</h2>
+<table class="tight xtight"><tr><th style="width:16%">Chart type</th><th style="width:21%">Branch</th><th style="width:18%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:11%">Change, ms</th><th style="width:17%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Select: any chart</b></td><td class="b">perf/select-flush-on-release</td><td>Box select 100k markers, mouse up</td><td class="n">94.9 → 8.2</td><td class="n gain">−86.7 (−91%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Axis with range breaks</b></td><td class="b">perf/rangebreaks-binary-search</td><td>3 years of 5-minute prices, no nights or weekends</td><td class="n">116 → 48.3</td><td class="n gain">−67.2 (−58%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Scatter, SVG, 2,000+ markers</b></td><td class="b">perf/scatter-merged-markers</td><td>10k SVG markers</td><td class="n">79.7 → 18.9</td><td class="n gain">−60.8 (−76%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: Pixels change where markers overlap</span></td><td class="n gain">28.2</td></tr>
+<tr><td><b>Any chart, many traces</b></td><td class="b">perf/array-attributes-cache</td><td>1,000 traces of 10 points</td><td class="n">224 → 188</td><td class="n gain">−37.0 (−16%)</td><td class="risk low">Low</td><td class="n loss">117</td></tr>
+<tr><td><b>Scatter, SVG</b></td><td class="b">perf/color-string-cache</td><td>10k SVG markers</td><td class="n">82.2 → 51.2</td><td class="n gain">−31.0 (−38%)</td><td class="risk low">Low</td><td class="n loss">28.2</td></tr>
+<tr><td><b>Scatter, SVG</b></td><td class="b">perf/scatter-style-once</td><td>10k SVG markers</td><td class="n">82.2 → 53.4</td><td class="n gain">−28.8 (−35%)</td><td class="risk low">Low</td><td class="n loss">28.2</td></tr>
+<tr><td><b>Any chart, many traces</b></td><td class="b">perf/nested-property-cache</td><td>1,000 traces of 10 points</td><td class="n">224 → 200</td><td class="n gain">−24.2 (−11%)</td><td class="risk low">Low</td><td class="n loss">117</td></tr>
+<tr><td><b>Heatmap and contour with x, y, z columns</b></td><td class="b">perf/heatmap-column-bins</td><td>Heatmap of 160k x, y, z rows</td><td class="n">61.7 → 42.3</td><td class="n gain">−19.4 (−31%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Select: scatter and splom</b></td><td class="b">perf/select-fast</td><td>Box select 1M markers, per mouse move</td><td class="n">35.1 → 16.8</td><td class="n gain">−18.3 (−52%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: Changes when select builds event data</span></td><td class="n gain">84.5</td></tr>
+<tr><td><b>Any cartesian chart</b></td><td class="b">perf/tick-overflow-once</td><td>100 x and 50 y tick labels</td><td class="n">29.7 → 13.8</td><td class="n gain">−15.9 (−54%)</td><td class="risk low">Low</td><td class="n gain">25.6</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/shader-cache-key</td><td>1k scattergl markers</td><td class="n">34.9 → 22.8</td><td class="n gain">−12.1 (−35%)</td><td class="risk low">Low</td><td class="n loss">19.2</td></tr>
+<tr><td><b>Any chart with a legend</b></td><td class="b">perf/legend-batch-measure</td><td>200 traces with a legend</td><td class="n">95.4 → 86.2</td><td class="n gain">−9.2 (−10%)</td><td class="risk med">Medium<span style="font-weight:400;font-size:14px;color:#4a5568">: 14 mocks change SVG attribute order</span></td><td class="n loss">53.5</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/scattergl-upload-once</td><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.4 → 0.7</td><td class="n gain">−7.7 (−92%)</td><td class="risk low">Low</td><td class="n gain">250</td></tr>
+<tr><td><b>Line, SVG</b></td><td class="b">perf/scatter-reverse-path</td><td>10 SVG lines of 10k points</td><td class="n">32.3 → 26.3</td><td class="n gain">−6.0 (−19%)</td><td class="risk low">Low</td><td class="n gain">53.9</td></tr>
+<tr><td><b>Scatter and splom, WebGL</b></td><td class="b">perf/gl-lazy-focus-context</td><td>1k scattergl markers</td><td class="n">34.4 → 28.6</td><td class="n gain">−5.8 (−17%)</td><td class="risk low">Low</td><td class="n loss">19.2</td></tr>
+<tr><td><b>Any chart: page load</b></td><td class="b">perf/lazy-map-3d-modules</td><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">66.9 → 62.7</td><td class="n gain">−4.2 (−6%)</td><td class="risk low">Low</td><td class="n loss">18.6</td></tr>
+</table>
+</section>
+<section id="vs-echarts">
+<p class="eyebrow">Head to head · draw call until the GPU is done and two frames passed · median ms</p>
+<h2>plotly.js against ECharts 6.1</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:11%">plotly main</th><th class="n" style="width:13%">plotly combined</th><th class="n" style="width:11%">ECharts</th><th class="n" style="width:13%">ECharts lttb</th><th style="width:25%">Faster: combined plotly vs best ECharts</th></tr>
+<tr><td>1k SVG markers</td><td class="n ">19.9</td><td class="n gain">16.7</td><td class="n ">18.5</td><td class="n">–</td><td class="gain">plotly.js, 1.1× faster</td></tr>
+<tr><td>10k SVG markers</td><td class="n ">98.1</td><td class="n ">20.0</td><td class="n gain">18.9</td><td class="n">–</td><td class="">Level: ECharts ahead by 1.1 ms</td></tr>
+<tr><td>10k bars</td><td class="n ">171</td><td class="n ">17.4</td><td class="n gain">16.7</td><td class="n">–</td><td class="">Level: ECharts ahead by 0.7 ms</td></tr>
+<tr><td>1k WebGL markers</td><td class="n ">35.4</td><td class="n ">18.2</td><td class="n gain">17.8</td><td class="n">–</td><td class="">Level: ECharts ahead by 0.4 ms</td></tr>
+<tr><td>100k WebGL markers</td><td class="n ">65.8</td><td class="n gain">26.0</td><td class="n ">88.3</td><td class="n">–</td><td class="gain">plotly.js, 3.4× faster</td></tr>
+<tr><td>1M WebGL markers</td><td class="n ">248</td><td class="n gain">67.9</td><td class="n ">428</td><td class="n">–</td><td class="gain">plotly.js, 6.3× faster</td></tr>
+<tr><td>10 traces of 100k WebGL markers</td><td class="n ">220</td><td class="n gain">72.4</td><td class="n ">446</td><td class="n">–</td><td class="gain">plotly.js, 6.2× faster</td></tr>
+<tr><td>5M WebGL markers</td><td class="n ">1,208</td><td class="n gain">214</td><td class="n ">2,258</td><td class="n">–</td><td class="gain">plotly.js, 10.5× faster</td></tr>
+<tr><td>10M WebGL markers</td><td class="n ">2,437</td><td class="n gain">350</td><td class="n ">4,468</td><td class="n">–</td><td class="gain">plotly.js, 12.8× faster</td></tr>
+<tr><td>10k SVG line, newPlot + 2 frames</td><td class="n ">16.9</td><td class="n ">17.0</td><td class="n gain">16.7</td><td class="n ">16.8</td><td class="">Level: ECharts ahead by 0.3 ms</td></tr>
+<tr><td>100k point line</td><td class="n ">68.8</td><td class="n gain">32.0</td><td class="n ">40.8</td><td class="n ">33.1</td><td class="">Level: plotly.js ahead by 1.1 ms</td></tr>
+<tr><td>1M point line</td><td class="n ">222</td><td class="n gain">80.2</td><td class="n ">198</td><td class="n ">187</td><td class="gain">plotly.js, 2.3× faster</td></tr>
+<tr><td>10 lines of 100k points</td><td class="n ">218</td><td class="n gain">82.4</td><td class="n ">205</td><td class="n ">184</td><td class="gain">plotly.js, 2.2× faster</td></tr>
+<tr><td>100 SVG lines of 1k points</td><td class="n ">56.1</td><td class="n gain">40.1</td><td class="n ">53.9</td><td class="n ">53.2</td><td class="gain">plotly.js, 1.3× faster</td></tr>
+<tr><td>5M point line</td><td class="n ">856</td><td class="n gain">213</td><td class="n ">890</td><td class="n ">1,071</td><td class="gain">plotly.js, 4.2× faster</td></tr>
+<tr><td>10M point line</td><td class="n ">1,474</td><td class="n gain">593</td><td class="n ">2,528</td><td class="n ">1,873</td><td class="gain">plotly.js, 3.2× faster</td></tr>
+</table>
+<p class="note">ECharts: canvas renderer, <code>large</code> scatter, <code>progressive: 0</code>; "lttb" adds <code>sampling: 'lttb'</code> to lines. Data is made before the timer: typed arrays for plotly.js, [x, y] pairs for ECharts. plotly.js uses scattergl, except the rows that say SVG and the bars. 3 to 15 runs each. Level: within 1.5 ms, under one frame. Runs over the 120 s limit, which includes making the data, are left out of the median.</p>
+</section>
+<section id="vs-echarts-small">
+<p class="eyebrow">Head to head · small charts · 15 runs per build · draw call to a frame on screen</p>
+<h2>Small charts: level with ECharts after one change</h2>
+<table class="tight">
+<tr><th style="width:24%">Case</th><th class="n" style="width:12%">plotly main</th><th class="n" style="width:14%">plotly combined</th><th class="n" style="width:11%">ECharts</th><th style="width:39%">What changed</th></tr>
+<tr><td>1k SVG markers</td><td class="n">19.9</td><td class="n gain">16.7</td><td class="n">18.5</td><td>Style and color fixes. plotly.js is now faster.</td></tr>
+<tr><td>10k SVG markers</td><td class="n">98.1</td><td class="n">20.0</td><td class="n gain">18.9</td><td>One path for 2,000+ markers of one style (<code>perf/scatter-merged-markers</code>)</td></tr>
+<tr><td>10k bars</td><td class="n">170.8</td><td class="n">17.4</td><td class="n gain">16.7</td><td>One path for 2,000+ bars of one style (<code>perf/bar-merged-bars</code>), and the zero-bar fix</td></tr>
+<tr><td>1k WebGL markers</td><td class="n">35.4</td><td class="n">18.2</td><td class="n gain">17.8</td><td>regl cache key and the lazy focus context</td></tr>
+<tr><td>10k SVG line</td><td class="n">16.9</td><td class="n">17.0</td><td class="n gain">16.7</td><td>Nothing to fix: one path, as in ECharts</td></tr>
+</table>
+<p>Before, ECharts was 3 to 10 times faster on 10k SVG markers and bars. The DOM was the cost: 10,000 nodes to style, lay out and paint. One path per trace removes it. What is left is under one frame: ECharts is ahead by 0.3 to 1.1 ms on four of five cases.</p>
+<p class="note">The merge branches change pixels where markers overlap and between thin bars, so they need new image baselines (Medium risk). A 1k SVG plot runs about 6 ms of JavaScript; the rest of its time is the wait for the frame, which both libraries pay.</p>
+</section>
+<section id="tier-small" style="padding-top:44px;gap:16px">
+<p class="eyebrow">Up to 30 changed lines · new on Dec 22: contour-path-scan, select-flush-on-release, rangebreaks-binary-search (combined in <b>perf/combined-all-2</b>), heatmap-column-bins (in <b>perf/combined-all-3</b>)</p>
+<h2>Small fixes</h2>
+<table class="tight"><tr><th style="width:11%">Chart type</th><th style="width:15%">Branch</th><th style="width:17%">What it does</th><th class="n" style="width:7%">Lines</th><th style="width:14%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:10%">Change, ms</th><th style="width:9%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Contour, noisy data</b></td><td class="b">perf/contour-path-scan</td><td>List the contour crossings once per level</td><td class="n">+9 −4</td><td>Contour 200 x 200, 10% noise</td><td class="n">192 → 62.0</td><td class="n gain">−130 (−68%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+<tr><td><b>Bar</b></td><td class="b">perf/bar-zero-direction</td><td>Compute the zero-bar direction once per bar trace</td><td class="n">+3 −3</td><td>10k bars, all positive</td><td class="n">159 → 66.0</td><td class="n gain">−92.8 (−58%)</td><td class="risk low">Low</td><td class="n loss">26.5</td></tr>
+<tr><td><b>Select: any chart</b></td><td class="b">perf/select-flush-on-release</td><td>Select: finish on mouse up, not 100 ms later</td><td class="n">+14 −16</td><td>Box select 100k markers, mouse up</td><td class="n">94.9 → 8.2</td><td class="n gain">−86.7 (−91%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Axis with range breaks</b></td><td class="b">perf/rangebreaks-binary-search</td><td>Binary search over the range breaks</td><td class="n">+13 −11</td><td>3 years of 5-minute prices, no nights or weekends</td><td class="n">116 → 48.3</td><td class="n gain">−67.2 (−58%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Scatter, SVG</b></td><td class="b">perf/color-string-cache</td><td>Cache the parsed values of recent color strings</td><td class="n">+24 −4</td><td>10k SVG markers</td><td class="n">82.2 → 51.2</td><td class="n gain">−31.0 (−38%)</td><td class="risk low">Low</td><td class="n loss">28.2</td></tr>
+<tr><td><b>Scatter, SVG</b></td><td class="b">perf/scatter-style-once</td><td>Style scatter points once on the first draw</td><td class="n">+10 −3</td><td>10k SVG markers</td><td class="n">82.2 → 53.4</td><td class="n gain">−28.8 (−35%)</td><td class="risk low">Low</td><td class="n loss">28.2</td></tr>
+<tr><td><b>Heatmap and contour with x, y, z columns</b></td><td class="b">perf/heatmap-column-bins</td><td>Search each distinct coordinate once</td><td class="n">+18 −2</td><td>Heatmap of 160k x, y, z rows</td><td class="n">61.7 → 42.3</td><td class="n gain">−19.4 (−31%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Any cartesian chart</b></td><td class="b">perf/tick-overflow-once</td><td>Check the tick label overflow once per axis</td><td class="n">+14 −6</td><td>100 x and 50 y tick labels</td><td class="n">29.7 → 13.8</td><td class="n gain">−15.9 (−54%)</td><td class="risk low">Low</td><td class="n gain">25.6</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/shader-cache-key<br>(plotly/regl)</td><td>regl: key the generated code cache by its source</td><td class="n">+18 −2</td><td>1k scattergl markers</td><td class="n">34.9 → 22.8</td><td class="n gain">−12.1 (−35%)</td><td class="risk low">Low</td><td class="n loss">19.2</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/scattergl-upload-once</td><td>Stop uploading scattergl positions again on every redraw</td><td class="n">+13 −4</td><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.4 → 0.7</td><td class="n gain">−7.7 (−92%)</td><td class="risk low">Low</td><td class="n gain">250</td></tr>
+<tr><td><b>Line, SVG</b></td><td class="b">perf/scatter-reverse-path</td><td>Build the reverse scatter path only for a tonext fill</td><td class="n">+15 −5</td><td>10 SVG lines of 10k points</td><td class="n">32.3 → 26.3</td><td class="n gain">−6.0 (−19%)</td><td class="risk low">Low</td><td class="n gain">53.9</td></tr>
+</table>
+</section>
+<section id="combined-small">
+<p class="eyebrow">Small fixes stacked on one branch · <b>perf/combined-small</b> · 104 changed lines in 7 files</p>
+<h2>Small fixes, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>Pan 1M markers with relayout, JS per step</td><td class="n">9.0 → 0.4</td><td class="n gain">−8.6 (−96%)</td><td class="n">−7.7</td><td style="font-size:17px">scattergl-upload-once</td><td class="n gain">250</td></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">161 → 48.4</td><td class="n gain">−112 (−70%)</td><td class="n">−92.8</td><td style="font-size:17px">bar-zero-direction</td><td class="n loss">26.5</td></tr>
+<tr><td>100 x and 50 y tick labels, newPlot</td><td class="n">29.7 → 12.9</td><td class="n gain">−16.8 (−57%)</td><td class="n">−15.9</td><td style="font-size:17px">tick-overflow-once</td><td class="n gain">25.6</td></tr>
+<tr><td>16 subplots, newPlot</td><td class="n">33.1 → 27.0</td><td class="n gain">−6.1 (−18%)</td><td class="n">−1.5</td><td style="font-size:17px">tick-overflow-once</td><td class="n gain">33.9</td></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">84.7 → 40.2</td><td class="n gain">−44.5 (−53%)</td><td class="n">−59.8</td><td style="font-size:17px">color-string-cache, scatter-style-once</td><td class="n loss">28.2</td></tr>
+<tr><td>10 SVG lines of 10k points, newPlot</td><td class="n">32.9 → 29.6</td><td class="n gain">−3.3 (−10%)</td><td class="n">−6.0</td><td style="font-size:17px">scatter-reverse-path</td><td class="n gain">53.9</td></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">35.5 → 22.8</td><td class="n gain">−12.7 (−36%)</td><td class="n">−12.1</td><td style="font-size:17px">shader-cache-key</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">390 → 284</td><td class="n gain">−106 (−27%)</td><td class="n">−111</td><td style="font-size:17px">shader-cache-key</td><td class="n loss">56.5</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">276 → 268</td><td class="n gain">−7.4 (−3%)</td><td class="n">−16.3</td><td style="font-size:17px">shader-cache-key, scattergl-upload-once</td><td class="n gain">430</td></tr>
+<tr><td>5M scattergl markers, newPlot + GPU</td><td class="n">1,315 → 1,272</td><td class="n ">−42.7 (−3%)</td><td class="n">–</td><td style="font-size:17px">–</td><td class="n gain">2,265</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on. Both builds take <code>@plotly/regl</code> from one file; the combined one adds plotly/regl <code>perf/shader-cache-key</code>.</p>
+</section>
+<section id="tier-medium" style="padding-top:44px;gap:16px">
+<p class="eyebrow">31 to 100 changed lines · new on Dec 22: date-string-fast-path (combined in <b>perf/combined-all-2</b>)</p>
+<h2>Medium fixes</h2>
+<table class="tight"><tr><th style="width:11%">Chart type</th><th style="width:15%">Branch</th><th style="width:17%">What it does</th><th class="n" style="width:7%">Lines</th><th style="width:14%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:10%">Change, ms</th><th style="width:9%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Violin</b></td><td class="b">perf/violin-kde-grid</td><td>Compute the violin density on its grid in one pass</td><td class="n">+46 −2</td><td>Violin of 1M points</td><td class="n">1,336 → 517</td><td class="n gain">−818 (−61%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td><b>Box and violin</b></td><td class="b">perf/box-radix-sort</td><td>Sort box points with a radix sort</td><td class="n">+75 −3</td><td>Box of 1M points</td><td class="n">462 → 170</td><td class="n gain">−292 (−63%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td><b>Histogram, histogram2d</b></td><td class="b">perf/histogram-autobin-bound</td><td>Skip the autobin sort when it cannot change the size</td><td class="n">+64 −7</td><td>Histogram of 1M values</td><td class="n">382 → 114</td><td class="n gain">−268 (−70%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td><b>Any chart with date strings</b></td><td class="b">perf/date-string-fast-path</td><td>Parse full ISO dates without the regexp</td><td class="n">+71 −0</td><td>1M point WebGL line on dates</td><td class="n">509 → 297</td><td class="n gain">−212 (−42%)</td><td class="risk low">Low</td><td class="n gain">340</td></tr>
+<tr><td><b>Histogram autobin; bar, box spacing</b></td><td class="b">perf/distinct-vals-typed-sort</td><td>Sort numbers in a typed array in distinctVals</td><td class="n">+34 −2</td><td>Histogram of 1M values</td><td class="n">393 → 197</td><td class="n gain">−196 (−50%)</td><td class="risk low">Low</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td><b>Scatter, WebGL</b></td><td class="b">perf/scattergl-calc-hover</td><td>scattergl: no hover tree, scan positions on hover</td><td class="n">+62 −33</td><td>1M scattergl markers</td><td class="n">278 → 112</td><td class="n gain">−166 (−60%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">hovermode x tie-break changes</span></td><td class="n gain">430</td></tr>
+<tr><td><b>Any chart, many traces</b></td><td class="b">perf/array-attributes-cache</td><td>Cache the data array attributes of each trace schema</td><td class="n">+58 −29</td><td>1,000 traces of 10 points</td><td class="n">224 → 188</td><td class="n gain">−37.0 (−16%)</td><td class="risk low">Low</td><td class="n loss">117</td></tr>
+<tr><td><b>Any chart, many traces</b></td><td class="b">perf/nested-property-cache</td><td>Keep the parsed parts of each nestedProperty string</td><td class="n">+27 −12</td><td>1,000 traces of 10 points</td><td class="n">224 → 200</td><td class="n gain">−24.2 (−11%)</td><td class="risk low">Low</td><td class="n loss">117</td></tr>
+<tr><td><b>Select: scatter and splom</b></td><td class="b">perf/select-fast</td><td>Select: bounds test first, no unused event data</td><td class="n">+80 −19</td><td>Box select 1M markers, per mouse move</td><td class="n">35.1 → 16.8</td><td class="n gain">−18.3 (−52%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">Changes when select builds event data</span></td><td class="n gain">84.5</td></tr>
+<tr><td><b>Scatter and splom, WebGL</b></td><td class="b">perf/gl-lazy-focus-context</td><td>Create the WebGL focus context on the first selection</td><td class="n">+65 −28</td><td>1k scattergl markers</td><td class="n">34.4 → 28.6</td><td class="n gain">−5.8 (−17%)</td><td class="risk low">Low</td><td class="n loss">19.2</td></tr>
+</table>
+<x-shape kind="line" id="1757d803" style="position:absolute; top:50%; left:50%; width:480px; height:8px; background:#1a1a1a; transform:translate(-50%, -50%)"></x-shape>
+</section>
+<section id="combined-medium">
+<p class="eyebrow">Medium fixes stacked on one branch · <b>perf/combined-medium</b> · 413 changed lines in 13 files</p>
+<h2>Medium fixes, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">282 → 129</td><td class="n gain">−153 (−54%)</td><td class="n">−166</td><td style="font-size:17px">scattergl-calc-hover</td><td class="n gain">430</td></tr>
+<tr><td>5M scattergl markers, newPlot + GPU</td><td class="n">1,332 → 428</td><td class="n gain">−904 (−68%)</td><td class="n">–</td><td style="font-size:17px">–</td><td class="n gain">2,265</td></tr>
+<tr><td>10M scattergl markers, newPlot + GPU</td><td class="n">2,708 → 852</td><td class="n gain">−1,856 (−69%)</td><td class="n">−1,876</td><td style="font-size:17px">scattergl-calc-hover</td><td class="n" style="font-size:15px;white-space:normal">> 120 s</td></tr>
+<tr><td>First hover on 1M markers</td><td class="n">32.3 → 19.4</td><td class="n gain">−12.9 (−40%)</td><td class="n">−10.4</td><td style="font-size:17px">scattergl-calc-hover</td><td class="n" style="font-size:15px;white-space:normal">n/a: no hover in large mode</td></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">34.8 → 18.2</td><td class="n gain">−16.6 (−48%)</td><td class="n">−18.3</td><td style="font-size:17px">select-fast</td><td class="n gain">84.5</td></tr>
+<tr><td>Box select 1M markers, mouse up</td><td class="n">65.5 → 124</td><td class="n loss">+58.5 (+89%)</td><td class="n">+55.2</td><td style="font-size:17px">select-fast</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">36.2 → 29.3</td><td class="n gain">−6.9 (−19%)</td><td class="n">−5.8</td><td style="font-size:17px">gl-lazy-focus-context</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">388 → 303</td><td class="n gain">−84.2 (−22%)</td><td class="n">−104</td><td style="font-size:17px">gl-lazy-focus-context</td><td class="n loss">56.5</td></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">222 → 164</td><td class="n gain">−58.4 (−26%)</td><td class="n">−61.2</td><td style="font-size:17px">array-attributes-cache, nested-property-cache</td><td class="n loss">117</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on. Measured on a build that also held <code>perf/parcoords-fast</code>, which changes only parcoords files; the branch now leaves it out.</p>
+</section>
+<section id="tier-large" style="padding-top:44px;gap:16px">
+<p class="eyebrow">More than 100 changed lines · new on Dec 22: autorange-front, scattergl-occlusion (combined in <b>perf/combined-all-2</b>), selectedpoints-fast-path, lazy-traces (in <b>perf/combined-all-3</b>)</p>
+<h2>Large fixes</h2>
+<table class="tight"><tr><th style="width:11%">Chart type</th><th style="width:15%">Branch</th><th style="width:17%">What it does</th><th class="n" style="width:7%">Lines</th><th style="width:14%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:10%">Change, ms</th><th style="width:9%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Crossfilter: scatter, bar, WebGL scatter</b></td><td class="b">perf/selectedpoints-fast-path</td><td>New <code>selectedpoints</code> without a new calc and plot</td><td class="n">+161 −40</td><td>20 linked WebGL plots of 1M points, one selection</td><td class="n">4,680 → 1,107</td><td class="n gain">−3,573 (−76%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">No calc or full plot: skips <code>plotly_afterplot</code></span></td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Bubble: scatter SVG and WebGL</b></td><td class="b">perf/autorange-front</td><td>Autorange: merge extremes in sorted batches</td><td class="n">+123 −89</td><td>20k SVG bubbles, size grows with y</td><td class="n">2,464 → 244</td><td class="n gain">−2,220 (−90%)</td><td class="risk low">Low</td><td class="n gain">358</td></tr>
+<tr><td><b>Colorscale: scatter WebGL, heatmap</b></td><td class="b">perf/colorscale-fast</td><td>Colorscale colors without the d3 scale or an rgba string</td><td class="n">+136 −10</td><td>1M markers on a colorscale</td><td class="n">1,594 → 545</td><td class="n gain">−1,049 (−66%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">Replaces d3 in every colorscale path</span></td><td class="n loss">512</td></tr>
+<tr><td><b>Any chart: page load</b></td><td class="b">perf/lazy-traces</td><td>New bundle: load each trace type when a figure uses it</td><td class="n">+313 −5</td><td>Page load + first scatter, 10 Mbit/s</td><td class="n">1,293 → 381</td><td class="n gain">−912 (−71%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">New file to ship; a first draw can wait for the network</span></td><td class="n gain">385</td></tr>
+<tr><td><b>Bar and histogram, 2,000+ bars</b></td><td class="b">perf/bar-merged-bars</td><td>Draw 2,000 or more bars of one style as one SVG path</td><td class="n">+115 −5</td><td>10k bars, all positive</td><td class="n">152 → 19.8</td><td class="n gain">−133 (−87%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">Seams between thin bars change</span></td><td class="n gain">26.5</td></tr>
+<tr><td><b>Scatter, WebGL, 200k+ opaque markers</b></td><td class="b">perf/scattergl-occlusion</td><td>Do not draw markers that later ones cover</td><td class="n">+98 −3</td><td>Pan 1M markers, mouse up</td><td class="n">119 → 19.0</td><td class="n gain">−99.8 (−84%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">Up to 0.6% of inked pixels change</span></td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td><b>Scatter, SVG, 2,000+ markers</b></td><td class="b">perf/scatter-merged-markers</td><td>Draw 2,000 or more markers of one style as one SVG path</td><td class="n">+191 −1</td><td>10k SVG markers</td><td class="n">79.7 → 18.9</td><td class="n gain">−60.8 (−76%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">Pixels change where markers overlap</span></td><td class="n gain">28.2</td></tr>
+<tr><td><b>Any chart with a legend</b></td><td class="b">perf/legend-batch-measure</td><td>Measure all legend texts in one layout pass</td><td class="n">+102 −18</td><td>200 traces with a legend</td><td class="n">95.4 → 86.2</td><td class="n gain">−9.2 (−10%)</td><td class="risk med">Medium<br><span style="font-weight:400;font-size:16px;color:#4a5568">14 mocks change SVG attribute order</span></td><td class="n loss">53.5</td></tr>
+<tr><td><b>Any chart: page load</b></td><td class="b">perf/lazy-map-3d-modules</td><td>Load maplibre-gl, 3D modules and the country table on first use</td><td class="n">+71 −60</td><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">66.9 → 62.7</td><td class="n gain">−4.2 (−6%)</td><td class="risk low">Low</td><td class="n loss">18.6</td></tr>
+</table>
+</section>
+<section id="combined-large">
+<p class="eyebrow">Large fixes stacked on one branch · <b>perf/combined-large</b> · 709 changed lines in 26 files</p>
+<h2>Large fixes, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>1M markers on a colorscale, newPlot + GPU</td><td class="n">1,465 → 493</td><td class="n gain">−972 (−66%)</td><td class="n">−1,049</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">512</td></tr>
+<tr><td>Heatmap 1000 x 1000, newPlot</td><td class="n">111 → 87.6</td><td class="n gain">−23.7 (−21%)</td><td class="n">−26.2</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">1,308</td></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">79.3 → 16.9</td><td class="n gain">−62.4 (−79%)</td><td class="n">−60.8</td><td style="font-size:17px">scatter-merged-markers</td><td class="n gain">28.2</td></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">151 → 19.3</td><td class="n gain">−132 (−87%)</td><td class="n">−133</td><td style="font-size:17px">bar-merged-bars</td><td class="n gain">26.5</td></tr>
+<tr><td>200 traces with a legend, newPlot</td><td class="n">94.7 → 85.1</td><td class="n gain">−9.6 (−10%)</td><td class="n">−9.2</td><td style="font-size:17px">legend-batch-measure</td><td class="n loss">53.5</td></tr>
+<tr><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">75.9 → 72.2</td><td class="n gain">−3.7 (−5%)</td><td class="n">−4.2</td><td style="font-size:17px">lazy-map-3d-modules</td><td class="n loss">18.6</td></tr>
+<tr><td>Script load, CPU slowed 4x</td><td class="n">97.3 → 80.0</td><td class="n gain">−17.3 (−18%)</td><td class="n">−24.7</td><td style="font-size:17px">lazy-map-3d-modules</td><td class="n loss">25.5</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on.</p>
+</section>
+<section id="tier-one-type">
+<p class="eyebrow">Fixes for one chart type, kept apart from the general ranking</p>
+<h2>Fixes for one chart type</h2>
+<table class="tight"><tr><th style="width:11%">Chart type</th><th style="width:15%">Branch</th><th style="width:17%">What it does</th><th class="n" style="width:7%">Lines</th><th style="width:14%">Best measured case</th><th class="n" style="width:10%">main → branch, ms</th><th class="n" style="width:10%">Change, ms</th><th style="width:9%">Risk</th><th class="n" style="width:7%">ECharts</th></tr>
+<tr><td><b>Parcoords</b></td><td class="b">perf/parcoords-fast</td><td>Parcoords: no GPU wait per render, growing draw blocks</td><td class="n">+51 −42</td><td>Parcoords 100k lines</td><td class="n">612 → 214</td><td class="n gain">−398 (−65%)</td><td class="risk low">Low</td><td class="n gain">3,765</td></tr>
+</table>
+</section>
+<section id="tier-size">
+<p class="eyebrow">Bundle size · KB after the branch, with the change from main</p>
+<h2>Size fixes</h2>
+<table><tr><th style="width:20%">Branch</th><th style="width:25%">What it does</th><th class="n" style="width:7%">Lines</th><th class="n" style="width:14%">basic, min KB<br><span style="font-weight:400">main 1,165.7</span></th><th class="n" style="width:14%">basic, gzip KB<br><span style="font-weight:400">main 393.7</span></th><th class="n" style="width:14%">full, gzip KB<br><span style="font-weight:400">main 1,458.0</span></th><th style="width:6%">Risk</th></tr>
+<tr><td class="b">perf/bundle-maplibre-css</td><td>Include the maplibre-gl stylesheet only in bundles with map traces</td><td class="n">+5 −5</td><td class="n">1,095.5 <span class="gain">(−70.2, −6.0%)</span></td><td class="n">383.2 <span class="gain">(−10.4, −2.6%)</span></td><td class="n">1,458.9 <span class="">(+0.9, +0.1%)</span></td><td class="risk low">Low</td></tr>
+<tr><td class="b">perf/bundle-culori-fn</td><td>Import only the culori functions and CSS color spaces in use</td><td class="n">+56 −2</td><td class="n">1,133.4 <span class="gain">(−32.3, −2.8%)</span></td><td class="n">381.7 <span class="gain">(−11.9, −3.0%)</span></td><td class="n">1,446.3 <span class="gain">(−11.7, −0.8%)</span></td><td class="risk low">Low</td></tr>
+<tr><td class="b">perf/bundle-gl-mat4</td><td>Require only the two gl-mat4 functions in use</td><td class="n">+4 −4</td><td class="n">1,156.2 <span class="gain">(−9.6, −0.8%)</span></td><td class="n">390.6 <span class="gain">(−3.0, −0.8%)</span></td><td class="n">1,455.3 <span class="gain">(−2.7, −0.2%)</span></td><td class="risk low">Low</td></tr>
+<tr><td class="b">perf/bundle-drop-promise-polyfill</td><td>Remove the native-promise-only polyfill</td><td class="n">+0 −11</td><td class="n">1,162.2 <span class="gain">(−3.5, −0.3%)</span></td><td class="n">392.5 <span class="gain">(−1.1, −0.3%)</span></td><td class="n">1,456.7 <span class="gain">(−1.3, −0.1%)</span></td><td class="risk low">Low</td></tr>
+<tr><td class="b">perf/bundle-strip-meta-ts</td><td>Strip attribute descriptions from .ts files and double-quoted strings</td><td class="n">+4 −4</td><td class="n">1,163.6 <span class="gain">(−2.2, −0.2%)</span></td><td class="n">392.9 <span class="gain">(−0.8, −0.2%)</span></td><td class="n">1,456.3 <span class="gain">(−1.7, −0.1%)</span></td><td class="risk low">Low</td></tr>
+<tr><td class="b"><b>perf/combined-size</b></td><td><b>All five, stacked</b></td><td class="n">+69 −26</td><td class="n"><b>1,047.9 <span class="gain">(−117.8, −10.1%)</span></b></td><td class="n"><b>365.9 <span class="gain">(−27.8, −7.1%)</span></b></td><td class="n"><b>1,441.0 <span class="gain">(−17.0, −1.2%)</span></b></td><td></td></tr>
+</table>
+<p>Script load at 10 Mbit/s with 40 ms latency, 9 runs each: plotly-basic 388 → 363 ms (−25, −6%), full bundle 1,280 → 1,268 ms (−12, −1%). Size is the lever for load, and these cuts are small next to 1.4 MB gzip.</p>
+<p class="note">Chart.js 4.6.3 is 217 / 73 KB. The low-risk cuts do not close that gap. For the full bundle, <code>perf/lazy-traces</code> does more: 1,458 → 371 KB gzip at page load.</p>
+</section>
+<section id="combined-all">
+<p class="eyebrow">Every branch but lazy-map stacked on one branch · <b>perf/combined-all</b> · 1283 changed lines in 41 files</p>
+<h2>Every speed and size fix, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.2 → 0.6</td><td class="n gain">−7.6 (−93%)</td><td class="n">−7.7</td><td style="font-size:17px">scattergl-upload-once</td><td class="n gain">250</td></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">152 → 17.0</td><td class="n gain">−135 (−89%)</td><td class="n">−226</td><td style="font-size:17px">bar-zero-direction, bar-merged-bars</td><td class="n gain">26.5</td></tr>
+<tr><td>100 x and 50 y tick labels, newPlot</td><td class="n">29.1 → 12.3</td><td class="n gain">−16.8 (−58%)</td><td class="n">−15.9</td><td style="font-size:17px">tick-overflow-once</td><td class="n gain">25.6</td></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">79.6 → 18.0</td><td class="n gain">−61.6 (−77%)</td><td class="n">−121</td><td style="font-size:17px">color-string-cache, scatter-style-once, scatter-merged-markers</td><td class="n gain">28.2</td></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">208 → 105</td><td class="n gain">−103 (−49%)</td><td class="n">−61.2</td><td style="font-size:17px">nested-property-cache, array-attributes-cache</td><td class="n gain">117</td></tr>
+<tr><td>200 traces with a legend, newPlot</td><td class="n">93.6 → 58.9</td><td class="n gain">−34.7 (−37%)</td><td class="n">−9.2</td><td style="font-size:17px">legend-batch-measure</td><td class="n loss">53.5</td></tr>
+<tr><td>Heatmap 1000 x 1000, newPlot</td><td class="n">110 → 85.5</td><td class="n gain">−24.1 (−22%)</td><td class="n">−26.2</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">1,308</td></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">35.8 → 17.7</td><td class="n gain">−18.1 (−51%)</td><td class="n">−17.9</td><td style="font-size:17px">shader-cache-key, gl-lazy-focus-context</td><td class="n gain">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">366 → 199</td><td class="n gain">−166 (−46%)</td><td class="n">−216</td><td style="font-size:17px">shader-cache-key, gl-lazy-focus-context</td><td class="n loss">56.5</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">257 → 94.1</td><td class="n gain">−163 (−63%)</td><td class="n">−182</td><td style="font-size:17px">shader-cache-key, scattergl-upload-once, scattergl-calc-hover</td><td class="n gain">430</td></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">34.0 → 19.4</td><td class="n gain">−14.6 (−43%)</td><td class="n">−18.3</td><td style="font-size:17px">select-fast</td><td class="n gain">84.5</td></tr>
+<tr><td>1M markers on a colorscale, newPlot + GPU</td><td class="n">1,478 → 236</td><td class="n gain">−1,242 (−84%)</td><td class="n">−1,049</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">512</td></tr>
+<tr><td>Parcoords 100k lines, all drawn + GPU</td><td class="n">582 → 177</td><td class="n gain">−405 (−70%)</td><td class="n">−398</td><td style="font-size:17px">parcoords-fast</td><td class="n gain">3,765</td></tr>
+<tr><td>Script load at 10 Mbit/s, 40 ms latency</td><td class="n">1,320 → 1,307</td><td class="n gain">−12.1 (−1%)</td><td class="n">–</td><td style="font-size:17px">–</td><td class="n loss">367</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on. It leaves out <code>perf/lazy-map-3d-modules</code>, which only moves load work into the first plot. Both builds take <code>@plotly/regl</code> from one file; the combined one adds plotly/regl <code>perf/shader-cache-key</code>.</p>
+</section>
+<section id="combined-all-2">
+<p class="eyebrow">New, Dec 22 · the older fixes and the six new ones, on today's main 7bc71a4c4 · <b>perf/combined-all-2</b> · +1,580 −374 lines in src</p>
+<h2>Everything combined: the cases from this pass</h2>
+<table class="tight"><tr><th style="width:40%">Case</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">combined, ms</th><th class="n" style="width:18%">Change, ms</th><th class="n" style="width:14%">ECharts</th></tr>
+<tr><td>20k SVG bubbles, newPlot</td><td class="n">2,464</td><td class="n">96.4</td><td class="n gain">−2,368 (−96%)</td><td class="n gain">354</td></tr>
+<tr><td>10k SVG bubbles, newPlot</td><td class="n">742</td><td class="n">55.0</td><td class="n gain">−686 (−93%)</td><td class="n gain">63.4</td></tr>
+<tr><td>20k WebGL bubbles, newPlot + GPU</td><td class="n">2,301</td><td class="n">48.4</td><td class="n gain">−2,252 (−98%)</td><td class="n gain">106</td></tr>
+<tr><td>1M point WebGL line on dates, newPlot + GPU</td><td class="n">509</td><td class="n">142</td><td class="n gain">−368 (−72%)</td><td class="n gain">331</td></tr>
+<tr><td>100k point SVG line on dates, newPlot</td><td class="n">47.1</td><td class="n">27.4</td><td class="n gain">−19.7 (−42%)</td><td class="n gain">49.8</td></tr>
+<tr><td>1M WebGL markers, newPlot + GPU</td><td class="n">264</td><td class="n">75.6</td><td class="n gain">−188 (−71%)</td><td class="n gain">439</td></tr>
+<tr><td>Pan 1M markers, per mouse move</td><td class="n">57.0</td><td class="n">8.3</td><td class="n gain">−48.7 (−85%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Pan 1M markers, mouse up</td><td class="n">116</td><td class="n">13.5</td><td class="n gain">−103 (−88%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">34.2</td><td class="n">18.3</td><td class="n gain">−15.9 (−46%)</td><td class="n gain">84.5</td></tr>
+<tr><td>Box select 1M markers, mouse up</td><td class="n">65.0</td><td class="n">50.6</td><td class="n gain">−14.4 (−22%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Box select 100k markers, mouse up</td><td class="n">94.9</td><td class="n">3.1</td><td class="n gain">−91.8 (−97%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>3 years of 5-minute prices with range breaks</td><td class="n">116</td><td class="n">33.3</td><td class="n gain">−82.2 (−71%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Contour 200 x 200, 10% noise</td><td class="n">192</td><td class="n">57.0</td><td class="n gain">−135 (−70%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+</table>
+<p>Every case here that was also timed in ECharts is now faster in plotly.js. On this branch ECharts still wins on script load (the next slide covers that), on 200 traces with a legend, and on 20 plots of 1k WebGL markers.</p>
+<p class="note">Leaves out <code>perf/lazy-map-3d-modules</code> and <code>perf/eager-compile-bundle</code>. The build also takes plotly/regl <code>perf/shader-cache-key</code>, which is not in the branch. Median of 3 to 7 runs; some <code>main</code> times are from a separate run on the same day. ECharts per mouse move is from the older select run. The branch removes a package but keeps the package-lock.json of main, so update that file before a CI run. Checked: types, lint and the jasmine specs near each change, in a small runner. Not run: karma and image tests.</p>
+</section>
+<section id="combined-all-3">
+<p class="eyebrow">New, Dec 22 · perf/combined-all-2 plus the three newest branches · <b>perf/combined-all-3</b> · +2,075 −424 lines in src, lib and tasks</p>
+<h2>Everything combined, with load and crossfilter</h2>
+<table class="tight"><tr><th style="width:40%">Case</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">combined, ms</th><th class="n" style="width:18%">Change, ms</th><th class="n" style="width:14%">ECharts</th></tr>
+<tr><td>Page load + first scatter, 10 Mbit/s</td><td class="n">1,293</td><td class="n">357</td><td class="n gain">−936 (−72%)</td><td class="n gain">372</td></tr>
+<tr><td>Page load + first bar chart, 10 Mbit/s</td><td class="n">1,286</td><td class="n">450</td><td class="n gain">−836 (−65%)</td><td class="n loss">372</td></tr>
+<tr><td>Page load + first pie, 10 Mbit/s</td><td class="n">1,283</td><td class="n">458</td><td class="n gain">−825 (−64%)</td><td class="n loss">371</td></tr>
+<tr><td>Page load + first WebGL scatter, 10 Mbit/s</td><td class="n">1,320</td><td class="n">511</td><td class="n gain">−809 (−61%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Page load + first 3D surface, 10 Mbit/s</td><td class="n">1,392</td><td class="n">643</td><td class="n gain">−749 (−54%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Page load + first scatter, localhost</td><td class="n">82.0</td><td class="n">50.0</td><td class="n gain">−32.0 (−39%)</td><td class="n loss">49.0</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 10k points</td><td class="n">48.4</td><td class="n">28.6</td><td class="n gain">−19.8 (−41%)</td><td class="n gain">661</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 100k points</td><td class="n">432</td><td class="n">85.0</td><td class="n gain">−347 (−80%)</td><td class="n" style="font-size:15px;white-space:normal">&gt; 90 s, stopped</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 1M points</td><td class="n">4,680</td><td class="n">1,019</td><td class="n gain">−3,661 (−78%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Crossfilter, 20 SVG plots of 2k points</td><td class="n">307</td><td class="n">35.8</td><td class="n gain">−271 (−88%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Heatmap of 160k x, y, z rows</td><td class="n">63.0</td><td class="n">34.0</td><td class="n gain">−29.0 (−46%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p>The load rows use the lazy bundle, which is 346 KB gzip with the size branches in it; ECharts is 359. For a scatter chart, plotly.js now loads and draws as fast as ECharts. For other chart types ECharts still wins on a slow network, because the trace is a second request.</p>
+<p class="note">The cases on the slide before were not timed again on this branch. Load: page start to first chart, no cache. Crossfilter: 20 linked plots, median of 3 steps. ECharts at 100k did not finish in 90 s, first draw included. Checked: types, lint and the jasmine specs near each change, in a small runner. Not run: karma and image tests.</p>
+</section>
+<section id="lazy-traces">
+<p class="eyebrow">New, Dec 22 · <b>perf/lazy-traces</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Load each trace type when a figure uses it</h2>
+<div class="fix">
+<div class="left">
+<p>Time to load follows bytes: of 74 ms on localhost, 58 is parse and 14 is run. <code>plotly-lazy.min.js</code> is an ES module with the core and scatter: 371 KB gzip, not 1,458 (ECharts 359). The API reads the trace types in a call, loads what is missing, then draws.</p>
+<div class="meta"><span><b>+313 −5</b> in src, lib and tasks</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> a new file to ship and support. The first figure of a new type waits for the network.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Scatter, 10 Mbit/s</td><td class="n">1,293 ms</td><td class="n">381 ms</td><td class="n gain">−912 (−71%)</td><td class="n gain">385</td></tr>
+<tr><td>Bar, 10 Mbit/s</td><td class="n">1,286 ms</td><td class="n">482 ms</td><td class="n gain">−804 (−63%)</td><td class="n loss">373</td></tr>
+<tr><td>Heatmap, 10 Mbit/s</td><td class="n">1,287 ms</td><td class="n">485 ms</td><td class="n gain">−802 (−62%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>WebGL scatter, 10 Mbit/s</td><td class="n">1,320 ms</td><td class="n">533 ms</td><td class="n gain">−787 (−60%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>3D surface, 10 Mbit/s</td><td class="n">1,392 ms</td><td class="n">665 ms</td><td class="n gain">−727 (−52%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Scatter, localhost</td><td class="n">82.0 ms</td><td class="n">48.0 ms</td><td class="n gain">−34.0 (−41%)</td><td class="n gain">49.0</td></tr>
+</table>
+<p class="note">Page start to first chart, no cache, 40 ms latency. Opt-in: other bundles do not change. Same SVG as the full bundle for 44 trace types. Limits: no global <code>Plotly</code>, and a calendar set only in a template is not found. Median of 3 runs, localhost 9. Jasmine suite to run: lazy_traces.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lazy_traces.ts</b></span>
+<span class="add">+    function wrap(name: string): ApiMethod {</span>
+<span class="add">+        const method = plotly[name] as ApiMethod;</span>
+<span class="add">+</span>
+<span class="add">+        return (...args) =&gt; {</span>
+<span class="add">+            const types = new Set&lt;string&gt;();</span>
+<span class="add">+            for (const arg of args) collect(arg, types);</span>
+<span class="add">+            // Plotly.restyle(gd, &#x27;type&#x27;, &#x27;bar&#x27;)</span>
+<span class="add">+            if (name === &#x27;restyle&#x27; &amp;&amp; args[1] === &#x27;type&#x27;) collect({ type: arg…</span>
+<span class="add">+            // Plotly.redraw(gd) with an id</span>
+<span class="add">+            if (typeof args[0] === &#x27;string&#x27;) collect(document.getElementById(…</span>
+<span class="add">+</span>
+<span class="add">+            const missing = [...types].filter((type) =&gt; type in all &amp;&amp; !loade…</span>
+<span class="add">+            if (!missing.length &amp;&amp; !waiting) return method(...args);</span>
+<span class="add">+</span>
+<span class="add">+            waiting++;</span>
+<span class="add">+            const ready = Promise.all([queue, load(missing)]);</span>
+<span class="add">+            const next = () =&gt; {</span>
+<span class="add">+                waiting--;</span>
+<span class="add">+            };</span>
+<span class="add">+            queue = ready.then(next, next);</span>
+<span class="add">+            return ready.then(() =&gt; method(...args));</span>
+<span class="add">+        };</span></pre>
+</div>
+<aside>esbuild puts the core in about 40 files, so a second pass joins them into one.</aside>
+</section>
+<section id="selectedpoints-fast-path">
+<p class="eyebrow">New, Dec 22 · <b>perf/selectedpoints-fast-path</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Crossfilter: change the selection, not the plot</h2>
+<div class="fix">
+<div class="left">
+<p><code>restyle</code>, <code>update</code> and <code>react</code> with only new <code>selectedpoints</code> ran calc and plot for the whole figure. <code>scatter</code>, <code>bar</code> and <code>scattergl</code> now change the selected points only. Any other change still gets a full plot.</p>
+<div class="meta"><span><b>+161 −40</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> a new path through the update code, and it does not emit <code>plotly_afterplot</code>.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>20 WebGL plots, 10k points</td><td class="n">48.4 ms</td><td class="n">28.4 ms</td><td class="n gain">−20.0 (−41%)</td><td class="n gain">661</td></tr>
+<tr><td>20 WebGL plots, 100k points</td><td class="n">432 ms</td><td class="n">77.6 ms</td><td class="n gain">−355 (−82%)</td><td class="n" style="font-size:15px;white-space:normal">&gt; 90 s, stopped</td></tr>
+<tr><td>20 WebGL plots, 1M points</td><td class="n">4,680 ms</td><td class="n">1,107 ms</td><td class="n gain">−3,573 (−76%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>20 SVG plots, 2k points</td><td class="n">307 ms</td><td class="n">139 ms</td><td class="n gain">−168 (−55%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Per linked selection, with the box test. ECharts: linked brush, not <code>large</code> mode; its limit includes the first draw. Median of 3 steps, SVG 3 runs. 22 new specs compare each step with a new plot. Jasmine suites to run: selectedpoints, select, scattergl, plot_api, bar.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/update_selection.js</b></span>
+<span class="add">+function updateSelection(gd, cd) {</span>
+<span class="add">+    const { trace, t: stash } = cd[0];</span>
+<span class="add">+    const scene = stash._scene;</span>
+<span class="add">+    if(!scene || !scene.select2d || !stash.xpx) return false;</span>
+<span class="add">+</span>
+<span class="add">+    const { selectedpoints } = trace;</span>
+<span class="add">+    if(selectedpoints) updateBatches(cd, selectedpoints, getUnselected(select…</span>
+<span class="add">+    else updateBatches(cd, [], []);</span>
+<span class="add">+    return true;</span>
+<span class="hunk"><b>src/plot_api/subroutines.js</b></span>
+<span class="add">+exports.doSelection = function(gd, traces) {</span>
+<span class="add">+    let hasRegl = false;</span>
+<span class="add">+</span>
+<span class="add">+    for(const i of traces) {</span>
+<span class="add">+        const cd = gd.calcdata[i];</span>
+<span class="add">+        const { trace } = cd[0];</span>
+<span class="add">+        if(!trace._module.updateSelection(gd, cd)) {</span>
+<span class="add">+            gd.calcdata = undefined;</span>
+<span class="add">+            gd._fullLayout._skipDefaults = true;</span>
+<span class="add">+            return Registry.call(&#x27;_doPlot&#x27;, gd);</span>
+<span class="add">+        }</span>
+<span class="add">+        hasRegl ||= Registry.traceIs(trace, &#x27;regl&#x27;);</span>
+<span class="add">+    }</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>At 100k points, about two thirds of the time left is the wait for the GPU.</aside>
+</section>
+<section id="crossfilter">
+<p class="eyebrow">20 linked scatter plots of one dataset · one selection update on all plots · <b>perf/selectedpoints-fast-path</b></p>
+<h2>Crossfilter: 4 times faster, and more is possible</h2>
+<table class="tight"><tr><th style="width:22%">20 plots, box select in one</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">branch, ms</th><th class="n" style="width:22%">Change, ms</th><th class="n" style="width:12%">Prototype</th><th class="n" style="width:16%">ECharts</th></tr>
+<tr><td>10k points</td><td class="n">48.4</td><td class="n">28.4</td><td class="n gain">−20.0 (−41%)</td><td class="n">–</td><td class="n gain">661</td></tr>
+<tr><td>100k points</td><td class="n">432</td><td class="n">77.6</td><td class="n gain">−355 (−82%)</td><td class="n">19.2</td><td class="n" style="font-size:15px;white-space:normal">&gt; 90 s, stopped</td></tr>
+<tr><td>1M points</td><td class="n">4,680</td><td class="n">1,107</td><td class="n gain">−3,573 (−76%)</td><td class="n">134</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p><b>The branch</b> skips calc and plot, but still draws all 20M points at the 1M size. <b>The prototype</b> also drops the points that others cover, in each selection. That is the next step.</p>
+<p><b>Alex J's version</b> keeps, for each visible point, the list of points that it covers, to rebuild the full selection. With the columns in typed arrays that list is not needed: an exact box test on all 1M points takes 6.7 ms. The rest of the 134 ms is 120 ms to find covered points and 7.7 ms to draw.</p>
+<p><b>Cell size:</b> 1 px keeps 106k of 1M points and changes up to 0.6% of inked pixels. 2 px keeps 33k and changes up to 4%. 3 px changes up to 11%.</p>
+<p><b>It does not suit transparent markers.</b> At 30% opacity the overlap is the picture: 2 px cells change 85% of the pixels.</p>
+<p class="note">The prototype is not a branch: it draws with regl directly, on other random data, so compare its times with care. Code: devtools/benchmarks/ab/occlusion.</p>
+</section>
+<section id="autorange-front">
+<p class="eyebrow">New, Dec 22 · <b>perf/autorange-front</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Bubble charts: autorange was quadratic</h2>
+<div class="fix">
+<div class="left">
+<p>Autorange keeps each point that can still set the edge of the range. When marker size grows with the value, that is most points, and each new point was compared with all of them. New points now wait in a batch, and one sorted pass merges it.</p>
+<div class="meta"><span><b>+123 −89</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>20k SVG bubbles, newPlot</td><td class="n">2,464 ms</td><td class="n">244 ms</td><td class="n gain">−2,220 (−90%)</td><td class="n gain">358</td></tr>
+<tr><td>10k SVG bubbles, newPlot</td><td class="n">742 ms</td><td class="n">129 ms</td><td class="n gain">−612 (−83%)</td><td class="n loss">59.1</td></tr>
+<tr><td>20k WebGL bubbles, newPlot + GPU</td><td class="n">2,301 ms</td><td class="n">64.6 ms</td><td class="n gain">−2,236 (−97%)</td><td class="n gain">108</td></tr>
+</table>
+<p class="note">Only when size grows with the value: other charts keep few points. Same extremes as main, in the same order, on 200,000 random sequences. Median of 5 to 7 runs. Jasmine suites to run: axes, scatter, scattergl.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/autorange.js</b></span>
+<span class="del">-    for(var j = 0; j &lt; array.length &amp;&amp; includeThis; j++) {</span>
+<span class="del">-        var v = array[j];</span>
+<span class="del">-        if(atLeastAsExtreme(v.val, newVal) &amp;&amp; v.pad &gt;= newPad &amp;&amp; (v.extrapad …</span>
+<span class="del">-            includeThis = false;</span>
+<span class="del">-            break;</span>
+<span class="del">-        } else if(atLeastAsExtreme(newVal, v.val) &amp;&amp; v.pad &lt;= newPad &amp;&amp; (extr…</span>
+<span class="del">-            array.splice(j, 1);</span>
+<span class="hunk"><b>src/plots/cartesian/extremes_front.ts</b></span>
+<span class="add">+        if (this.batch.length &gt;= Math.max(MIN_BATCH, this.kept.length)) this.…</span>
+<span class="hunk">…</span>
+<span class="add">+        let maxPad = -Infinity;</span>
+<span class="add">+        let maxPadExtra = -Infinity;</span>
+<span class="add">+        for (const item of items) {</span>
+<span class="add">+            if ((item.extrapad ? maxPadExtra : maxPad) &gt;= item.pad) continue;</span>
+<span class="add">+            maxPad = Math.max(maxPad, item.pad);</span>
+<span class="add">+            if (item.extrapad) maxPadExtra = item.pad;</span>
+<span class="add">+            this.kept.push(item);</span></pre>
+</div>
+<aside>The batch is merged when it is as long as the kept list, so the total cost is n log n.</aside>
+</section>
+<section id="date-string-fast-path">
+<p class="eyebrow">New, Dec 22 · <b>perf/date-string-fast-path</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Dates: parse the usual form without the regexp</h2>
+<div class="fix">
+<div class="left">
+<p>Each date string went through a regexp and a Date object. The usual form, <code>YYYY-mm-dd HH:MM:SS.sss</code> or part of it, is now read digit by digit. Any other string takes the old path.</p>
+<div class="meta"><span><b>+71 −0</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1M point WebGL line, newPlot + GPU</td><td class="n">509 ms</td><td class="n">297 ms</td><td class="n gain">−212 (−42%)</td><td class="n gain">340</td></tr>
+<tr><td>100k point SVG line, newPlot</td><td class="n">47.1 ms</td><td class="n">28.3 ms</td><td class="n gain">−18.8 (−40%)</td><td class="n gain">51.1</td></tr>
+</table>
+<p class="note">Same result as main on 3.3M strings, valid and not. World calendars keep the old path. Median of 7 to 9 runs. Jasmine suites to run: lib_date, axes.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/dates.js</b></span>
+<span class="add">+    // most dates have the full form, which does not need the slower regexp</span>
+<span class="add">+    if(!isWorld) {</span>
+<span class="add">+        var ms = fullDate2ms(s);</span>
+<span class="add">+        if(!isNaN(ms)) return ms;</span>
+<span class="add">+    }</span>
+<span class="hunk"><b>src/lib/full_date_to_ms.ts</b></span>
+<span class="add">+export function fullDate2ms(s: string): number {</span>
+<span class="add">+    let len = s.length;</span>
+<span class="add">+    if (len &lt; 10 || s.charCodeAt(4) !== 45 || s.charCodeAt(7) !== 45) return …</span>
+<span class="add">+</span>
+<span class="add">+    const y = digits2(s, 0) * 100 + digits2(s, 2);</span>
+<span class="add">+    const m = digits2(s, 5);</span>
+<span class="add">+    const d = digits2(s, 8);</span>
+<span class="add">+    if (!(y &gt;= 0 &amp;&amp; m &gt;= 1 &amp;&amp; m &lt;= 12 &amp;&amp; d &gt;= 1)) return NaN;</span>
+<span class="add">+</span>
+<span class="add">+    const leap = (y % 4 === 0 &amp;&amp; y % 100 !== 0) || y % 400 === 0;</span>
+<span class="add">+    const monthDays = CUMULATIVE_DAYS[m] - CUMULATIVE_DAYS[m - 1] + (leap &amp;&amp; …</span>
+<span class="add">+    if (d &gt; monthDays) return NaN;</span>
+<span class="add">+</span>
+<span class="add">+    // leap days in the years before y (year 0 is a leap year)</span>
+<span class="add">+    const leapDays = y ? Math.floor((y - 1) / 4) - Math.floor((y - 1) / 100) …</span>
+<span class="add">+    const days = y * 365 + leapDays + CUMULATIVE_DAYS[m - 1] + (leap &amp;&amp; m &gt; 2…</span>
+<span class="add">+    if (len === 10) return days * ONEDAY;</span></pre>
+</div>
+<aside>It returns NaN for each string that it does not know, and the caller then uses the regexp.</aside>
+</section>
+<section id="contour-path-scan">
+<p class="eyebrow">New, Dec 22 · <b>perf/contour-path-scan</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Contour: list the crossings once per level</h2>
+<div class="fix">
+<div class="left">
+<p>To find where the next contour line starts, the code listed every crossing that was left, for every line. On noisy data a level has thousands of short lines. The list is now made once per level.</p>
+<div class="meta"><span><b>+9 −4</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>200 x 200 smooth, newPlot</td><td class="n">29.2 ms</td><td class="n">30.0 ms</td><td class="n loss">+0.8 (+3%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+<tr><td>200 x 200, 10% noise, newPlot</td><td class="n">192 ms</td><td class="n">62.0 ms</td><td class="n gain">−130 (−68%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+<tr><td>100 x 100, all noise, newPlot</td><td class="n">1,882 ms</td><td class="n">110 ms</td><td class="n gain">−1,772 (−94%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+</table>
+<p class="note">No gain on smooth data. Same paths as main on 3,000 random grids. Median of 3 to 7 runs. Jasmine suites to run: contour, carpet, histogram2d.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/contour/find_all_paths.js</b></span>
+<span class="add">+        // makePath only removes crossings, so one list of keys serves the wh…</span>
+<span class="add">+        // A saddle stays in crossings after its first path: then the same ke…</span>
+<span class="add">+        var locStrs = Object.keys(pi.crossings);</span>
+         cnt = 0;
+<span class="del">-        while(Object.keys(pi.crossings).length &amp;&amp; cnt &lt; 10000) {</span>
+<span class="del">-            cnt++;</span>
+<span class="del">-            startLoc = Object.keys(pi.crossings)[0].split(&#x27;,&#x27;).map(Number);</span>
+<span class="del">-            makePath(pi, startLoc, undefined, xtol, ytol);</span>
+<span class="add">+        for(var k = 0; k &lt; locStrs.length &amp;&amp; cnt &lt; 10000; k++) {</span>
+<span class="add">+            while(pi.crossings[locStrs[k]] !== undefined &amp;&amp; cnt &lt; 10000) {</span>
+<span class="add">+                cnt++;</span>
+<span class="add">+                startLoc = locStrs[k].split(&#x27;,&#x27;).map(Number);</span>
+<span class="add">+                makePath(pi, startLoc, undefined, xtol, ytol);</span>
+<span class="add">+            }</span>
+         }
+         if(cnt === 10000) Lib.log(&#x27;Infinite loop in contour?&#x27;);</pre>
+</div>
+<aside>A saddle point stays in the crossings after its first path, so the inner loop uses the same key again.</aside>
+</section>
+<section id="select-flush-on-release">
+<p class="eyebrow">New, Dec 22 · <b>perf/select-flush-on-release</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Select: finish on mouse up, not 100 ms later</h2>
+<div class="fix">
+<div class="left">
+<p>Selection runs at most once per 100 ms while the mouse moves. On mouse up, the code waited for the rest of that timer before it finished the selection. It now runs the waiting call at once.</p>
+<div class="meta"><span><b>+14 −16</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Box select 1k markers, mouse up</td><td class="n">87.1 ms</td><td class="n">1.8 ms</td><td class="n gain">−85.3 (−98%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Box select 100k markers, mouse up</td><td class="n">94.9 ms</td><td class="n">8.2 ms</td><td class="n gain">−86.7 (−91%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">The wait was the same at any size, so small charts gain as much. select_test: 117 of 117 pass on main and on the branch. Median of 9 runs. Jasmine suites to run: select, lib_throttle, polar.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/throttle.js</b></span>
+<span class="add">+    cache.exec = exec;</span>
+     cache.timer = setTimeout(function() {
+<span class="del">-        exec();</span>
+         cache.timer = null;
+<span class="add">+        exec();</span>
+     }, minInterval);
+<span class="hunk">…</span>
+<span class="del">-    if(!cache || !cache.timer) return Promise.resolve();</span>
+<span class="del">-</span>
+<span class="del">-    return new Promise(function(resolve) {</span>
+<span class="del">-        var previousOnDone = cache.onDone;</span>
+<span class="del">-        cache.onDone = function onDone() {</span>
+<span class="del">-            if(previousOnDone) previousOnDone();</span>
+<span class="del">-            resolve();</span>
+<span class="del">-            cache.onDone = null;</span>
+<span class="del">-        };</span>
+<span class="del">-    });</span>
+<span class="add">+    if(cache &amp;&amp; cache.timer !== null) {</span>
+<span class="add">+        _clearTimeout(cache);</span>
+<span class="add">+        cache.exec();</span>
+<span class="add">+    }</span>
+<span class="add">+    return Promise.resolve();</span></pre>
+</div>
+<aside>The wait was the phase of the throttle timer: 0 to 100 ms.</aside>
+</section>
+<section id="rangebreaks-binary-search">
+<p class="eyebrow">New, Dec 22 · <b>perf/rangebreaks-binary-search</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Range breaks: binary search per point</h2>
+<div class="fix">
+<div class="left">
+<p>With range breaks, each point scanned the breaks from the start to find its offset. Three years of prices without nights and weekends have about 800 breaks. The breaks are sorted, so a binary search finds the same one.</p>
+<div class="meta"><span><b>+13 −11</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>3 years of 5-minute prices, newPlot</td><td class="n">116 ms</td><td class="n">48.3 ms</td><td class="n gain">−67.2 (−58%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Same pixel as main for 13.8M positions, inside and outside breaks. Median of 5 runs. Jasmine suites to run: axes, cartesian, finance.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/set_convert.js</b></span>
+<span class="add">+            // the breaks are sorted and don&#x27;t overlap: find the first one th…</span>
+             var q = 0;
+<span class="del">-            for(var i = 0; i &lt; len; i++) {</span>
+<span class="del">-                var min = signAx * ax._rangebreaks[i].min;</span>
+<span class="del">-                var max = signAx * ax._rangebreaks[i].max;</span>
+<span class="del">-</span>
+<span class="del">-                if(pos &lt; min) break;</span>
+<span class="del">-                if(pos &gt; max) q = i + 1;</span>
+<span class="del">-                else {</span>
+<span class="del">-                    // when falls into break, pick &#x27;closest&#x27; offset</span>
+<span class="del">-                    q = pos &lt; (min + max) / 2 ? i : i + 1;</span>
+<span class="del">-                    break;</span>
+<span class="del">-                }</span>
+<span class="add">+            var hi = len;</span>
+<span class="add">+            while(q &lt; hi) {</span>
+<span class="add">+                var mid = (q + hi) &gt;&gt; 1;</span>
+<span class="add">+                var brk = ax._rangebreaks[mid];</span>
+<span class="add">+                if(pos &gt;= signAx * brk.min &amp;&amp; pos &gt; signAx * brk.max) q = mid…</span>
+<span class="add">+                else hi = mid;</span>
+<span class="add">+            }</span>
+<span class="add">+            if(q &lt; len) {</span>
+<span class="add">+                var min = signAx * ax._rangebreaks[q].min;</span>
+<span class="add">+                var max = signAx * ax._rangebreaks[q].max;</span>
+<span class="add">+                // when falls into break, pick &#x27;closest&#x27; offset</span>
+<span class="add">+                if(pos &gt;= min &amp;&amp; pos &gt;= (min + max) / 2) q++;</span></pre>
+</div>
+<aside>locateBreaks also has a quadratic step in addBreak, but it is small in the profile.</aside>
+</section>
+<section id="heatmap-column-bins">
+<p class="eyebrow">New, Dec 22 · <b>perf/heatmap-column-bins</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Heatmap columns: search each coordinate once</h2>
+<div class="fix">
+<div class="left">
+<p>A heatmap with <code>x</code>, <code>y</code> and <code>z</code> columns ran two binary searches per row to find its cell. The columns repeat the same few hundred values, so the result of the first search is now kept.</p>
+<div class="meta"><span><b>+18 −2</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Heatmap, 160k rows, newPlot</td><td class="n">61.7 ms</td><td class="n">42.3 ms</td><td class="n gain">−19.4 (−31%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Heatmap, 10k rows, newPlot</td><td class="n">15.1 ms</td><td class="n">13.2 ms</td><td class="n gain">−1.9 (−13%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Same search and same result, so nothing changes in the output. heatmap_test: 50 of 50 pass. Median of 5 runs. Jasmine suites to run: heatmap, contour.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/heatmap/convert_column_xyz.js</b></span>
+<span class="del">-            var i1 = Lib.findBin(col1[i] + col1dv.minDiff / 2, col1vals);</span>
+<span class="del">-            var i2 = Lib.findBin(col2[i] + col2dv.minDiff / 2, col2vals);</span>
+<span class="add">+            var i1 = bin1(col1[i]);</span>
+<span class="add">+            var i2 = bin2(col2[i]);</span>
+<span class="hunk">…</span>
+<span class="add">+// Finds the index of a value in the distinct values. The columns repeat thei…</span>
+<span class="add">+function binFinder({ vals, minDiff }) {</span>
+<span class="add">+    const bins = new Map();</span>
+<span class="add">+</span>
+<span class="add">+    return (v) =&gt; {</span>
+<span class="add">+        let bin = bins.get(v);</span>
+<span class="add">+        if(bin === undefined) {</span>
+<span class="add">+            bin = Lib.findBin(v + minDiff / 2, vals);</span>
+<span class="add">+            bins.set(v, bin);</span>
+<span class="add">+        }</span>
+<span class="add">+        return bin;</span>
+<span class="add">+    };</span>
+<span class="add">+}</span></pre>
+</div>
+<aside>Contour traces with columns use the same code.</aside>
+</section>
+<section id="scattergl-occlusion">
+<p class="eyebrow">New, Dec 22 · <b>perf/scattergl-occlusion</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>WebGL scatter: do not draw covered markers</h2>
+<div class="fix">
+<div class="left">
+<p>Occlusion culling, from an idea by Alex J. Go from the last point to the first, and keep a point only if its 1 px cell is still empty. Of 1M points, about 106k are left to draw.</p>
+<div class="meta"><span><b>+98 −3</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> Some pixels change (0.05 to 0.6% of the inked ones), so it needs new image baselines.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Pan 1M markers, per mouse move</td><td class="n">55.1 ms</td><td class="n">11.2 ms</td><td class="n gain">−43.9 (−80%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Pan 1M markers, mouse up</td><td class="n">119 ms</td><td class="n">19.0 ms</td><td class="n gain">−99.8 (−84%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>1M markers, newPlot + GPU</td><td class="n">278 ms</td><td class="n">237 ms</td><td class="n gain">−41.7 (−15%)</td><td class="n gain">468</td></tr>
+<tr><td>1M markers, relayout, JS only</td><td class="n">8.6 ms</td><td class="n">11.3 ms</td><td class="n loss">+2.7 (+31%)</td><td class="n gain">253</td></tr>
+</table>
+<p class="note">Applies to 200k or more opaque markers of one closed symbol and one size of 4 px or more. Relayout loses 2.7 ms: that case does not count the GPU time saved. ECharts first draw is timed from its own case. Median of 5 to 7 runs. Jasmine suites to run: scattergl, gl2d_plot_interact.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/covered_points.ts</b></span>
+<span class="add">+    const covered = new Uint8Array(cols * rows);</span>
+<span class="add">+    const count = positions.length / 2;</span>
+<span class="add">+    const ids = new Uint32Array(Math.min(count, cols * rows));</span>
+<span class="add">+    let first = ids.length;</span>
+<span class="add">+</span>
+<span class="add">+    for (let i = count - 1; i &gt;= 0; i--) {</span>
+<span class="add">+        const col = Math.floor(positions[2 * i] * xScale) - xFirst;</span>
+<span class="add">+        const row = Math.floor(positions[2 * i + 1] * yScale) - yFirst;</span>
+<span class="add">+        // also false for the NaN of a missing point</span>
+<span class="add">+        if (!(col &gt;= 0 &amp;&amp; col &lt; cols &amp;&amp; row &gt;= 0 &amp;&amp; row &lt; rows)) continue;</span>
+<span class="add">+</span>
+<span class="add">+        const cell = row * cols + col;</span>
+<span class="add">+        if (covered[cell]) continue;</span>
+<span class="add">+        covered[cell] = 1;</span>
+<span class="add">+        ids[--first] = i;</span>
+<span class="add">+    }</span>
+<span class="add">+    return ids.subarray(first);</span>
+<span class="hunk"><b>src/traces/scattergl/scene_update.js</b></span>
+                     } else if(!selectBatch[i].length) {
+<span class="del">-                        scatter2d.draw(i);</span>
+<span class="add">+                        const { hidesCoveredPoints, positions } = scene.marke…</span>
+<span class="add">+                        if(hidesCoveredPoints &amp;&amp; scene.view) {</span>
+<span class="add">+                            const ids = Lib.repeat([], count);</span>
+<span class="add">+                            const margin = scene.markerOptions[i].size;</span>
+<span class="add">+                            ids[i] = uncoveredPoints(positions, scene.view, m…</span>
+<span class="add">+                            scatter2d.draw(...ids);</span></pre>
+</div>
+<aside>The cells start at the origin of the data, not at the edge of the plot, so a pan does not change which points are kept.</aside>
+</section>
+<section id="bar-zero-direction">
+<p class="eyebrow">1 of 18 · <b>perf/bar-zero-direction</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Compute the zero-bar direction once per bar trace</h2>
+<div class="fix">
+<div class="left">
+<p><code>appendBarText</code> called <code>getZeroBarDir</code> for each bar, and that scans all bars of the trace. When all bars have one sign, as in counts, the scan never exits early, so a bar trace drew in quadratic time.</p>
+<div class="meta"><span><b>+3 −3</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same function, same inputs, called once.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">159 ms</td><td class="n">66.0 ms</td><td class="n gain">−92.8 (−58%)</td><td class="n loss">26.5</td></tr>
+<tr><td>10k bars, mixed signs, newPlot</td><td class="n">67.0 ms</td><td class="n">66.7 ms</td><td class="n ">−0.3 (−0%)</td><td class="n loss">27.4</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: bar.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/bar/plot.js</b></span>
+<span class="hunk">@@ line 124</span>
+         var withTransition = hasTransition(opts);
+<span class="add">+        const zeroBarDir = getZeroBarDir(cd, isHorizontal, xa, ya);</span>
+ 
+<span class="hunk">@@ line 513</span>
+ 
+<span class="del">-            appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, o…</span>
+<span class="add">+            appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, o…</span>
+ 
+<span class="hunk">@@ line 530</span>
+ 
+<span class="del">-function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, opts…</span>
+<span class="add">+function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, opts…</span>
+     var xa = plotinfo.xaxis;
+<span class="hunk">@@ line 556</span>
+     var isHorizontal = trace.orientation === &#x27;h&#x27;;
+<span class="del">-    var zeroBarDir = getZeroBarDir(cd, isHorizontal, xa, ya);</span>
+ </pre>
+</div>
+<aside>appendBarText called getZeroBarDir for each bar, and that scans all bars of the trace. When all bars have one sign, as in counts, the scan never exits early, so a bar trace drew in quadratic time.</aside>
+</section>
+<section id="color-string-cache">
+<p class="eyebrow">2 of 18 · <b>perf/color-string-cache</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Cache the parsed values of recent color strings</h2>
+<div class="fix">
+<div class="left">
+<p><code>Color.fill</code> and <code>Color.stroke</code> run once per SVG marker. Each call parsed the same color string twice. Most points share a few colors, so a bounded map of 1,000 strings removes almost all of the parsing.</p>
+<div class="meta"><span><b>+24 −4</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Invalid colors are not cached, so they still warn on every use.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">82.2 ms</td><td class="n">51.2 ms</td><td class="n gain">−31.0 (−38%)</td><td class="n loss">28.2</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: color, drawing.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/color/index.js</b></span>
+<span class="hunk">@@ line 92</span>
+ 
+<span class="add">+// The drawing code styles every data point, and most points share a few colors.</span>
+<span class="add">+// So remember the style values of recent color strings. Do not remember an</span>
+<span class="add">+// invalid specifier, so that each use of it still warns.</span>
+<span class="add">+const STYLE_CACHE_SIZE = 1000;</span>
+<span class="add">+const styleCache = new Map();</span>
+<span class="add">+const styleValues = (cstr) =&gt; {</span>
+<span class="add">+    let out = styleCache.get(cstr);</span>
+<span class="add">+    if (out) return out;</span>
+<span class="add">+</span>
+<span class="add">+    const c = parse(cstr);</span>
+<span class="add">+    out = { rgb: formatRgb({ ...c, alpha: 1 }), alpha: c.alpha };</span>
+<span class="add">+    if (c !== BLACK) {</span>
+<span class="add">+        if (styleCache.size &gt;= STYLE_CACHE_SIZE) styleCache.clear();</span>
+<span class="add">+        styleCache.set(cstr, out);</span>
+<span class="add">+    }</span>
+<span class="add">+    return out;</span>
+<span class="add">+};</span>
+<span class="add">+</span>
+ // TODO: rename to `rgbString` to better describe return value
+<span class="hunk">@@ line 290</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Color.fill and Color.stroke run once per SVG marker. Each call parsed the same color string twice. Most points share a few colors, so a bounded map of 1,000 strings removes almost all of the parsing.</aside>
+</section>
+<section id="scatter-style-once">
+<p class="eyebrow">3 of 18 · <b>perf/scatter-style-once</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Style scatter points once on the first draw</h2>
+<div class="fix">
+<div class="left">
+<p><code>drawData</code> calls the plot method of each module, then <code>Plots.style</code> styles every trace. The scatter plot method styled each point too, so each marker got its style twice.</p>
+<div class="meta"><span><b>+10 −3</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Transitions keep the old path. Plots.style still styles every point.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">82.2 ms</td><td class="n">53.4 ms</td><td class="n gain">−28.8 (−35%)</td><td class="n loss">28.2</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: scatter, transitions.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plot_api/subroutines.js</b></span>
+<span class="hunk">@@ line 731</span>
+     // loop over the base plot modules present on graph
+<span class="add">+    // Tell the plot methods that Plots.style styles all the traces after them.</span>
+<span class="add">+    fullLayout._styleAfterPlot = true;</span>
+     var basePlotModules = fullLayout._basePlotModules;
+<span class="hunk">@@ line 735</span>
+     }
+<span class="add">+    fullLayout._styleAfterPlot = false;</span>
+ 
+<span class="hunk"><b>src/traces/scatter/plot.js</b></span>
+<span class="hunk">@@ line 75</span>
+     // remove paths that didn&#x27;t get used
+<span class="del">-    scatterLayer.selectAll(&#x27;path:not([d])&#x27;).remove();</span>
+<span class="add">+    // Plots.style draws the point paths later, see makePoints</span>
+<span class="add">+    var styleLater = !hasTransition &amp;&amp; gd._fullLayout._styleAfterPlot;</span>
+<span class="add">+    scatterLayer.selectAll(styleLater ? &#x27;path:not([d]):not(.point)&#x27; : &#x27;path:not([d…</span>
+ };
+<span class="hunk">@@ line 537</span>
+ 
+<span class="add">+        // Plots.style styles the points after this plot call, unless they transit…</span>
+<span class="add">+        var styleLater = !hasTransition &amp;&amp; gd._fullLayout._styleAfterPlot;</span>
+         var styleFns;
+<span class="hunk">…</span></pre>
+</div>
+<aside>drawData calls the plot method of each module, then Plots.style styles every trace. The scatter plot method styled each point too, so each marker got its style twice.</aside>
+</section>
+<section id="tick-overflow-once">
+<p class="eyebrow">4 of 18 · <b>perf/tick-overflow-once</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Check the tick label overflow once per axis</h2>
+<div class="fix">
+<div class="left">
+<p>The default <code>ticklabeloverflow</code> of linear and date axes is <code>hide past div</code>. Its check measures every label, and it ran after each label. So an axis with n labels did n checks of n labels, each with a browser layout.</p>
+<div class="meta"><span><b>+14 −6</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same SVG on all 1,064 image mocks.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>100 x and 50 y tick labels, newPlot</td><td class="n">29.7 ms</td><td class="n">13.8 ms</td><td class="n gain">−15.9 (−54%)</td><td class="n gain">25.6</td></tr>
+<tr><td>16 subplots, newPlot</td><td class="n">30.9 ms</td><td class="n">29.4 ms</td><td class="n gain">−1.5 (−5%)</td><td class="n gain">33.9</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: axes.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/axes.js</b></span>
+<span class="hunk">@@ line 3825</span>
+                 } else {
+<span class="del">-                    // sync label: just position it now.</span>
+<span class="del">-                    positionLabels(thisLabel, tickAngle);</span>
+<span class="add">+                    // sync label: just position it now. The overflow check</span>
+<span class="add">+                    // waits for the positionLabels call on all labels below.</span>
+<span class="add">+                    positionLabels(thisLabel, tickAngle, true);</span>
+                 }
+<span class="hunk">@@ line 3841</span>
+ 
+<span class="del">-    function positionLabels(s, angle) {</span>
+<span class="add">+    function positionLabels(s, angle, skipOverflowCheck) {</span>
+<span class="add">+        var adjustOverflow = false;</span>
+<span class="add">+</span>
+         s.each(function(d) {
+<span class="hunk">@@ line 3871</span>
+ 
+<span class="del">-                if(ax._adjustTickLabelsOverflow) {</span>
+<span class="del">-                    ax._adjustTickLabelsOverflow();</span>
+<span class="del">-                }</span>
+<span class="add">+                adjustOverflow = !skipOverflowCheck;</span>
+             } else {
+<span class="hunk">…</span></pre>
+</div>
+<aside>The default ticklabeloverflow of linear and date axes is hide past div. Its check measures every label, and it ran after each label. So an axis with n labels did n checks of n labels, each with a browser layout.</aside>
+</section>
+<section id="regl-shader-cache-key">
+<p class="eyebrow">5 of 18 · <b>perf/shader-cache-key</b> · plotly/regl · off plotly-releases (2.1.2)</p>
+<h2>regl: key the generated code cache by its source</h2>
+<div class="fix">
+<div class="left">
+<p>regl hashed the generated source of every command with a JavaScript SHA-256 before it looked in its cache. That took longer than the compile. Without precompiled code, the key is now the source string, which the engine hashes natively.</p>
+<div class="meta"><span><b>+18 −2</b> in 3 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The strict bundle keeps sha256 keys. <code>getCachedCode</code> still returns sha256 keys.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">34.9 ms</td><td class="n">22.8 ms</td><td class="n gain">−12.1 (−35%)</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">408 ms</td><td class="n">297 ms</td><td class="n gain">−111 (−27%)</td><td class="n loss">56.5</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">280 ms</td><td class="n">276 ms</td><td class="n ">−3.5 (−1%)</td><td class="n gain">430</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_plot_interact, gl2d_click, splom.</p>
+</div>
+<pre class="code"><span class="hunk"><b>lib/util/codegen.js</b></span>
+<span class="hunk">@@ line 2</span>
+ var SHA256 = require(&quot;./sha256&quot;)
+<span class="add">+var isSha256Key = require(&quot;./is-sha256-key&quot;)</span>
+ 
+<span class="hunk">@@ line 13</span>
+   var cache = options &amp;&amp; options.cache
+<span class="add">+  // Precompiled procedures, as in a strict bundle, are keyed by the sha256 of the…</span>
+<span class="add">+  // Without them, key by the source itself: hashing it in JavaScript took longer …</span>
+<span class="add">+  var hashKeys = !!cache &amp;&amp; Object.keys(cache).some(isSha256Key)</span>
+ 
+<span class="hunk">@@ line 179</span>
+     if (cache) {
+<span class="del">-      key = SHA256(src);</span>
+<span class="add">+      key = hashKeys ? SHA256(src) : src</span>
+ 
+<span class="hunk"><b>regl.js</b></span>
+<span class="hunk">@@ line 2</span>
+ var extend = require(&#x27;./lib/util/extend&#x27;)
+<span class="add">+var SHA256 = require(&#x27;./lib/util/sha256&#x27;)</span>
+<span class="add">+var isSha256Key = require(&#x27;./lib/util/is-sha256-key&#x27;)</span>
+ var dynamic = require(&#x27;./lib/dynamic&#x27;)
+<span class="hunk">@@ line 557</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>regl hashed the generated source of every command with a JavaScript SHA-256 before it looked in its cache. That took longer than the compile. Without precompiled code, the key is now the source string, which the engine hashes natively.</aside>
+</section>
+<section id="scattergl-upload-once">
+<p class="eyebrow">6 of 18 · <b>perf/scattergl-upload-once</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Stop uploading scattergl positions again on every redraw</h2>
+<div class="fix">
+<div class="left">
+<p>Each scattergl redraw reset the marker styles, so regl-scatter2d uploaded every position again. A relayout pan, an animation or linked axes pay this per step. A mouse drag takes another path and does not gain.</p>
+<div class="meta"><span><b>+13 −4</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The styles reset only after a selection changed them. 91 gl2d mocks pixel-identical.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.4 ms</td><td class="n">0.7 ms</td><td class="n gain">−7.7 (−92%)</td><td class="n gain">250</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">278 ms</td><td class="n">265 ms</td><td class="n gain">−12.8 (−5%)</td><td class="n gain">430</td></tr>
+<tr><td>10M scattergl markers, newPlot + GPU</td><td class="n">2,708 ms</td><td class="n">2,578 ms</td><td class="n ">−130 (−5%)</td><td class="n" style="font-size:15px;white-space:normal">> 120 s</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_plot_interact, scattergl_select.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/plot.js</b></span>
+<span class="hunk">@@ line 333</span>
+             scene.scatter2d.update(unselOpts);
+<span class="add">+            scene.markerStylesChanged = true;</span>
+         }
+<span class="hunk">@@ line 351</span>
+         // reset &#x27;context&#x27; scatter2d opts to base opts,
+<span class="del">-        // thus unsetting markerUnselectedOptions from selection</span>
+<span class="del">-        if(scene.scatter2d) {</span>
+<span class="add">+        // thus unsetting markerUnselectedOptions from selection.</span>
+<span class="add">+        // Only do it after a selection changed the styles: the dirty pass above</span>
+<span class="add">+        // already set the base opts, and an update with marker options makes</span>
+<span class="add">+        // regl-scatter2d process and upload every position again.</span>
+<span class="add">+        if(scene.scatter2d &amp;&amp; scene.markerStylesChanged) {</span>
+             scene.scatter2d.update(scene.markerOptions);
+         }
+<span class="add">+        scene.markerStylesChanged = false;</span>
+     }
+<span class="hunk"><b>src/traces/scattergl/select.js</b></span>
+<span class="hunk">@@ line 59</span>
+             scatter2d.update.apply(scatter2d, unselOpts);
+<span class="add">+            scene.markerStylesChanged = true;</span>
+         }</pre>
+</div>
+<aside>Each scattergl redraw reset the marker styles, so regl-scatter2d uploaded every position again. A relayout pan, an animation or linked axes pay this per step. A mouse drag takes another path and does not gain.</aside>
+</section>
+<section id="scatter-reverse-path">
+<p class="eyebrow">7 of 18 · <b>perf/scatter-reverse-path</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Build the reverse scatter path only for a tonext fill</h2>
+<div class="fix">
+<div class="left">
+<p>Every scatter line built and reversed a second copy of its path for <code>tonext</code> fills, also when no trace used it. The linear path builder also drops a nested join per point.</p>
+<div class="meta"><span><b>+15 −5</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Only a <code>tonext</code> fill of the next trace reads the reverse path.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10 SVG lines of 10k points, newPlot</td><td class="n">32.3 ms</td><td class="n">26.3 ms</td><td class="n gain">−6.0 (−19%)</td><td class="n gain">53.9</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: scatter.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scatter/plot.js</b></span>
+<span class="hunk">@@ line 226</span>
+         } else {
+<span class="add">+            // same output as &#x27;M&#x27; + pts.join(&#x27;L&#x27;), without a nested join per point</span>
+             pathfn = revpathbase = function(pts) {
+<span class="del">-                return &#x27;M&#x27; + pts.join(&#x27;L&#x27;);</span>
+<span class="add">+                if(!pts.length) return &#x27;M&#x27;;</span>
+<span class="add">+                let path = &#x27;M&#x27; + pts[0][0] + &#x27;,&#x27; + pts[0][1];</span>
+<span class="add">+                for(let i = 1; i &lt; pts.length; i++) {</span>
+<span class="add">+                    const pt = pts[i];</span>
+<span class="add">+                    path += &#x27;L&#x27; + pt[0] + &#x27;,&#x27; + pt[1];</span>
+<span class="add">+                }</span>
+<span class="add">+                return path;</span>
+             };
+<span class="hunk">@@ line 280</span>
+ 
+<span class="add">+        // only a following trace that fills to this one reads revpath</span>
+<span class="add">+        const needRevpath = !!trace._nexttrace;</span>
+<span class="add">+</span>
+         makeUpdate = function(isEnter) {
+<span class="hunk">@@ line 283</span>
+                 thispath = pathfn(pts);
+<span class="del">-                thisrevpath = revpathfn(pts); // side-effect: reverses input</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Every scatter line built and reversed a second copy of its path for tonext fills, also when no trace used it. The linear path builder also drops a nested join per point.</aside>
+</section>
+<section id="scattergl-calc-hover">
+<p class="eyebrow">8 of 18 · <b>perf/scattergl-calc-hover</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>scattergl: no hover tree, scan positions on hover</h2>
+<div class="fix">
+<div class="left">
+<p>For 100k points or more, calc built a point-cluster tree before the first draw, and only hover reads it. Hover now scans the positions near the mouse. Calc also skips <code>cleanNumber</code> for finite numbers.</p>
+<div class="meta"><span><b>+62 −33</b> in 5 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> Behavior change: with <code>hovermode: 'x'</code>, a tie at the same pixel distance now goes to the point drawn last.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">278 ms</td><td class="n">112 ms</td><td class="n gain">−166 (−60%)</td><td class="n gain">430</td></tr>
+<tr><td>10M scattergl markers, newPlot + GPU</td><td class="n">2,708 ms</td><td class="n">832 ms</td><td class="n gain">−1,876 (−69%)</td><td class="n" style="font-size:15px;white-space:normal">> 120 s</td></tr>
+<tr><td>First hover on 1M markers</td><td class="n">27.7 ms</td><td class="n">17.3 ms</td><td class="n gain">−10.4 (−38%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no hover in large mode</td></tr>
+</table>
+<p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_click, scattergl, hover_label.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/calc.js</b></span>
+<span class="hunk">@@ line 74</span>
+ 
+<span class="del">-    // we don&#x27;t build a tree for log axes since it takes long to convert log2px</span>
+<span class="del">-    // and it is also</span>
+<span class="del">-    if(hasTooManyPoints &amp;&amp; (xa.type !== &#x27;log&#x27; &amp;&amp; ya.type !== &#x27;log&#x27;)) {</span>
+<span class="del">-        // FIXME: delegate this to webworker</span>
+<span class="del">-        stash.tree = cluster(positions);</span>
+<span class="del">-    } else {</span>
+<span class="add">+    // Hover scans the positions of large traces for the points near the mouse (se…</span>
+<span class="add">+    // Smaller traces, and traces on log axes, keep a list of all the ids instead.</span>
+<span class="add">+    if(!hasTooManyPoints || xa.type === &#x27;log&#x27; || ya.type === &#x27;log&#x27;) {</span>
+<span class="add">+        var _ids = new Array(len);</span>
+<span class="add">+        for(i = 0; i &lt; len; i++) _ids[i] = i;</span>
+         stash.ids = _ids;
+<span class="hunk"><b>src/traces/scattergl/hover.js</b></span>
+<span class="hunk">@@ line 21</span>
+     // FIXME: make sure this is a proper way to calc search radius
+<span class="del">-    if(stash.tree) {</span>
+<span class="add">+    // scatterpolargl builds a tree when it plots. Large scattergl traces have no …</span>
+<span class="add">+    // scanning their positions for the box takes a few ms, and building a tree ta…</span>
+<span class="add">+    const tree = stash.tree;</span>
+<span class="add">+    if(tree || !stash.ids) {</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>For 100k points or more, calc built a point-cluster tree before the first draw, and only hover reads it. Hover now scans the positions near the mouse. Calc also skips cleanNumber for finite numbers.</aside>
+</section>
+<section id="sorts-summary">
+<p class="eyebrow">Follow-up · typed arrays and sorting · off main b924bc0e9 · stacked as <b>perf/combined-sorts</b></p>
+<h2>Sorting and KDE: histograms 3.4×, boxes 2.7×, violins 5.6×</h2>
+<table class="tight">
+<tr><th style="width:21%">Case, newPlot</th><th class="n" style="width:9%">main</th><th class="n" style="width:12%">typed sort</th><th class="n" style="width:13%">autobin bound</th><th class="n" style="width:12%">radix sort</th><th class="n" style="width:11%">KDE grid</th><th class="n" style="width:12%">all four</th><th class="n" style="width:10%">ECharts</th></tr>
+<tr><td>Histogram, 1M values</td><td class="n">382</td><td class="n">193</td><td class="n gain">114</td><td class="n">–</td><td class="n">–</td><td class="n gain">115</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Histogram, 100k values</td><td class="n">49.8</td><td class="n">34.4</td><td class="n gain">26.5</td><td class="n">–</td><td class="n">–</td><td class="n gain">26.5</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>2D histogram, 1M points</td><td class="n">720</td><td class="n">349</td><td class="n gain">192</td><td class="n">–</td><td class="n">–</td><td class="n gain">191</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Box, 1M points</td><td class="n">462</td><td class="n">–</td><td class="n">–</td><td class="n gain">170</td><td class="n">–</td><td class="n">179</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>10 boxes of 100k points</td><td class="n">346</td><td class="n">–</td><td class="n">–</td><td class="n gain">131</td><td class="n">–</td><td class="n">144</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin, 1M points</td><td class="n">1,336</td><td class="n">–</td><td class="n">–</td><td class="n">1,049</td><td class="n">517</td><td class="n gain">239</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin, 100k points</td><td class="n">106</td><td class="n">–</td><td class="n">–</td><td class="n">88.3</td><td class="n">54.7</td><td class="n gain">33.1</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p>Two of the sorts are not needed at all: autobin sorted every value only to find the smallest gap, and a linear check proves when that gap cannot change the bin size. The box sort is needed, but a stable radix sort over the float64 bits gives the same order as the comparator, 25× faster at 1M points. The violin KDE called <code>exp</code> for every value at every grid point; one pass with a geometric sequence needs one per value. The same search found a bug: <code>Lib.median</code> sorted numbers as strings.</p>
+<p class="note">M4 Pro, Chrome 159, 5 to 9 runs per build, alternating. ECharts has no histogram trace, and its boxplot takes precomputed statistics, so there is no like-for-like case. "All four" is <code>perf/combined-sorts</code>, which now includes the KDE change.</p>
+</section>
+<section id="distinct-vals-typed-sort">
+<p class="eyebrow">New · <b>perf/distinct-vals-typed-sort</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Sort numbers in a typed array in distinctVals</h2>
+<div class="fix">
+<div class="left">
+<p><code>Lib.distinctVals</code> copied its input and sorted it with a comparator, one function call per comparison. Histogram autobin calls it on every value, so a 1M value histogram spent most of newPlot here. Numbers now sort natively in a <code>Float64Array</code>.</p>
+<div class="meta"><span><b>+34 −2</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Any input with a non-number or NaN keeps the old sort. Same output as the old code on 15 cases: BADNUM, −0 and 0 in either order, ±Infinity, near duplicates, strings, empty, one value.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">Rust wasm</th><th class="n">ECharts</th></tr>
+<tr><td>Histogram of 1M values, newPlot</td><td class="n">393 ms</td><td class="n">197 ms</td><td class="n gain">−196 (−50%)</td><td class="n">130</td><td class="n" style="font-size:15px;white-space:normal">n/a: no histogram trace</td></tr>
+<tr><td>Histogram of 100k values, newPlot</td><td class="n">53.4 ms</td><td class="n">34.2 ms</td><td class="n gain">−19.2 (−36%)</td><td class="n">27.5</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+</table>
+<p class="note">Median of 7 and 9 runs per build, alternating, fresh page per run. "Rust wasm" is <code>spike/wasm-rust-kernels</code>. Also used by bar, box, candlestick and heatmap spacing. Jasmine suites to run: lib, histogram, bar, box.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/search.js</b></span>
+<span class="hunk">@@ line 65</span>
+ exports.distinctVals = function(valsIn) {
+<span class="del">-    var vals = valsIn.slice();  // otherwise we sort the original array...</span>
+<span class="del">-    vals.sort(exports.sorterAsc); // undefined listed in the end</span>
+<span class="add">+    var vals = sortedNumbers(valsIn);</span>
+<span class="add">+    if(!vals) {</span>
+<span class="add">+        vals = valsIn.slice();  // otherwise we sort the original array...</span>
+<span class="add">+        vals.sort(exports.sorterAsc); // undefined listed in the end</span>
+<span class="add">+    }</span>
+<span class="hunk">@@ line 100</span>
+<span class="add">+function sortedNumbers(valsIn) {</span>
+<span class="add">+    var len = valsIn.length;</span>
+<span class="add">+    var nums = new Float64Array(len);</span>
+<span class="add">+    var n = 0;</span>
+<span class="add">+    var firstZero;</span>
+<span class="add">+    for(var i = 0; i &lt; len; i++) {</span>
+<span class="add">+        var v = valsIn[i];</span>
+<span class="add">+        if(v === BADNUM) continue;</span>
+<span class="add">+        if(typeof v !== 'number' || v !== v) return null;</span>
+<span class="add">+        if(v === 0 &amp;&amp; firstZero === undefined) firstZero = v;</span>
+<span class="add">+        nums[n++] = v;</span>
+<span class="add">+    }</span>
+<span class="add">+    nums = nums.subarray(0, n).sort();</span>
+<span class="add">+    …</span></pre>
+</div>
+<aside>Found while measuring Rust WebAssembly: the wasm version of this sort is faster still, but the plain JavaScript fix gets three quarters of the gain with no new toolchain.</aside>
+</section>
+<section id="histogram-autobin-bound">
+<p class="eyebrow">New · <b>perf/histogram-autobin-bound</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Skip the autobin sort when it cannot change the bin size</h2>
+<div class="fix">
+<div class="left">
+<p>Auto bin size is the larger of a size from the smallest gap between values, which needs a sort of all values, and 2σ / n<sup>0.4</sup>. The gap size is never larger than the gap. One pass with buckets bounds the gap; when the bound is below the 2σ term, the sort is skipped and the result is the same.</p>
+<div class="meta"><span><b>+64 −7</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same bin size as main on 24 datasets, 1D and 2D. Integers, few distinct values, rounded and clustered data keep the sort.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Histogram of 1M values, newPlot</td><td class="n">382 ms</td><td class="n">114 ms</td><td class="n gain">−268 (−70%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Histogram of 100k values, newPlot</td><td class="n">49.8 ms</td><td class="n">26.5 ms</td><td class="n gain">−23.3 (−47%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>2D histogram of 1M points, newPlot</td><td class="n">720 ms</td><td class="n">192 ms</td><td class="n gain">−528 (−73%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p class="note">Median of 5 to 9 runs per build, alternating, fresh page per run. Jasmine suites to run: histogram, histogram2d, axes.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/axes.js</b></span>
+<span class="add">+            var stdSize = 2 * Lib.stdev(data) / Math.pow(data.length, is2d ? 0.25 : 0.4);</span>
+<span class="add">+            if(minDiffBelow(data, stdSize)) {</span>
+<span class="add">+                size0 = stdSize;</span>
+<span class="add">+            } else {</span>
+                 var distinctData = Lib.distinctVals(data);
+                 …
+<span class="add">+                size0 = Math.max(minSize, stdSize);</span>
+<span class="add">+            }</span>
+<span class="hunk"><b>src/lib/min_diff_below.js</b></span>
+<span class="add">+    var errDiff = range / (count - 1) / 10000;</span>
+<span class="add">+    var w = range / count;</span>
+<span class="add">+    if(!(w * 1.000001 + errDiff &lt; limit)) return false;</span>
+<span class="add">+    var first = new Float64Array(count + 1).fill(NaN);</span>
+<span class="add">+    for(i = 0; i &lt; len; i++) {</span>
+<span class="add">+        v = data[i];</span>
+<span class="add">+        if(v === BADNUM) continue;</span>
+<span class="add">+        var b = Math.floor((v - min) / w);</span>
+<span class="add">+        var f = first[b];</span>
+<span class="add">+        if(f !== f) first[b] = v;</span>
+<span class="add">+        else if(Math.abs(v - f) &gt; errDiff) return true;</span>
+<span class="add">+    }</span>
+<span class="add">+    return false;</span></pre>
+</div>
+<aside>Two values in one bucket that differ by more than the distinctVals tolerance force distinctVals to keep two values at most bucket width plus tolerance apart, so the gap it reports is at most that.</aside>
+</section>
+<section id="box-radix-sort">
+<p class="eyebrow">New · <b>perf/box-radix-sort</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Sort box points with a radix sort</h2>
+<div class="fix">
+<div class="left">
+<p>Box calc sorted the point objects of each box with a comparator, and the sort took most of a 1M point box plot. A stable LSD radix sort over the float64 bits of the values gives the same order with no comparator calls: 14 ms instead of 361 ms at 1M points. Arrays under 2,048 points keep the comparator.</p>
+<div class="meta"><span><b>+75 −3</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same order as the comparator sort on 9 cases: random, ties, −0 and 0 mixed, extreme exponents, all equal, sorted, reversed. Equal values keep their input order.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Box of 1M points, newPlot</td><td class="n">462 ms</td><td class="n">170 ms</td><td class="n gain">−292 (−63%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>10 boxes of 100k points, newPlot</td><td class="n">346 ms</td><td class="n">131 ms</td><td class="n gain">−215 (−62%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin of 100k points, newPlot</td><td class="n">108 ms</td><td class="n">91.8 ms</td><td class="n gain">−16.4 (−15%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p class="note">Median of 7 to 9 runs per build, alternating, fresh page per run. Jasmine suites to run: box, violin.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/box/calc.js</b></span>
+<span class="del">-                pts = cdi.pts = ptsPerBin[i].sort(sortByVal);</span>
+<span class="add">+                pts = cdi.pts = sortByValue(ptsPerBin[i], extractVal);</span>
+<span class="hunk"><b>src/lib/sort_by_value.js</b></span>
+<span class="add">+    for(var i = 0; i &lt; n; i++) {</span>
+<span class="add">+        f64[0] = getValue(items[i]) + 0;</span>
+<span class="add">+        var h = u32[1];</span>
+<span class="add">+        if(h &amp; 0x80000000) {</span>
+<span class="add">+            hi[i] = ~h &gt;&gt;&gt; 0;</span>
+<span class="add">+            lo[i] = ~u32[0] &gt;&gt;&gt; 0;</span>
+<span class="add">+        } else {</span>
+<span class="add">+            hi[i] = (h | 0x80000000) &gt;&gt;&gt; 0;</span>
+<span class="add">+            lo[i] = u32[0];</span>
+<span class="add">+        }</span>
+<span class="add">+    }</span>
+<span class="add">+    for(var pass = 0; pass &lt; 4; pass++) {</span>
+<span class="add">+        …16 bits per pass: count, prefix sum, scatter indices</span>
+<span class="add">+    }</span></pre>
+</div>
+<aside>The profile showed only 35 ms in the comparator itself; V8 charges the rest of the built-in sort to the calling function, which is why box calc looked like it had 350 ms of its own work.</aside>
+</section>
+<section id="violin-kde-grid">
+<p class="eyebrow">New · <b>perf/violin-kde-grid</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Compute the violin density on its grid in one pass</h2>
+<div class="fix">
+<div class="left">
+<p>The violin KDE evaluated the Gaussian kernel of every value at every grid point: about 25M <code>exp</code> calls for 100k values. Each value now adds only to the grid points within 9 bandwidths of it. Along the grid the kernel is a geometric sequence whose ratio changes by a constant factor, so each value needs one <code>exp</code>.</p>
+<div class="meta"><span><b>+46 −2</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Not bit-identical: the density differs by under 1e-13 relative on typical data, 1.3e-9 at worst (values near 1e9). Five violin plots are pixel-identical to main. Hover keeps the old function.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">+ radix sort</th><th class="n">ECharts</th></tr>
+<tr><td>Violin of 1M points, newPlot</td><td class="n">1,336 ms</td><td class="n">517 ms</td><td class="n gain">−818 (−61%)</td><td class="n gain">239</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin of 100k points, newPlot</td><td class="n">106 ms</td><td class="n">54.7 ms</td><td class="n gain">−51.7 (−49%)</td><td class="n gain">33.1</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>10 violins of 10k points, newPlot</td><td class="n">85.2 ms</td><td class="n">52.1 ms</td><td class="n gain">−33.1 (−39%)</td><td class="n gain">41.0</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p class="note">Median of 5 to 9 runs per build, alternating, fresh page per run. "+ radix sort" is <code>perf/combined-sorts</code>. ECharts has no violin trace. Jasmine suites to run: violin.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/violin/helpers.js</b></span>
+<span class="add">+exports.kdeOnGrid = function(calcItem, vals, t0, step, n) {</span>
+<span class="add">+    var h = calcItem.bandwidth;</span>
+<span class="add">+    var out = new Float64Array(n + 1);</span>
+<span class="add">+    var d = step / h;</span>
+<span class="add">+    var stepFactor = Math.exp(-d * d);</span>
+<span class="add">+    var reach = KDE_REACH * h;</span>
+<span class="add">+    for(var i = 0; i &lt; len; i++) {</span>
+<span class="add">+        var v = vals[i];</span>
+<span class="add">+        var k0 = Math.max(0, Math.ceil((v - reach - t0) / step));</span>
+<span class="add">+        var k1 = Math.min(n, Math.floor((v + reach - t0) / step));</span>
+<span class="add">+        var u = (t0 + k0 * step - v) / h;</span>
+<span class="add">+        var term = Math.exp(-0.5 * u * u);</span>
+<span class="add">+        var ratio = Math.exp(-u * d - 0.5 * d * d);</span>
+<span class="add">+        for(var k = k0; k &lt;= k1; k++) {</span>
+<span class="add">+            out[k] += term;</span>
+<span class="add">+            term *= ratio;</span>
+<span class="add">+            ratio *= stepFactor;</span>
+<span class="add">+        }</span>
+<span class="add">+    }</span>
+<span class="hunk"><b>src/traces/violin/calc.js</b></span>
+<span class="del">-            var kde = helpers.makeKDE(cdi, trace, vals);</span>
+<span class="add">+            var density = helpers.kdeOnGrid(cdi, vals, span[0], step, n);</span></pre>
+</div>
+<aside>exp(-(u + d)^2 / 2) = exp(-u^2 / 2) times exp(-u d - d^2 / 2), and the second factor itself changes by exp(-d^2) per grid step. Past 9 bandwidths a value adds less than 3e-18 of the peak kernel.</aside>
+</section>
+<section id="median-fix">
+<p class="eyebrow">Bug found on the way · <b>fix/median-numeric-sort</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>categoryorder "median ascending" sorted medians as strings</h2>
+<div class="fix">
+<div class="left">
+<p><code>Lib.median</code> called <code>sort()</code> with no compare function, which compares numbers as strings: 10 sorts before 9. <code>categoryorder: 'median ascending'</code> and <code>'median descending'</code> use it. The existing tests used one-digit values only.</p>
+<div class="meta"><span><b>+2 −1</b> in 1 file, <b>+5</b> test lines</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th>main</th><th>branch</th></tr>
+<tr><td>Bars a: [9, 9, 9], b: [2, 10, 30], median ascending</td><td class="loss">b, a</td><td class="gain">a, b</td></tr>
+<tr><td><code>Lib.median([2, 10, 30])</code></td><td class="loss">2</td><td class="gain">10</td></tr>
+<tr><td><code>Lib.median([100, 9, 25, 7])</code></td><td class="loss">16</td><td class="gain">17</td></tr>
+</table>
+<p class="note">The chart order was checked in Chrome on both builds. The new jasmine case is in lib_test.js; run it with <code>npm run test-jasmine -- lib --nowatch</code>. Draftlog: <code>PRNUMBER_fix.md</code>.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/stats.js</b></span>
+ exports.median = function(data) {
+<span class="del">-    var b = data.slice().sort();</span>
+<span class="add">+    // sort as numbers: the default sort compares strings, so 10 came before 9</span>
+<span class="add">+    var b = data.slice().sort(function(x, y) { return x - y; });</span>
+     return exports.interp(b, 0.5);
+<span class="hunk"><b>test/jasmine/tests/lib_test.js</b></span>
+<span class="add">+        it('sort values with more than one digit as numbers', function () {</span>
+<span class="add">+            expect(Lib.median([2, 10, 30])).toEqual(10);</span>
+<span class="add">+            expect(Lib.median([100, 9, 25, 7])).toEqual(17);</span>
+<span class="add">+        });</span></pre>
+</div>
+</section>
+<section id="array-attributes-cache">
+<p class="eyebrow">9 of 18 · <b>perf/array-attributes-cache</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Cache the data array attributes of each trace schema</h2>
+<div class="fix">
+<div class="left">
+<p><code>findArrayAttributes</code> crawled the full attribute schema once per trace in calc. The list of attributes that can hold arrays depends only on the schema, so it is now kept per attributes object.</p>
+<div class="meta"><span><b>+58 −29</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The cache is cleared on <code>Plotly.register</code>, which can extend a schema.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">224 ms</td><td class="n">188 ms</td><td class="n gain">−37.0 (−16%)</td><td class="n loss">117</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: plot_schema, transforms.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plot_api/plot_schema.js</b></span>
+<span class="hunk">@@ line 204</span>
+ 
+<span class="add">+    function crawlPaths(paths) {</span>
+<span class="add">+        for(const { stack, isArrayStack } of paths) {</span>
+<span class="add">+            crawlIntoTrace(baseContainer, 0, &#x27;&#x27;, stack, isArrayStack);</span>
+<span class="add">+        }</span>
+<span class="add">+    }</span>
+<span class="add">+</span>
+     baseContainer = trace;
+     baseAttrName = &#x27;&#x27;;
+<span class="del">-    exports.crawl(baseAttributes, callback);</span>
+<span class="add">+    crawlPaths(arrayAttributePaths(baseAttributes));</span>
+     if(trace._module &amp;&amp; trace._module.attributes) {
+<span class="del">-        exports.crawl(trace._module.attributes, callback);</span>
+<span class="add">+        crawlPaths(arrayAttributePaths(trace._module.attributes));</span>
+     }
+<span class="hunk">@@ line 214</span>
+ 
+<span class="add">+/**</span>
+<span class="add">+ * List the attributes of a schema that can hold a data array, in crawl order.</span>
+<span class="add">+ * The list depends only on the schema, so it is computed once per schema and</span>
+<span class="add">+ * kept until the next `Plotly.register` call, which can extend the schema.</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>findArrayAttributes crawled the full attribute schema once per trace in calc. The list of attributes that can hold arrays depends only on the schema, so it is now kept per attributes object.</aside>
+</section>
+<section id="nested-property-cache">
+<p class="eyebrow">10 of 18 · <b>perf/nested-property-cache</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Keep the parsed parts of each nestedProperty string</h2>
+<div class="fix">
+<div class="left">
+<p><code>coerce</code> calls <code>nestedProperty</code> with the same few hundred attribute strings for every trace, and each call parsed the string again. A bounded map keeps the parsed parts.</p>
+<div class="meta"><span><b>+27 −12</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The parts array is copied out of the map on each call, so callers cannot change it.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">224 ms</td><td class="n">200 ms</td><td class="n gain">−24.2 (−11%)</td><td class="n loss">117</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: lib.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/nested_property.js</b></span>
+<span class="hunk">@@ line 26</span>
+ 
+<span class="add">+    var propParts = parsedParts.get(propStr);</span>
+<span class="add">+    if(propParts) propParts = propParts.slice();</span>
+<span class="add">+    else propParts = parseParts(propStr);</span>
+<span class="add">+</span>
+<span class="add">+    if(typeof container !== &#x27;object&#x27;) {</span>
+<span class="add">+        return badContainer(container, propStr, propParts);</span>
+<span class="add">+    }</span>
+<span class="add">+</span>
+<span class="add">+    return {</span>
+<span class="add">+        set: npSet(container, propParts, propStr),</span>
+<span class="add">+        get: npGet(container, propParts),</span>
+<span class="add">+        astr: propStr,</span>
+<span class="add">+        parts: propParts,</span>
+<span class="add">+        obj: container</span>
+<span class="add">+    };</span>
+<span class="add">+};</span>
+<span class="add">+</span>
+<span class="add">+// coerce calls nestedProperty with the same few hundred strings for each trace,</span>
+<span class="add">+// so keep the parsed parts of each string.</span>
+<span class="add">+var parsedParts = new Map();</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>coerce calls nestedProperty with the same few hundred attribute strings for every trace, and each call parsed the string again. A bounded map keeps the parsed parts.</aside>
+</section>
+<section id="select-fast">
+<p class="eyebrow">11 of 18 · <b>perf/select-fast</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Select: bounds test first, no unused event data</h2>
+<div class="fix">
+<div class="left">
+<p>A box only needs a bounds test, so the per-point polygon call goes away. After a drag, the relayout runs the selection again and built event data for every point, though it emits no event. It now builds only the selected state.</p>
+<div class="meta"><span><b>+80 −19</b> in 5 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> It changes when the select code builds event data and runs the selection. The events were identical in 18 drag cases on scattergl, scatter and bar, but this code has many paths: clickmode, splom, shift and alt.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">35.1 ms</td><td class="n">16.8 ms</td><td class="n gain">−18.3 (−52%)</td><td class="n gain">84.5</td></tr>
+<tr><td>Box select 1M markers, mouse up</td><td class="n">67.6 ms</td><td class="n">123 ms</td><td class="n loss">+55.2 (+82%)</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+</table>
+<p class="note"><b>The slower mouse up is a timer, not work:</b> the code waits for the rest of a 100 ms throttle. <code>perf/select-flush-on-release</code> removes that wait. With both, mouse up at 1M is 65.0 → 50.6 ms.</p>
+<p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: select, scattergl_select, splom.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/select.js</b></span>
+<span class="hunk">@@ line 32</span>
+     if(selectionTester !== false &amp;&amp; !selectionTester.degenerate) {
+<span class="add">+        var xpx = stash.xpx;</span>
+<span class="add">+        var ypx = stash.ypx;</span>
+<span class="add">+        // A single polygon (a box or a lasso) has its points in pts.</span>
+<span class="add">+        // Its contains() starts with this bounding box test, so do it here first.</span>
+<span class="add">+        // In a box that test is all of contains().</span>
+<span class="add">+        var isPolygon = selectionTester.pts &amp;&amp; selectionTester.pts.length &gt; 0;</span>
+<span class="add">+        var isRect = isPolygon &amp;&amp; selectionTester.isRect;</span>
+<span class="add">+        var xmin = selectionTester.xmin;</span>
+<span class="add">+        var xmax = selectionTester.xmax;</span>
+<span class="add">+        var ymin = selectionTester.ymin;</span>
+<span class="add">+        var ymax = selectionTester.ymax;</span>
+<span class="add">+</span>
+         for(var i = 0; i &lt; len; i++) {
+<span class="del">-            if(selectionTester.contains([stash.xpx[i], stash.ypx[i]], false, i, se…</span>
+<span class="add">+            var px = xpx[i];</span>
+<span class="add">+            var py = ypx[i];</span>
+<span class="add">+            var inside;</span>
+<span class="add">+            if(isPolygon &amp;&amp; (px &lt; xmin || px &gt; xmax || py &lt; ymin || py &gt; ymax)) in…</span>
+<span class="add">+            else if(isRect) inside = px !== BADNUM &amp;&amp; py !== BADNUM;</span>
+<span class="add">+            else inside = selectionTester.contains([px, py], false, i, searchInfo);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>A box only needs a bounds test, so the per-point polygon call goes away. After a drag, the relayout runs the selection again and built event data for every point, though it emits no event. It now builds only the selected state.</aside>
+</section>
+<section id="gl-lazy-focus-context">
+<p class="eyebrow">12 of 18 · <b>perf/gl-lazy-focus-context</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Create the WebGL focus context on the first selection</h2>
+<div class="fix">
+<div class="left">
+<p>Each scattergl and splom plot opened two WebGL contexts. The second one only draws selections. It now starts on the first selection, which halves the contexts of a page of plots.</p>
+<div class="meta"><span><b>+65 −28</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Parcoords still creates it up front. The first selection pays the context.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">34.4 ms</td><td class="n">28.6 ms</td><td class="n gain">−5.8 (−17%)</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">420 ms</td><td class="n">316 ms</td><td class="n gain">−104 (−25%)</td><td class="n loss">56.5</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_plot_interact, scattergl_select, splom.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/prepare_regl.js</b></span>
+<span class="hunk">@@ line 30</span>
+         // only parcoords needs pick layer
+<span class="del">-        if(d.pick &amp;&amp; !fullLayout._has(&#x27;parcoords&#x27;)) return;</span>
+<span class="add">+        if(d.pick &amp;&amp; !hasParcoords) return;</span>
+ 
+<span class="del">-        try {</span>
+<span class="del">-            d.regl = createRegl({</span>
+<span class="del">-                canvas: this,</span>
+<span class="del">-                attributes: {</span>
+<span class="del">-                    antialias: !d.pick,</span>
+<span class="del">-                    preserveDrawingBuffer: true</span>
+<span class="del">-                },</span>
+<span class="del">-                pixelRatio: gd._context.plotGlPixelRatio || global.devicePixelRati…</span>
+<span class="del">-                extensions: extensions || [],</span>
+<span class="del">-                cachedCode: reglPrecompiled || {}</span>
+<span class="del">-            });</span>
+<span class="del">-        } catch(e) {</span>
+<span class="del">-            success = false;</span>
+<span class="add">+        if(d.key === &#x27;focusLayer&#x27; &amp;&amp; !hasParcoords) {</span>
+<span class="add">+            d.reglArgs = { extensions, reglPrecompiled };</span>
+<span class="add">+            return;</span>
+         }
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each scattergl and splom plot opened two WebGL contexts. The second one only draws selections. It now starts on the first selection, which halves the contexts of a page of plots.</aside>
+</section>
+<section id="colorscale-fast">
+<p class="eyebrow">13 of 18 · <b>perf/colorscale-fast</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Colorscale colors without the d3 scale or an rgba string</h2>
+<div class="fix">
+<div class="left">
+<p>For each WebGL point, <code>formatColor</code> made an <code>rgba()</code> string from the colorscale and parsed it back. The colorscale now returns the channel array, and a small linear interpolation replaces the clamped d3 v3 scale.</p>
+<div class="meta"><span><b>+136 −10</b> in 6 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> It replaces the d3 scale in the path that every colorscale uses: markers, heatmaps, contours. It matched d3 on 860k random values and 102 mocks are identical, but a rounding slip would show in every colorscale.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1M markers on a colorscale, newPlot + GPU</td><td class="n">1,594 ms</td><td class="n">545 ms</td><td class="n gain">−1,049 (−66%)</td><td class="n loss">512</td></tr>
+<tr><td>Heatmap 1000 x 1000, newPlot</td><td class="n">119 ms</td><td class="n">92.4 ms</td><td class="n gain">−26.2 (−22%)</td><td class="n gain">1,308</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: colorscale, gl_format_color, heatmap, color.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/gl_format_color.js</b></span>
+<span class="hunk">@@ line 51</span>
+             if (c[i] === undefined) return colorDfltRgba;
+<span class="del">-            // Only normalize sclFunc output when a colorscale exists (because it&#x27;…</span>
+<span class="del">-            return cOpts.colorscale === undefined ? sclFunc(c[i]) : Color.normaliz…</span>
+<span class="add">+            if (cOpts.colorscale === undefined) return sclFunc(c[i]);</span>
+<span class="add">+            var ci = sclFunc(c[i]);</span>
+<span class="add">+            return typeof ci === &#x27;string&#x27; ? Color.normalize(ci) : Color.rgbaArrayT…</span>
+         };
+<span class="hunk"><b>src/components/colorscale/helpers.js</b></span>
+<span class="hunk">@@ line 159</span>
+  */
+<span class="add">+// The same numbers as d3.scale.linear().domain(domain).range(range).clamp(true)</span>
+<span class="add">+// in d3 v3, for a range of [r, g, b, a] arrays, but without the d3 closures for</span>
+<span class="add">+// each value. Plots call it once per point or per cell. Unlike d3, it returns a</span>
+<span class="add">+// new array on each call.</span>
+<span class="add">+function linearClamp(domain, range) {</span>
+<span class="add">+    domain = domain.map(Number);</span>
+<span class="add">+    var k = Math.min(domain.length, range.length) - 1;</span>
+<span class="add">+    // d3 uses its polylinear scale for more than 2 points, which reverses a decre…</span>
+<span class="add">+    if(k &gt; 1 &amp;&amp; domain[k] &lt; domain[0]) {</span>
+<span class="add">+        domain = domain.slice().reverse();</span>
+<span class="add">+        range = range.slice().reverse();</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>For each WebGL point, formatColor made an rgba() string from the colorscale and parsed it back. The colorscale now returns the channel array, and a small linear interpolation replaces the clamped d3 v3 scale.</aside>
+</section>
+<section id="bar-merged-bars">
+<p class="eyebrow">14 of 18 · <b>perf/bar-merged-bars</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Draw 2,000 or more bars of one style as one SVG path</h2>
+<div class="fix">
+<div class="left">
+<p>Each bar was a <code>&lt;g&gt;&lt;path&gt;</code> pair. At 10,000 bars most of the time went to browser style, layout and paint. Bars of one opaque style, with no outline and no text, now draw as one path. Each bar path is computed as before and joined.</p>
+<div class="meta"><span><b>+115 −5</b> in 3 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> Adjacent thin bars no longer antialias their shared edges twice, so seams between them change (up to 71 of 255). Stacked bars and histograms with crisp edges are pixel-identical. Needs new image baselines. Bars with text, arrays, outlines or a transition keep their nodes.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">152 ms</td><td class="n">19.8 ms</td><td class="n gain">−133 (−87%)</td><td class="n gain">26.5</td></tr>
+<tr><td>10k bars, mixed signs, newPlot</td><td class="n">65.4 ms</td><td class="n">20.1 ms</td><td class="n gain">−45.3 (−69%)</td><td class="n gain">27.4</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: bar, histogram, select.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/bar/plot.js</b></span>
+<span class="hunk">@@ line 128</span>
+         var keyFunc = getKeyFunc(trace);
+<span class="del">-        var bars = pointGroup.selectAll(&#x27;g.point&#x27;).data(Lib.identity, keyFunc);</span>
+<span class="add">+        // Many bars with one style draw as one path, see merged_bars.js</span>
+<span class="add">+        var merge = MergedBars.canMerge(trace, cd.length, withTransition);</span>
+<span class="add">+        var mergedPaths = merge ? new Array(cd.length) : null;</span>
+<span class="add">+        var bars = pointGroup.selectAll(&#x27;g.point&#x27;).data(merge ? [] : Lib.identity,…</span>
+ 
+<span class="hunk">@@ line 503</span>
+ 
+<span class="add">+            if (!bar) {</span>
+<span class="add">+                mergedPaths[i] = isNaN((x1 - x0) * (y1 - y0)) || isBlank ? &#x27;&#x27; : pa…</span>
+<span class="add">+                return;</span>
+<span class="add">+            }</span>
+<span class="add">+</span>
+             var sel = transition(Lib.ensureSingle(bar, &#x27;path&#x27;), fullLayout, opts, …
+<span class="hunk">@@ line 518</span>
+             }
+<span class="add">+        };</span>
+<span class="add">+</span>
+<span class="add">+        bars.each(function (di, i) {</span>
+<span class="add">+            drawBar(di, i, d3.select(this));</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each bar was a &amp;lt;g&amp;gt;&amp;lt;path&amp;gt; pair. At 10,000 bars most of the time went to browser style, layout and paint. Bars of one opaque style, with no outline and no text, now draw as one path. Each bar path is computed as before and joined.</aside>
+</section>
+<section id="scatter-merged-markers">
+<p class="eyebrow">15 of 18 · <b>perf/scatter-merged-markers</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Draw 2,000 or more markers of one style as one SVG path</h2>
+<div class="fix">
+<div class="left">
+<p>Each marker was its own <code>&lt;path&gt;</code>. At 10,000 markers, the browser spent more time on style, layout and paint of the nodes than plotly.js spent in JavaScript. When the markers share one opaque style, they now draw as one path. A wheel zoom rebuilds it with counter-scaled markers, and a selection splits it in two.</p>
+<div class="meta"><span><b>+191 −1</b> in 5 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> Overlapping markers in one path antialias as one shape, so edge pixels change (up to 85 of 255 in a channel). Needs new image baselines. Traces under 2,000 markers, with arrays, outlines, transparency, customdata or a transition keep one node per marker.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">79.7 ms</td><td class="n">18.9 ms</td><td class="n gain">−60.8 (−76%)</td><td class="n gain">28.2</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: scatter, select, cartesian, plot_interact.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scatter/plot.js</b></span>
+<span class="hunk">@@ line 519</span>
+ 
+<span class="add">+        // Many markers with one style draw as one path, see merged_points.js</span>
+<span class="add">+        var merged = null;</span>
+<span class="add">+        if(showMarkers) {</span>
+<span class="add">+            var markerPts = markerFilter(cdscatter);</span>
+<span class="add">+            if(MergedPoints.canMerge(trace, markerPts.length, hasTransition)) {</span>
+<span class="add">+                merged = MergedPoints.positions(markerPts, xa, ya);</span>
+<span class="add">+                markerFilter = hideFilter;</span>
+<span class="add">+            }</span>
+<span class="add">+        }</span>
+<span class="add">+        MergedPoints.draw(points, merged, trace, gd);</span>
+<span class="add">+</span>
+         selection = points.selectAll(&#x27;path.point&#x27;);
+<span class="hunk"><b>src/traces/scatter/merged_points.js</b></span>
+<span class="hunk">@@ line 0</span>
+<span class="add">+&#x27;use strict&#x27;;</span>
+<span class="add">+</span>
+<span class="add">+var d3 = require(&#x27;@plotly/d3&#x27;);</span>
+<span class="add">+</span>
+<span class="add">+var Lib = require(&#x27;../../lib&#x27;);</span>
+<span class="add">+var Color = require(&#x27;../../components/color&#x27;);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each marker was its own &amp;lt;path&amp;gt;. At 10,000 markers, the browser spent more time on style, layout and paint of the nodes than plotly.js spent in JavaScript. When the markers share one opaque style, they now draw as one path. A wheel zoom rebuilds it with counter-scaled markers, and a selection splits it in two.</aside>
+</section>
+<section id="legend-batch-measure">
+<p class="eyebrow">16 of 18 · <b>perf/legend-batch-measure</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Measure all legend texts in one layout pass</h2>
+<div class="fix">
+<div class="left">
+<p>Each legend item measured its text in its own layout pass, and ran all eleven style functions. The texts are now measured together, and each item runs only the style functions that can draw its trace type.</p>
+<div class="meta"><span><b>+102 −18</b> in 3 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> It changes how every legend item is measured and styled. Pixels match on all 1,064 mocks, but 14 of them change the order of SVG attributes, so their SVG diffs need a look.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>200 traces with a legend, newPlot</td><td class="n">95.4 ms</td><td class="n">86.2 ms</td><td class="n gain">−9.2 (−10%)</td><td class="n loss">53.5</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: legend, legend_scroll.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/legend/draw.js</b></span>
+<span class="hunk">@@ line 205</span>
+ 
+<span class="add">+    // Queue the text measurements of the items, then measure all the texts in one…</span>
+<span class="add">+    legendObj._measureQueue = [];</span>
+     traces.style(&#x27;opacity&#x27;, function(d) {
+<span class="hunk">@@ line 228</span>
+     })
+<span class="del">-    .each(function() { d3.select(this).call(drawTexts, gd, legendObj); })</span>
+<span class="del">-    .call(style, gd, legendObj)</span>
+<span class="add">+    .each(function() { d3.select(this).call(drawTexts, gd, legendObj); });</span>
+<span class="add">+    var measureQueue = legendObj._measureQueue || [];</span>
+<span class="add">+    legendObj._measureQueue = null;</span>
+<span class="add">+    Drawing.bBoxes(measureQueue.map(function(q) { return q[0].select(&#x27;.&#x27; + legendI…</span>
+<span class="add">+    measureQueue.forEach(function(q) { computeTextDimensions(q[0], gd, legendObj, …</span>
+<span class="add">+</span>
+<span class="add">+    traces.call(style, gd, legendObj)</span>
+     .each(function(d) {
+<span class="hunk">@@ line 737</span>
+     svgTextUtils.convertToTspans(s, gd, function() {
+<span class="del">-        computeTextDimensions(g, gd, legendObj, aTitle);</span>
+<span class="add">+        if(legendObj._measureQueue &amp;&amp; !aTitle) legendObj._measureQueue.push([g, aT…</span>
+<span class="add">+        else computeTextDimensions(g, gd, legendObj, aTitle);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each legend item measured its text in its own layout pass, and ran all eleven style functions. The texts are now measured together, and each item runs only the style functions that can draw its trace type.</aside>
+</section>
+<section id="lazy-map-3d-modules">
+<p class="eyebrow">17 of 18 · <b>perf/lazy-map-3d-modules</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Load maplibre-gl, 3D modules and the country table on first use</h2>
+<div class="fix">
+<div class="left">
+<p>These modules ran at load on every page, also on pages with no map, no 3D scene and no country lookup. Requiring them where they are used moves that work to the first figure that needs it.</p>
+<div class="meta"><span><b>+71 −60</b> in 10 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same code. The first map or 3D figure pays the evaluation instead of every page. Part of the saving moves into the first plot: a small line chart draws about 4 ms slower, so load plus first plot is unchanged there.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">66.9 ms</td><td class="n">62.7 ms</td><td class="n gain">−4.2 (−6%)</td><td class="n loss">18.6</td></tr>
+<tr><td>Script load, CPU slowed 4x</td><td class="n">115 ms</td><td class="n">89.9 ms</td><td class="n gain">−24.7 (−22%)</td><td class="n loss">25.5</td></tr>
+<tr><td>Load + first plot, 1k SVG markers</td><td class="n">98.4 ms</td><td class="n">94.5 ms</td><td class="n gain">−3.9 (−4%)</td><td class="n loss">45.1</td></tr>
+<tr><td>Load + first plot, 10k SVG line</td><td class="n">94.3 ms</td><td class="n">94.9 ms</td><td class="n ">+0.6 (+1%)</td><td class="n loss">43.4</td></tr>
+</table>
+<p class="note">Median of 15 runs per build, alternating, fresh page per run. Jasmine suites to run: geo, map, gl3d_plot_interact.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/gl3d/scene.js</b></span>
+<span class="hunk">@@ line 2</span>
+ 
+<span class="del">-var glPlot3d = require(&#x27;../../../stackgl_modules&#x27;).gl_plot3d;</span>
+<span class="del">-var createCamera = glPlot3d.createCamera;</span>
+<span class="del">-var createPlot = glPlot3d.createScene;</span>
+<span class="add">+// stackgl_modules is large. Require it on first use, so that pages</span>
+<span class="add">+// without 3D traces do not evaluate it at load time.</span>
+<span class="add">+const stackgl = () =&gt; require(&#x27;../../../stackgl_modules&#x27;);</span>
+ 
+<span class="hunk">@@ line 141</span>
+     try {
+<span class="del">-        scene.glplot = createPlot(opts);</span>
+<span class="add">+        scene.glplot = stackgl().gl_plot3d.createScene(opts);</span>
+     } catch(e) {
+<span class="hunk">@@ line 179</span>
+ 
+<span class="del">-    scene.camera = createCamera(scene.container, {</span>
+<span class="add">+    scene.camera = stackgl().gl_plot3d.createCamera(scene.container, {</span>
+         center: [cameraData.center.x, cameraData.center.y, cameraData.center.z],
+<span class="hunk"><b>src/lib/geo_location_utils.js</b></span>
+<span class="hunk">@@ line 3</span>
+ var d3 = require(&#x27;@plotly/d3&#x27;);
+<span class="hunk">…</span></pre>
+</div>
+<aside>These modules ran at load on every page, also on pages with no map, no 3D scene and no country lookup. Requiring them where they are used moves that work to the first figure that needs it.</aside>
+</section>
+<section id="parcoords-fast">
+<p class="eyebrow">18 of 18 · <b>perf/parcoords-fast</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Parcoords: no GPU wait per render, growing draw blocks</h2>
+<div class="fix">
+<div class="left">
+<p>Before each render, parcoords read one pixel to sync the regl state, which made the main thread wait for the GPU. <code>regl.poll()</code> syncs the state alone. The progressive draw doubles its block while a frame takes less than 25 ms.</p>
+<div class="meta"><span><b>+51 −42</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The 18 parcoords mocks are pixel-identical.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Parcoords 100k lines, all drawn + GPU</td><td class="n">612 ms</td><td class="n">214 ms</td><td class="n gain">−398 (−65%)</td><td class="n gain">3,765</td></tr>
+</table>
+<p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: parcoords.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/parcoords/lines.js</b></span>
+<span class="hunk">@@ line 207</span>
+     if(!renderState.drawCompleted) {
+<span class="del">-        ensureDraw(regl);</span>
+<span class="add">+        // Sync the GL state that regl tracks. A one-pixel read did this before,</span>
+<span class="add">+        // but it also made the main thread wait for the GPU.</span>
+<span class="add">+        regl.poll();</span>
+         renderState.drawCompleted = true;
+<span class="hunk">@@ line 194</span>
+         item.count = 2 * count;
+<span class="del">-        item.offset = 2 * blockNumber * blockLineCount;</span>
+<span class="add">+        item.offset = 2 * start;</span>
+         glAes(item);
+ 
+<span class="del">-        if(blockNumber * blockLineCount + count &lt; sampleCount) {</span>
+<span class="del">-            renderState.currentRafs[rafKey] = window.requestAnimationFrame(functio…</span>
+<span class="del">-                render(blockNumber + 1);</span>
+<span class="add">+        if(start + count &lt; sampleCount) {</span>
+<span class="add">+            renderState.currentRafs[rafKey] = window.requestAnimationFrame(functio…</span>
+<span class="add">+                // While the frames keep up, double the block, so that a fast GPU</span>
+<span class="add">+                // does not take one frame for each few thousand lines.</span>
+<span class="add">+                var nextSize = now - prevTime &lt; 25 ? 2 * blockSize : blockSize;</span>
+<span class="add">+                render(start + count, nextSize, now);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Before each render, parcoords read one pixel to sync the regl state, which made the main thread wait for the GPU. regl.poll() syncs the state alone. The progressive draw doubles its block while a frame takes less than 25 ms.</aside>
+</section>
+<section id="bundle-maplibre-css">
+<p class="eyebrow">Size 1 of 5 · <b>perf/bundle-maplibre-css</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Include the maplibre-gl stylesheet only in bundles with map traces</h2>
+<div class="fix">
+<div class="left">
+<p>The registry required the 72 KB maplibre-gl stylesheet behind a runtime check. A bundler includes a require wherever it is written, so every partial bundle carried it. The map plot module now requires it.</p>
+<div class="meta"><span><b>+5 −5</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same CSS, added at load, in the bundles that have map traces.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−70.2 (−6.0%)</td><td class="n">393.7</td><td class="n gain">−10.4 (−2.6%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−70.2 (−6.8%)</td><td class="n">352.9</td><td class="n gain">−10.6 (−3.0%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n ">−0.0 (−0.0%)</td><td class="n">1,458.0</td><td class="n ">+0.9 (+0.1%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: map, scattermap.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/registry.js</b></span>
+<span class="hunk">@@ line 213</span>
+ 
+<span class="del">-    // add maplibre-gl CSS here to avoid console warning on instantiation</span>
+<span class="del">-    if(bpmName === &#x27;map&#x27;) {</span>
+<span class="del">-        require(&#x27;maplibre-gl/dist/maplibre-gl.css&#x27;);</span>
+<span class="del">-    }</span>
+<span class="del">-</span>
+     // if `plotly-geo-assets.js` is not included,
+<span class="hunk"><b>src/plots/map/index.js</b></span>
+<span class="hunk">@@ line 13</span>
+ 
+<span class="add">+// Add the maplibre-gl CSS when this module loads, before a map is made, to</span>
+<span class="add">+// avoid a console warning. It is here and not in the registry, so that</span>
+<span class="add">+// bundles without map traces do not include it.</span>
+<span class="add">+require(&#x27;maplibre-gl/dist/maplibre-gl.css&#x27;);</span>
+<span class="add">+</span>
+ var MAP = &#x27;map&#x27;;</pre>
+</div>
+</section>
+<section id="bundle-culori-fn">
+<p class="eyebrow">Size 2 of 5 · <b>perf/bundle-culori-fn</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Import only the culori functions and CSS color spaces in use</h2>
+<div class="fix">
+<div class="left">
+<p>The <code>culori</code> entry registers every color space and function, and the bundler cannot drop them. <code>culori/fn</code> with the 17 spaces of CSS Color 4 keeps only what plotly.js uses.</p>
+<div class="meta"><span><b>+56 −2</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">33 CSS color strings parse the same. Only culori-only spaces such as <code>color(--cubehelix …)</code> stop parsing.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−32.3 (−2.8%)</td><td class="n">393.7</td><td class="n gain">−11.9 (−3.0%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−32.3 (−3.1%)</td><td class="n">352.9</td><td class="n gain">−12.0 (−3.4%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−32.3 (−0.7%)</td><td class="n">1,458.0</td><td class="n gain">−11.7 (−0.8%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: color, colorscale.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/color/index.js</b></span>
+<span class="hunk">@@ line 11</span>
+ 
+<span class="del">-// TODO: Import functions from `culori/fn` when converting to ESM to allow for tre…</span>
+ const {
+<span class="hunk">@@ line 18</span>
+     wcagLuminance
+<span class="del">-} = require(&#x27;culori&#x27;);</span>
+<span class="add">+} = require(&#x27;./culori&#x27;);</span>
+ const { isArrayOrTypedArray } = require(&#x27;../../lib/array&#x27;);
+<span class="hunk"><b>src/components/color/culori.ts</b></span>
+<span class="hunk">@@ line 0</span>
+<span class="add">+/**</span>
+<span class="add">+ * The culori functions that plotly.js uses, with the color spaces of CSS Color 4.</span>
+<span class="add">+ *</span>
+<span class="add">+ * The `culori` package entry holds every color space and every function, and</span>
+<span class="add">+ * the bundler cannot drop any of them. `culori/fn` lets the bundler keep only</span>
+<span class="add">+ * what is imported here. The spaces match the `culori/css` set, so every CSS</span>
+<span class="add">+ * color string parses as before.</span>
+<span class="add">+ */</span>
+<span class="add">+import {</span>
+<span class="add">+    converter,</span>
+<span class="add">+    formatHex,</span>
+<span class="hunk">…</span></pre>
+</div>
+</section>
+<section id="bundle-gl-mat4">
+<p class="eyebrow">Size 3 of 5 · <b>perf/bundle-gl-mat4</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Require only the two gl-mat4 functions in use</h2>
+<div class="fix">
+<div class="left">
+<p><code>src/lib</code> required the <code>gl-mat4</code> index for <code>multiply</code> and <code>invert</code>. The index pulls in all 27 functions.</p>
+<div class="meta"><span><b>+4 −4</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same two functions, from their own files.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−9.6 (−0.8%)</td><td class="n">393.7</td><td class="n gain">−3.0 (−0.8%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−9.6 (−0.9%)</td><td class="n">352.9</td><td class="n gain">−3.2 (−0.9%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−9.6 (−0.2%)</td><td class="n">1,458.0</td><td class="n gain">−2.7 (−0.2%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: lib.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/dom.js</b></span>
+<span class="hunk">@@ line 5</span>
+ var matrix = require(&#x27;./matrix&#x27;);
+<span class="del">-var mat4X4 = require(&#x27;gl-mat4&#x27;);</span>
+<span class="add">+const multiplyMat4 = require(&#x27;gl-mat4/multiply&#x27;);</span>
+ 
+<span class="hunk">@@ line 155</span>
+             var m = matrix.convertCssMatrix(t);
+<span class="del">-            out = mat4X4.multiply(out, out, m);</span>
+<span class="add">+            out = multiplyMat4(out, out, m);</span>
+         }
+<span class="hunk"><b>src/lib/matrix.js</b></span>
+<span class="hunk">@@ line 2</span>
+ 
+<span class="del">-var mat4X4 = require(&#x27;gl-mat4&#x27;);</span>
+<span class="add">+const invertMat4 = require(&#x27;gl-mat4/invert&#x27;);</span>
+ 
+<span class="hunk">@@ line 133</span>
+     var out = [];
+<span class="del">-    mat4X4.invert(out, m);</span>
+<span class="add">+    invertMat4(out, m);</span>
+     return [</pre>
+</div>
+</section>
+<section id="bundle-drop-promise-polyfill">
+<p class="eyebrow">Size 4 of 5 · <b>perf/bundle-drop-promise-polyfill</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Remove the native-promise-only polyfill</h2>
+<div class="fix">
+<div class="left">
+<p><code>src/core.js</code> still required a Promise polyfill on load. It is dead code in every browser plotly.js supports.</p>
+<div class="meta"><span><b>+0 −11</b> in 3 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Every browser that parses the ES2015 bundle has Promise. IE support ended in v3.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−3.5 (−0.3%)</td><td class="n">393.7</td><td class="n gain">−1.1 (−0.3%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−3.5 (−0.3%)</td><td class="n">352.9</td><td class="n gain">−1.2 (−0.3%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−3.5 (−0.1%)</td><td class="n">1,458.0</td><td class="n gain">−1.3 (−0.1%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: plot_api.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/core.js</b></span>
+<span class="hunk">@@ line 4</span>
+ 
+<span class="del">-// inject promise polyfill</span>
+<span class="del">-require(&#x27;native-promise-only&#x27;);</span>
+<span class="del">-</span>
+ // inject plot css
+<span class="hunk"><b>package.json</b></span>
+<span class="hunk">@@ line 113</span>
+     &quot;mouse-event-offset&quot;: &quot;^3.0.2&quot;,
+<span class="del">-    &quot;native-promise-only&quot;: &quot;^0.8.1&quot;,</span>
+     &quot;parse-svg-path&quot;: &quot;^0.2.0&quot;,</pre>
+</div>
+</section>
+<section id="bundle-strip-meta-ts">
+<p class="eyebrow">Size 5 of 5 · <b>perf/bundle-strip-meta-ts</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Strip attribute descriptions from .ts files and double-quoted strings</h2>
+<div class="fix">
+<div class="left">
+<p>The build plugin that removes <code>description</code> strings from attribute files read only <code>.js</code> files with single quotes. Attribute files that moved to TypeScript ship their full text. The saving grows as more files move.</p>
+<div class="meta"><span><b>+4 −4</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Build step only. The schema keeps its descriptions.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−2.2 (−0.2%)</td><td class="n">393.7</td><td class="n gain">−0.8 (−0.2%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−2.2 (−0.2%)</td><td class="n">352.9</td><td class="n gain">−0.8 (−0.2%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−3.9 (−0.1%)</td><td class="n">1,458.0</td><td class="n gain">−1.7 (−0.1%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: none (build); check with npm run schema.</p>
+</div>
+<pre class="code"><span class="hunk"><b>tasks/compress_attributes.js</b></span>
+<span class="hunk">@@ line 10</span>
+ 
+<span class="del">-// Match one line string</span>
+<span class="del">-const makeStringRegex = (attr) =&gt; makeRegex(attr + &quot;: &#x27;.*&#x27;&quot;);</span>
+<span class="add">+// Match one line string, in single or double quotes</span>
+<span class="add">+const makeStringRegex = (attr) =&gt; makeRegex(attr + `: (&#x27;.*&#x27;|&quot;.*&quot;)`);</span>
+ 
+<span class="hunk">@@ line 33</span>
+     setup(build) {
+<span class="del">-        build.onLoad({ filter: /\.js$/ }, async (file) =&gt; ({</span>
+<span class="add">+        build.onLoad({ filter: /\.[jt]s$/ }, async (file) =&gt; ({</span>
+             contents: await fs.promises.readFile(file.path, &#x27;utf-8&#x27;).then((c) =&gt; {
+<span class="hunk">@@ line 40</span>
+             }),
+<span class="del">-            loader: &#x27;js&#x27;</span>
+<span class="add">+            loader: file.path.endsWith(&#x27;.ts&#x27;) ? &#x27;ts&#x27; : &#x27;js&#x27;</span>
+         }));</pre>
+</div>
+</section>
+<section id="size-floor">
+<p class="eyebrow">Bundle size · how small one chart type can get · KB, min / gzip / brotli</p>
+<h2>A scatter-only bundle: 202 KB gzip, 56% of ECharts</h2>
+<table class="tight">
+<tr><th style="width:44%">Step, for a page with one scatter or line chart</th><th class="n" style="width:20%">Size</th><th style="width:36%">What users of this bundle lose</th></tr>
+<tr><td><code>main</code>, <code>lib/core.js</code> + scatter</td><td class="n">1,037.7 / 352.9 / 292.7</td><td></td></tr>
+<tr><td><code>perf/combined-size</code>, the five low-risk branches</td><td class="n">919.8 / 325.2 / 270.2</td><td>Nothing</td></tr>
+<tr><td>+ lean entry, components through the Registry</td><td class="n">688.8 / 244.6 / 205.5</td><td>Annotations, shapes, box and lasso select, images, menus, sliders, range slider, error bars, colorbar, modebar, toImage</td></tr>
+<tr><td>+ d3 v3 subset</td><td class="n">618.3 / 218.3 / 183.5</td><td>Nothing visible</td></tr>
+<tr><td>+ culori with rgb, hsl, lrgb only</td><td class="n">601.8 / 212.7 / 179.3</td><td>lab, lch, oklch, hwb and color() strings</td></tr>
+<tr><td><b>+ terser after esbuild: lean scatter or line</b></td><td class="n"><b>580.8 / 201.6 / 168.0</b></td><td>Nothing more</td></tr>
+<tr><td>Lean scatter + modebar + toImage</td><td class="n">626.3 / 217.8 / 180.9</td><td>As lean, with the modebar back</td></tr>
+<tr><td>Lean bar (<code>main</code> core + bar: 1,064.3 / 362.3)</td><td class="n">605.8 / 210.4 / 175.0</td><td>As lean scatter</td></tr>
+<tr><td>ECharts 6.1 / Chart.js 4.6.3, full builds</td><td class="n">1,095 / 359 · 217 / 73</td><td></td></tr>
+</table>
+<p>Parity with Chart.js needs a new core, not cuts: the code that a scatter with hover, zoom and a legend actually runs is 286 KB min / 104 KB gzip (JS coverage). Next cuts by size: legend opt-in −12.7 gzip (1 day), lazy dates −6.6, a hand-written d3 shim −9.5 (1 to 2 weeks, high risk).</p>
+<p class="note">Spike branches, pushed: <code>spike/bundle-decouple-components</code>, <code>spike/bundle-d3-subset</code> (library-wide, −20.6 KB gzip on basic, low risk), <code>spike/bundle-scatter-min</code>. Each lean bundle plotted, hovered, zoomed, panned and toggled its legend in headless Chrome. No jasmine or image tests.</p>
+</section>
+<section id="not-risky">
+<p class="eyebrow">Measured, not proposed · bigger gains, higher risk</p>
+<h2>Spikes that change pixels, timing or the renderer</h2>
+<table>
+<tr><th style="width:27%">Spike patch</th><th style="width:33%">Result (M1 MacBook Air, Chrome 158)</th><th style="width:40%">Why it is not proposed</th></tr>
+<tr><td>No multisampling for marker-only plots</td><td class="mono">Pan 1M markers: 37 → 60 fps</td><td>1.8% of marker edge pixels change. Needs baselines.</td></tr>
+<tr><td>Copy the frame during a drag</td><td class="mono">Pan 1M: 54.9 → 1.8 ms a move</td><td>Points outside the start view stay hidden until mouse up.</td></tr>
+<tr><td>Thin long lines to the pixel grid</td><td class="mono">Pan noisy 1M line: 115 → 7.6 ms</td><td>5 to 22% of line pixels change.</td></tr>
+<tr><td>Preview first, then all points</td><td class="mono">10M markers: 3,397 → 222 ms</td><td><code>newPlot</code> resolves at the preview. Starts workers.</td></tr>
+<tr><td>WebAssembly split of positions</td><td class="mono">1M markers: 55 → 39 ms</td><td>Second code path. Needs a CSP that allows wasm.</td></tr>
+<tr><td>One WebGL context for all plots</td><td class="mono">20 plots of 1k: 275 → 142 ms</td><td>A pan that redraws all 20 drops from 60 to 38 fps.</td></tr>
+<tr><td>Point colors as bytes in regl-scatter2d</td><td class="mono">1M on a colorscale: 235 → 101 ms</td><td>A regl-scatter2d change. A good next step after <code>perf/colorscale-fast</code>.</td></tr>
+<tr><td>Merged SVG markers</td><td class="mono">10k markers: 118 → 26 ms</td><td>Markers stretch during a zoom drag.</td></tr>
+</table>
+<p class="note">Patches and their full numbers: devtools/benchmarks/spikes/ on claude/keen-bell-foykk2. These were not re-run on the M4 Pro.</p>
+</section>
+<section id="d3-v7">
+<p class="eyebrow">Measured, not proposed · upgrade @plotly/d3 (v3 fork) to d3 v7</p>
+<h2>d3 v7: no size gain, about 1.5 ms per 10k points</h2>
+<table class="tight">
+<tr><th style="width:42%">Measure</th><th class="n" style="width:20%">d3 v3 (today)</th><th class="n" style="width:20%">d3 v7</th><th style="width:18%">Change</th></tr>
+<tr><td>Size, min / gzip KB, full @plotly/d3</td><td class="n">104.8 / 38.4</td><td class="n">66.9 / 22.7</td><td>Lean v7 set, with interpolate and color</td></tr>
+<tr><td>Size against the v3 subset (<code>spike/bundle-d3-subset</code>)</td><td class="n">52.3 / 19.0</td><td class="n">66.9 / 22.7</td><td class="loss">v7 is 14.6 / 3.7 larger</td></tr>
+<tr><td>10k nodes: join + append</td><td class="n">3.3 ms</td><td class="n">3.6 ms</td><td class="loss">+9% to +15%</td></tr>
+<tr><td>10k nodes: 2 attr + 4 style</td><td class="n">6.7 ms</td><td class="n">6.7 ms</td><td>0%</td></tr>
+<tr><td>10k nodes: <code>each</code> + <code>select(this)</code></td><td class="n">4.2 ms</td><td class="n">2.6 ms</td><td class="gain">−32% to −38%</td></tr>
+<tr><td>10k nodes: all five steps</td><td class="n">16.7 ms</td><td class="n">14.8 ms</td><td class="gain">−8% to −11%</td></tr>
+</table>
+<p>The per-point <code>attr</code> and <code>style</code> work costs the same in both versions. v7 only cuts wrapper overhead: about 3 to 4 ms of a 63 ms 10k SVG scatter, and less after <code>perf/scatter-merged-markers</code>.</p>
+<p>A port touches about 180 files and 2,500 to 4,300 lines, 25 to 40 days: 200 <code>enter()</code> joins that rely on the v3 merge, 150 object-map <code>attr</code>/<code>style</code> calls, 149 event handlers, 71 transitions and the geo zoom. Missed sites break silently; only image tests would show it. Not proposed. The v3 subset takes the size win at no risk.</p>
+<p class="note">Headless Chrome 159, median of 15, three launches. Full report and scripts: devtools/benchmarks/ab/findings/d3-v7.md on claude/keen-bell-foykk2 (untracked).</p>
+</section>
+<section id="wasm-rust">
+<p class="eyebrow">Measured, not proposed · <b>spike/wasm-rust-kernels</b> · Rust compiled to WebAssembly · off main b924bc0e9</p>
+<h2>Rust WebAssembly works, but plain JavaScript fixes win or come close</h2>
+<table class="tight">
+<tr><th style="width:30%">Case, newPlot</th><th class="n" style="width:11%">main</th><th class="n" style="width:13%">Rust wasm</th><th class="n" style="width:15%">plain JS fix</th><th style="width:31%">JS fix branch</th></tr>
+<tr><td>Histogram of 1M values</td><td class="n">393</td><td class="n gain">130</td><td class="n">197</td><td><code>perf/distinct-vals-typed-sort</code></td></tr>
+<tr><td>Histogram of 100k values</td><td class="n">53.4</td><td class="n gain">27.5</td><td class="n">34.2</td><td><code>perf/distinct-vals-typed-sort</code></td></tr>
+<tr><td>1M scattergl markers</td><td class="n">260</td><td class="n">182</td><td class="n gain">112</td><td><code>perf/scattergl-calc-hover</code>: no tree at all</td></tr>
+<tr><td>10M scattergl markers</td><td class="n">2,415</td><td class="n">1,639</td><td class="n gain">563</td><td><code>perf/scattergl-calc-hover</code></td></tr>
+<tr><td>1M markers on a colorscale</td><td class="n">1,528</td><td class="n">1,432</td><td class="n gain">545</td><td><code>perf/colorscale-fast</code></td></tr>
+</table>
+<p>Two Rust kernels (the scattergl hover tree, and the histogram sort) give identical output on 56 cases and fall back to JS without WebAssembly. They add 10.3 KB of wasm, +7.7 KB gzip to the bundle, and no load time. In each case most of the cost was the algorithm, not JavaScript: a colorscale kernel in Rust lost to the JS rewrite, and the tree is better dropped than sped up.</p>
+<p>Cost: a Rust toolchain for contributors, a base64 blob CI must rebuild with a pinned rustc, every algorithm twice, a wasm memory that never shrinks, no gain under a CSP without <code>'wasm-unsafe-eval'</code>. Reconsider only where wasm still wins by 2× after the JS fix: the histogram sort at 10M values.</p>
+<p class="note">M4 Pro, Chrome 159, 3 to 11 runs per build, alternating. The JS fix rows for scattergl start from main 86000aab7 (255 and 2,411 ms). Full report: devtools/benchmarks/ab/findings/wasm-rust.md (untracked).</p>
+</section>
+<section id="leads">
+<p class="eyebrow">New, Dec 22 · found in the profiles, no branch</p>
+<h2>Still slow, not built</h2>
+<table><tr><th style="width:30%">Where</th><th style="width:36%">What we measured</th><th style="width:34%">Why there is no branch</th></tr>
+<tr><td>Text on bars and sunburst slices</td><td>8,000 bar labels take 2.7 s: each label forces its own layout</td><td>Measuring them off the page cut 2,000 labels from 324 to 178 ms, but it can change text sizes</td></tr>
+<tr><td>Sunburst with many slices</td><td>The parent lookup scans the whole tree: about 18% of the time at 4,000 slices</td><td>Small gain next to the labels</td></tr>
+<tr><td>Covered points in a selection</td><td>With <code>perf/selectedpoints-fast-path</code>, 20 plots of 1M points still take 1.1 s: all 20M points are drawn</td><td>A prototype that drops covered points takes 134 ms. It needs a cull per selection</td></tr>
+<tr><td>SVG lines with many gaps</td><td>Each piece of the line is its own path, styled alone: about a quarter of the time in a line with thousands of gaps</td><td>One path for all pieces changes the DOM that users and tests read</td></tr>
+<tr><td>Transparent markers</td><td>Covered points add to the color, so they can't be dropped</td><td>Idea, not tested: draw one marker per cell, with the opacity of all the markers in it</td></tr>
+</table>
+</section>
+<section id="not-working">
+<p class="eyebrow">Measured, not proposed · no gain</p>
+<h2>Tried, and did not help</h2>
+<table>
+<tr><th style="width:30%">Idea</th><th style="width:36%">Result</th><th style="width:34%">Note</th></tr>
+<tr><td>Compile the bundle eagerly: parentheses around the factory and the modules that run at load <span class="mono" style="font-size:18px">(perf/eager-compile-bundle, +134 −5)</span></td><td class="mono">Script load 66.9 → 73.4 ms (+10%). CPU slowed 4x: 115 → 116 ms.</td><td>M4 Pro, 15 and 11 runs. It gave 390 → 260 ms in headless Chromium in a container. Not proposed.</td></tr>
+<tr><td>Contour: skip the levels that do not cross a square</td><td class="mono">400 x 400 contour: 59.3 → 56.3 ms</td><td>M4 Pro, 5 runs. Same crossings as main on 100,000 random levels, but too small a gain for a branch.</td></tr>
+<tr><td>V8 compile hints for the first plot</td><td class="mono">No change in time to first chart</td><td>Also with a slow network</td></tr>
+<tr><td>Faster d3 v3 selection methods</td><td class="mono">Within the noise</td><td></td></tr>
+<tr><td>Translate shortcut in <code>Drawing.bBox</code></td><td class="mono">3 to 12% on text-heavy charts</td><td>Moved 31 image mocks by 0.0004 px. Reverted.</td></tr>
+<tr><td>Precompiled regl code (strict bundle)</td><td class="mono">1k scattergl: 129 → 144 ms</td><td>Slower: the SHA-256 key costs more than the eval</td></tr>
+<tr><td><code>preserveDrawingBuffer: false</code></td><td class="mono">Pan 1M: 53.6 vs 53.8 fps</td><td>Not worth the risk to image export</td></tr>
+<tr><td>Reuse one array in the select test</td><td class="mono">Select 441 → 388 ms, GC 100 → 180 ms</td><td>No net change</td></tr>
+</table>
+<p class="note">Rows after the second: M1 MacBook Air, Chrome 158, from devtools/benchmarks/spikes/README.md on claude/keen-bell-foykk2.</p>
+</section>
+</body>
+</html>

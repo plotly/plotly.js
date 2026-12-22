@@ -1,0 +1,42 @@
+<section id="regl-shader-cache-key">
+<p class="eyebrow">5 of 18 · <b>perf/shader-cache-key</b> · plotly/regl · off plotly-releases (2.1.2)</p>
+<h2>regl: key the generated code cache by its source</h2>
+<div class="fix">
+<div class="left">
+<p>regl hashed the generated source of every command with a JavaScript SHA-256 before it looked in its cache. That took longer than the compile. Without precompiled code, the key is now the source string, which the engine hashes natively.</p>
+<div class="meta"><span><b>+18 −2</b> in 3 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The strict bundle keeps sha256 keys. <code>getCachedCode</code> still returns sha256 keys.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">34.9 ms</td><td class="n">22.8 ms</td><td class="n gain">−12.1 (−35%)</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">408 ms</td><td class="n">297 ms</td><td class="n gain">−111 (−27%)</td><td class="n loss">56.5</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">280 ms</td><td class="n">276 ms</td><td class="n ">−3.5 (−1%)</td><td class="n gain">430</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_plot_interact, gl2d_click, splom.</p>
+</div>
+<pre class="code"><span class="hunk"><b>lib/util/codegen.js</b></span>
+<span class="hunk">@@ line 2</span>
+ var SHA256 = require(&quot;./sha256&quot;)
+<span class="add">+var isSha256Key = require(&quot;./is-sha256-key&quot;)</span>
+ 
+<span class="hunk">@@ line 13</span>
+   var cache = options &amp;&amp; options.cache
+<span class="add">+  // Precompiled procedures, as in a strict bundle, are keyed by the sha256 of the…</span>
+<span class="add">+  // Without them, key by the source itself: hashing it in JavaScript took longer …</span>
+<span class="add">+  var hashKeys = !!cache &amp;&amp; Object.keys(cache).some(isSha256Key)</span>
+ 
+<span class="hunk">@@ line 179</span>
+     if (cache) {
+<span class="del">-      key = SHA256(src);</span>
+<span class="add">+      key = hashKeys ? SHA256(src) : src</span>
+ 
+<span class="hunk"><b>regl.js</b></span>
+<span class="hunk">@@ line 2</span>
+ var extend = require(&#x27;./lib/util/extend&#x27;)
+<span class="add">+var SHA256 = require(&#x27;./lib/util/sha256&#x27;)</span>
+<span class="add">+var isSha256Key = require(&#x27;./lib/util/is-sha256-key&#x27;)</span>
+ var dynamic = require(&#x27;./lib/dynamic&#x27;)
+<span class="hunk">@@ line 557</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>regl hashed the generated source of every command with a JavaScript SHA-256 before it looked in its cache. That took longer than the compile. Without precompiled code, the key is now the source string, which the engine hashes natively.</aside>
+</section>

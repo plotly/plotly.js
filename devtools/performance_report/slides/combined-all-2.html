@@ -1,0 +1,21 @@
+<section id="combined-all-2">
+<p class="eyebrow">New, Dec 22 · the older fixes and the six new ones, on today's main 7bc71a4c4 · <b>perf/combined-all-2</b> · +1,580 −374 lines in src</p>
+<h2>Everything combined: the cases from this pass</h2>
+<table class="tight"><tr><th style="width:40%">Case</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">combined, ms</th><th class="n" style="width:18%">Change, ms</th><th class="n" style="width:14%">ECharts</th></tr>
+<tr><td>20k SVG bubbles, newPlot</td><td class="n">2,464</td><td class="n">96.4</td><td class="n gain">−2,368 (−96%)</td><td class="n gain">354</td></tr>
+<tr><td>10k SVG bubbles, newPlot</td><td class="n">742</td><td class="n">55.0</td><td class="n gain">−686 (−93%)</td><td class="n gain">63.4</td></tr>
+<tr><td>20k WebGL bubbles, newPlot + GPU</td><td class="n">2,301</td><td class="n">48.4</td><td class="n gain">−2,252 (−98%)</td><td class="n gain">106</td></tr>
+<tr><td>1M point WebGL line on dates, newPlot + GPU</td><td class="n">509</td><td class="n">142</td><td class="n gain">−368 (−72%)</td><td class="n gain">331</td></tr>
+<tr><td>100k point SVG line on dates, newPlot</td><td class="n">47.1</td><td class="n">27.4</td><td class="n gain">−19.7 (−42%)</td><td class="n gain">49.8</td></tr>
+<tr><td>1M WebGL markers, newPlot + GPU</td><td class="n">264</td><td class="n">75.6</td><td class="n gain">−188 (−71%)</td><td class="n gain">439</td></tr>
+<tr><td>Pan 1M markers, per mouse move</td><td class="n">57.0</td><td class="n">8.3</td><td class="n gain">−48.7 (−85%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Pan 1M markers, mouse up</td><td class="n">116</td><td class="n">13.5</td><td class="n gain">−103 (−88%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">34.2</td><td class="n">18.3</td><td class="n gain">−15.9 (−46%)</td><td class="n gain">84.5</td></tr>
+<tr><td>Box select 1M markers, mouse up</td><td class="n">65.0</td><td class="n">50.6</td><td class="n gain">−14.4 (−22%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Box select 100k markers, mouse up</td><td class="n">94.9</td><td class="n">3.1</td><td class="n gain">−91.8 (−97%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>3 years of 5-minute prices with range breaks</td><td class="n">116</td><td class="n">33.3</td><td class="n gain">−82.2 (−71%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Contour 200 x 200, 10% noise</td><td class="n">192</td><td class="n">57.0</td><td class="n gain">−135 (−70%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+</table>
+<p>Every case here that was also timed in ECharts is now faster in plotly.js. On this branch ECharts still wins on script load (the next slide covers that), on 200 traces with a legend, and on 20 plots of 1k WebGL markers.</p>
+<p class="note">Leaves out <code>perf/lazy-map-3d-modules</code> and <code>perf/eager-compile-bundle</code>. The build also takes plotly/regl <code>perf/shader-cache-key</code>, which is not in the branch. Median of 3 to 7 runs; some <code>main</code> times are from a separate run on the same day. ECharts per mouse move is from the older select run. The branch removes a package but keeps the package-lock.json of main, so update that file before a CI run. Checked: types, lint and the jasmine specs near each change, in a small runner. Not run: karma and image tests.</p>
+</section>

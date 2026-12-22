@@ -1,0 +1,41 @@
+<section id="colorscale-fast">
+<p class="eyebrow">13 of 18 · <b>perf/colorscale-fast</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Colorscale colors without the d3 scale or an rgba string</h2>
+<div class="fix">
+<div class="left">
+<p>For each WebGL point, <code>formatColor</code> made an <code>rgba()</code> string from the colorscale and parsed it back. The colorscale now returns the channel array, and a small linear interpolation replaces the clamped d3 v3 scale.</p>
+<div class="meta"><span><b>+136 −10</b> in 6 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> It replaces the d3 scale in the path that every colorscale uses: markers, heatmaps, contours. It matched d3 on 860k random values and 102 mocks are identical, but a rounding slip would show in every colorscale.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1M markers on a colorscale, newPlot + GPU</td><td class="n">1,594 ms</td><td class="n">545 ms</td><td class="n gain">−1,049 (−66%)</td><td class="n loss">512</td></tr>
+<tr><td>Heatmap 1000 x 1000, newPlot</td><td class="n">119 ms</td><td class="n">92.4 ms</td><td class="n gain">−26.2 (−22%)</td><td class="n gain">1,308</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: colorscale, gl_format_color, heatmap, color.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/gl_format_color.js</b></span>
+<span class="hunk">@@ line 51</span>
+             if (c[i] === undefined) return colorDfltRgba;
+<span class="del">-            // Only normalize sclFunc output when a colorscale exists (because it&#x27;…</span>
+<span class="del">-            return cOpts.colorscale === undefined ? sclFunc(c[i]) : Color.normaliz…</span>
+<span class="add">+            if (cOpts.colorscale === undefined) return sclFunc(c[i]);</span>
+<span class="add">+            var ci = sclFunc(c[i]);</span>
+<span class="add">+            return typeof ci === &#x27;string&#x27; ? Color.normalize(ci) : Color.rgbaArrayT…</span>
+         };
+<span class="hunk"><b>src/components/colorscale/helpers.js</b></span>
+<span class="hunk">@@ line 159</span>
+  */
+<span class="add">+// The same numbers as d3.scale.linear().domain(domain).range(range).clamp(true)</span>
+<span class="add">+// in d3 v3, for a range of [r, g, b, a] arrays, but without the d3 closures for</span>
+<span class="add">+// each value. Plots call it once per point or per cell. Unlike d3, it returns a</span>
+<span class="add">+// new array on each call.</span>
+<span class="add">+function linearClamp(domain, range) {</span>
+<span class="add">+    domain = domain.map(Number);</span>
+<span class="add">+    var k = Math.min(domain.length, range.length) - 1;</span>
+<span class="add">+    // d3 uses its polylinear scale for more than 2 points, which reverses a decre…</span>
+<span class="add">+    if(k &gt; 1 &amp;&amp; domain[k] &lt; domain[0]) {</span>
+<span class="add">+        domain = domain.slice().reverse();</span>
+<span class="add">+        range = range.slice().reverse();</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>For each WebGL point, formatColor made an rgba() string from the colorscale and parsed it back. The colorscale now returns the channel array, and a small linear interpolation replaces the clamped d3 v3 scale.</aside>
+</section>

@@ -1,0 +1,21 @@
+<section id="combined-all">
+<p class="eyebrow">Every branch but lazy-map stacked on one branch · <b>perf/combined-all</b> · 1283 changed lines in 41 files</p>
+<h2>Every speed and size fix, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>Pan 1M markers with relayout, JS per step</td><td class="n">8.2 → 0.6</td><td class="n gain">−7.6 (−93%)</td><td class="n">−7.7</td><td style="font-size:17px">scattergl-upload-once</td><td class="n gain">250</td></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">152 → 17.0</td><td class="n gain">−135 (−89%)</td><td class="n">−226</td><td style="font-size:17px">bar-zero-direction, bar-merged-bars</td><td class="n gain">26.5</td></tr>
+<tr><td>100 x and 50 y tick labels, newPlot</td><td class="n">29.1 → 12.3</td><td class="n gain">−16.8 (−58%)</td><td class="n">−15.9</td><td style="font-size:17px">tick-overflow-once</td><td class="n gain">25.6</td></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">79.6 → 18.0</td><td class="n gain">−61.6 (−77%)</td><td class="n">−121</td><td style="font-size:17px">color-string-cache, scatter-style-once, scatter-merged-markers</td><td class="n gain">28.2</td></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">208 → 105</td><td class="n gain">−103 (−49%)</td><td class="n">−61.2</td><td style="font-size:17px">nested-property-cache, array-attributes-cache</td><td class="n gain">117</td></tr>
+<tr><td>200 traces with a legend, newPlot</td><td class="n">93.6 → 58.9</td><td class="n gain">−34.7 (−37%)</td><td class="n">−9.2</td><td style="font-size:17px">legend-batch-measure</td><td class="n loss">53.5</td></tr>
+<tr><td>Heatmap 1000 x 1000, newPlot</td><td class="n">110 → 85.5</td><td class="n gain">−24.1 (−22%)</td><td class="n">−26.2</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">1,308</td></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">35.8 → 17.7</td><td class="n gain">−18.1 (−51%)</td><td class="n">−17.9</td><td style="font-size:17px">shader-cache-key, gl-lazy-focus-context</td><td class="n gain">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">366 → 199</td><td class="n gain">−166 (−46%)</td><td class="n">−216</td><td style="font-size:17px">shader-cache-key, gl-lazy-focus-context</td><td class="n loss">56.5</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">257 → 94.1</td><td class="n gain">−163 (−63%)</td><td class="n">−182</td><td style="font-size:17px">shader-cache-key, scattergl-upload-once, scattergl-calc-hover</td><td class="n gain">430</td></tr>
+<tr><td>Box select 1M markers, per mouse move</td><td class="n">34.0 → 19.4</td><td class="n gain">−14.6 (−43%)</td><td class="n">−18.3</td><td style="font-size:17px">select-fast</td><td class="n gain">84.5</td></tr>
+<tr><td>1M markers on a colorscale, newPlot + GPU</td><td class="n">1,478 → 236</td><td class="n gain">−1,242 (−84%)</td><td class="n">−1,049</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">512</td></tr>
+<tr><td>Parcoords 100k lines, all drawn + GPU</td><td class="n">582 → 177</td><td class="n gain">−405 (−70%)</td><td class="n">−398</td><td style="font-size:17px">parcoords-fast</td><td class="n gain">3,765</td></tr>
+<tr><td>Script load at 10 Mbit/s, 40 ms latency</td><td class="n">1,320 → 1,307</td><td class="n gain">−12.1 (−1%)</td><td class="n">–</td><td style="font-size:17px">–</td><td class="n loss">367</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on. It leaves out <code>perf/lazy-map-3d-modules</code>, which only moves load work into the first plot. Both builds take <code>@plotly/regl</code> from one file; the combined one adds plotly/regl <code>perf/shader-cache-key</code>.</p>
+</section>

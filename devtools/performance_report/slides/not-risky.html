@@ -1,0 +1,16 @@
+<section id="not-risky">
+<p class="eyebrow">Measured, not proposed · bigger gains, higher risk</p>
+<h2>Spikes that change pixels, timing or the renderer</h2>
+<table>
+<tr><th style="width:27%">Spike patch</th><th style="width:33%">Result (M1 MacBook Air, Chrome 158)</th><th style="width:40%">Why it is not proposed</th></tr>
+<tr><td>No multisampling for marker-only plots</td><td class="mono">Pan 1M markers: 37 → 60 fps</td><td>1.8% of marker edge pixels change. Needs baselines.</td></tr>
+<tr><td>Copy the frame during a drag</td><td class="mono">Pan 1M: 54.9 → 1.8 ms a move</td><td>Points outside the start view stay hidden until mouse up.</td></tr>
+<tr><td>Thin long lines to the pixel grid</td><td class="mono">Pan noisy 1M line: 115 → 7.6 ms</td><td>5 to 22% of line pixels change.</td></tr>
+<tr><td>Preview first, then all points</td><td class="mono">10M markers: 3,397 → 222 ms</td><td><code>newPlot</code> resolves at the preview. Starts workers.</td></tr>
+<tr><td>WebAssembly split of positions</td><td class="mono">1M markers: 55 → 39 ms</td><td>Second code path. Needs a CSP that allows wasm.</td></tr>
+<tr><td>One WebGL context for all plots</td><td class="mono">20 plots of 1k: 275 → 142 ms</td><td>A pan that redraws all 20 drops from 60 to 38 fps.</td></tr>
+<tr><td>Point colors as bytes in regl-scatter2d</td><td class="mono">1M on a colorscale: 235 → 101 ms</td><td>A regl-scatter2d change. A good next step after <code>perf/colorscale-fast</code>.</td></tr>
+<tr><td>Merged SVG markers</td><td class="mono">10k markers: 118 → 26 ms</td><td>Markers stretch during a zoom drag.</td></tr>
+</table>
+<p class="note">Patches and their full numbers: devtools/benchmarks/spikes/ on claude/keen-bell-foykk2. These were not re-run on the M4 Pro.</p>
+</section>

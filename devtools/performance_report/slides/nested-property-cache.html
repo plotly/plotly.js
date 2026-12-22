@@ -1,0 +1,40 @@
+<section id="nested-property-cache">
+<p class="eyebrow">10 of 18 · <b>perf/nested-property-cache</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Keep the parsed parts of each nestedProperty string</h2>
+<div class="fix">
+<div class="left">
+<p><code>coerce</code> calls <code>nestedProperty</code> with the same few hundred attribute strings for every trace, and each call parsed the string again. A bounded map keeps the parsed parts.</p>
+<div class="meta"><span><b>+27 −12</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The parts array is copied out of the map on each call, so callers cannot change it.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">224 ms</td><td class="n">200 ms</td><td class="n gain">−24.2 (−11%)</td><td class="n loss">117</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: lib.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/nested_property.js</b></span>
+<span class="hunk">@@ line 26</span>
+ 
+<span class="add">+    var propParts = parsedParts.get(propStr);</span>
+<span class="add">+    if(propParts) propParts = propParts.slice();</span>
+<span class="add">+    else propParts = parseParts(propStr);</span>
+<span class="add">+</span>
+<span class="add">+    if(typeof container !== &#x27;object&#x27;) {</span>
+<span class="add">+        return badContainer(container, propStr, propParts);</span>
+<span class="add">+    }</span>
+<span class="add">+</span>
+<span class="add">+    return {</span>
+<span class="add">+        set: npSet(container, propParts, propStr),</span>
+<span class="add">+        get: npGet(container, propParts),</span>
+<span class="add">+        astr: propStr,</span>
+<span class="add">+        parts: propParts,</span>
+<span class="add">+        obj: container</span>
+<span class="add">+    };</span>
+<span class="add">+};</span>
+<span class="add">+</span>
+<span class="add">+// coerce calls nestedProperty with the same few hundred strings for each trace,</span>
+<span class="add">+// so keep the parsed parts of each string.</span>
+<span class="add">+var parsedParts = new Map();</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>coerce calls nestedProperty with the same few hundred attribute strings for every trace, and each call parsed the string again. A bounded map keeps the parsed parts.</aside>
+</section>

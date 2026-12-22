@@ -1,0 +1,14 @@
+<section id="crossfilter">
+<p class="eyebrow">20 linked scatter plots of one dataset · one selection update on all plots · <b>perf/selectedpoints-fast-path</b></p>
+<h2>Crossfilter: 4 times faster, and more is possible</h2>
+<table class="tight"><tr><th style="width:22%">20 plots, box select in one</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">branch, ms</th><th class="n" style="width:22%">Change, ms</th><th class="n" style="width:12%">Prototype</th><th class="n" style="width:16%">ECharts</th></tr>
+<tr><td>10k points</td><td class="n">48.4</td><td class="n">28.4</td><td class="n gain">−20.0 (−41%)</td><td class="n">–</td><td class="n gain">661</td></tr>
+<tr><td>100k points</td><td class="n">432</td><td class="n">77.6</td><td class="n gain">−355 (−82%)</td><td class="n">19.2</td><td class="n" style="font-size:15px;white-space:normal">&gt; 90 s, stopped</td></tr>
+<tr><td>1M points</td><td class="n">4,680</td><td class="n">1,107</td><td class="n gain">−3,573 (−76%)</td><td class="n">134</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p><b>The branch</b> skips calc and plot, but still draws all 20M points at the 1M size. <b>The prototype</b> also drops the points that others cover, in each selection. That is the next step.</p>
+<p><b>Alex J's version</b> keeps, for each visible point, the list of points that it covers, to rebuild the full selection. With the columns in typed arrays that list is not needed: an exact box test on all 1M points takes 6.7 ms. The rest of the 134 ms is 120 ms to find covered points and 7.7 ms to draw.</p>
+<p><b>Cell size:</b> 1 px keeps 106k of 1M points and changes up to 0.6% of inked pixels. 2 px keeps 33k and changes up to 4%. 3 px changes up to 11%.</p>
+<p><b>It does not suit transparent markers.</b> At 30% opacity the overlap is the picture: 2 px cells change 85% of the pixels.</p>
+<p class="note">The prototype is not a branch: it draws with regl directly, on other random data, so compare its times with care. Code: devtools/benchmarks/ab/occlusion.</p>
+</section>

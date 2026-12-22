@@ -1,0 +1,11 @@
+<section id="leads">
+<p class="eyebrow">New, Dec 22 · found in the profiles, no branch</p>
+<h2>Still slow, not built</h2>
+<table><tr><th style="width:30%">Where</th><th style="width:36%">What we measured</th><th style="width:34%">Why there is no branch</th></tr>
+<tr><td>Text on bars and sunburst slices</td><td>8,000 bar labels take 2.7 s: each label forces its own layout</td><td>Measuring them off the page cut 2,000 labels from 324 to 178 ms, but it can change text sizes</td></tr>
+<tr><td>Sunburst with many slices</td><td>The parent lookup scans the whole tree: about 18% of the time at 4,000 slices</td><td>Small gain next to the labels</td></tr>
+<tr><td>Covered points in a selection</td><td>With <code>perf/selectedpoints-fast-path</code>, 20 plots of 1M points still take 1.1 s: all 20M points are drawn</td><td>A prototype that drops covered points takes 134 ms. It needs a cull per selection</td></tr>
+<tr><td>SVG lines with many gaps</td><td>Each piece of the line is its own path, styled alone: about a quarter of the time in a line with thousands of gaps</td><td>One path for all pieces changes the DOM that users and tests read</td></tr>
+<tr><td>Transparent markers</td><td>Covered points add to the color, so they can't be dropped</td><td>Idea, not tested: draw one marker per cell, with the opacity of all the markers in it</td></tr>
+</table>
+</section>

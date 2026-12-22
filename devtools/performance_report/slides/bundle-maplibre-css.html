@@ -1,0 +1,35 @@
+<section id="bundle-maplibre-css">
+<p class="eyebrow">Size 1 of 5 · <b>perf/bundle-maplibre-css</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Include the maplibre-gl stylesheet only in bundles with map traces</h2>
+<div class="fix">
+<div class="left">
+<p>The registry required the 72 KB maplibre-gl stylesheet behind a runtime check. A bundler includes a require wherever it is written, so every partial bundle carried it. The map plot module now requires it.</p>
+<div class="meta"><span><b>+5 −5</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same CSS, added at load, in the bundles that have map traces.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−70.2 (−6.0%)</td><td class="n">393.7</td><td class="n gain">−10.4 (−2.6%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−70.2 (−6.8%)</td><td class="n">352.9</td><td class="n gain">−10.6 (−3.0%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n ">−0.0 (−0.0%)</td><td class="n">1,458.0</td><td class="n ">+0.9 (+0.1%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: map, scattermap.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/registry.js</b></span>
+<span class="hunk">@@ line 213</span>
+ 
+<span class="del">-    // add maplibre-gl CSS here to avoid console warning on instantiation</span>
+<span class="del">-    if(bpmName === &#x27;map&#x27;) {</span>
+<span class="del">-        require(&#x27;maplibre-gl/dist/maplibre-gl.css&#x27;);</span>
+<span class="del">-    }</span>
+<span class="del">-</span>
+     // if `plotly-geo-assets.js` is not included,
+<span class="hunk"><b>src/plots/map/index.js</b></span>
+<span class="hunk">@@ line 13</span>
+ 
+<span class="add">+// Add the maplibre-gl CSS when this module loads, before a map is made, to</span>
+<span class="add">+// avoid a console warning. It is here and not in the registry, so that</span>
+<span class="add">+// bundles without map traces do not include it.</span>
+<span class="add">+require(&#x27;maplibre-gl/dist/maplibre-gl.css&#x27;);</span>
+<span class="add">+</span>
+ var MAP = &#x27;map&#x27;;</pre>
+</div>
+</section>

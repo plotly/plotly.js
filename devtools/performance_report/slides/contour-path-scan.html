@@ -1,0 +1,34 @@
+<section id="contour-path-scan">
+<p class="eyebrow">New, Dec 22 · <b>perf/contour-path-scan</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Contour: list the crossings once per level</h2>
+<div class="fix">
+<div class="left">
+<p>To find where the next contour line starts, the code listed every crossing that was left, for every line. On noisy data a level has thousands of short lines. The list is now made once per level.</p>
+<div class="meta"><span><b>+9 −4</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>200 x 200 smooth, newPlot</td><td class="n">29.2 ms</td><td class="n">30.0 ms</td><td class="n loss">+0.8 (+3%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+<tr><td>200 x 200, 10% noise, newPlot</td><td class="n">192 ms</td><td class="n">62.0 ms</td><td class="n gain">−130 (−68%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+<tr><td>100 x 100, all noise, newPlot</td><td class="n">1,882 ms</td><td class="n">110 ms</td><td class="n gain">−1,772 (−94%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no contour</td></tr>
+</table>
+<p class="note">No gain on smooth data. Same paths as main on 3,000 random grids. Median of 3 to 7 runs. Jasmine suites to run: contour, carpet, histogram2d.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/contour/find_all_paths.js</b></span>
+<span class="add">+        // makePath only removes crossings, so one list of keys serves the wh…</span>
+<span class="add">+        // A saddle stays in crossings after its first path: then the same ke…</span>
+<span class="add">+        var locStrs = Object.keys(pi.crossings);</span>
+         cnt = 0;
+<span class="del">-        while(Object.keys(pi.crossings).length &amp;&amp; cnt &lt; 10000) {</span>
+<span class="del">-            cnt++;</span>
+<span class="del">-            startLoc = Object.keys(pi.crossings)[0].split(&#x27;,&#x27;).map(Number);</span>
+<span class="del">-            makePath(pi, startLoc, undefined, xtol, ytol);</span>
+<span class="add">+        for(var k = 0; k &lt; locStrs.length &amp;&amp; cnt &lt; 10000; k++) {</span>
+<span class="add">+            while(pi.crossings[locStrs[k]] !== undefined &amp;&amp; cnt &lt; 10000) {</span>
+<span class="add">+                cnt++;</span>
+<span class="add">+                startLoc = locStrs[k].split(&#x27;,&#x27;).map(Number);</span>
+<span class="add">+                makePath(pi, startLoc, undefined, xtol, ytol);</span>
+<span class="add">+            }</span>
+         }
+         if(cnt === 10000) Lib.log(&#x27;Infinite loop in contour?&#x27;);</pre>
+</div>
+<aside>A saddle point stays in the crossings after its first path, so the inner loop uses the same key again.</aside>
+</section>

@@ -1,0 +1,41 @@
+<section id="bundle-culori-fn">
+<p class="eyebrow">Size 2 of 5 · <b>perf/bundle-culori-fn</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Import only the culori functions and CSS color spaces in use</h2>
+<div class="fix">
+<div class="left">
+<p>The <code>culori</code> entry registers every color space and function, and the bundler cannot drop them. <code>culori/fn</code> with the 17 spaces of CSS Color 4 keeps only what plotly.js uses.</p>
+<div class="meta"><span><b>+56 −2</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">33 CSS color strings parse the same. Only culori-only spaces such as <code>color(--cubehelix …)</code> stop parsing.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−32.3 (−2.8%)</td><td class="n">393.7</td><td class="n gain">−11.9 (−3.0%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−32.3 (−3.1%)</td><td class="n">352.9</td><td class="n gain">−12.0 (−3.4%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−32.3 (−0.7%)</td><td class="n">1,458.0</td><td class="n gain">−11.7 (−0.8%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: color, colorscale.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/color/index.js</b></span>
+<span class="hunk">@@ line 11</span>
+ 
+<span class="del">-// TODO: Import functions from `culori/fn` when converting to ESM to allow for tre…</span>
+ const {
+<span class="hunk">@@ line 18</span>
+     wcagLuminance
+<span class="del">-} = require(&#x27;culori&#x27;);</span>
+<span class="add">+} = require(&#x27;./culori&#x27;);</span>
+ const { isArrayOrTypedArray } = require(&#x27;../../lib/array&#x27;);
+<span class="hunk"><b>src/components/color/culori.ts</b></span>
+<span class="hunk">@@ line 0</span>
+<span class="add">+/**</span>
+<span class="add">+ * The culori functions that plotly.js uses, with the color spaces of CSS Color 4.</span>
+<span class="add">+ *</span>
+<span class="add">+ * The `culori` package entry holds every color space and every function, and</span>
+<span class="add">+ * the bundler cannot drop any of them. `culori/fn` lets the bundler keep only</span>
+<span class="add">+ * what is imported here. The spaces match the `culori/css` set, so every CSS</span>
+<span class="add">+ * color string parses as before.</span>
+<span class="add">+ */</span>
+<span class="add">+import {</span>
+<span class="add">+    converter,</span>
+<span class="add">+    formatHex,</span>
+<span class="hunk">…</span></pre>
+</div>
+</section>

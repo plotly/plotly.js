@@ -1,0 +1,40 @@
+<section id="scatter-reverse-path">
+<p class="eyebrow">7 of 18 · <b>perf/scatter-reverse-path</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Build the reverse scatter path only for a tonext fill</h2>
+<div class="fix">
+<div class="left">
+<p>Every scatter line built and reversed a second copy of its path for <code>tonext</code> fills, also when no trace used it. The linear path builder also drops a nested join per point.</p>
+<div class="meta"><span><b>+15 −5</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Only a <code>tonext</code> fill of the next trace reads the reverse path.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10 SVG lines of 10k points, newPlot</td><td class="n">32.3 ms</td><td class="n">26.3 ms</td><td class="n gain">−6.0 (−19%)</td><td class="n gain">53.9</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: scatter.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scatter/plot.js</b></span>
+<span class="hunk">@@ line 226</span>
+         } else {
+<span class="add">+            // same output as &#x27;M&#x27; + pts.join(&#x27;L&#x27;), without a nested join per point</span>
+             pathfn = revpathbase = function(pts) {
+<span class="del">-                return &#x27;M&#x27; + pts.join(&#x27;L&#x27;);</span>
+<span class="add">+                if(!pts.length) return &#x27;M&#x27;;</span>
+<span class="add">+                let path = &#x27;M&#x27; + pts[0][0] + &#x27;,&#x27; + pts[0][1];</span>
+<span class="add">+                for(let i = 1; i &lt; pts.length; i++) {</span>
+<span class="add">+                    const pt = pts[i];</span>
+<span class="add">+                    path += &#x27;L&#x27; + pt[0] + &#x27;,&#x27; + pt[1];</span>
+<span class="add">+                }</span>
+<span class="add">+                return path;</span>
+             };
+<span class="hunk">@@ line 280</span>
+ 
+<span class="add">+        // only a following trace that fills to this one reads revpath</span>
+<span class="add">+        const needRevpath = !!trace._nexttrace;</span>
+<span class="add">+</span>
+         makeUpdate = function(isEnter) {
+<span class="hunk">@@ line 283</span>
+                 thispath = pathfn(pts);
+<span class="del">-                thisrevpath = revpathfn(pts); // side-effect: reverses input</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Every scatter line built and reversed a second copy of its path for tonext fills, also when no trace used it. The linear path builder also drops a nested join per point.</aside>
+</section>

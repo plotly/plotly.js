@@ -1,0 +1,16 @@
+<section id="sorts-summary">
+<p class="eyebrow">Follow-up · typed arrays and sorting · off main b924bc0e9 · stacked as <b>perf/combined-sorts</b></p>
+<h2>Sorting and KDE: histograms 3.4×, boxes 2.7×, violins 5.6×</h2>
+<table class="tight">
+<tr><th style="width:21%">Case, newPlot</th><th class="n" style="width:9%">main</th><th class="n" style="width:12%">typed sort</th><th class="n" style="width:13%">autobin bound</th><th class="n" style="width:12%">radix sort</th><th class="n" style="width:11%">KDE grid</th><th class="n" style="width:12%">all four</th><th class="n" style="width:10%">ECharts</th></tr>
+<tr><td>Histogram, 1M values</td><td class="n">382</td><td class="n">193</td><td class="n gain">114</td><td class="n">–</td><td class="n">–</td><td class="n gain">115</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Histogram, 100k values</td><td class="n">49.8</td><td class="n">34.4</td><td class="n gain">26.5</td><td class="n">–</td><td class="n">–</td><td class="n gain">26.5</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>2D histogram, 1M points</td><td class="n">720</td><td class="n">349</td><td class="n gain">192</td><td class="n">–</td><td class="n">–</td><td class="n gain">191</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Box, 1M points</td><td class="n">462</td><td class="n">–</td><td class="n">–</td><td class="n gain">170</td><td class="n">–</td><td class="n">179</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>10 boxes of 100k points</td><td class="n">346</td><td class="n">–</td><td class="n">–</td><td class="n gain">131</td><td class="n">–</td><td class="n">144</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin, 1M points</td><td class="n">1,336</td><td class="n">–</td><td class="n">–</td><td class="n">1,049</td><td class="n">517</td><td class="n gain">239</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin, 100k points</td><td class="n">106</td><td class="n">–</td><td class="n">–</td><td class="n">88.3</td><td class="n">54.7</td><td class="n gain">33.1</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p>Two of the sorts are not needed at all: autobin sorted every value only to find the smallest gap, and a linear check proves when that gap cannot change the bin size. The box sort is needed, but a stable radix sort over the float64 bits gives the same order as the comparator, 25× faster at 1M points. The violin KDE called <code>exp</code> for every value at every grid point; one pass with a geometric sequence needs one per value. The same search found a bug: <code>Lib.median</code> sorted numbers as strings.</p>
+<p class="note">M4 Pro, Chrome 159, 5 to 9 runs per build, alternating. ECharts has no histogram trace, and its boxplot takes precomputed statistics, so there is no like-for-like case. "All four" is <code>perf/combined-sorts</code>, which now includes the KDE change.</p>
+</section>

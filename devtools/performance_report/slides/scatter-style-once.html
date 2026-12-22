@@ -1,0 +1,40 @@
+<section id="scatter-style-once">
+<p class="eyebrow">3 of 18 · <b>perf/scatter-style-once</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Style scatter points once on the first draw</h2>
+<div class="fix">
+<div class="left">
+<p><code>drawData</code> calls the plot method of each module, then <code>Plots.style</code> styles every trace. The scatter plot method styled each point too, so each marker got its style twice.</p>
+<div class="meta"><span><b>+10 −3</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Transitions keep the old path. Plots.style still styles every point.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">82.2 ms</td><td class="n">53.4 ms</td><td class="n gain">−28.8 (−35%)</td><td class="n loss">28.2</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: scatter, transitions.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plot_api/subroutines.js</b></span>
+<span class="hunk">@@ line 731</span>
+     // loop over the base plot modules present on graph
+<span class="add">+    // Tell the plot methods that Plots.style styles all the traces after them.</span>
+<span class="add">+    fullLayout._styleAfterPlot = true;</span>
+     var basePlotModules = fullLayout._basePlotModules;
+<span class="hunk">@@ line 735</span>
+     }
+<span class="add">+    fullLayout._styleAfterPlot = false;</span>
+ 
+<span class="hunk"><b>src/traces/scatter/plot.js</b></span>
+<span class="hunk">@@ line 75</span>
+     // remove paths that didn&#x27;t get used
+<span class="del">-    scatterLayer.selectAll(&#x27;path:not([d])&#x27;).remove();</span>
+<span class="add">+    // Plots.style draws the point paths later, see makePoints</span>
+<span class="add">+    var styleLater = !hasTransition &amp;&amp; gd._fullLayout._styleAfterPlot;</span>
+<span class="add">+    scatterLayer.selectAll(styleLater ? &#x27;path:not([d]):not(.point)&#x27; : &#x27;path:not([d…</span>
+ };
+<span class="hunk">@@ line 537</span>
+ 
+<span class="add">+        // Plots.style styles the points after this plot call, unless they transit…</span>
+<span class="add">+        var styleLater = !hasTransition &amp;&amp; gd._fullLayout._styleAfterPlot;</span>
+         var styleFns;
+<span class="hunk">…</span></pre>
+</div>
+<aside>drawData calls the plot method of each module, then Plots.style styles every trace. The scatter plot method styled each point too, so each marker got its style twice.</aside>
+</section>

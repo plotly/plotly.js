@@ -1,0 +1,15 @@
+<section id="wasm-rust">
+<p class="eyebrow">Measured, not proposed · <b>spike/wasm-rust-kernels</b> · Rust compiled to WebAssembly · off main b924bc0e9</p>
+<h2>Rust WebAssembly works, but plain JavaScript fixes win or come close</h2>
+<table class="tight">
+<tr><th style="width:30%">Case, newPlot</th><th class="n" style="width:11%">main</th><th class="n" style="width:13%">Rust wasm</th><th class="n" style="width:15%">plain JS fix</th><th style="width:31%">JS fix branch</th></tr>
+<tr><td>Histogram of 1M values</td><td class="n">393</td><td class="n gain">130</td><td class="n">197</td><td><code>perf/distinct-vals-typed-sort</code></td></tr>
+<tr><td>Histogram of 100k values</td><td class="n">53.4</td><td class="n gain">27.5</td><td class="n">34.2</td><td><code>perf/distinct-vals-typed-sort</code></td></tr>
+<tr><td>1M scattergl markers</td><td class="n">260</td><td class="n">182</td><td class="n gain">112</td><td><code>perf/scattergl-calc-hover</code>: no tree at all</td></tr>
+<tr><td>10M scattergl markers</td><td class="n">2,415</td><td class="n">1,639</td><td class="n gain">563</td><td><code>perf/scattergl-calc-hover</code></td></tr>
+<tr><td>1M markers on a colorscale</td><td class="n">1,528</td><td class="n">1,432</td><td class="n gain">545</td><td><code>perf/colorscale-fast</code></td></tr>
+</table>
+<p>Two Rust kernels (the scattergl hover tree, and the histogram sort) give identical output on 56 cases and fall back to JS without WebAssembly. They add 10.3 KB of wasm, +7.7 KB gzip to the bundle, and no load time. In each case most of the cost was the algorithm, not JavaScript: a colorscale kernel in Rust lost to the JS rewrite, and the tree is better dropped than sped up.</p>
+<p>Cost: a Rust toolchain for contributors, a base64 blob CI must rebuild with a pinned rustc, every algorithm twice, a wasm memory that never shrinks, no gain under a CSP without <code>'wasm-unsafe-eval'</code>. Reconsider only where wasm still wins by 2× after the JS fix: the histogram sort at 10M values.</p>
+<p class="note">M4 Pro, Chrome 159, 3 to 11 runs per build, alternating. The JS fix rows for scattergl start from main 86000aab7 (255 and 2,411 ms). Full report: devtools/benchmarks/ab/findings/wasm-rust.md (untracked).</p>
+</section>

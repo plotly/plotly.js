@@ -1,0 +1,18 @@
+<section id="size-floor">
+<p class="eyebrow">Bundle size · how small one chart type can get · KB, min / gzip / brotli</p>
+<h2>A scatter-only bundle: 202 KB gzip, 56% of ECharts</h2>
+<table class="tight">
+<tr><th style="width:44%">Step, for a page with one scatter or line chart</th><th class="n" style="width:20%">Size</th><th style="width:36%">What users of this bundle lose</th></tr>
+<tr><td><code>main</code>, <code>lib/core.js</code> + scatter</td><td class="n">1,037.7 / 352.9 / 292.7</td><td></td></tr>
+<tr><td><code>perf/combined-size</code>, the five low-risk branches</td><td class="n">919.8 / 325.2 / 270.2</td><td>Nothing</td></tr>
+<tr><td>+ lean entry, components through the Registry</td><td class="n">688.8 / 244.6 / 205.5</td><td>Annotations, shapes, box and lasso select, images, menus, sliders, range slider, error bars, colorbar, modebar, toImage</td></tr>
+<tr><td>+ d3 v3 subset</td><td class="n">618.3 / 218.3 / 183.5</td><td>Nothing visible</td></tr>
+<tr><td>+ culori with rgb, hsl, lrgb only</td><td class="n">601.8 / 212.7 / 179.3</td><td>lab, lch, oklch, hwb and color() strings</td></tr>
+<tr><td><b>+ terser after esbuild: lean scatter or line</b></td><td class="n"><b>580.8 / 201.6 / 168.0</b></td><td>Nothing more</td></tr>
+<tr><td>Lean scatter + modebar + toImage</td><td class="n">626.3 / 217.8 / 180.9</td><td>As lean, with the modebar back</td></tr>
+<tr><td>Lean bar (<code>main</code> core + bar: 1,064.3 / 362.3)</td><td class="n">605.8 / 210.4 / 175.0</td><td>As lean scatter</td></tr>
+<tr><td>ECharts 6.1 / Chart.js 4.6.3, full builds</td><td class="n">1,095 / 359 · 217 / 73</td><td></td></tr>
+</table>
+<p>Parity with Chart.js needs a new core, not cuts: the code that a scatter with hover, zoom and a legend actually runs is 286 KB min / 104 KB gzip (JS coverage). Next cuts by size: legend opt-in −12.7 gzip (1 day), lazy dates −6.6, a hand-written d3 shim −9.5 (1 to 2 weeks, high risk).</p>
+<p class="note">Spike branches, pushed: <code>spike/bundle-decouple-components</code>, <code>spike/bundle-d3-subset</code> (library-wide, −20.6 KB gzip on basic, low risk), <code>spike/bundle-scatter-min</code>. Each lean bundle plotted, hovered, zoomed, panned and toggled its legend in headless Chrome. No jasmine or image tests.</p>
+</section>

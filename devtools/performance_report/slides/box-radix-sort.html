@@ -1,0 +1,36 @@
+<section id="box-radix-sort">
+<p class="eyebrow">New · <b>perf/box-radix-sort</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Sort box points with a radix sort</h2>
+<div class="fix">
+<div class="left">
+<p>Box calc sorted the point objects of each box with a comparator, and the sort took most of a 1M point box plot. A stable LSD radix sort over the float64 bits of the values gives the same order with no comparator calls: 14 ms instead of 361 ms at 1M points. Arrays under 2,048 points keep the comparator.</p>
+<div class="meta"><span><b>+75 −3</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same order as the comparator sort on 9 cases: random, ties, −0 and 0 mixed, extreme exponents, all equal, sorted, reversed. Equal values keep their input order.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Box of 1M points, newPlot</td><td class="n">462 ms</td><td class="n">170 ms</td><td class="n gain">−292 (−63%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>10 boxes of 100k points, newPlot</td><td class="n">346 ms</td><td class="n">131 ms</td><td class="n gain">−215 (−62%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin of 100k points, newPlot</td><td class="n">108 ms</td><td class="n">91.8 ms</td><td class="n gain">−16.4 (−15%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p class="note">Median of 7 to 9 runs per build, alternating, fresh page per run. Jasmine suites to run: box, violin.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/box/calc.js</b></span>
+<span class="del">-                pts = cdi.pts = ptsPerBin[i].sort(sortByVal);</span>
+<span class="add">+                pts = cdi.pts = sortByValue(ptsPerBin[i], extractVal);</span>
+<span class="hunk"><b>src/lib/sort_by_value.js</b></span>
+<span class="add">+    for(var i = 0; i &lt; n; i++) {</span>
+<span class="add">+        f64[0] = getValue(items[i]) + 0;</span>
+<span class="add">+        var h = u32[1];</span>
+<span class="add">+        if(h &amp; 0x80000000) {</span>
+<span class="add">+            hi[i] = ~h &gt;&gt;&gt; 0;</span>
+<span class="add">+            lo[i] = ~u32[0] &gt;&gt;&gt; 0;</span>
+<span class="add">+        } else {</span>
+<span class="add">+            hi[i] = (h | 0x80000000) &gt;&gt;&gt; 0;</span>
+<span class="add">+            lo[i] = u32[0];</span>
+<span class="add">+        }</span>
+<span class="add">+    }</span>
+<span class="add">+    for(var pass = 0; pass &lt; 4; pass++) {</span>
+<span class="add">+        …16 bits per pass: count, prefix sum, scatter indices</span>
+<span class="add">+    }</span></pre>
+</div>
+<aside>The profile showed only 35 ms in the comparator itself; V8 charges the rest of the built-in sort to the calling function, which is why box calc looked like it had 350 ms of its own work.</aside>
+</section>

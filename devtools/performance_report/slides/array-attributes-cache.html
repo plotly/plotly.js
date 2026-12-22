@@ -1,0 +1,40 @@
+<section id="array-attributes-cache">
+<p class="eyebrow">9 of 18 · <b>perf/array-attributes-cache</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Cache the data array attributes of each trace schema</h2>
+<div class="fix">
+<div class="left">
+<p><code>findArrayAttributes</code> crawled the full attribute schema once per trace in calc. The list of attributes that can hold arrays depends only on the schema, so it is now kept per attributes object.</p>
+<div class="meta"><span><b>+58 −29</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">The cache is cleared on <code>Plotly.register</code>, which can extend a schema.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1,000 traces of 10 points, newPlot</td><td class="n">224 ms</td><td class="n">188 ms</td><td class="n gain">−37.0 (−16%)</td><td class="n loss">117</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: plot_schema, transforms.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plot_api/plot_schema.js</b></span>
+<span class="hunk">@@ line 204</span>
+ 
+<span class="add">+    function crawlPaths(paths) {</span>
+<span class="add">+        for(const { stack, isArrayStack } of paths) {</span>
+<span class="add">+            crawlIntoTrace(baseContainer, 0, &#x27;&#x27;, stack, isArrayStack);</span>
+<span class="add">+        }</span>
+<span class="add">+    }</span>
+<span class="add">+</span>
+     baseContainer = trace;
+     baseAttrName = &#x27;&#x27;;
+<span class="del">-    exports.crawl(baseAttributes, callback);</span>
+<span class="add">+    crawlPaths(arrayAttributePaths(baseAttributes));</span>
+     if(trace._module &amp;&amp; trace._module.attributes) {
+<span class="del">-        exports.crawl(trace._module.attributes, callback);</span>
+<span class="add">+        crawlPaths(arrayAttributePaths(trace._module.attributes));</span>
+     }
+<span class="hunk">@@ line 214</span>
+ 
+<span class="add">+/**</span>
+<span class="add">+ * List the attributes of a schema that can hold a data array, in crawl order.</span>
+<span class="add">+ * The list depends only on the schema, so it is computed once per schema and</span>
+<span class="add">+ * kept until the next `Plotly.register` call, which can extend the schema.</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>findArrayAttributes crawled the full attribute schema once per trace in calc. The list of attributes that can hold arrays depends only on the schema, so it is now kept per attributes object.</aside>
+</section>

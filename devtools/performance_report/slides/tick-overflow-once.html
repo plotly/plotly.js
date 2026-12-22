@@ -1,0 +1,41 @@
+<section id="tick-overflow-once">
+<p class="eyebrow">4 of 18 · <b>perf/tick-overflow-once</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Check the tick label overflow once per axis</h2>
+<div class="fix">
+<div class="left">
+<p>The default <code>ticklabeloverflow</code> of linear and date axes is <code>hide past div</code>. Its check measures every label, and it ran after each label. So an axis with n labels did n checks of n labels, each with a browser layout.</p>
+<div class="meta"><span><b>+14 −6</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same SVG on all 1,064 image mocks.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>100 x and 50 y tick labels, newPlot</td><td class="n">29.7 ms</td><td class="n">13.8 ms</td><td class="n gain">−15.9 (−54%)</td><td class="n gain">25.6</td></tr>
+<tr><td>16 subplots, newPlot</td><td class="n">30.9 ms</td><td class="n">29.4 ms</td><td class="n gain">−1.5 (−5%)</td><td class="n gain">33.9</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: axes.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/axes.js</b></span>
+<span class="hunk">@@ line 3825</span>
+                 } else {
+<span class="del">-                    // sync label: just position it now.</span>
+<span class="del">-                    positionLabels(thisLabel, tickAngle);</span>
+<span class="add">+                    // sync label: just position it now. The overflow check</span>
+<span class="add">+                    // waits for the positionLabels call on all labels below.</span>
+<span class="add">+                    positionLabels(thisLabel, tickAngle, true);</span>
+                 }
+<span class="hunk">@@ line 3841</span>
+ 
+<span class="del">-    function positionLabels(s, angle) {</span>
+<span class="add">+    function positionLabels(s, angle, skipOverflowCheck) {</span>
+<span class="add">+        var adjustOverflow = false;</span>
+<span class="add">+</span>
+         s.each(function(d) {
+<span class="hunk">@@ line 3871</span>
+ 
+<span class="del">-                if(ax._adjustTickLabelsOverflow) {</span>
+<span class="del">-                    ax._adjustTickLabelsOverflow();</span>
+<span class="del">-                }</span>
+<span class="add">+                adjustOverflow = !skipOverflowCheck;</span>
+             } else {
+<span class="hunk">…</span></pre>
+</div>
+<aside>The default ticklabeloverflow of linear and date axes is hide past div. Its check measures every label, and it ran after each label. So an axis with n labels did n checks of n labels, each with a browser layout.</aside>
+</section>

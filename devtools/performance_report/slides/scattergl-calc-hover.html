@@ -1,0 +1,42 @@
+<section id="scattergl-calc-hover">
+<p class="eyebrow">8 of 18 · <b>perf/scattergl-calc-hover</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>scattergl: no hover tree, scan positions on hover</h2>
+<div class="fix">
+<div class="left">
+<p>For 100k points or more, calc built a point-cluster tree before the first draw, and only hover reads it. Hover now scans the positions near the mouse. Calc also skips <code>cleanNumber</code> for finite numbers.</p>
+<div class="meta"><span><b>+62 −33</b> in 5 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> Behavior change: with <code>hovermode: 'x'</code>, a tie at the same pixel distance now goes to the point drawn last.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">278 ms</td><td class="n">112 ms</td><td class="n gain">−166 (−60%)</td><td class="n gain">430</td></tr>
+<tr><td>10M scattergl markers, newPlot + GPU</td><td class="n">2,708 ms</td><td class="n">832 ms</td><td class="n gain">−1,876 (−69%)</td><td class="n" style="font-size:15px;white-space:normal">> 120 s</td></tr>
+<tr><td>First hover on 1M markers</td><td class="n">27.7 ms</td><td class="n">17.3 ms</td><td class="n gain">−10.4 (−38%)</td><td class="n" style="font-size:15px;white-space:normal">n/a: no hover in large mode</td></tr>
+</table>
+<p class="note">Median of 7 runs per build, alternating, fresh page per run. Jasmine suites to run: gl2d_click, scattergl, hover_label.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/calc.js</b></span>
+<span class="hunk">@@ line 74</span>
+ 
+<span class="del">-    // we don&#x27;t build a tree for log axes since it takes long to convert log2px</span>
+<span class="del">-    // and it is also</span>
+<span class="del">-    if(hasTooManyPoints &amp;&amp; (xa.type !== &#x27;log&#x27; &amp;&amp; ya.type !== &#x27;log&#x27;)) {</span>
+<span class="del">-        // FIXME: delegate this to webworker</span>
+<span class="del">-        stash.tree = cluster(positions);</span>
+<span class="del">-    } else {</span>
+<span class="add">+    // Hover scans the positions of large traces for the points near the mouse (se…</span>
+<span class="add">+    // Smaller traces, and traces on log axes, keep a list of all the ids instead.</span>
+<span class="add">+    if(!hasTooManyPoints || xa.type === &#x27;log&#x27; || ya.type === &#x27;log&#x27;) {</span>
+<span class="add">+        var _ids = new Array(len);</span>
+<span class="add">+        for(i = 0; i &lt; len; i++) _ids[i] = i;</span>
+         stash.ids = _ids;
+<span class="hunk"><b>src/traces/scattergl/hover.js</b></span>
+<span class="hunk">@@ line 21</span>
+     // FIXME: make sure this is a proper way to calc search radius
+<span class="del">-    if(stash.tree) {</span>
+<span class="add">+    // scatterpolargl builds a tree when it plots. Large scattergl traces have no …</span>
+<span class="add">+    // scanning their positions for the box takes a few ms, and building a tree ta…</span>
+<span class="add">+    const tree = stash.tree;</span>
+<span class="add">+    if(tree || !stash.ids) {</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>For 100k points or more, calc built a point-cluster tree before the first draw, and only hover reads it. Hover now scans the positions near the mouse. Calc also skips cleanNumber for finite numbers.</aside>
+</section>

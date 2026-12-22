@@ -1,0 +1,41 @@
+<section id="histogram-autobin-bound">
+<p class="eyebrow">New · <b>perf/histogram-autobin-bound</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Skip the autobin sort when it cannot change the bin size</h2>
+<div class="fix">
+<div class="left">
+<p>Auto bin size is the larger of a size from the smallest gap between values, which needs a sort of all values, and 2σ / n<sup>0.4</sup>. The gap size is never larger than the gap. One pass with buckets bounds the gap; when the bound is below the 2σ term, the sort is skipped and the result is the same.</p>
+<div class="meta"><span><b>+64 −7</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same bin size as main on 24 datasets, 1D and 2D. Integers, few distinct values, rounded and clustered data keep the sort.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Histogram of 1M values, newPlot</td><td class="n">382 ms</td><td class="n">114 ms</td><td class="n gain">−268 (−70%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Histogram of 100k values, newPlot</td><td class="n">49.8 ms</td><td class="n">26.5 ms</td><td class="n gain">−23.3 (−47%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>2D histogram of 1M points, newPlot</td><td class="n">720 ms</td><td class="n">192 ms</td><td class="n gain">−528 (−73%)</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p class="note">Median of 5 to 9 runs per build, alternating, fresh page per run. Jasmine suites to run: histogram, histogram2d, axes.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/axes.js</b></span>
+<span class="add">+            var stdSize = 2 * Lib.stdev(data) / Math.pow(data.length, is2d ? 0.25 : 0.4);</span>
+<span class="add">+            if(minDiffBelow(data, stdSize)) {</span>
+<span class="add">+                size0 = stdSize;</span>
+<span class="add">+            } else {</span>
+                 var distinctData = Lib.distinctVals(data);
+                 …
+<span class="add">+                size0 = Math.max(minSize, stdSize);</span>
+<span class="add">+            }</span>
+<span class="hunk"><b>src/lib/min_diff_below.js</b></span>
+<span class="add">+    var errDiff = range / (count - 1) / 10000;</span>
+<span class="add">+    var w = range / count;</span>
+<span class="add">+    if(!(w * 1.000001 + errDiff &lt; limit)) return false;</span>
+<span class="add">+    var first = new Float64Array(count + 1).fill(NaN);</span>
+<span class="add">+    for(i = 0; i &lt; len; i++) {</span>
+<span class="add">+        v = data[i];</span>
+<span class="add">+        if(v === BADNUM) continue;</span>
+<span class="add">+        var b = Math.floor((v - min) / w);</span>
+<span class="add">+        var f = first[b];</span>
+<span class="add">+        if(f !== f) first[b] = v;</span>
+<span class="add">+        else if(Math.abs(v - f) &gt; errDiff) return true;</span>
+<span class="add">+    }</span>
+<span class="add">+    return false;</span></pre>
+</div>
+<aside>Two values in one bucket that differ by more than the distinctVals tolerance force distinctVals to keep two values at most bucket width plus tolerance apart, so the gap it reports is at most that.</aside>
+</section>

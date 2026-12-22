@@ -1,0 +1,42 @@
+<section id="distinct-vals-typed-sort">
+<p class="eyebrow">New · <b>perf/distinct-vals-typed-sort</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Sort numbers in a typed array in distinctVals</h2>
+<div class="fix">
+<div class="left">
+<p><code>Lib.distinctVals</code> copied its input and sorted it with a comparator, one function call per comparison. Histogram autobin calls it on every value, so a 1M value histogram spent most of newPlot here. Numbers now sort natively in a <code>Float64Array</code>.</p>
+<div class="meta"><span><b>+34 −2</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Any input with a non-number or NaN keeps the old sort. Same output as the old code on 15 cases: BADNUM, −0 and 0 in either order, ±Infinity, near duplicates, strings, empty, one value.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">Rust wasm</th><th class="n">ECharts</th></tr>
+<tr><td>Histogram of 1M values, newPlot</td><td class="n">393 ms</td><td class="n">197 ms</td><td class="n gain">−196 (−50%)</td><td class="n">130</td><td class="n" style="font-size:15px;white-space:normal">n/a: no histogram trace</td></tr>
+<tr><td>Histogram of 100k values, newPlot</td><td class="n">53.4 ms</td><td class="n">34.2 ms</td><td class="n gain">−19.2 (−36%)</td><td class="n">27.5</td><td class="n" style="font-size:15px;white-space:normal">n/a</td></tr>
+</table>
+<p class="note">Median of 7 and 9 runs per build, alternating, fresh page per run. "Rust wasm" is <code>spike/wasm-rust-kernels</code>. Also used by bar, box, candlestick and heatmap spacing. Jasmine suites to run: lib, histogram, bar, box.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/search.js</b></span>
+<span class="hunk">@@ line 65</span>
+ exports.distinctVals = function(valsIn) {
+<span class="del">-    var vals = valsIn.slice();  // otherwise we sort the original array...</span>
+<span class="del">-    vals.sort(exports.sorterAsc); // undefined listed in the end</span>
+<span class="add">+    var vals = sortedNumbers(valsIn);</span>
+<span class="add">+    if(!vals) {</span>
+<span class="add">+        vals = valsIn.slice();  // otherwise we sort the original array...</span>
+<span class="add">+        vals.sort(exports.sorterAsc); // undefined listed in the end</span>
+<span class="add">+    }</span>
+<span class="hunk">@@ line 100</span>
+<span class="add">+function sortedNumbers(valsIn) {</span>
+<span class="add">+    var len = valsIn.length;</span>
+<span class="add">+    var nums = new Float64Array(len);</span>
+<span class="add">+    var n = 0;</span>
+<span class="add">+    var firstZero;</span>
+<span class="add">+    for(var i = 0; i &lt; len; i++) {</span>
+<span class="add">+        var v = valsIn[i];</span>
+<span class="add">+        if(v === BADNUM) continue;</span>
+<span class="add">+        if(typeof v !== 'number' || v !== v) return null;</span>
+<span class="add">+        if(v === 0 &amp;&amp; firstZero === undefined) firstZero = v;</span>
+<span class="add">+        nums[n++] = v;</span>
+<span class="add">+    }</span>
+<span class="add">+    nums = nums.subarray(0, n).sort();</span>
+<span class="add">+    …</span></pre>
+</div>
+<aside>Found while measuring Rust WebAssembly: the wasm version of this sort is faster still, but the plain JavaScript fix gets three quarters of the gain with no new toolchain.</aside>
+</section>

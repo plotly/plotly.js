@@ -1,0 +1,35 @@
+<section id="heatmap-column-bins">
+<p class="eyebrow">New, Dec 22 · <b>perf/heatmap-column-bins</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Heatmap columns: search each coordinate once</h2>
+<div class="fix">
+<div class="left">
+<p>A heatmap with <code>x</code>, <code>y</code> and <code>z</code> columns ran two binary searches per row to find its cell. The columns repeat the same few hundred values, so the result of the first search is now kept.</p>
+<div class="meta"><span><b>+18 −2</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>Heatmap, 160k rows, newPlot</td><td class="n">61.7 ms</td><td class="n">42.3 ms</td><td class="n gain">−19.4 (−31%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Heatmap, 10k rows, newPlot</td><td class="n">15.1 ms</td><td class="n">13.2 ms</td><td class="n gain">−1.9 (−13%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Same search and same result, so nothing changes in the output. heatmap_test: 50 of 50 pass. Median of 5 runs. Jasmine suites to run: heatmap, contour.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/heatmap/convert_column_xyz.js</b></span>
+<span class="del">-            var i1 = Lib.findBin(col1[i] + col1dv.minDiff / 2, col1vals);</span>
+<span class="del">-            var i2 = Lib.findBin(col2[i] + col2dv.minDiff / 2, col2vals);</span>
+<span class="add">+            var i1 = bin1(col1[i]);</span>
+<span class="add">+            var i2 = bin2(col2[i]);</span>
+<span class="hunk">…</span>
+<span class="add">+// Finds the index of a value in the distinct values. The columns repeat thei…</span>
+<span class="add">+function binFinder({ vals, minDiff }) {</span>
+<span class="add">+    const bins = new Map();</span>
+<span class="add">+</span>
+<span class="add">+    return (v) =&gt; {</span>
+<span class="add">+        let bin = bins.get(v);</span>
+<span class="add">+        if(bin === undefined) {</span>
+<span class="add">+            bin = Lib.findBin(v + minDiff / 2, vals);</span>
+<span class="add">+            bins.set(v, bin);</span>
+<span class="add">+        }</span>
+<span class="add">+        return bin;</span>
+<span class="add">+    };</span>
+<span class="add">+}</span></pre>
+</div>
+<aside>Contour traces with columns use the same code.</aside>
+</section>

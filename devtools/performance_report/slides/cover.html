@@ -1,0 +1,12 @@
+<section id="cover" style="justify-content:center">
+<p class="eyebrow">plotly.js · speed and bundle size</p>
+<h1>Performance investigations</h1>
+<p style="font-size:34px">Every change we tried, each measured one at a time against <code>main</code>, then combined per table.</p>
+<ul style="margin:12px 0 0 28px;display:flex;flex-direction:column;gap:10px">
+<li>Each branch has one idea off the <code>main</code> of its day, plus a draftlog. The regl change is a branch of plotly/regl. A combined branch per table stacks its fixes.</li>
+<li>Each branch is timed against <code>main</code> in the same Chrome. Builds alternate, and each run gets a fresh page. WebGL times wait for the GPU.</li>
+<li>Machine: MacBook Pro, Apple M4 Pro, 64 GB, Chrome 159, macOS. Bundles are minified and served gzipped.</li>
+<li>The same harness times ECharts 6.1 on the same data, from the draw call to a frame on screen.</li>
+<li>Done: biome lint, and for the newest branches the jasmine specs near the change, in a small runner. Not done: karma suites and image tests. Each slide names the suites to run.</li>
+</ul>
+</section>

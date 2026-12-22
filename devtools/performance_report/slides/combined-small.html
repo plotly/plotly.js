@@ -1,0 +1,17 @@
+<section id="combined-small">
+<p class="eyebrow">Small fixes stacked on one branch · <b>perf/combined-small</b> · 104 changed lines in 7 files</p>
+<h2>Small fixes, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>Pan 1M markers with relayout, JS per step</td><td class="n">9.0 → 0.4</td><td class="n gain">−8.6 (−96%)</td><td class="n">−7.7</td><td style="font-size:17px">scattergl-upload-once</td><td class="n gain">250</td></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">161 → 48.4</td><td class="n gain">−112 (−70%)</td><td class="n">−92.8</td><td style="font-size:17px">bar-zero-direction</td><td class="n loss">26.5</td></tr>
+<tr><td>100 x and 50 y tick labels, newPlot</td><td class="n">29.7 → 12.9</td><td class="n gain">−16.8 (−57%)</td><td class="n">−15.9</td><td style="font-size:17px">tick-overflow-once</td><td class="n gain">25.6</td></tr>
+<tr><td>16 subplots, newPlot</td><td class="n">33.1 → 27.0</td><td class="n gain">−6.1 (−18%)</td><td class="n">−1.5</td><td style="font-size:17px">tick-overflow-once</td><td class="n gain">33.9</td></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">84.7 → 40.2</td><td class="n gain">−44.5 (−53%)</td><td class="n">−59.8</td><td style="font-size:17px">color-string-cache, scatter-style-once</td><td class="n loss">28.2</td></tr>
+<tr><td>10 SVG lines of 10k points, newPlot</td><td class="n">32.9 → 29.6</td><td class="n gain">−3.3 (−10%)</td><td class="n">−6.0</td><td style="font-size:17px">scatter-reverse-path</td><td class="n gain">53.9</td></tr>
+<tr><td>1k scattergl markers, newPlot + GPU</td><td class="n">35.5 → 22.8</td><td class="n gain">−12.7 (−36%)</td><td class="n">−12.1</td><td style="font-size:17px">shader-cache-key</td><td class="n loss">19.2</td></tr>
+<tr><td>20 plots of 1k scattergl, newPlot + GPU</td><td class="n">390 → 284</td><td class="n gain">−106 (−27%)</td><td class="n">−111</td><td style="font-size:17px">shader-cache-key</td><td class="n loss">56.5</td></tr>
+<tr><td>1M scattergl markers, newPlot + GPU</td><td class="n">276 → 268</td><td class="n gain">−7.4 (−3%)</td><td class="n">−16.3</td><td style="font-size:17px">shader-cache-key, scattergl-upload-once</td><td class="n gain">430</td></tr>
+<tr><td>5M scattergl markers, newPlot + GPU</td><td class="n">1,315 → 1,272</td><td class="n ">−42.7 (−3%)</td><td class="n">–</td><td style="font-size:17px">–</td><td class="n gain">2,265</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on. Both builds take <code>@plotly/regl</code> from one file; the combined one adds plotly/regl <code>perf/shader-cache-key</code>.</p>
+</section>

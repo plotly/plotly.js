@@ -1,0 +1,36 @@
+<section id="bar-zero-direction">
+<p class="eyebrow">1 of 18 · <b>perf/bar-zero-direction</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Compute the zero-bar direction once per bar trace</h2>
+<div class="fix">
+<div class="left">
+<p><code>appendBarText</code> called <code>getZeroBarDir</code> for each bar, and that scans all bars of the trace. When all bars have one sign, as in counts, the scan never exits early, so a bar trace drew in quadratic time.</p>
+<div class="meta"><span><b>+3 −3</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same function, same inputs, called once.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">159 ms</td><td class="n">66.0 ms</td><td class="n gain">−92.8 (−58%)</td><td class="n loss">26.5</td></tr>
+<tr><td>10k bars, mixed signs, newPlot</td><td class="n">67.0 ms</td><td class="n">66.7 ms</td><td class="n ">−0.3 (−0%)</td><td class="n loss">27.4</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: bar.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/bar/plot.js</b></span>
+<span class="hunk">@@ line 124</span>
+         var withTransition = hasTransition(opts);
+<span class="add">+        const zeroBarDir = getZeroBarDir(cd, isHorizontal, xa, ya);</span>
+ 
+<span class="hunk">@@ line 513</span>
+ 
+<span class="del">-            appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, o…</span>
+<span class="add">+            appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, o…</span>
+ 
+<span class="hunk">@@ line 530</span>
+ 
+<span class="del">-function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, opts…</span>
+<span class="add">+function appendBarText(gd, plotinfo, bar, cd, i, x0, x1, y0, y1, r, overhead, opts…</span>
+     var xa = plotinfo.xaxis;
+<span class="hunk">@@ line 556</span>
+     var isHorizontal = trace.orientation === &#x27;h&#x27;;
+<span class="del">-    var zeroBarDir = getZeroBarDir(cd, isHorizontal, xa, ya);</span>
+ </pre>
+</div>
+<aside>appendBarText called getZeroBarDir for each bar, and that scans all bars of the trace. When all bars have one sign, as in counts, the scan never exits early, so a bar trace drew in quadratic time.</aside>
+</section>

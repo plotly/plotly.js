@@ -1,0 +1,41 @@
+<section id="rangebreaks-binary-search">
+<p class="eyebrow">New, Dec 22 · <b>perf/rangebreaks-binary-search</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Range breaks: binary search per point</h2>
+<div class="fix">
+<div class="left">
+<p>With range breaks, each point scanned the breaks from the start to find its offset. Three years of prices without nights and weekends have about 800 breaks. The breaks are sorted, so a binary search finds the same one.</p>
+<div class="meta"><span><b>+13 −11</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>3 years of 5-minute prices, newPlot</td><td class="n">116 ms</td><td class="n">48.3 ms</td><td class="n gain">−67.2 (−58%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Same pixel as main for 13.8M positions, inside and outside breaks. Median of 5 runs. Jasmine suites to run: axes, cartesian, finance.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/plots/cartesian/set_convert.js</b></span>
+<span class="add">+            // the breaks are sorted and don&#x27;t overlap: find the first one th…</span>
+             var q = 0;
+<span class="del">-            for(var i = 0; i &lt; len; i++) {</span>
+<span class="del">-                var min = signAx * ax._rangebreaks[i].min;</span>
+<span class="del">-                var max = signAx * ax._rangebreaks[i].max;</span>
+<span class="del">-</span>
+<span class="del">-                if(pos &lt; min) break;</span>
+<span class="del">-                if(pos &gt; max) q = i + 1;</span>
+<span class="del">-                else {</span>
+<span class="del">-                    // when falls into break, pick &#x27;closest&#x27; offset</span>
+<span class="del">-                    q = pos &lt; (min + max) / 2 ? i : i + 1;</span>
+<span class="del">-                    break;</span>
+<span class="del">-                }</span>
+<span class="add">+            var hi = len;</span>
+<span class="add">+            while(q &lt; hi) {</span>
+<span class="add">+                var mid = (q + hi) &gt;&gt; 1;</span>
+<span class="add">+                var brk = ax._rangebreaks[mid];</span>
+<span class="add">+                if(pos &gt;= signAx * brk.min &amp;&amp; pos &gt; signAx * brk.max) q = mid…</span>
+<span class="add">+                else hi = mid;</span>
+<span class="add">+            }</span>
+<span class="add">+            if(q &lt; len) {</span>
+<span class="add">+                var min = signAx * ax._rangebreaks[q].min;</span>
+<span class="add">+                var max = signAx * ax._rangebreaks[q].max;</span>
+<span class="add">+                // when falls into break, pick &#x27;closest&#x27; offset</span>
+<span class="add">+                if(pos &gt;= min &amp;&amp; pos &gt;= (min + max) / 2) q++;</span></pre>
+</div>
+<aside>locateBreaks also has a quadratic step in addBreak, but it is small in the profile.</aside>
+</section>

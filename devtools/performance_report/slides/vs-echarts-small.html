@@ -1,0 +1,14 @@
+<section id="vs-echarts-small">
+<p class="eyebrow">Head to head · small charts · 15 runs per build · draw call to a frame on screen</p>
+<h2>Small charts: level with ECharts after one change</h2>
+<table class="tight">
+<tr><th style="width:24%">Case</th><th class="n" style="width:12%">plotly main</th><th class="n" style="width:14%">plotly combined</th><th class="n" style="width:11%">ECharts</th><th style="width:39%">What changed</th></tr>
+<tr><td>1k SVG markers</td><td class="n">19.9</td><td class="n gain">16.7</td><td class="n">18.5</td><td>Style and color fixes. plotly.js is now faster.</td></tr>
+<tr><td>10k SVG markers</td><td class="n">98.1</td><td class="n">20.0</td><td class="n gain">18.9</td><td>One path for 2,000+ markers of one style (<code>perf/scatter-merged-markers</code>)</td></tr>
+<tr><td>10k bars</td><td class="n">170.8</td><td class="n">17.4</td><td class="n gain">16.7</td><td>One path for 2,000+ bars of one style (<code>perf/bar-merged-bars</code>), and the zero-bar fix</td></tr>
+<tr><td>1k WebGL markers</td><td class="n">35.4</td><td class="n">18.2</td><td class="n gain">17.8</td><td>regl cache key and the lazy focus context</td></tr>
+<tr><td>10k SVG line</td><td class="n">16.9</td><td class="n">17.0</td><td class="n gain">16.7</td><td>Nothing to fix: one path, as in ECharts</td></tr>
+</table>
+<p>Before, ECharts was 3 to 10 times faster on 10k SVG markers and bars. The DOM was the cost: 10,000 nodes to style, lay out and paint. One path per trace removes it. What is left is under one frame: ECharts is ahead by 0.3 to 1.1 ms on four of five cases.</p>
+<p class="note">The merge branches change pixels where markers overlap and between thin bars, so they need new image baselines (Medium risk). A 1k SVG plot runs about 6 ms of JavaScript; the rest of its time is the wait for the frame, which both libraries pay.</p>
+</section>

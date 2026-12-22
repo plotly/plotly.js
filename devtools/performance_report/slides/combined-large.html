@@ -1,0 +1,14 @@
+<section id="combined-large">
+<p class="eyebrow">Large fixes stacked on one branch · <b>perf/combined-large</b> · 709 changed lines in 26 files</p>
+<h2>Large fixes, combined</h2>
+<table class="tight"><tr><th style="width:27%">Case</th><th class="n" style="width:14%">main → combined, ms</th><th class="n" style="width:13%">Combined change</th><th class="n" style="width:11%">Sum of single changes</th><th style="width:27%">Single branches measured on this case</th><th class="n" style="width:8%">ECharts</th></tr>
+<tr><td>1M markers on a colorscale, newPlot + GPU</td><td class="n">1,465 → 493</td><td class="n gain">−972 (−66%)</td><td class="n">−1,049</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">512</td></tr>
+<tr><td>Heatmap 1000 x 1000, newPlot</td><td class="n">111 → 87.6</td><td class="n gain">−23.7 (−21%)</td><td class="n">−26.2</td><td style="font-size:17px">colorscale-fast</td><td class="n gain">1,308</td></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">79.3 → 16.9</td><td class="n gain">−62.4 (−79%)</td><td class="n">−60.8</td><td style="font-size:17px">scatter-merged-markers</td><td class="n gain">28.2</td></tr>
+<tr><td>10k bars, all positive, newPlot</td><td class="n">151 → 19.3</td><td class="n gain">−132 (−87%)</td><td class="n">−133</td><td style="font-size:17px">bar-merged-bars</td><td class="n gain">26.5</td></tr>
+<tr><td>200 traces with a legend, newPlot</td><td class="n">94.7 → 85.1</td><td class="n gain">−9.6 (−10%)</td><td class="n">−9.2</td><td style="font-size:17px">legend-batch-measure</td><td class="n loss">53.5</td></tr>
+<tr><td>Script load, 4.8 MB bundle, localhost, gzip</td><td class="n">75.9 → 72.2</td><td class="n gain">−3.7 (−5%)</td><td class="n">−4.2</td><td style="font-size:17px">lazy-map-3d-modules</td><td class="n loss">18.6</td></tr>
+<tr><td>Script load, CPU slowed 4x</td><td class="n">97.3 → 80.0</td><td class="n gain">−17.3 (−18%)</td><td class="n">−24.7</td><td style="font-size:17px">lazy-map-3d-modules</td><td class="n loss">25.5</td></tr>
+</table>
+<p class="note">Sum: the ms change each branch gave alone on that case, added. A combined change near the sum means the gains add up. A fix can also help cases it was not measured on.</p>
+</section>

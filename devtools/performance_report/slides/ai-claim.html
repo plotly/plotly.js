@@ -1,0 +1,18 @@
+<section id="ai-claim">
+<p class="eyebrow">Why this matters · what an AI assistant tells a team picking a chart library today</p>
+<h2>“Apache ECharts is the library to pick when plotting 100,000s of points”</h2>
+<div style="display:grid;grid-template-columns:640px 1fr;gap:48px;align-items:start">
+<p class="note" style="border:1px solid #d5dae3;border-radius:8px;padding:24px">Screenshot, described here: An AI assistant's answer to which JS charting library a team moving from BI to data apps should use. It recommends Apache ECharts for hundreds of thousands of points, calls Plotly heavy, and suggests lazy-loading it.</p>
+<div style="display:flex;flex-direction:column;gap:18px">
+<table class="tight">
+<tr><th style="width:34%">The answer says</th><th style="width:66%">What we measured, same data, same clock</th></tr>
+<tr><td>ECharts is the one for hundreds of thousands of points</td><td>100k markers: ECharts 85 ms, plotly.js <code>main</code> 68 ms, combined branch 26.5 ms. 1M markers: ECharts 435, <code>main</code> 263, combined 71.</td></tr>
+<tr><td>Lines at scale</td><td>1M point line: ECharts 181 ms with lttb sampling, <code>main</code> 222, combined 80.</td></tr>
+<tr><td>SVG is fine up to low thousands</td><td>True for <code>main</code>: 98 ms for 10k SVG markers, ECharts 19. The combined branch takes 20. 10k bars: 171, combined 17.4, ECharts 16.7.</td></tr>
+<tr><td>Plotly is heavy; lazy-load it</td><td>True: 1,458 KB gzip for the full bundle, 394 for plotly-basic, against 359 for ECharts. The size branches take basic to 366. <code>perf/lazy-traces</code> starts at 371 and loads the other traces on demand.</td></tr>
+</table>
+<p>plotly.js <code>main</code> already beats ECharts from 100k points up. The combined branch makes that 3× to 14×. With lazy traces, the first scatter chart is on screen as soon as in ECharts.</p>
+<p class="note">ECharts 6.1, canvas renderer with <code>large</code> mode. ECharts' WebGL renderer is a separate package, echarts-gl, not tested. M4 Pro, Chrome 159.</p>
+</div>
+</div>
+</section>

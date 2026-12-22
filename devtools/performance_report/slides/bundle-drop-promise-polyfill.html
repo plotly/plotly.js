@@ -1,0 +1,29 @@
+<section id="bundle-drop-promise-polyfill">
+<p class="eyebrow">Size 4 of 5 · <b>perf/bundle-drop-promise-polyfill</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Remove the native-promise-only polyfill</h2>
+<div class="fix">
+<div class="left">
+<p><code>src/core.js</code> still required a Promise polyfill on load. It is dead code in every browser plotly.js supports.</p>
+<div class="meta"><span><b>+0 −11</b> in 3 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Every browser that parses the ES2015 bundle has Promise. IE support ended in v3.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−3.5 (−0.3%)</td><td class="n">393.7</td><td class="n gain">−1.1 (−0.3%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−3.5 (−0.3%)</td><td class="n">352.9</td><td class="n gain">−1.2 (−0.3%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−3.5 (−0.1%)</td><td class="n">1,458.0</td><td class="n gain">−1.3 (−0.1%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: plot_api.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/core.js</b></span>
+<span class="hunk">@@ line 4</span>
+ 
+<span class="del">-// inject promise polyfill</span>
+<span class="del">-require(&#x27;native-promise-only&#x27;);</span>
+<span class="del">-</span>
+ // inject plot css
+<span class="hunk"><b>package.json</b></span>
+<span class="hunk">@@ line 113</span>
+     &quot;mouse-event-offset&quot;: &quot;^3.0.2&quot;,
+<span class="del">-    &quot;native-promise-only&quot;: &quot;^0.8.1&quot;,</span>
+     &quot;parse-svg-path&quot;: &quot;^0.2.0&quot;,</pre>
+</div>
+</section>

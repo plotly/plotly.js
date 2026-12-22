@@ -1,0 +1,40 @@
+<section id="legend-batch-measure">
+<p class="eyebrow">16 of 18 · <b>perf/legend-batch-measure</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Measure all legend texts in one layout pass</h2>
+<div class="fix">
+<div class="left">
+<p>Each legend item measured its text in its own layout pass, and ran all eleven style functions. The texts are now measured together, and each item runs only the style functions that can draw its trace type.</p>
+<div class="meta"><span><b>+102 −18</b> in 3 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> It changes how every legend item is measured and styled. Pixels match on all 1,064 mocks, but 14 of them change the order of SVG attributes, so their SVG diffs need a look.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>200 traces with a legend, newPlot</td><td class="n">95.4 ms</td><td class="n">86.2 ms</td><td class="n gain">−9.2 (−10%)</td><td class="n loss">53.5</td></tr>
+</table>
+<p class="note">Median of 11 runs per build, alternating, fresh page per run. Jasmine suites to run: legend, legend_scroll.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/components/legend/draw.js</b></span>
+<span class="hunk">@@ line 205</span>
+ 
+<span class="add">+    // Queue the text measurements of the items, then measure all the texts in one…</span>
+<span class="add">+    legendObj._measureQueue = [];</span>
+     traces.style(&#x27;opacity&#x27;, function(d) {
+<span class="hunk">@@ line 228</span>
+     })
+<span class="del">-    .each(function() { d3.select(this).call(drawTexts, gd, legendObj); })</span>
+<span class="del">-    .call(style, gd, legendObj)</span>
+<span class="add">+    .each(function() { d3.select(this).call(drawTexts, gd, legendObj); });</span>
+<span class="add">+    var measureQueue = legendObj._measureQueue || [];</span>
+<span class="add">+    legendObj._measureQueue = null;</span>
+<span class="add">+    Drawing.bBoxes(measureQueue.map(function(q) { return q[0].select(&#x27;.&#x27; + legendI…</span>
+<span class="add">+    measureQueue.forEach(function(q) { computeTextDimensions(q[0], gd, legendObj, …</span>
+<span class="add">+</span>
+<span class="add">+    traces.call(style, gd, legendObj)</span>
+     .each(function(d) {
+<span class="hunk">@@ line 737</span>
+     svgTextUtils.convertToTspans(s, gd, function() {
+<span class="del">-        computeTextDimensions(g, gd, legendObj, aTitle);</span>
+<span class="add">+        if(legendObj._measureQueue &amp;&amp; !aTitle) legendObj._measureQueue.push([g, aT…</span>
+<span class="add">+        else computeTextDimensions(g, gd, legendObj, aTitle);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each legend item measured its text in its own layout pass, and ran all eleven style functions. The texts are now measured together, and each item runs only the style functions that can draw its trace type.</aside>
+</section>

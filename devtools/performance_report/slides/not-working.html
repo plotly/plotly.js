@@ -1,0 +1,16 @@
+<section id="not-working">
+<p class="eyebrow">Measured, not proposed · no gain</p>
+<h2>Tried, and did not help</h2>
+<table>
+<tr><th style="width:30%">Idea</th><th style="width:36%">Result</th><th style="width:34%">Note</th></tr>
+<tr><td>Compile the bundle eagerly: parentheses around the factory and the modules that run at load <span class="mono" style="font-size:18px">(perf/eager-compile-bundle, +134 −5)</span></td><td class="mono">Script load 66.9 → 73.4 ms (+10%). CPU slowed 4x: 115 → 116 ms.</td><td>M4 Pro, 15 and 11 runs. It gave 390 → 260 ms in headless Chromium in a container. Not proposed.</td></tr>
+<tr><td>Contour: skip the levels that do not cross a square</td><td class="mono">400 x 400 contour: 59.3 → 56.3 ms</td><td>M4 Pro, 5 runs. Same crossings as main on 100,000 random levels, but too small a gain for a branch.</td></tr>
+<tr><td>V8 compile hints for the first plot</td><td class="mono">No change in time to first chart</td><td>Also with a slow network</td></tr>
+<tr><td>Faster d3 v3 selection methods</td><td class="mono">Within the noise</td><td></td></tr>
+<tr><td>Translate shortcut in <code>Drawing.bBox</code></td><td class="mono">3 to 12% on text-heavy charts</td><td>Moved 31 image mocks by 0.0004 px. Reverted.</td></tr>
+<tr><td>Precompiled regl code (strict bundle)</td><td class="mono">1k scattergl: 129 → 144 ms</td><td>Slower: the SHA-256 key costs more than the eval</td></tr>
+<tr><td><code>preserveDrawingBuffer: false</code></td><td class="mono">Pan 1M: 53.6 vs 53.8 fps</td><td>Not worth the risk to image export</td></tr>
+<tr><td>Reuse one array in the select test</td><td class="mono">Select 441 → 388 ms, GC 100 → 180 ms</td><td>No net change</td></tr>
+</table>
+<p class="note">Rows after the second: M1 MacBook Air, Chrome 158, from devtools/benchmarks/spikes/README.md on claude/keen-bell-foykk2.</p>
+</section>

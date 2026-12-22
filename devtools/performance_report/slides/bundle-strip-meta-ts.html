@@ -1,0 +1,35 @@
+<section id="bundle-strip-meta-ts">
+<p class="eyebrow">Size 5 of 5 · <b>perf/bundle-strip-meta-ts</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Strip attribute descriptions from .ts files and double-quoted strings</h2>
+<div class="fix">
+<div class="left">
+<p>The build plugin that removes <code>description</code> strings from attribute files read only <code>.js</code> files with single quotes. Attribute files that moved to TypeScript ship their full text. The saving grows as more files move.</p>
+<div class="meta"><span><b>+4 −4</b> in 1 file</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Build step only. The schema keeps its descriptions.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−2.2 (−0.2%)</td><td class="n">393.7</td><td class="n gain">−0.8 (−0.2%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−2.2 (−0.2%)</td><td class="n">352.9</td><td class="n gain">−0.8 (−0.2%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−3.9 (−0.1%)</td><td class="n">1,458.0</td><td class="n gain">−1.7 (−0.1%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: none (build); check with npm run schema.</p>
+</div>
+<pre class="code"><span class="hunk"><b>tasks/compress_attributes.js</b></span>
+<span class="hunk">@@ line 10</span>
+ 
+<span class="del">-// Match one line string</span>
+<span class="del">-const makeStringRegex = (attr) =&gt; makeRegex(attr + &quot;: &#x27;.*&#x27;&quot;);</span>
+<span class="add">+// Match one line string, in single or double quotes</span>
+<span class="add">+const makeStringRegex = (attr) =&gt; makeRegex(attr + `: (&#x27;.*&#x27;|&quot;.*&quot;)`);</span>
+ 
+<span class="hunk">@@ line 33</span>
+     setup(build) {
+<span class="del">-        build.onLoad({ filter: /\.js$/ }, async (file) =&gt; ({</span>
+<span class="add">+        build.onLoad({ filter: /\.[jt]s$/ }, async (file) =&gt; ({</span>
+             contents: await fs.promises.readFile(file.path, &#x27;utf-8&#x27;).then((c) =&gt; {
+<span class="hunk">@@ line 40</span>
+             }),
+<span class="del">-            loader: &#x27;js&#x27;</span>
+<span class="add">+            loader: file.path.endsWith(&#x27;.ts&#x27;) ? &#x27;ts&#x27; : &#x27;js&#x27;</span>
+         }));</pre>
+</div>
+</section>

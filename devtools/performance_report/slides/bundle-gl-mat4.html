@@ -1,0 +1,39 @@
+<section id="bundle-gl-mat4">
+<p class="eyebrow">Size 3 of 5 · <b>perf/bundle-gl-mat4</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Require only the two gl-mat4 functions in use</h2>
+<div class="fix">
+<div class="left">
+<p><code>src/lib</code> required the <code>gl-mat4</code> index for <code>multiply</code> and <code>invert</code>. The index pulls in all 27 functions.</p>
+<div class="meta"><span><b>+4 −4</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Same two functions, from their own files.</p>
+<table><tr><th>Bundle</th><th class="n">min KB, main</th><th class="n">change, KB</th><th class="n">gzip KB, main</th><th class="n">change, KB</th></tr>
+<tr><td>plotly-basic</td><td class="n">1,165.7</td><td class="n gain">−9.6 (−0.8%)</td><td class="n">393.7</td><td class="n gain">−3.0 (−0.8%)</td></tr>
+<tr><td>core + scatter</td><td class="n">1,037.9</td><td class="n gain">−9.6 (−0.9%)</td><td class="n">352.9</td><td class="n gain">−3.2 (−0.9%)</td></tr>
+<tr><td>plotly (full)</td><td class="n">4,708.3</td><td class="n gain">−9.6 (−0.2%)</td><td class="n">1,458.0</td><td class="n gain">−2.7 (−0.2%)</td></tr>
+</table>
+<p class="note">esbuild with the repo config, gzip level 9. Each bundle loaded and plotted in Chrome. Jasmine suites to run: lib.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/dom.js</b></span>
+<span class="hunk">@@ line 5</span>
+ var matrix = require(&#x27;./matrix&#x27;);
+<span class="del">-var mat4X4 = require(&#x27;gl-mat4&#x27;);</span>
+<span class="add">+const multiplyMat4 = require(&#x27;gl-mat4/multiply&#x27;);</span>
+ 
+<span class="hunk">@@ line 155</span>
+             var m = matrix.convertCssMatrix(t);
+<span class="del">-            out = mat4X4.multiply(out, out, m);</span>
+<span class="add">+            out = multiplyMat4(out, out, m);</span>
+         }
+<span class="hunk"><b>src/lib/matrix.js</b></span>
+<span class="hunk">@@ line 2</span>
+ 
+<span class="del">-var mat4X4 = require(&#x27;gl-mat4&#x27;);</span>
+<span class="add">+const invertMat4 = require(&#x27;gl-mat4/invert&#x27;);</span>
+ 
+<span class="hunk">@@ line 133</span>
+     var out = [];
+<span class="del">-    mat4X4.invert(out, m);</span>
+<span class="add">+    invertMat4(out, m);</span>
+     return [</pre>
+</div>
+</section>

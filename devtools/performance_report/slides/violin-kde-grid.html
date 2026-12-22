@@ -1,0 +1,41 @@
+<section id="violin-kde-grid">
+<p class="eyebrow">New · <b>perf/violin-kde-grid</b> · plotly/plotly.js · off main b924bc0e9</p>
+<h2>Compute the violin density on its grid in one pass</h2>
+<div class="fix">
+<div class="left">
+<p>The violin KDE evaluated the Gaussian kernel of every value at every grid point: about 25M <code>exp</code> calls for 100k values. Each value now adds only to the grid points within 9 bandwidths of it. Along the grid the kernel is a geometric sequence whose ratio changes by a constant factor, so each value needs one <code>exp</code>.</p>
+<div class="meta"><span><b>+46 −2</b> in 2 files</span><span>Risk: <b class="risk low">Low</b></span></div>
+<p class="note">Not bit-identical: the density differs by under 1e-13 relative on typical data, 1.3e-9 at worst (values near 1e9). Five violin plots are pixel-identical to main. Hover keeps the old function.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">+ radix sort</th><th class="n">ECharts</th></tr>
+<tr><td>Violin of 1M points, newPlot</td><td class="n">1,336 ms</td><td class="n">517 ms</td><td class="n gain">−818 (−61%)</td><td class="n gain">239</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>Violin of 100k points, newPlot</td><td class="n">106 ms</td><td class="n">54.7 ms</td><td class="n gain">−51.7 (−49%)</td><td class="n gain">33.1</td><td class="n" style="font-size:15px">n/a</td></tr>
+<tr><td>10 violins of 10k points, newPlot</td><td class="n">85.2 ms</td><td class="n">52.1 ms</td><td class="n gain">−33.1 (−39%)</td><td class="n gain">41.0</td><td class="n" style="font-size:15px">n/a</td></tr>
+</table>
+<p class="note">Median of 5 to 9 runs per build, alternating, fresh page per run. "+ radix sort" is <code>perf/combined-sorts</code>. ECharts has no violin trace. Jasmine suites to run: violin.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/violin/helpers.js</b></span>
+<span class="add">+exports.kdeOnGrid = function(calcItem, vals, t0, step, n) {</span>
+<span class="add">+    var h = calcItem.bandwidth;</span>
+<span class="add">+    var out = new Float64Array(n + 1);</span>
+<span class="add">+    var d = step / h;</span>
+<span class="add">+    var stepFactor = Math.exp(-d * d);</span>
+<span class="add">+    var reach = KDE_REACH * h;</span>
+<span class="add">+    for(var i = 0; i &lt; len; i++) {</span>
+<span class="add">+        var v = vals[i];</span>
+<span class="add">+        var k0 = Math.max(0, Math.ceil((v - reach - t0) / step));</span>
+<span class="add">+        var k1 = Math.min(n, Math.floor((v + reach - t0) / step));</span>
+<span class="add">+        var u = (t0 + k0 * step - v) / h;</span>
+<span class="add">+        var term = Math.exp(-0.5 * u * u);</span>
+<span class="add">+        var ratio = Math.exp(-u * d - 0.5 * d * d);</span>
+<span class="add">+        for(var k = k0; k &lt;= k1; k++) {</span>
+<span class="add">+            out[k] += term;</span>
+<span class="add">+            term *= ratio;</span>
+<span class="add">+            ratio *= stepFactor;</span>
+<span class="add">+        }</span>
+<span class="add">+    }</span>
+<span class="hunk"><b>src/traces/violin/calc.js</b></span>
+<span class="del">-            var kde = helpers.makeKDE(cdi, trace, vals);</span>
+<span class="add">+            var density = helpers.kdeOnGrid(cdi, vals, span[0], step, n);</span></pre>
+</div>
+<aside>exp(-(u + d)^2 / 2) = exp(-u^2 / 2) times exp(-u d - d^2 / 2), and the second factor itself changes by exp(-d^2) per grid step. Past 9 bandwidths a value adds less than 3e-18 of the peak kernel.</aside>
+</section>

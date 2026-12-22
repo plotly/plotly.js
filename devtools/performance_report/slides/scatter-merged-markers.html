@@ -1,0 +1,40 @@
+<section id="scatter-merged-markers">
+<p class="eyebrow">15 of 18 · <b>perf/scatter-merged-markers</b> · plotly/plotly.js · off main 86000aab7</p>
+<h2>Draw 2,000 or more markers of one style as one SVG path</h2>
+<div class="fix">
+<div class="left">
+<p>Each marker was its own <code>&lt;path&gt;</code>. At 10,000 markers, the browser spent more time on style, layout and paint of the nodes than plotly.js spent in JavaScript. When the markers share one opaque style, they now draw as one path. A wheel zoom rebuilds it with counter-scaled markers, and a selection splits it in two.</p>
+<div class="meta"><span><b>+191 −1</b> in 5 files</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> Overlapping markers in one path antialias as one shape, so edge pixels change (up to 85 of 255 in a channel). Needs new image baselines. Traces under 2,000 markers, with arrays, outlines, transparency, customdata or a transition keep one node per marker.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>10k SVG markers, newPlot</td><td class="n">79.7 ms</td><td class="n">18.9 ms</td><td class="n gain">−60.8 (−76%)</td><td class="n gain">28.2</td></tr>
+</table>
+<p class="note">Median of 9 runs per build, alternating, fresh page per run. Jasmine suites to run: scatter, select, cartesian, plot_interact.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scatter/plot.js</b></span>
+<span class="hunk">@@ line 519</span>
+ 
+<span class="add">+        // Many markers with one style draw as one path, see merged_points.js</span>
+<span class="add">+        var merged = null;</span>
+<span class="add">+        if(showMarkers) {</span>
+<span class="add">+            var markerPts = markerFilter(cdscatter);</span>
+<span class="add">+            if(MergedPoints.canMerge(trace, markerPts.length, hasTransition)) {</span>
+<span class="add">+                merged = MergedPoints.positions(markerPts, xa, ya);</span>
+<span class="add">+                markerFilter = hideFilter;</span>
+<span class="add">+            }</span>
+<span class="add">+        }</span>
+<span class="add">+        MergedPoints.draw(points, merged, trace, gd);</span>
+<span class="add">+</span>
+         selection = points.selectAll(&#x27;path.point&#x27;);
+<span class="hunk"><b>src/traces/scatter/merged_points.js</b></span>
+<span class="hunk">@@ line 0</span>
+<span class="add">+&#x27;use strict&#x27;;</span>
+<span class="add">+</span>
+<span class="add">+var d3 = require(&#x27;@plotly/d3&#x27;);</span>
+<span class="add">+</span>
+<span class="add">+var Lib = require(&#x27;../../lib&#x27;);</span>
+<span class="add">+var Color = require(&#x27;../../components/color&#x27;);</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>Each marker was its own &amp;lt;path&amp;gt;. At 10,000 markers, the browser spent more time on style, layout and paint of the nodes than plotly.js spent in JavaScript. When the markers share one opaque style, they now draw as one path. A wheel zoom rebuilds it with counter-scaled markers, and a selection splits it in two.</aside>
+</section>

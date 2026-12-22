@@ -1,0 +1,40 @@
+<section id="date-string-fast-path">
+<p class="eyebrow">New, Dec 22 · <b>perf/date-string-fast-path</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Dates: parse the usual form without the regexp</h2>
+<div class="fix">
+<div class="left">
+<p>Each date string went through a regexp and a Date object. The usual form, <code>YYYY-mm-dd HH:MM:SS.sss</code> or part of it, is now read digit by digit. Any other string takes the old path.</p>
+<div class="meta"><span><b>+71 −0</b> in src</span><span>Risk: <b class="risk low">Low</b></span></div>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>1M point WebGL line, newPlot + GPU</td><td class="n">509 ms</td><td class="n">297 ms</td><td class="n gain">−212 (−42%)</td><td class="n gain">340</td></tr>
+<tr><td>100k point SVG line, newPlot</td><td class="n">47.1 ms</td><td class="n">28.3 ms</td><td class="n gain">−18.8 (−40%)</td><td class="n gain">51.1</td></tr>
+</table>
+<p class="note">Same result as main on 3.3M strings, valid and not. World calendars keep the old path. Median of 7 to 9 runs. Jasmine suites to run: lib_date, axes.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/lib/dates.js</b></span>
+<span class="add">+    // most dates have the full form, which does not need the slower regexp</span>
+<span class="add">+    if(!isWorld) {</span>
+<span class="add">+        var ms = fullDate2ms(s);</span>
+<span class="add">+        if(!isNaN(ms)) return ms;</span>
+<span class="add">+    }</span>
+<span class="hunk"><b>src/lib/full_date_to_ms.ts</b></span>
+<span class="add">+export function fullDate2ms(s: string): number {</span>
+<span class="add">+    let len = s.length;</span>
+<span class="add">+    if (len &lt; 10 || s.charCodeAt(4) !== 45 || s.charCodeAt(7) !== 45) return …</span>
+<span class="add">+</span>
+<span class="add">+    const y = digits2(s, 0) * 100 + digits2(s, 2);</span>
+<span class="add">+    const m = digits2(s, 5);</span>
+<span class="add">+    const d = digits2(s, 8);</span>
+<span class="add">+    if (!(y &gt;= 0 &amp;&amp; m &gt;= 1 &amp;&amp; m &lt;= 12 &amp;&amp; d &gt;= 1)) return NaN;</span>
+<span class="add">+</span>
+<span class="add">+    const leap = (y % 4 === 0 &amp;&amp; y % 100 !== 0) || y % 400 === 0;</span>
+<span class="add">+    const monthDays = CUMULATIVE_DAYS[m] - CUMULATIVE_DAYS[m - 1] + (leap &amp;&amp; …</span>
+<span class="add">+    if (d &gt; monthDays) return NaN;</span>
+<span class="add">+</span>
+<span class="add">+    // leap days in the years before y (year 0 is a leap year)</span>
+<span class="add">+    const leapDays = y ? Math.floor((y - 1) / 4) - Math.floor((y - 1) / 100) …</span>
+<span class="add">+    const days = y * 365 + leapDays + CUMULATIVE_DAYS[m - 1] + (leap &amp;&amp; m &gt; 2…</span>
+<span class="add">+    if (len === 10) return days * ONEDAY;</span></pre>
+</div>
+<aside>It returns NaN for each string that it does not know, and the caller then uses the regexp.</aside>
+</section>

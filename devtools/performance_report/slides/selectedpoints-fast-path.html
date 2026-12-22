@@ -1,0 +1,44 @@
+<section id="selectedpoints-fast-path">
+<p class="eyebrow">New, Dec 22 · <b>perf/selectedpoints-fast-path</b> · plotly/plotly.js · off main 7bc71a4c4</p>
+<h2>Crossfilter: change the selection, not the plot</h2>
+<div class="fix">
+<div class="left">
+<p><code>restyle</code>, <code>update</code> and <code>react</code> with only new <code>selectedpoints</code> ran calc and plot for the whole figure. <code>scatter</code>, <code>bar</code> and <code>scattergl</code> now change the selected points only. Any other change still gets a full plot.</p>
+<div class="meta"><span><b>+161 −40</b> in src</span><span>Risk: <b class="risk med">Medium</b></span></div>
+<p class="note"><b>Why Medium:</b> a new path through the update code, and it does not emit <code>plotly_afterplot</code>.</p>
+<table class="tight xtight"><tr><th>Case</th><th class="n">main</th><th class="n">branch</th><th class="n">change, ms</th><th class="n">ECharts</th></tr>
+<tr><td>20 WebGL plots, 10k points</td><td class="n">48.4 ms</td><td class="n">28.4 ms</td><td class="n gain">−20.0 (−41%)</td><td class="n gain">661</td></tr>
+<tr><td>20 WebGL plots, 100k points</td><td class="n">432 ms</td><td class="n">77.6 ms</td><td class="n gain">−355 (−82%)</td><td class="n" style="font-size:15px;white-space:normal">&gt; 90 s, stopped</td></tr>
+<tr><td>20 WebGL plots, 1M points</td><td class="n">4,680 ms</td><td class="n">1,107 ms</td><td class="n gain">−3,573 (−76%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>20 SVG plots, 2k points</td><td class="n">307 ms</td><td class="n">139 ms</td><td class="n gain">−168 (−55%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p class="note">Per linked selection, with the box test. ECharts: linked brush, not <code>large</code> mode; its limit includes the first draw. Median of 3 steps, SVG 3 runs. 22 new specs compare each step with a new plot. Jasmine suites to run: selectedpoints, select, scattergl, plot_api, bar.</p>
+</div>
+<pre class="code"><span class="hunk"><b>src/traces/scattergl/update_selection.js</b></span>
+<span class="add">+function updateSelection(gd, cd) {</span>
+<span class="add">+    const { trace, t: stash } = cd[0];</span>
+<span class="add">+    const scene = stash._scene;</span>
+<span class="add">+    if(!scene || !scene.select2d || !stash.xpx) return false;</span>
+<span class="add">+</span>
+<span class="add">+    const { selectedpoints } = trace;</span>
+<span class="add">+    if(selectedpoints) updateBatches(cd, selectedpoints, getUnselected(select…</span>
+<span class="add">+    else updateBatches(cd, [], []);</span>
+<span class="add">+    return true;</span>
+<span class="hunk"><b>src/plot_api/subroutines.js</b></span>
+<span class="add">+exports.doSelection = function(gd, traces) {</span>
+<span class="add">+    let hasRegl = false;</span>
+<span class="add">+</span>
+<span class="add">+    for(const i of traces) {</span>
+<span class="add">+        const cd = gd.calcdata[i];</span>
+<span class="add">+        const { trace } = cd[0];</span>
+<span class="add">+        if(!trace._module.updateSelection(gd, cd)) {</span>
+<span class="add">+            gd.calcdata = undefined;</span>
+<span class="add">+            gd._fullLayout._skipDefaults = true;</span>
+<span class="add">+            return Registry.call(&#x27;_doPlot&#x27;, gd);</span>
+<span class="add">+        }</span>
+<span class="add">+        hasRegl ||= Registry.traceIs(trace, &#x27;regl&#x27;);</span>
+<span class="add">+    }</span>
+<span class="hunk">…</span></pre>
+</div>
+<aside>At 100k points, about two thirds of the time left is the wait for the GPU.</aside>
+</section>

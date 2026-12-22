@@ -1,0 +1,19 @@
+<section id="combined-all-3">
+<p class="eyebrow">New, Dec 22 · perf/combined-all-2 plus the three newest branches · <b>perf/combined-all-3</b> · +2,075 −424 lines in src, lib and tasks</p>
+<h2>Everything combined, with load and crossfilter</h2>
+<table class="tight"><tr><th style="width:40%">Case</th><th class="n" style="width:14%">main, ms</th><th class="n" style="width:14%">combined, ms</th><th class="n" style="width:18%">Change, ms</th><th class="n" style="width:14%">ECharts</th></tr>
+<tr><td>Page load + first scatter, 10 Mbit/s</td><td class="n">1,293</td><td class="n">357</td><td class="n gain">−936 (−72%)</td><td class="n gain">372</td></tr>
+<tr><td>Page load + first bar chart, 10 Mbit/s</td><td class="n">1,286</td><td class="n">450</td><td class="n gain">−836 (−65%)</td><td class="n loss">372</td></tr>
+<tr><td>Page load + first pie, 10 Mbit/s</td><td class="n">1,283</td><td class="n">458</td><td class="n gain">−825 (−64%)</td><td class="n loss">371</td></tr>
+<tr><td>Page load + first WebGL scatter, 10 Mbit/s</td><td class="n">1,320</td><td class="n">511</td><td class="n gain">−809 (−61%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Page load + first 3D surface, 10 Mbit/s</td><td class="n">1,392</td><td class="n">643</td><td class="n gain">−749 (−54%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Page load + first scatter, localhost</td><td class="n">82.0</td><td class="n">50.0</td><td class="n gain">−32.0 (−39%)</td><td class="n loss">49.0</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 10k points</td><td class="n">48.4</td><td class="n">28.6</td><td class="n gain">−19.8 (−41%)</td><td class="n gain">661</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 100k points</td><td class="n">432</td><td class="n">85.0</td><td class="n gain">−347 (−80%)</td><td class="n" style="font-size:15px;white-space:normal">&gt; 90 s, stopped</td></tr>
+<tr><td>Crossfilter, 20 WebGL plots of 1M points</td><td class="n">4,680</td><td class="n">1,019</td><td class="n gain">−3,661 (−78%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Crossfilter, 20 SVG plots of 2k points</td><td class="n">307</td><td class="n">35.8</td><td class="n gain">−271 (−88%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+<tr><td>Heatmap of 160k x, y, z rows</td><td class="n">63.0</td><td class="n">34.0</td><td class="n gain">−29.0 (−46%)</td><td class="n" style="font-size:15px;white-space:normal">not timed</td></tr>
+</table>
+<p>The load rows use the lazy bundle, which is 346 KB gzip with the size branches in it; ECharts is 359. For a scatter chart, plotly.js now loads and draws as fast as ECharts. For other chart types ECharts still wins on a slow network, because the trace is a second request.</p>
+<p class="note">The cases on the slide before were not timed again on this branch. Load: page start to first chart, no cache. Crossfilter: 20 linked plots, median of 3 steps. ECharts at 100k did not finish in 90 s, first draw included. Checked: types, lint and the jasmine specs near each change, in a small runner. Not run: karma and image tests.</p>
+</section>
