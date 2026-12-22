@@ -378,6 +378,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
         ]
     };
     var vpRange = Lib.repeat(vpRange0, scene.count);
+    scene.view = { range: vpRange0.range, width: xaxis._length, height: yaxis._length };
 
     // upload viewport/range data to GPU
     if(scene.fill2d) {
