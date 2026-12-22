@@ -1,6 +1,6 @@
 'use strict';
 
-var mat4X4 = require('gl-mat4');
+const invertMat4 = require('gl-mat4/invert');
 
 exports.init2dArray = function(rowLength, colLength) {
     var array = new Array(rowLength);
@@ -131,7 +131,7 @@ exports.convertCssMatrix = function(m) {
 // find the inverse for a 4x4 affine transform matrix
 exports.inverseTransformMatrix = function(m) {
     var out = [];
-    mat4X4.invert(out, m);
+    invertMat4(out, m);
     return [
         [out[0], out[1], out[2], out[3]],
         [out[4], out[5], out[6], out[7]],

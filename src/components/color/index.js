@@ -9,14 +9,13 @@
  * callers never have to guard before drawing.
  */
 
-// TODO: Import functions from `culori/fn` when converting to ESM to allow for tree-shaking
 const {
     converter,
     formatHex: culoriFormatHex,
     formatRgb: culoriFormatRgb,
     wcagContrast: culoriWcagContrast,
     wcagLuminance
-} = require('culori');
+} = require('./culori');
 const { isArrayOrTypedArray } = require('../../lib/array');
 const { warn } = require('../../lib/loggers');
 const { background, defaultLine, defaults, lightLine } = require('./attributes');
@@ -90,6 +89,24 @@ const parse = (cstr, silent) => {
     return c;
 };
 
+// The drawing code styles every data point, and most points share a few colors.
+// So remember the style values of recent color strings. Do not remember an
+// invalid specifier, so that each use of it still warns.
+const STYLE_CACHE_SIZE = 1000;
+const styleCache = new Map();
+const styleValues = (cstr) => {
+    let out = styleCache.get(cstr);
+    if (out) return out;
+
+    const c = parse(cstr);
+    out = { rgb: formatRgb({ ...c, alpha: 1 }), alpha: c.alpha };
+    if (c !== BLACK) {
+        if (styleCache.size >= STYLE_CACHE_SIZE) styleCache.clear();
+        styleCache.set(cstr, out);
+    }
+    return out;
+};
+
 // TODO: rename to `rgbString` to better describe return value
 /**
  * Convert any color specifier to a normalized `rgb(r, g, b)` string.
@@ -98,7 +115,7 @@ const parse = (cstr, silent) => {
  * @param {*} cstr - Color specifier
  * @return {String}
  */
-const rgb = (cstr) => formatRgb({ ...parse(cstr), alpha: 1 });
+const rgb = (cstr) => styleValues(cstr).rgb;
 
 /**
  * Return the alpha channel of a color (0 if falsy).
@@ -106,7 +123,7 @@ const rgb = (cstr) => formatRgb({ ...parse(cstr), alpha: 1 });
  * @param {*} cstr - Color specifier
  * @return {Number} Alpha value in the range [0, 1]
  */
-const opacity = (cstr) => (cstr ? parse(cstr).alpha : 0);
+const opacity = (cstr) => (cstr ? styleValues(cstr).alpha : 0);
 
 /**
  * Test whether a value holds raw color channels rather than a color specifier.
@@ -278,7 +295,8 @@ const contrast = (cstr, lightAmount, darkAmount) => {
  * @param {*} cstr - Color specifier
  */
 const stroke = (s, cstr) => {
-    s.style({ stroke: rgb(cstr), 'stroke-opacity': parse(cstr).alpha });
+    const { rgb, alpha } = styleValues(cstr);
+    s.style({ stroke: rgb, 'stroke-opacity': alpha });
 };
 
 /**
@@ -288,7 +306,8 @@ const stroke = (s, cstr) => {
  * @param {*} cstr - Color specifier
  */
 const fill = (s, cstr) => {
-    s.style({ fill: rgb(cstr), 'fill-opacity': parse(cstr).alpha });
+    const { rgb, alpha } = styleValues(cstr);
+    s.style({ fill: rgb, 'fill-opacity': alpha });
 };
 
 /**
@@ -429,6 +448,33 @@ const rgbaArray = (cstr) => {
  */
 const rgbaArrayToString = ([r, g, b, alpha]) => formatRgb({ mode: 'rgb', r: r / 255, g: g / 255, b: b / 255, alpha });
 
+// The rounding of the culori `rgb()` formatter: a channel to 8 bits, alpha to two decimals.
+const clampFormat = (v) => Math.max(0, Math.min(1, v || 0));
+const roundChannel = (v) => {
+    // Inside (0, 255] and away from a tie at .5, the snap and the clamp change nothing.
+    // A colorscale calls this three times for each point, so skip them there.
+    if (v > 0 && v <= 255) {
+        const m = Math.round(v);
+        if (Math.abs(v - m) < 0.4999) return m / 255;
+    }
+    return Math.round(clampFormat(snap01(v / 255)) * 255) / 255;
+};
+
+/**
+ * `normalize(rgbaArrayToString(arr))` without the string. The WebGL traces call
+ * this once per point of a colorscale, where the string round trip was most of
+ * the time of a plot with many points.
+ *
+ * @param {Number[]} arr - `[r, g, b, alpha]`, `r`/`g`/`b` in [0, 255], `a` in [0, 1]
+ * @return {Number[]} `[r, g, b, a]` in [0, 1], as `normalize` returns
+ */
+const rgbaArrayToNormalized = ([r, g, b, alpha]) => [
+    roundChannel(r),
+    roundChannel(g),
+    roundChannel(b),
+    alpha === undefined || alpha === 1 ? 1 : Math.round(clampFormat(alpha) * 100) / 100
+];
+
 /**
  * WCAG relative luminance of a color, in [0, 1].
  *
@@ -465,6 +511,7 @@ module.exports = {
     parse,
     rgb,
     rgbaArray,
+    rgbaArrayToNormalized,
     rgbaArrayToString,
     rgbaString,
     stroke,

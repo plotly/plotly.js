@@ -24,6 +24,29 @@ module.exports = function nestedProperty(container, propStr) {
         throw 'bad property string';
     }
 
+    var propParts = parsedParts.get(propStr);
+    if(propParts) propParts = propParts.slice();
+    else propParts = parseParts(propStr);
+
+    if(typeof container !== 'object') {
+        return badContainer(container, propStr, propParts);
+    }
+
+    return {
+        set: npSet(container, propParts, propStr),
+        get: npGet(container, propParts),
+        astr: propStr,
+        parts: propParts,
+        obj: container
+    };
+};
+
+// coerce calls nestedProperty with the same few hundred strings for each trace,
+// so keep the parsed parts of each string.
+var parsedParts = new Map();
+var MAX_PARSED_PARTS = 10000;
+
+function parseParts(propStr) {
     var propParts = propStr.split('.');
     var indexed;
     var indices;
@@ -59,18 +82,10 @@ module.exports = function nestedProperty(container, propStr) {
         j++;
     }
 
-    if(typeof container !== 'object') {
-        return badContainer(container, propStr, propParts);
-    }
-
-    return {
-        set: npSet(container, propParts, propStr),
-        get: npGet(container, propParts),
-        astr: propStr,
-        parts: propParts,
-        obj: container
-    };
-};
+    if(parsedParts.size >= MAX_PARSED_PARTS) parsedParts.clear();
+    parsedParts.set(propStr, propParts.slice());
+    return propParts;
+}
 
 function npGet(cont, parts) {
     return function(retainNull) {

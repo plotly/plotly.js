@@ -1,7 +1,5 @@
 'use strict';
 
-var cluster = require('@plotly/point-cluster');
-
 var Lib = require('../../lib');
 var AxisIDs = require('../../plots/cartesian/axis_ids');
 var findExtremes = require('../../plots/cartesian/autorange').findExtremes;
@@ -51,15 +49,9 @@ module.exports = function calc(gd, trace) {
     }
 
     // we need hi-precision for scatter2d,
-    // regl-scatter2d uses NaNs for bad/missing values
-    var positions = new Array(len2);
-    var _ids = new Array(len);
-    for(i = 0; i < len; i++) {
-        positions[i * 2] = x[i] === BADNUM ? NaN : x[i];
-        positions[i * 2 + 1] = y[i] === BADNUM ? NaN : y[i];
-        // Pre-compute ids.
-        _ids[i] = i;
-    }
+    // regl-scatter2d uses NaNs for bad/missing values.
+    // A Float64Array is faster to fill, and the regl components copy it with one native call.
+    var positions = interleave(x, y, len);
 
     if(xa.type === 'log') {
         for(i = 0; i < len2; i += 2) {
@@ -72,12 +64,11 @@ module.exports = function calc(gd, trace) {
         }
     }
 
-    // we don't build a tree for log axes since it takes long to convert log2px
-    // and it is also
-    if(hasTooManyPoints && (xa.type !== 'log' && ya.type !== 'log')) {
-        // FIXME: delegate this to webworker
-        stash.tree = cluster(positions);
-    } else {
+    // Hover scans the positions of large traces for the points near the mouse (see hover.js).
+    // Smaller traces, and traces on log axes, keep a list of all the ids instead.
+    if(!hasTooManyPoints || xa.type === 'log' || ya.type === 'log') {
+        var _ids = new Array(len);
+        for(i = 0; i < len; i++) _ids[i] = i;
         stash.ids = _ids;
     }
 
@@ -130,6 +121,19 @@ module.exports = function calc(gd, trace) {
 
     return [{x: false, y: false, t: stash, trace: trace}];
 };
+
+// Pair x and y into one array, with NaN for bad values. A small function of
+// its own, so V8 optimizes the loop instead of running it inside calc.
+function interleave(x, y, len) {
+    var positions = new Float64Array(len * 2);
+    for(var i = 0; i < len; i++) {
+        var xi = x[i];
+        var yi = y[i];
+        positions[i * 2] = xi === BADNUM ? NaN : xi;
+        positions[i * 2 + 1] = yi === BADNUM ? NaN : yi;
+    }
+    return positions;
+}
 
 function expandForErrorBars(trace, ax, opts) {
     var extremes = trace._extremes[ax._id];

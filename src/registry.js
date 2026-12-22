@@ -23,6 +23,8 @@ exports.traceLayoutAttributes = {};
 exports.localeRegistry = {};
 exports.apiMethodRegistry = {};
 exports.collectableSubplotTypes = null;
+// cache of plot_schema's array attribute lookup, cleared on register
+exports.arrayAttributePaths = null;
 
 /**
  * Top-level register routine, exported as Plotly.register
@@ -58,6 +60,7 @@ exports.collectableSubplotTypes = null;
  */
 exports.register = function register(_modules) {
     exports.collectableSubplotTypes = null;
+    exports.arrayAttributePaths = null;
 
     if(!_modules) {
         throw new Error('No argument passed to Plotly.register.');
@@ -210,11 +213,6 @@ function registerTraceModule(_module) {
 
     var basePlotModule = _module.basePlotModule;
     var bpmName = basePlotModule.name;
-
-    // add maplibre-gl CSS here to avoid console warning on instantiation
-    if(bpmName === 'map') {
-        require('maplibre-gl/dist/maplibre-gl.css');
-    }
 
     // if `plotly-geo-assets.js` is not included,
     // add `PlotlyGeoAssets` global to stash references to all fetched

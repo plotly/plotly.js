@@ -10,6 +10,7 @@ var Drawing = require('../../components/drawing');
 
 var subTypes = require('./subtypes');
 var linePoints = require('./line_points');
+var MergedPoints = require('./merged_points');
 var linkTraces = require('./link_traces');
 var polygonTester = require('../../lib/polygon').tester;
 var autoTextPosition = require('./auto_text_position');
@@ -76,7 +77,9 @@ module.exports = function plot(gd, plotinfo, cdscatter, scatterLayer, transition
     }
 
     // remove paths that didn't get used
-    scatterLayer.selectAll('path:not([d])').remove();
+    // Plots.style draws the point paths later, see makePoints
+    var styleLater = !hasTransition && gd._fullLayout._styleAfterPlot;
+    scatterLayer.selectAll(styleLater ? 'path:not([d]):not(.point)' : 'path:not([d])').remove();
 };
 
 function createFills(gd, traceJoin, plotinfo) {
@@ -227,8 +230,15 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
                 }
             };
         } else {
+            // same output as 'M' + pts.join('L'), without a nested join per point
             pathfn = revpathbase = function(pts) {
-                return 'M' + pts.join('L');
+                if(!pts.length) return 'M';
+                let path = 'M' + pts[0][0] + ',' + pts[0][1];
+                for(let i = 1; i < pts.length; i++) {
+                    const pt = pts[i];
+                    path += 'L' + pt[0] + ',' + pt[1];
+                }
+                return path;
             };
         }
 
@@ -281,21 +291,24 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
             pt1 = lastSegment[lastSegment.length - 1].slice();
         }
 
+        // only a following trace that fills to this one reads revpath
+        const needRevpath = !!trace._nexttrace;
+
         makeUpdate = function(isEnter) {
             return function(pts) {
                 thispath = pathfn(pts);
-                thisrevpath = revpathfn(pts); // side-effect: reverses input
+                if(needRevpath) thisrevpath = revpathfn(pts); // side-effect: reverses input
                 // calculate SVG path over all segments for fills
                 if(!fullpath) {
                     fullpath = thispath;
-                    revpath = thisrevpath;
+                    if(needRevpath) revpath = thisrevpath;
                 } else if(ownFillDir) {
                     // for fills with fill direction: ignore gaps
                     fullpath += 'L' + thispath.slice(1);
-                    revpath = thisrevpath + ('L' + revpath.slice(1));
+                    if(needRevpath) revpath = thisrevpath + ('L' + revpath.slice(1));
                 } else {
                     fullpath += 'Z' + thispath;
-                    revpath = thisrevpath + 'Z' + revpath;
+                    if(needRevpath) revpath = thisrevpath + 'Z' + revpath;
                 }
 
                 // actual lines get drawn here, with gaps between segments if requested
@@ -545,6 +558,17 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
 
         // marker points
 
+        // Many markers with one style draw as one path, see merged_points.js
+        var merged = null;
+        if(showMarkers) {
+            var markerPts = markerFilter(cdscatter);
+            if(MergedPoints.canMerge(trace, markerPts.length, hasTransition)) {
+                merged = MergedPoints.positions(markerPts, xa, ya);
+                markerFilter = hideFilter;
+            }
+        }
+        MergedPoints.draw(points, merged, trace, gd);
+
         selection = points.selectAll('path.point');
 
         join = selection.data(markerFilter, keyFunc);
@@ -563,8 +587,10 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
 
         join.order();
 
+        // Plots.style styles the points after this plot call, unless they transition.
+        var styleLater = !hasTransition && gd._fullLayout._styleAfterPlot;
         var styleFns;
-        if(showMarkers) {
+        if(showMarkers && !styleLater) {
             styleFns = Drawing.makePointStyleFns(trace);
         }
 
@@ -574,7 +600,7 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
             hasNode = Drawing.translatePoint(d, sel, xa, ya);
 
             if(hasNode) {
-                Drawing.singlePointStyle(d, sel, trace, styleFns, gd);
+                if(!styleLater) Drawing.singlePointStyle(d, sel, trace, styleFns, gd);
 
                 if(plotinfo.layerClipId) {
                     Drawing.hideOutsideRangePoint(d, sel, xa, ya, trace.xcalendar, trace.ycalendar);

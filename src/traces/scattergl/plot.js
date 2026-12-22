@@ -115,7 +115,8 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
             }
         }
         if(scene.line2d) {
-            scene.line2d.update(scene.lineOptions);
+            // Trim the undefined points at both ends, then upload the lines once.
+            // Copy the positions only when there is something to trim.
             scene.lineOptions = scene.lineOptions.map(function(lineOptions) {
                 if(lineOptions && lineOptions.positions) {
                     var srcPos = lineOptions.positions;
@@ -128,7 +129,9 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
                     while(lastptdef > firstptdef && (isNaN(srcPos[lastptdef]) || isNaN(srcPos[lastptdef + 1]))) {
                         lastptdef -= 2;
                     }
-                    lineOptions.positions = srcPos.slice(firstptdef, lastptdef + 2);
+                    if(firstptdef > 0 || lastptdef + 2 < srcPos.length) {
+                        lineOptions.positions = srcPos.slice(firstptdef, lastptdef + 2);
+                    }
                 }
                 return lineOptions;
             });
@@ -164,6 +167,8 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
 
                 var pos = [];
                 var srcPos = (lineOptions && lineOptions.positions) || stash.positions;
+                // The fill code below concatenates plain arrays.
+                if(!Array.isArray(srcPos)) srcPos = Array.from(srcPos);
                 var firstptdef, lastptdef;
 
                 if(trace.fill === 'tozeroy') {
@@ -242,6 +247,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
                 // detect prev trace positions to exclude from current fill
                 if(trace._prevtrace && trace._prevtrace.fill === 'tonext') {
                     var prevLinePos = scene.lineOptions[i - 1].positions;
+                    if(!Array.isArray(prevLinePos)) prevLinePos = Array.from(prevLinePos);
 
                     // FIXME: likely this logic should be tested better
                     var offset = pos.length / 2;
@@ -289,7 +295,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
             if(trace.selectedpoints) {
                 var selPts = scene.selectBatch[index] = trace.selectedpoints;
 
-                var selDict = {};
+                var selDict = new Uint8Array(len);
                 for(j = 0; j < selPts.length; j++) {
                     selDict[selPts[j]] = 1;
                 }
@@ -319,7 +325,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
     if(isSelectMode) {
         // create scatter instance by cloning scatter2d
         if(!scene.select2d) {
-            scene.select2d = createScatter(fullLayout._glcanvas.data()[1].regl);
+            scene.select2d = createScatter(prepareRegl.focus(gd));
         }
 
         // use unselected styles on 'context' canvas
@@ -331,6 +337,7 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
                     {};
             }
             scene.scatter2d.update(unselOpts);
+            scene.markerStylesChanged = true;
         }
 
         // use selected style on 'focus' canvas
@@ -349,10 +356,14 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
         }
     } else {
         // reset 'context' scatter2d opts to base opts,
-        // thus unsetting markerUnselectedOptions from selection
-        if(scene.scatter2d) {
+        // thus unsetting markerUnselectedOptions from selection.
+        // Only do it after a selection changed the styles: the dirty pass above
+        // already set the base opts, and an update with marker options makes
+        // regl-scatter2d process and upload every position again.
+        if(scene.scatter2d && scene.markerStylesChanged) {
             scene.scatter2d.update(scene.markerOptions);
         }
+        scene.markerStylesChanged = false;
     }
 
     // provide viewport and range

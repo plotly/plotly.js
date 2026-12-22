@@ -41,7 +41,8 @@ function formatColor(containerIn, opacityIn, len) {
     var sclFunc, getColor, getOpacity, colori, opacityi;
 
     if(cOpts.colorscale !== undefined) {
-        sclFunc = Colorscale.makeColorScaleFuncFromTrace(containerIn);
+        // An array for a number, a color string otherwise
+        sclFunc = Colorscale.makeColorScaleFuncFromTrace(containerIn, {returnArray: true});
     } else {
         sclFunc = validateColor;
     }
@@ -49,8 +50,9 @@ function formatColor(containerIn, opacityIn, len) {
     if(isArrayColorIn) {
         getColor = (c, i) => {
             if (c[i] === undefined) return colorDfltRgba;
-            // Only normalize sclFunc output when a colorscale exists (because it's a color string)
-            return cOpts.colorscale === undefined ? sclFunc(c[i]) : Color.normalize(sclFunc(c[i]));
+            if (cOpts.colorscale === undefined) return sclFunc(c[i]);
+            var ci = sclFunc(c[i]);
+            return typeof ci === 'string' ? Color.normalize(ci) : Color.rgbaArrayToNormalized(ci);
         };
     } else getColor = validateColor;
 

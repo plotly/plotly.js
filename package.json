@@ -112,7 +112,6 @@
     "is-mobile": "^5.0.0",
     "maplibre-gl": "6.23.1",
     "mouse-event-offset": "^3.0.2",
-    "native-promise-only": "^0.8.1",
     "parse-svg-path": "^0.2.0",
     "point-in-polygon": "^1.1.0",
     "polybooljs": "^1.2.2",

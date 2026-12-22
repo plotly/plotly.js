@@ -118,6 +118,7 @@ lib.sortObjectKeys = require('./sort_object_keys').default;
 
 var statsModule = require('./stats');
 lib.aggNums = statsModule.aggNums;
+lib.minMax = statsModule.minMax;
 lib.len = statsModule.len;
 lib.mean = statsModule.mean;
 lib.geometricMean = statsModule.geometricMean;
