@@ -3,6 +3,7 @@
 var d3 = require('@plotly/d3');
 var Drawing = require('../../components/drawing');
 var Registry = require('../../registry');
+const calcSelection = require('./calc_selection');
 
 function style(gd) {
     var s = d3.select(gd).selectAll('g.trace.scatter');
@@ -52,9 +53,15 @@ function styleOnSelect(gd, cd, sel) {
     }
 }
 
+const updateSelection = (gd, cd) => calcSelection.updateSelection(gd, cd, (sel, trace) => {
+    stylePoints(sel, trace, gd);
+    styleText(sel, trace, gd);
+});
+
 module.exports = {
     style: style,
     stylePoints: stylePoints,
     styleText: styleText,
-    styleOnSelect: styleOnSelect
+    styleOnSelect: styleOnSelect,
+    updateSelection: updateSelection
 };

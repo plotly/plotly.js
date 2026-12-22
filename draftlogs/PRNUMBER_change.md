@@ -1,0 +1,1 @@
+- Update the plot faster when only `selectedpoints` changes, for `scatter`, `bar` and `scattergl` traces [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]

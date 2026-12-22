@@ -16,6 +16,7 @@ module.exports = {
     hoverPoints: require('./hover').hoverPoints,
     eventData: require('./event_data'),
     selectPoints: require('./select'),
+    updateSelection: require('./style').updateSelection,
 
     moduleType: 'trace',
     name: 'bar',

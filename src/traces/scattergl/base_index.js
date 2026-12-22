@@ -16,6 +16,7 @@ module.exports = {
     calc: require('./calc'),
     hoverPoints: hover.hoverPoints,
     selectPoints: require('./select'),
+    updateSelection: require('./update_selection').updateSelection,
 
     meta: {
         hrName: 'scatter_gl',

@@ -23,6 +23,7 @@ module.exports = {
     styleOnSelect: require('./style').styleOnSelect,
     hoverPoints: require('./hover'),
     selectPoints: require('./select'),
+    updateSelection: require('./style').updateSelection,
     animatable: true,
 
     moduleType: 'trace',

@@ -48,8 +48,10 @@ var layoutOpts = {
 // flags for inside restyle/relayout include a few extras
 // that shouldn't be used in attributes, to deal with certain
 // combinations and conditionals efficiently
+// `selection` becomes a list: the indices of the traces with a new `selectedpoints`
+// and an `updateSelection` method to show it
 var traceEditTypeFlags = traceOpts.flags.slice()
-    .concat(['fullReplot']);
+    .concat(['fullReplot', 'selection']);
 
 var layoutEditTypeFlags = layoutOpts.flags.slice()
     .concat('layoutReplot');

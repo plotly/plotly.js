@@ -1306,6 +1306,7 @@ function restyle(gd, astr, val, _traces) {
 
     var specs = _restyle(gd, aobj, traces);
     var flags = specs.flags;
+    calcSelectionOnReplot(flags, flags.fullReplot);
 
     // clear calcdata and/or axis types if required so they get regenerated
     if (flags.calc) gd.calcdata = undefined;
@@ -1334,6 +1335,7 @@ function restyle(gd, astr, val, _traces) {
             // which in general must redraws 'all' axes
         }
 
+        if (flags.selection) seq.push(() => subroutines.doSelection(gd, flags.selection));
         if (flags.style) seq.push(subroutines.doTraceStyle);
         if (flags.colorbars) seq.push(subroutines.doColorBars);
 
@@ -1351,6 +1353,14 @@ function restyle(gd, astr, val, _traces) {
         gd.emit('plotly_restyle', specs.eventData);
         return gd;
     });
+}
+
+// whether a new `selectedpoints` can be shown without a new calc and plot
+const canUpdateSelection = (trace) => trace.visible === true && !!trace._module.updateSelection;
+
+// calcdata holds the selection of SVG traces, so a replot for another reason needs a new calc to show the new one
+function calcSelectionOnReplot(restyleFlags, isReplot) {
+    if (isReplot && restyleFlags.selection) restyleFlags.calc = true;
 }
 
 // for undo: undefined initial vals must be turned into nulls
@@ -1656,6 +1666,8 @@ function _restyle(gd, aobj, traces) {
                         (Lib.isArrayOrTypedArray(newVal) || Lib.isArrayOrTypedArray(oldVal))
                     ) {
                         flags.calc = true;
+                    } else if (ai === 'selectedpoints' && canUpdateSelection(contFull)) {
+                        (flags.selection ||= []).push(traces[i]);
                     } else editTypes.update(flags, valObject);
                 } else {
                     /*
@@ -2295,6 +2307,7 @@ function update(gd, traceUpdate, layoutUpdate, _traces) {
 
     var relayoutSpecs = _relayout(gd, Lib.extendFlat({}, layoutUpdate));
     var relayoutFlags = relayoutSpecs.flags;
+    calcSelectionOnReplot(restyleFlags, restyleFlags.fullReplot || relayoutFlags.layoutReplot);
 
     // clear calcdata and/or axis types if required
     if (restyleFlags.calc || relayoutFlags.calc) gd.calcdata = undefined;
@@ -2313,6 +2326,7 @@ function update(gd, traceUpdate, layoutUpdate, _traces) {
         seq.push(Plots.previousPromises);
         axRangeSupplyDefaultsByPass(gd, relayoutFlags, relayoutSpecs) || Plots.supplyDefaults(gd);
 
+        if (restyleFlags.selection) seq.push(() => subroutines.doSelection(gd, restyleFlags.selection));
         if (restyleFlags.style) seq.push(subroutines.doTraceStyle);
         if (restyleFlags.colorbars || relayoutFlags.colorbars) seq.push(subroutines.doColorBars);
         if (relayoutFlags.legend) seq.push(subroutines.doLegend);
@@ -2697,6 +2711,7 @@ function react(gd, data, layout, config) {
             // }
 
             if (updateAutosize(gd)) relayoutFlags.layoutReplot = true;
+            calcSelectionOnReplot(restyleFlags, restyleFlags.fullReplot || relayoutFlags.layoutReplot);
 
             // clear calcdata and empty categories if required
             if (restyleFlags.calc || relayoutFlags.calc) {
@@ -2763,6 +2778,7 @@ function react(gd, data, layout, config) {
                 }
 
                 seq.push(Plots.previousPromises);
+                if (restyleFlags.selection) seq.push(() => subroutines.doSelection(gd, restyleFlags.selection));
                 if (restyleFlags.style) seq.push(subroutines.doTraceStyle);
                 if (restyleFlags.colorbars || relayoutFlags.colorbars) seq.push(subroutines.doColorBars);
                 if (relayoutFlags.legend) seq.push(subroutines.doLegend);
@@ -2830,7 +2846,7 @@ function diffData(gd, oldFullData, newFullData, immutable, transition, newDataRe
             if (seenUIDs[trace.uid]) continue;
             seenUIDs[trace.uid] = 1;
 
-            getDiffFlags(oldFullData[i], trace, [], diffOpts);
+            getDiffFlags(oldFullData[i], trace, [], { ...diffOpts, traceIndex: i });
         }
     }
 
@@ -2925,6 +2941,11 @@ function getDiffFlags(oldContainer, newContainer, outerparts, opts) {
 
     function changed() {
         var editType = valObject.editType;
+        if (astr === 'selectedpoints' && canUpdateSelection(newContainer)) {
+            (flags.selection ||= []).push(opts.traceIndex);
+            flags.nChanges++;
+            return;
+        }
         if (inArray && editType.indexOf('arraydraw') !== -1) {
             Lib.pushUnique(flags.arrays[inArray], arrayIndex);
             return;
@@ -3055,6 +3076,9 @@ function getDiffFlags(oldContainer, newContainer, outerparts, opts) {
             } else if (wasArray !== nowArray) {
                 flags.calc = true;
             } else changed();
+        } else if (astr === 'selectedpoints') {
+            // this one can be long: a needless update is faster than the comparison
+            changed();
         } else if (wasArray && nowArray) {
             // info array, colorscale, 'any' - these are short, just stringify.
             // I don't *think* that covers up any real differences post-validation, does it?
@@ -3070,6 +3094,7 @@ function getDiffFlags(oldContainer, newContainer, outerparts, opts) {
 
     for (key in newContainer) {
         if (!(key in oldContainer || key.charAt(0) === '_' || typeof newContainer[key] === 'function')) {
+            astr = outerparts.concat(key).join('.');
             valObject = getValObject(outerparts.concat(key));
 
             if (valObjectCanBeDataArray(valObject) && Array.isArray(newContainer[key])) {

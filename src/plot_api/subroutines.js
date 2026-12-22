@@ -666,6 +666,32 @@ exports.doTraceStyle = function(gd) {
     return Plots.previousPromises(gd);
 };
 
+/**
+ * Show new `selectedpoints`, without a new calc and plot when the traces can do that.
+ *
+ * @param {number[]} traces: indices of the traces with new `selectedpoints`
+ */
+exports.doSelection = function(gd, traces) {
+    let hasRegl = false;
+
+    for(const i of traces) {
+        const cd = gd.calcdata[i];
+        const { trace } = cd[0];
+        if(!trace._module.updateSelection(gd, cd)) {
+            gd.calcdata = undefined;
+            gd._fullLayout._skipDefaults = true;
+            return Registry.call('_doPlot', gd);
+        }
+        hasRegl ||= Registry.traceIs(trace, 'regl');
+    }
+
+    if(hasRegl) {
+        clearGlCanvases(gd);
+        exports.redrawReglTraces(gd);
+    }
+    return Plots.previousPromises(gd);
+};
+
 exports.doColorBars = function(gd) {
     Registry.getComponentMethod('colorbar', 'draw')(gd);
     return Plots.previousPromises(gd);
