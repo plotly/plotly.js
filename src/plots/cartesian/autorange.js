@@ -11,6 +11,7 @@ var Drawing = require('../../components/drawing');
 var axIds = require('./axis_ids');
 var getFromId = axIds.getFromId;
 var isLinked = axIds.isLinked;
+var ExtremesFront = require('./extremes_front').ExtremesFront;
 
 module.exports = {
     applyAutorangeOptions: applyAutorangeOptions,
@@ -321,8 +322,8 @@ function concatExtremes(gd, ax, noMatch) {
     var axId = ax._id;
     var fullData = gd._fullData;
     var fullLayout = gd._fullLayout;
-    var minArray = [];
-    var maxArray = [];
+    var minFront = new ExtremesFront('min');
+    var maxFront = new ExtremesFront('max');
     var i, j, d;
 
     function _concat(cont, indices) {
@@ -332,11 +333,11 @@ function concatExtremes(gd, ax, noMatch) {
             if(item.visible === true && extremes) {
                 for(j = 0; j < extremes.min.length; j++) {
                     d = extremes.min[j];
-                    collapseMinArray(minArray, d.val, d.pad, {extrapad: d.extrapad});
+                    minFront.add(d.val, d.pad, d.extrapad);
                 }
                 for(j = 0; j < extremes.max.length; j++) {
                     d = extremes.max[j];
-                    collapseMaxArray(maxArray, d.val, d.pad, {extrapad: d.extrapad});
+                    maxFront.add(d.val, d.pad, d.extrapad);
                 }
             }
         }
@@ -356,17 +357,17 @@ function concatExtremes(gd, ax, noMatch) {
                 var lenRatio = ax._length / ax2._length;
                 for(j = 0; j < extremes2.min.length; j++) {
                     d = extremes2.min[j];
-                    collapseMinArray(minArray, d.val, d.pad * lenRatio, {extrapad: d.extrapad});
+                    minFront.add(d.val, d.pad * lenRatio, d.extrapad);
                 }
                 for(j = 0; j < extremes2.max.length; j++) {
                     d = extremes2.max[j];
-                    collapseMaxArray(maxArray, d.val, d.pad * lenRatio, {extrapad: d.extrapad});
+                    maxFront.add(d.val, d.pad * lenRatio, d.extrapad);
                 }
             }
         }
     }
 
-    return {min: minArray, max: maxArray};
+    return {min: minFront.toArray(), max: maxFront.toArray()};
 }
 
 function doAutoRange(gd, ax, presetRange) {
@@ -453,15 +454,14 @@ function findExtremes(ax, data, opts) {
     if(!opts) opts = {};
     if(!ax._m) ax.setScale();
 
-    var minArray = [];
-    var maxArray = [];
-
     var len = data.length;
     var extrapad = opts.padded || false;
     var tozero = opts.tozero && (ax.type === 'linear' || ax.type === '-');
     var isLog = ax.type === 'log';
     var hasArrayOption = false;
     var vpadLinearized = opts.vpadLinearized || false;
+    var minFront = new ExtremesFront('min', tozero);
+    var maxFront = new ExtremesFront('max', tozero);
     var i, v, di, dmin, dmax, ppadiplus, ppadiminus, vmin, vmax;
 
     function makePadAccessor(item) {
@@ -506,8 +506,6 @@ function findExtremes(ax, data, opts) {
         len = 2;
     }
 
-    var collapseOpts = {tozero: tozero, extrapad: extrapad};
-
     function addItem(i) {
         di = data[i];
         if(!isNumeric(di)) return;
@@ -535,10 +533,10 @@ function findExtremes(ax, data, opts) {
             dmax = Math.max(0, dmax);
         }
         if(goodNumber(dmin)) {
-            collapseMinArray(minArray, dmin, ppadiminus, collapseOpts);
+            minFront.add(dmin, ppadiminus, extrapad);
         }
         if(goodNumber(dmax)) {
-            collapseMaxArray(maxArray, dmax, ppadiplus, collapseOpts);
+            maxFront.add(dmax, ppadiplus, extrapad);
         }
     }
 
@@ -550,80 +548,10 @@ function findExtremes(ax, data, opts) {
     for(i = len - 1; i >= iMax; i--) addItem(i);
 
     return {
-        min: minArray,
-        max: maxArray,
+        min: minFront.toArray(),
+        max: maxFront.toArray(),
         opts: opts
     };
-}
-
-function collapseMinArray(array, newVal, newPad, opts) {
-    collapseArray(array, newVal, newPad, opts, lessOrEqual);
-}
-
-function collapseMaxArray(array, newVal, newPad, opts) {
-    collapseArray(array, newVal, newPad, opts, greaterOrEqual);
-}
-
-/**
- * collapseArray
- *
- * Takes items from 'array' and compares them to 'newVal', 'newPad'.
- *
- * @param {array} array:
- *  current set of min or max extremes
- * @param {number} newVal:
- *  new value to compare against
- * @param {number} newPad:
- *  pad value associated with 'newVal'
- * @param {object} opts:
- *  - tozero {boolean}
- *  - extrapad {number}
- * @param {function} atLeastAsExtreme:
- *  comparison function, use
- *  - lessOrEqual for min 'array' and
- *  - greaterOrEqual for max 'array'
- *
- * In practice, 'array' is either
- *  - 'extremes[ax._id].min' or
- *  - 'extremes[ax._id].max
- *  found in traces and layout items that affect autorange.
- *
- * Since we don't yet know the relationship between pixels and values
- * (that's what we're trying to figure out!) AND we don't yet know how
- * many pixels `extrapad` represents (it's going to be 5% of the length,
- * but we don't want to have to redo calc just because length changed)
- * two point must satisfy three criteria simultaneously for one to supersede the other:
- *  - at least as extreme a `val`
- *  - at least as big a `pad`
- *  - an unpadded point cannot supersede a padded point, but any other combination can
- *
- * Then:
- * - If the item supersedes the new point, set includeThis false
- * - If the new pt supersedes the item, delete it from 'array'
- */
-function collapseArray(array, newVal, newPad, opts, atLeastAsExtreme) {
-    var tozero = opts.tozero;
-    var extrapad = opts.extrapad;
-    var includeThis = true;
-
-    for(var j = 0; j < array.length && includeThis; j++) {
-        var v = array[j];
-        if(atLeastAsExtreme(v.val, newVal) && v.pad >= newPad && (v.extrapad || !extrapad)) {
-            includeThis = false;
-            break;
-        } else if(atLeastAsExtreme(newVal, v.val) && v.pad <= newPad && (extrapad || !v.extrapad)) {
-            array.splice(j, 1);
-            j--;
-        }
-    }
-    if(includeThis) {
-        var clipAtZero = (tozero && newVal === 0);
-        array.push({
-            val: newVal,
-            pad: clipAtZero ? 0 : newPad,
-            extrapad: clipAtZero ? false : extrapad
-        });
-    }
 }
 
 // In order to stop overflow errors, don't consider points
@@ -631,9 +559,6 @@ function collapseArray(array, newVal, newPad, opts, atLeastAsExtreme) {
 function goodNumber(v) {
     return isNumeric(v) && Math.abs(v) < FP_SAFE;
 }
-
-function lessOrEqual(v0, v1) { return v0 <= v1; }
-function greaterOrEqual(v0, v1) { return v0 >= v1; }
 
 function applyAutorangeMinOptions(v, ax) {
     var autorangeoptions = ax.autorangeoptions;

@@ -3419,6 +3419,24 @@ describe('Test axes', function() {
             ]);
         });
 
+        it('keeps every point when the pad grows with the value, and does so fast', function() {
+            ax = getDefaultAx();
+            const n = 2e5;
+            // neighbors swap places, so the values do not come in order
+            data = Array.from({ length: n }, (_, i) => i ^ 1);
+            options = { ppad: data.map((v) => v / n) };
+
+            const t0 = performance.now();
+            out = findExtremes(ax, data, options);
+            const ms = performance.now() - t0;
+
+            // no smaller value has a pad as big, so all points can set the low end
+            expect(out.min.length).toBe(n);
+            expect(out.max).toEqual([{val: n - 1, pad: (n - 1) / n, extrapad: false}]);
+            // a scan of all kept points for each new point takes minutes
+            expect(ms).toBeLessThan(5000);
+        });
+
         it('overrides symmetric pads with separate pads', function() {
             ax = getDefaultAx();
             data = [1, 5];

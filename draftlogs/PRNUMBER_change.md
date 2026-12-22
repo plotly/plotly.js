@@ -1,0 +1,1 @@
+- Draw bubble charts faster when the marker size grows with the data: sort the autorange candidates once, not scan them for each point [[#PRNUMBER](https://github.com/plotly/plotly.js/pull/PRNUMBER)]
