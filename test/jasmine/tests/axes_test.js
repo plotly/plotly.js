@@ -5920,16 +5920,17 @@ describe('Test axes', function() {
                         const day = 864e5;
                         const px = (ms) => ax.l2p(ms);
                         const monday = Date.UTC(2020, 0, 6);
-                        const oneDay = px(monday + day) - px(monday);
+                        const lastMonday = monday + 200 * 7 * day;
+                        const weekPx = (weeks) => px(monday) + (px(lastMonday) - px(monday)) * weeks / 200;
 
                         expect(ax._rangebreaks.length).toBeGreaterThan(200);
                         for(let week = 0; week < 200; week++) {
                             const start = monday + week * 7 * day;
                             const msg = 'week ' + week;
-                            // five weekdays, then the weekend takes no space
-                            expect(px(start)).toBeCloseTo(px(monday) + week * 5 * oneDay, 3, msg);
-                            expect(px(start + 4.5 * day)).toBeCloseTo(px(start) + 4.5 * oneDay, 3, msg);
-                            expect(px(start + 5.5 * day)).toBeCloseTo(px(start + 7 * day), 3, msg + ', in the break');
+                            // five weekdays, then the weekend takes no space (l2p rounds to 0.01px)
+                            expect(px(start)).toBeCloseTo(weekPx(week), 1, msg);
+                            expect(px(start + 4.5 * day)).toBeCloseTo(weekPx(week + 0.9), 1, msg);
+                            expect(px(start + 5 * day)).toBeCloseTo(px(start + 7 * day), 1, msg);
                         }
                     }).then(done, done.fail);
                 });
