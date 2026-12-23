@@ -145,7 +145,7 @@ function sceneOptions(gd, subplot, trace, positions, x, y) {
         opts.marker.positions = positions;
     }
 
-    if(opts.line && positions.length > 1) {
+    if (opts.line && positions.length > 1 && trace.line.shape !== 'spline') {
         Lib.extendFlat(
             opts.line,
             convert.linePositions(gd, trace, positions)

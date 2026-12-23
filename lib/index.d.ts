@@ -37,6 +37,7 @@ export type {
     ErrorOptions,
     MarkerSymbol,
     TypedArray,
+    TypedArraySpec,
     XAnchor,
     XAxisName,
     YAnchor,

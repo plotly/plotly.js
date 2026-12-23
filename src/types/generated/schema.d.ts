@@ -10,6 +10,7 @@ import type {
     Datum,
     MarkerSymbol,
     TypedArray,
+    TypedArraySpec,
     XAxisName,
     YAxisName
 } from '../lib/common';
@@ -34,7 +35,7 @@ export type TransitionEasing = 'linear' | 'quad' | 'cubic' | 'sin' | 'exp' | 'ci
 
 export type ToImageFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'full-json';
 
-export type TraceType = 'bar' | 'barpolar' | 'box' | 'candlestick' | 'carpet' | 'choropleth' | 'choroplethmap' | 'cone' | 'contour' | 'contourcarpet' | 'densitymap' | 'funnel' | 'funnelarea' | 'heatmap' | 'histogram' | 'histogram2d' | 'histogram2dcontour' | 'icicle' | 'image' | 'indicator' | 'isosurface' | 'mesh3d' | 'ohlc' | 'parcats' | 'parcoords' | 'pie' | 'quiver' | 'sankey' | 'scatter' | 'scatter3d' | 'scattercarpet' | 'scattergeo' | 'scattergl' | 'scattermap' | 'scatterpolar' | 'scatterpolargl' | 'scattersmith' | 'scatterternary' | 'splom' | 'streamtube' | 'sunburst' | 'surface' | 'table' | 'treemap' | 'violin' | 'volume' | 'waterfall';
+export type TraceType = 'bar' | 'barpolar' | 'box' | 'candlestick' | 'carpet' | 'choropleth' | 'choroplethmap' | 'cone' | 'contour' | 'contourcarpet' | 'densitymap' | 'funnel' | 'funnelarea' | 'heatmap' | 'histogram' | 'histogram2d' | 'histogram2dcontour' | 'icicle' | 'image' | 'indicator' | 'isosurface' | 'mesh3d' | 'ohlc' | 'parcats' | 'parcoords' | 'pie' | 'quiver' | 'sankey' | 'scatter' | 'scatter3d' | 'scattercarpet' | 'scattergeo' | 'scattergl' | 'scattermap' | 'scatterpolar' | 'scatterpolargl' | 'scattersmith' | 'scatterternary' | 'scatterternarygl' | 'splom' | 'streamtube' | 'sunburst' | 'surface' | 'table' | 'treemap' | 'violin' | 'volume' | 'waterfall';
 
 /** @deprecated Renamed to TraceType. */
 export type PlotType = TraceType;
@@ -124,7 +125,7 @@ export interface Font {
 }
 
 export interface FontArray {
-    color?: Color | Color[] | TypedArray;
+    color?: Color | Color[] | TypedArray | TypedArraySpec;
     /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
     family?: string | string[];
     /**
@@ -140,7 +141,7 @@ export interface FontArray {
     /**
      * Minimum: 1
      */
-    size?: number | number[] | TypedArray;
+    size?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Sets whether a font should be styled with a normal or italic face from its family.
      * @default 'normal'
@@ -161,14 +162,14 @@ export interface FontArray {
      * @default 'normal'
      * Range: [1, 1000]
      */
-    weight?: number | 'normal' | 'bold' | (number | 'normal' | 'bold')[] | TypedArray;
+    weight?: number | 'normal' | 'bold' | (number | 'normal' | 'bold')[] | TypedArray | TypedArraySpec;
 }
 
 export interface Pattern {
     /** When there is no colorscale sets the color of background pattern fill. Defaults to a `marker.color` background when `fillmode` is *overlay*. Otherwise, defaults to a transparent background. */
-    bgcolor?: Color | Color[] | TypedArray;
+    bgcolor?: Color | Color[] | TypedArray | TypedArraySpec;
     /** When there is no colorscale sets the color of foreground pattern fill. Defaults to a `marker.color` background when `fillmode` is *replace*. Otherwise, defaults to dark grey or white to increase contrast with the `bgcolor`. */
-    fgcolor?: Color | Color[] | TypedArray;
+    fgcolor?: Color | Color[] | TypedArray | TypedArraySpec;
     /**
      * Sets the opacity of the foreground pattern fill. Defaults to a 0.5 when `fillmode` is *overlay*. Otherwise, defaults to 1.
      * Range: [0, 1]
@@ -188,13 +189,13 @@ export interface Pattern {
      * @default 8
      * Minimum: 0
      */
-    size?: number | number[] | TypedArray;
+    size?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Sets the solidity of the pattern fill. Solidity is roughly the fraction of the area filled by the pattern. Solidity of 0 shows only the background color without pattern and solidty of 1 shows only the foreground color without pattern.
      * @default 0.3
      * Range: [0, 1]
      */
-    solidity?: number | number[] | TypedArray;
+    solidity?: number | number[] | TypedArray | TypedArraySpec;
 }
 
 export interface TickFormatStops {
@@ -387,9 +388,9 @@ export interface ColorBar {
     /** Sets a tick label suffix. */
     ticksuffix?: string;
     /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-    ticktext?: Datum[] | Datum[][] | TypedArray;
+    ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-    tickvals?: Datum[] | Datum[][] | TypedArray;
+    tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the tick width (in px).
      * @default 1
@@ -443,9 +444,9 @@ export interface HoverLabel {
      */
     align?: 'left' | 'right' | 'auto' | ('left' | 'right' | 'auto')[];
     /** Sets the background color of the hover labels for this trace */
-    bgcolor?: Color | Color[] | TypedArray;
+    bgcolor?: Color | Color[] | TypedArray | TypedArraySpec;
     /** Sets the border color of the hover labels for this trace. */
-    bordercolor?: Color | Color[] | TypedArray;
+    bordercolor?: Color | Color[] | TypedArray | TypedArraySpec;
     /** Sets the font used in hover labels. */
     font?: FontArray;
     /**
@@ -453,7 +454,7 @@ export interface HoverLabel {
      * @default 15
      * Minimum: -1
      */
-    namelength?: number | number[] | TypedArray;
+    namelength?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Sets whether or not to show the hover label arrow/triangle pointing to the data point.
      * @default true
@@ -490,9 +491,9 @@ export namespace _internal {
 
     export interface ErrorY {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         /** Determines whether or not the error bars have the same length in both direction (top/bottom for vertical bars, left/right for horizontal bars. */
@@ -605,7 +606,7 @@ export namespace _internal {
          */
         cmin?: number;
         /** Sets the marker.line color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.line.cmin` and `marker.line.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         /**
@@ -617,7 +618,7 @@ export namespace _internal {
          * Sets the dash style of the lines bounding the marker points.
          * @default 'solid'
          */
-        dash?: Dash | Dash[];
+        dash?: Dash | (string & {}) | (Dash | (string & {}))[];
         /**
          * Reverses the color mapping if true. Has an effect only if in `marker.line.color` is set to a numerical array. If true, `marker.line.cmin` will correspond to the last color in the array and `marker.line.cmax` will correspond to the first color.
          * @default false
@@ -628,7 +629,7 @@ export namespace _internal {
          * @default 0
          * Minimum: 0
          */
-        width?: number | number[] | TypedArray;
+        width?: number | number[] | TypedArray | TypedArraySpec;
     }
 
     export interface Marker {
@@ -636,7 +637,7 @@ export namespace _internal {
          * Sets the marker angle in respect to `angleref`.
          * @default 0
          */
-        angle?: number | 'auto' | (number | 'auto')[] | TypedArray;
+        angle?: number | 'auto' | (number | 'auto')[] | TypedArray | TypedArraySpec;
         /**
          * Sets the reference for marker angle. With *previous*, angle 0 points along the line from the previous point to this one. With *up*, angle 0 points toward the top of the screen.
          * @default 'up'
@@ -665,7 +666,7 @@ export namespace _internal {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -676,7 +677,7 @@ export namespace _internal {
         colorscale?: ColorScale;
         gradient?: {
             /** Sets the final color of the gradient fill: the center color for radial, the right for horizontal, or the bottom for vertical. */
-            color?: Color | Color[] | TypedArray;
+            color?: Color | Color[] | TypedArray | TypedArraySpec;
             /**
              * Sets the type of gradient used to fill the markers
              * @default 'none'
@@ -694,7 +695,7 @@ export namespace _internal {
          * Sets the marker opacity.
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Reverses the color mapping if true. Has an effect only if in `marker.color` is set to a numerical array. If true, `marker.cmin` will correspond to the last color in the array and `marker.cmax` will correspond to the first color.
          * @default false
@@ -710,7 +711,7 @@ export namespace _internal {
          * @default 6
          * Minimum: 0
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Has an effect only if `marker.size` is set to a numerical array. Sets the minimum size (in px) of the rendered marker points.
          * @default 0
@@ -732,7 +733,7 @@ export namespace _internal {
          * @default 0
          * Minimum: 0
          */
-        standoff?: number | number[] | TypedArray;
+        standoff?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets the marker symbol type. Adding 100 is equivalent to appending *-open* to a symbol name. Adding 200 is equivalent to appending *-dot* to a symbol name. Adding 300 is equivalent to appending *-open-dot* or *dot-open* to a symbol name.
          * @default 'circle'
@@ -762,7 +763,7 @@ export interface BarData {
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -775,9 +776,9 @@ export interface BarData {
     dy?: number;
     error_x?: {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         copy_ystyle?: boolean;
@@ -838,7 +839,7 @@ export interface BarData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines if texts are kept at center or start/end points in `textposition` *inside* mode.
      * @default 'end'
@@ -888,7 +889,7 @@ export interface BarData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -905,7 +906,7 @@ export interface BarData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the pattern within the marker. */
         pattern?: Pattern;
         /**
@@ -924,7 +925,7 @@ export interface BarData {
     /** Sets the trace name. The trace name appears as the legend item and on hover. */
     name?: string;
     /** Shifts the position where the bar is drawn (in position axis units). In *group* barmode, traces that set *offset* will be excluded and drawn in *overlay* mode instead. */
-    offset?: number | number[] | TypedArray;
+    offset?: number | number[] | TypedArray | TypedArraySpec;
     /** Set several traces linked to the same position axis or matching axes to the same offsetgroup where bars of the same position coordinate will line up. */
     offsetgroup?: string;
     /**
@@ -1003,9 +1004,9 @@ export interface BarData {
      * Sets the bar width (in position axis units).
      * Minimum: 0
      */
-    width?: number | number[] | TypedArray;
+    width?: number | number[] | TypedArray | TypedArraySpec;
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -1036,7 +1037,7 @@ export interface BarData {
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -1077,7 +1078,7 @@ export interface BarpolarData {
     /** Sets where the bar base is drawn (in radial axis units). In *stack* barmode, traces that set *base* will be excluded and drawn in *overlay* mode instead. */
     base?: any;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the r coordinate step.
      * @default 1
@@ -1101,7 +1102,7 @@ export interface BarpolarData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -1144,7 +1145,7 @@ export interface BarpolarData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -1159,7 +1160,7 @@ export interface BarpolarData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the pattern within the marker. */
         pattern?: Pattern;
         /**
@@ -1178,7 +1179,7 @@ export interface BarpolarData {
     /** Sets the trace name. The trace name appears as the legend item and on hover. */
     name?: string;
     /** Shifts the angular position where the bar is drawn (in *thetatunit* units). */
-    offset?: number | number[] | TypedArray;
+    offset?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Sets the opacity of the trace.
      * @default 1
@@ -1186,7 +1187,7 @@ export interface BarpolarData {
      */
     opacity?: number;
     /** Sets the radial coordinates */
-    r?: Datum[] | Datum[][] | TypedArray;
+    r?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `r`. Builds a linear space of r coordinates. Use with `dr` where `r0` is the starting coordinate and `dr` the step.
      * @default 0
@@ -1219,7 +1220,7 @@ export interface BarpolarData {
     /** Sets hover text elements associated with each bar. If a single string, the same string appears over all bars. If an array of string, the items are mapped in order to the this trace's coordinates. */
     text?: string | string[];
     /** Sets the angular coordinates */
-    theta?: Datum[] | Datum[][] | TypedArray;
+    theta?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `theta`. Builds a linear space of theta coordinates. Use with `dtheta` where `theta0` is the starting coordinate and `dtheta` the step.
      * @default 0
@@ -1256,7 +1257,7 @@ export interface BarpolarData {
      * Sets the bar angular width (in *thetaunit* units).
      * Minimum: 0
      */
-    width?: number | number[] | TypedArray;
+    width?: number | number[] | TypedArray | TypedArraySpec;
 }
 
 export interface BoxData {
@@ -1267,7 +1268,7 @@ export interface BoxData {
     /** If *outliers*, only the sample points lying outside the whiskers are shown If *suspectedoutliers*, the outlier points are shown and points either less than 4*Q1-3*Q3 or greater than 4*Q3-3*Q1 are highlighted (see `outliercolor`) If *all*, all sample points are shown If *false*, only the box(es) are shown with no sample points Defaults to *suspectedoutliers* when `marker.outliercolor` or `marker.line.outliercolor` is set. Defaults to *all* under the q1/median/q3 signature. Otherwise defaults to *outliers*. */
     boxpoints?: 'all' | 'outliers' | 'suspectedoutliers' | false;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the x coordinate step for multi-box traces set using q1/median/q3. */
     dx?: number;
     /** Sets the y coordinate step for multi-box traces set using q1/median/q3. */
@@ -1295,7 +1296,7 @@ export interface BoxData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the amount of jitter in the sample points drawn. If *0*, the sample points align along the distribution axis. If *1*, the sample points are drawn in a random jitter of width equal to the width of the box(es).
      * Range: [0, 1]
@@ -1321,7 +1322,7 @@ export interface BoxData {
     legendwidth?: number;
     line?: _internal.ErrorY;
     /** Sets the lower fence values. There should be as many items as the number of boxes desired. This attribute has effect only under the q1/median/q3 signature. If `lowerfence` is not provided but a sample (in `y` or `x`) is set, we compute the lower as the last sample point below 1.5 times the IQR. */
-    lowerfence?: Datum[] | Datum[][] | TypedArray;
+    lowerfence?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     marker?: {
         /**
          * Sets the marker angle in respect to `angleref`.
@@ -1375,9 +1376,9 @@ export interface BoxData {
         symbol?: MarkerSymbol;
     };
     /** Sets the mean values. There should be as many items as the number of boxes desired. This attribute has effect only under the q1/median/q3 signature. If `mean` is not provided but a sample (in `y` or `x`) is set, we compute the mean for each box using the sample values. */
-    mean?: Datum[] | Datum[][] | TypedArray;
+    mean?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the median values. There should be as many items as the number of boxes desired. */
-    median?: Datum[] | Datum[][] | TypedArray;
+    median?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
     /** Sets the trace name. The trace name appears as the legend item and on hover. For box traces, the name will also be used for the position coordinate, if `x` and `x0` (`y` and `y0` if horizontal) are missing and the position axis is categorical */
@@ -1385,7 +1386,7 @@ export interface BoxData {
     /** Determines whether or not notches are drawn. Notches displays a confidence interval around the median. We compute the confidence interval as median +/- 1.57 * IQR / sqrt(N), where IQR is the interquartile range and N is the sample size. If two boxes' notches do not overlap there is 95% confidence their medians differ. See https://sites.google.com/site/davidsstatistics/home/notched-box-plots for more info. Defaults to *false* unless `notchwidth` or `notchspan` is set. */
     notched?: boolean;
     /** Sets the notch span from the boxes' `median` values. There should be as many items as the number of boxes desired. This attribute has effect only under the q1/median/q3 signature. If `notchspan` is not provided but a sample (in `y` or `x`) is set, we compute it as 1.57 * IQR / sqrt(N), where N is the sample size. */
-    notchspan?: Datum[] | Datum[][] | TypedArray;
+    notchspan?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the width of the notches relative to the box width. For example, with 0, the notches are as wide as the box(es).
      * @default 0.25
@@ -1408,16 +1409,16 @@ export interface BoxData {
      */
     pointpos?: number;
     /** Sets the Quartile 1 values. There should be as many items as the number of boxes desired. */
-    q1?: Datum[] | Datum[][] | TypedArray;
+    q1?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the Quartile 3 values. There should be as many items as the number of boxes desired. */
-    q3?: Datum[] | Datum[][] | TypedArray;
+    q3?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the method used to compute the sample's Q1 and Q3 quartiles. The *linear* method uses the 25th percentile for Q1 and 75th percentile for Q3 as computed using method #10 (listed on http://jse.amstat.org/v14n3/langford.html). The *exclusive* method uses the median to divide the ordered dataset into two halves if the sample is odd, it does not include the median in either half - Q1 is then the median of the lower half and Q3 the median of the upper half. The *inclusive* method also uses the median to divide the ordered dataset into two halves but if the sample is odd, it includes the median in both halves - Q1 is then the median of the lower half and Q3 the median of the upper half.
      * @default 'linear'
      */
     quartilemethod?: 'linear' | 'exclusive' | 'inclusive';
     /** Sets the standard deviation values. There should be as many items as the number of boxes desired. This attribute has effect only under the q1/median/q3 signature. If `sd` is not provided but a sample (in `y` or `x`) is set, we compute the standard deviation for each box using the sample values. */
-    sd?: Datum[] | Datum[][] | TypedArray;
+    sd?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Scales the box size when sizemode=sd Allowing boxes to be drawn across any stddev range For example 1-stddev, 3-stddev, 5-stddev
      * @default 1
@@ -1478,7 +1479,7 @@ export interface BoxData {
         };
     };
     /** Sets the upper fence values. There should be as many items as the number of boxes desired. This attribute has effect only under the q1/median/q3 signature. If `upperfence` is not provided but a sample (in `y` or `x`) is set, we compute the upper as the last sample point above 1.5 times the IQR. */
-    upperfence?: Datum[] | Datum[][] | TypedArray;
+    upperfence?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
@@ -1497,7 +1498,7 @@ export interface BoxData {
      */
     width?: number;
     /** Sets the x sample data or coordinates. See overview for more info. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the x coordinate for single-box traces or the starting coordinate for multi-box traces set using q1/median/q3. See overview for more info. */
     x0?: any;
     /**
@@ -1525,7 +1526,7 @@ export interface BoxData {
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /** Sets the y sample data or coordinates. See overview for more info. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the y coordinate for single-box traces or the starting coordinate for multi-box traces set using q1/median/q3. See overview for more info. */
     y0?: any;
     /**
@@ -1561,16 +1562,16 @@ export interface BoxData {
 
 export interface CandlestickData {
     /** Sets the close values. */
-    close?: Datum[] | Datum[][] | TypedArray;
+    close?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     decreasing?: {
         /** Sets the fill color. Defaults to a half-transparent variant of the line color, marker color, or marker line color, whichever is available. */
         fillcolor?: Color;
         line?: _internal.ErrorY;
     };
     /** Sets the high values. */
-    high?: Datum[] | Datum[][] | TypedArray;
+    high?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
      * @default 'all'
@@ -1583,9 +1584,9 @@ export interface CandlestickData {
          */
         align?: 'left' | 'right' | 'auto' | ('left' | 'right' | 'auto')[];
         /** Sets the background color of the hover labels for this trace */
-        bgcolor?: Color | Color[] | TypedArray;
+        bgcolor?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets the border color of the hover labels for this trace. */
-        bordercolor?: Color | Color[] | TypedArray;
+        bordercolor?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets the font used in hover labels. */
         font?: FontArray;
         /**
@@ -1593,7 +1594,7 @@ export interface CandlestickData {
          * @default 15
          * Minimum: -1
          */
-        namelength?: number | number[] | TypedArray;
+        namelength?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets whether or not to show the hover label arrow/triangle pointing to the data point.
          * @default true
@@ -1615,7 +1616,7 @@ export interface CandlestickData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     increasing?: {
         /** Sets the fill color. Defaults to a half-transparent variant of the line color, marker color, or marker line color, whichever is available. */
         fillcolor?: Color;
@@ -1641,7 +1642,7 @@ export interface CandlestickData {
     legendwidth?: number;
     line?: _internal.ErrorY;
     /** Sets the low values. */
-    low?: Datum[] | Datum[][] | TypedArray;
+    low?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
     /** Sets the trace name. The trace name appears as the legend item and on hover. */
@@ -1653,7 +1654,7 @@ export interface CandlestickData {
      */
     opacity?: number;
     /** Sets the open values. */
-    open?: Datum[] | Datum[][] | TypedArray;
+    open?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Array containing integer indices of selected points. Has an effect only for traces that support selections. Note that an empty array means an empty selection where the `unselected` are turned on for all points, whereas, any other non-array values means no selection all where the `selected` and `unselected` styles have no effect. */
     selectedpoints?: any;
     /**
@@ -1680,7 +1681,7 @@ export interface CandlestickData {
      */
     whiskerwidth?: number;
     /** Sets the x coordinates. If absent, linear coordinate will be generated. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's x coordinates and a 2D cartesian x axis. If *x* (the default value), the x coordinates refer to `layout.xaxis`. If *x2*, the x coordinates refer to `layout.xaxis2`, and so on.
      * @default 'x'
@@ -1721,7 +1722,7 @@ export interface CandlestickData {
 
 export interface CarpetData {
     /** An array containing values of the first parameter value */
-    a?: Datum[] | Datum[][] | TypedArray;
+    a?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `a`. Builds a linear space of a coordinates. Use with `da` where `a0` is the starting coordinate and `da` the step.
      * @default 0
@@ -1751,7 +1752,7 @@ export interface CarpetData {
          */
         autotypenumbers?: 'convert types' | 'strict';
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`.
          * @default 'trace'
@@ -1794,7 +1795,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the axis line.
          * @default 1
@@ -1847,7 +1848,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        minorgriddash?: Dash;
+        minorgriddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -1941,9 +1942,9 @@ export interface CarpetData {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         title?: {
             /** Sets this axis' title font. */
             font?: Font;
@@ -1962,7 +1963,7 @@ export interface CarpetData {
         type?: '-' | 'linear' | 'date' | 'category';
     };
     /** A two dimensional array of y coordinates at each carpet point. */
-    b?: Datum[] | Datum[][] | TypedArray;
+    b?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `b`. Builds a linear space of a coordinates. Use with `db` where `b0` is the starting coordinate and `db` the step.
      * @default 0
@@ -1992,7 +1993,7 @@ export interface CarpetData {
          */
         autotypenumbers?: 'convert types' | 'strict';
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`.
          * @default 'trace'
@@ -2035,7 +2036,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the axis line.
          * @default 1
@@ -2088,7 +2089,7 @@ export interface CarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        minorgriddash?: Dash;
+        minorgriddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -2182,9 +2183,9 @@ export interface CarpetData {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         title?: {
             /** Sets this axis' title font. */
             font?: Font;
@@ -2215,7 +2216,7 @@ export interface CarpetData {
      */
     color?: Color;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the a coordinate step. See `a0` for more info.
      * @default 1
@@ -2229,7 +2230,7 @@ export interface CarpetData {
     /** The default font used for axis & tick labels on this carpet */
     font?: Font;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -2267,14 +2268,14 @@ export interface CarpetData {
      */
     visible?: true | false | 'legendonly';
     /** A two dimensional array of x coordinates at each carpet point. If omitted, the plot is a cheater plot and the xaxis is hidden by default. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's x coordinates and a 2D cartesian x axis. If *x* (the default value), the x coordinates refer to `layout.xaxis`. If *x2*, the x coordinates refer to `layout.xaxis2`, and so on.
      * @default 'x'
      */
     xaxis?: string;
     /** A two dimensional array of y coordinates at each carpet point. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's y coordinates and a 2D cartesian y axis. If *y* (the default value), the y coordinates refer to `layout.yaxis`. If *y2*, the y coordinates refer to `layout.yaxis2`, and so on.
      * @default 'y'
@@ -2302,7 +2303,7 @@ export interface ChoroplethData {
      */
     colorscale?: ColorScale;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the key in GeoJSON features which is used as id to match the items included in the `locations` array. Only has an effect when `geojson` is set. Support nested property, for example *properties.name*.
      * @default 'id'
@@ -2331,7 +2332,7 @@ export interface ChoroplethData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -2356,7 +2357,7 @@ export interface ChoroplethData {
      */
     locationmode?: 'ISO-3' | 'USA-states' | 'country names' | 'geojson-id';
     /** Sets the coordinates via location IDs or names. See `locationmode` for more info. */
-    locations?: Datum[] | Datum[][] | TypedArray;
+    locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     marker?: {
         line?: _internal.Line;
         /**
@@ -2364,7 +2365,7 @@ export interface ChoroplethData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
     };
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
@@ -2418,7 +2419,7 @@ export interface ChoroplethData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the color values. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -2455,7 +2456,7 @@ export interface ChoroplethmapData {
      */
     colorscale?: ColorScale;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the key in GeoJSON features which is used as id to match the items included in the `locations` array. Support nested property, for example *properties.name*.
      * @default 'id'
@@ -2479,7 +2480,7 @@ export interface ChoroplethmapData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -2499,7 +2500,7 @@ export interface ChoroplethmapData {
      */
     legendwidth?: number;
     /** Sets which features found in *geojson* to plot using their feature `id` field. */
-    locations?: Datum[] | Datum[][] | TypedArray;
+    locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     marker?: {
         line?: _internal.Line;
         /**
@@ -2507,7 +2508,7 @@ export interface ChoroplethmapData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
     };
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
@@ -2566,7 +2567,7 @@ export interface ChoroplethmapData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the color values. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -2623,7 +2624,7 @@ export interface ConeData {
      */
     colorscale?: ColorScale;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
      * @default 'x+y+z+norm+text+name'
@@ -2640,7 +2641,7 @@ export interface ConeData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -2724,7 +2725,7 @@ export interface ConeData {
     text?: string | string[];
     type?: 'cone';
     /** Sets the x components of the vector field. */
-    u?: Datum[] | Datum[][] | TypedArray;
+    u?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `u` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     uhoverformat?: string;
     /** Assign an id to this trace, Use this to provide object constancy between traces during animations and transitions. */
@@ -2732,7 +2733,7 @@ export interface ConeData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the y components of the vector field. */
-    v?: Datum[] | Datum[][] | TypedArray;
+    v?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `v` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     vhoverformat?: string;
     /**
@@ -2741,19 +2742,19 @@ export interface ConeData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the z components of the vector field. */
-    w?: Datum[] | Datum[][] | TypedArray;
+    w?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `w` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     whoverformat?: string;
     /** Sets the x coordinates of the vector field and of the displayed cones. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the y coordinates of the vector field and of the displayed cones. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the z coordinates of the vector field and of the displayed cones. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `z` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `zaxis.hoverformat`. */
     zhoverformat?: string;
 }
@@ -2835,7 +2836,7 @@ export interface ContourData {
         value?: any;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -2869,9 +2870,9 @@ export interface ContourData {
      */
     hovertemplatefallback?: any;
     /** Same as `text`. */
-    hovertext?: Datum[] | Datum[][] | TypedArray;
+    hovertext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -2897,7 +2898,7 @@ export interface ContourData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the amount of smoothing for the contour lines, where *0* corresponds to no smoothing.
          * @default 1
@@ -2942,7 +2943,7 @@ export interface ContourData {
      */
     showscale?: boolean;
     /** Sets the text elements associated with each z value. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** For this trace it only has an effect if `contours.coloring` is set to *heatmap*. Sets the text font. */
     textfont?: Font;
     /** For this trace it only has an effect if `contours.coloring` is set to *heatmap*. Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `x`, `y`, `z` and `text`. */
@@ -2971,7 +2972,7 @@ export interface ContourData {
      * Sets the x coordinates.
      * Setting this also sets: xtype = "array"
      */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -3010,7 +3011,7 @@ export interface ContourData {
      * Sets the y coordinates.
      * Setting this also sets: ytype = "array"
      */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -3046,7 +3047,7 @@ export interface ContourData {
     /** If *array*, the heatmap's y coordinates are given by *y* (the default behavior when `y` is provided) If *scaled*, the heatmap's y coordinates are given by *y0* and *dy* (the default behavior when `y` is not provided) */
     ytype?: 'array' | 'scaled';
     /** Sets the z data. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -3078,7 +3079,7 @@ export interface ContourcarpetData {
      * Sets the x coordinates.
      * Setting this also sets: xtype = "array"
      */
-    a?: Datum[] | Datum[][] | TypedArray;
+    a?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -3101,7 +3102,7 @@ export interface ContourcarpetData {
      * Sets the y coordinates.
      * Setting this also sets: ytype = "array"
      */
-    b?: Datum[] | Datum[][] | TypedArray;
+    b?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -3176,7 +3177,7 @@ export interface ContourcarpetData {
         value?: any;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -3192,9 +3193,9 @@ export interface ContourcarpetData {
     /** Sets the fill color if `contours.type` is *constraint*. Defaults to a half-transparent variant of the line color, marker color, or marker line color, whichever is available. */
     fillcolor?: Color;
     /** Same as `text`. */
-    hovertext?: Datum[] | Datum[][] | TypedArray;
+    hovertext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -3220,7 +3221,7 @@ export interface ContourcarpetData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the amount of smoothing for the contour lines, where *0* corresponds to no smoothing.
          * @default 1
@@ -3265,7 +3266,7 @@ export interface ContourcarpetData {
      */
     showscale?: boolean;
     /** Sets the text elements associated with each z value. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Transposes the z data.
      * @default false
@@ -3292,7 +3293,7 @@ export interface ContourcarpetData {
      */
     yaxis?: string;
     /** Sets the z data. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -3334,7 +3335,7 @@ export interface DensitymapData {
      */
     colorscale?: ColorScale;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
      * @default 'all'
@@ -3351,9 +3352,9 @@ export interface DensitymapData {
     /** Sets hover text elements associated with each (lon,lat) pair If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (lon,lat) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the latitude coordinates (in degrees North). */
-    lat?: Datum[] | Datum[][] | TypedArray;
+    lat?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -3373,7 +3374,7 @@ export interface DensitymapData {
      */
     legendwidth?: number;
     /** Sets the longitude coordinates (in degrees East). */
-    lon?: Datum[] | Datum[][] | TypedArray;
+    lon?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
     /** Sets the trace name. The trace name appears as the legend item and on hover. */
@@ -3389,7 +3390,7 @@ export interface DensitymapData {
      * @default 30
      * Minimum: 1
      */
-    radius?: number | number[] | TypedArray;
+    radius?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Reverses the color mapping if true. If true, `zmin` will correspond to the last color in the array and `zmax` will correspond to the first color.
      * @default false
@@ -3423,7 +3424,7 @@ export interface DensitymapData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the points' weight. For example, a value of 10 would be equivalent to having 10 points of weight 1 in the same spot */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -3464,7 +3465,7 @@ export interface FunnelData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 0
@@ -3484,7 +3485,7 @@ export interface FunnelData {
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -3511,7 +3512,7 @@ export interface FunnelData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines if texts are kept at center or start/end points in `textposition` *inside* mode.
      * @default 'middle'
@@ -3561,7 +3562,7 @@ export interface FunnelData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -3576,7 +3577,7 @@ export interface FunnelData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Reverses the color mapping if true. Has an effect only if in `marker.color` is set to a numerical array. If true, `marker.cmin` will correspond to the last color in the array and `marker.cmax` will correspond to the first color.
          * @default false
@@ -3652,7 +3653,7 @@ export interface FunnelData {
      */
     width?: number;
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -3678,7 +3679,7 @@ export interface FunnelData {
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -3724,7 +3725,7 @@ export interface FunnelareaData {
      */
     baseratio?: number;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the label step. See `label0` for more info.
      * @default 1
@@ -3747,7 +3748,7 @@ export interface FunnelareaData {
     /** Sets hover text elements associated with each sector. If a single string, the same string appears for all data points. If an array of string, the items are mapped in order of this trace's sectors. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo` lying inside the sector. */
     insidetextfont?: FontArray;
     /**
@@ -3756,7 +3757,7 @@ export interface FunnelareaData {
      */
     label0?: number;
     /** Sets the sector labels. If `labels` entries are duplicated, we sum associated `values` or simply count occurrences if `values` is not provided. For other array attributes (including color) we use the first non-empty entry among all occurrences of the label. */
-    labels?: Datum[] | Datum[][] | TypedArray;
+    labels?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -3777,7 +3778,7 @@ export interface FunnelareaData {
     legendwidth?: number;
     marker?: {
         /** Sets the color of each sector. If not specified, the default trace color set is used to pick the sector colors. */
-        colors?: Datum[] | Datum[][] | TypedArray;
+        colors?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         line?: _internal.Line;
         /** Sets the pattern within the marker. */
         pattern?: Pattern;
@@ -3800,7 +3801,7 @@ export interface FunnelareaData {
      */
     showlegend?: boolean;
     /** Sets text elements associated with each sector. If trace `textinfo` contains a *text* flag, these elements will be seen on the chart. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo`. */
     textfont?: FontArray;
     /** Determines what trace information appears on the graph. Flags are rendered in a fixed order; use `texttemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text. */
@@ -3834,7 +3835,7 @@ export interface FunnelareaData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the values of the sectors. If omitted, we count occurrences of each label. */
-    values?: Datum[] | Datum[][] | TypedArray;
+    values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
@@ -3859,7 +3860,7 @@ export interface HeatmapData {
     /** Determines whether or not gaps (i.e. {nan} or missing values) in the `z` data are filled in. It is defaulted to true if `z` is a one dimensional array and `zsmooth` is not false; otherwise it is defaulted to false. */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -3891,9 +3892,9 @@ export interface HeatmapData {
      */
     hovertemplatefallback?: any;
     /** Same as `text`. */
-    hovertext?: Datum[] | Datum[][] | TypedArray;
+    hovertext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -3938,7 +3939,7 @@ export interface HeatmapData {
      */
     showscale?: boolean;
     /** Sets the text elements associated with each z value. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the text font. */
     textfont?: Font;
     /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `x`, `y`, `z` and `text`. */
@@ -3967,7 +3968,7 @@ export interface HeatmapData {
      * Sets the x coordinates.
      * Setting this also sets: xtype = "array"
      */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -4015,7 +4016,7 @@ export interface HeatmapData {
      * Sets the y coordinates.
      * Setting this also sets: ytype = "array"
      */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -4060,7 +4061,7 @@ export interface HeatmapData {
     /** If *array*, the heatmap's y coordinates are given by *y* (the default behavior when `y` is provided) If *scaled*, the heatmap's y coordinates are given by *y0* and *dy* (the default behavior when `y` is not provided) */
     ytype?: 'array' | 'scaled';
     /** Sets the z data. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -4129,12 +4130,12 @@ export interface HistogramData {
         enabled?: boolean;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     error_x?: {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         copy_ystyle?: boolean;
@@ -4202,7 +4203,7 @@ export interface HistogramData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines if texts are kept at center or start/end points in `textposition` *inside* mode.
      * @default 'end'
@@ -4252,7 +4253,7 @@ export interface HistogramData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -4269,7 +4270,7 @@ export interface HistogramData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the pattern within the marker. */
         pattern?: Pattern;
         /**
@@ -4374,7 +4375,7 @@ export interface HistogramData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the sample data to be binned on the x axis. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's x coordinates and a 2D cartesian x axis. If *x* (the default value), the x coordinates refer to `layout.xaxis`. If *x2*, the x coordinates refer to `layout.xaxis2`, and so on.
      * @default 'x'
@@ -4396,7 +4397,7 @@ export interface HistogramData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the sample data to be binned on the y axis. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's y coordinates and a 2D cartesian y axis. If *y* (the default value), the y coordinates refer to `layout.yaxis`. If *y2*, the y coordinates refer to `layout.yaxis2`, and so on.
      * @default 'y'
@@ -4445,7 +4446,7 @@ export interface Histogram2dData {
      */
     colorscale?: ColorScale;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Specifies the binning function used for this histogram trace. If *count*, the histogram values are computed by counting the number of values lying inside each bin. If *sum*, *avg*, *min*, *max*, the histogram values are computed using the sum, the average, the minimum or the maximum of the values lying inside each bin respectively.
      * @default 'count'
@@ -4467,7 +4468,7 @@ export interface Histogram2dData {
      */
     hovertemplatefallback?: any;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -4488,7 +4489,7 @@ export interface Histogram2dData {
     legendwidth?: number;
     marker?: {
         /** Sets the aggregation data. */
-        color?: Datum[] | Datum[][] | TypedArray;
+        color?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
@@ -4547,7 +4548,7 @@ export interface Histogram2dData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the sample data to be binned on the x axis. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's x coordinates and a 2D cartesian x axis. If *x* (the default value), the x coordinates refer to `layout.xaxis`. If *x2*, the x coordinates refer to `layout.xaxis2`, and so on.
      * @default 'x'
@@ -4577,7 +4578,7 @@ export interface Histogram2dData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the sample data to be binned on the y axis. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's y coordinates and a 2D cartesian y axis. If *y* (the default value), the y coordinates refer to `layout.yaxis`. If *y2*, the y coordinates refer to `layout.yaxis2`, and so on.
      * @default 'y'
@@ -4607,7 +4608,7 @@ export interface Histogram2dData {
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the aggregation data. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -4715,7 +4716,7 @@ export interface Histogram2dcontourData {
         value?: any;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Specifies the binning function used for this histogram trace. If *count*, the histogram values are computed by counting the number of values lying inside each bin. If *sum*, *avg*, *min*, *max*, the histogram values are computed using the sum, the average, the minimum or the maximum of the values lying inside each bin respectively.
      * @default 'count'
@@ -4737,7 +4738,7 @@ export interface Histogram2dcontourData {
      */
     hovertemplatefallback?: any;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -4763,7 +4764,7 @@ export interface Histogram2dcontourData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the amount of smoothing for the contour lines, where *0* corresponds to no smoothing.
          * @default 1
@@ -4779,7 +4780,7 @@ export interface Histogram2dcontourData {
     };
     marker?: {
         /** Sets the aggregation data. */
-        color?: Datum[] | Datum[][] | TypedArray;
+        color?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
@@ -4844,7 +4845,7 @@ export interface Histogram2dcontourData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the sample data to be binned on the x axis. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's x coordinates and a 2D cartesian x axis. If *x* (the default value), the x coordinates refer to `layout.xaxis`. If *x2*, the x coordinates refer to `layout.xaxis2`, and so on.
      * @default 'x'
@@ -4868,7 +4869,7 @@ export interface Histogram2dcontourData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the sample data to be binned on the y axis. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's y coordinates and a 2D cartesian y axis. If *y* (the default value), the y coordinates refer to `layout.yaxis`. If *y2*, the y coordinates refer to `layout.yaxis2`, and so on.
      * @default 'y'
@@ -4892,7 +4893,7 @@ export interface Histogram2dcontourData {
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the aggregation data. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not the color domain is computed with respect to the input data (here in `z`) or the bounds set in `zmin` and `zmax` Defaults to `false` when `zmin` and `zmax` are set by the user.
      * @default true
@@ -4926,7 +4927,7 @@ export interface IcicleData {
      */
     count?: 'branches' | 'leaves' | (string & {});
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     domain?: Domain;
     /**
      * Determines what trace information appears on hover. Flags are rendered in a fixed order; use `hovertemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text.
@@ -4944,11 +4945,11 @@ export interface IcicleData {
     /** Sets hover text elements associated with each sector. If a single string, the same string appears for all data points. If an array of string, the items are mapped in order of this trace's sectors. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo` lying inside the sector. */
     insidetextfont?: FontArray;
     /** Sets the labels of each of the sectors. */
-    labels?: Datum[] | Datum[][] | TypedArray;
+    labels?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     leaf?: {
         /**
          * Sets the opacity of the leaves. With colorscale it is defaulted to 1; otherwise it is defaulted to 0.7
@@ -5001,7 +5002,7 @@ export interface IcicleData {
         coloraxis?: string;
         colorbar?: ColorBar;
         /** Sets the color of each sector of this trace. If not specified, the default trace color set is used to pick the sector colors. */
-        colors?: Datum[] | Datum[][] | TypedArray;
+        colors?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the colorscale. Has an effect only if colors is set to a numerical array. The colorscale must be an array containing arrays mapping a normalized value to an rgb, rgba, hex, hsl, hsla, hwb, or named color string. At minimum, a mapping for the lowest (0) and highest (1) values are required. For example, `[[0, 'rgb(0,0,255)'], [1, 'rgb(255,0,0)']]`. To control the bounds of the colorscale in color space, use `marker.cmin` and `marker.cmax`. Alternatively, `colorscale` may be a palette name string of the following list: Blackbody,Bluered,Blues,Cividis,Earth,Electric,Greens,Greys,Hot,Jet,Picnic,Portland,Rainbow,RdBu,Reds,Viridis,YlGnBu,YlOrRd.
          * Setting this also sets: autocolorscale = false
@@ -5039,7 +5040,7 @@ export interface IcicleData {
     /** Sets the font used for `textinfo` lying outside the sector. This option refers to the root of the hierarchy presented on top left corner of a treemap graph. Please note that if a hierarchy has multiple root nodes, this option won't have any effect and `insidetextfont` would be used. */
     outsidetextfont?: FontArray;
     /** Sets the parent sectors for each of the sectors. Empty string items '' are understood to reference the root node in the hierarchy. If `ids` is filled, `parents` items are understood to be "ids" themselves. When `ids` is not set, plotly attempts to find matching items in `labels`, but beware they must be unique. */
-    parents?: Datum[] | Datum[][] | TypedArray;
+    parents?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     pathbar?: {
         /**
          * Determines which shape is used for edges between `barpath` labels.
@@ -5071,7 +5072,7 @@ export interface IcicleData {
      */
     sort?: boolean;
     /** Sets text elements associated with each sector. If trace `textinfo` contains a *text* flag, these elements will be seen on the chart. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo`. */
     textfont?: FontArray;
     /** Determines what trace information appears on the graph. Flags are rendered in a fixed order; use `texttemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text. */
@@ -5109,7 +5110,7 @@ export interface IcicleData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the values associated with each of the sectors. Use with `branchvalues` to determine how the values are summed. */
-    values?: Datum[] | Datum[][] | TypedArray;
+    values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
@@ -5121,7 +5122,7 @@ export interface ImageData {
     /** Color model used to map the numerical color components described in `z` into colors. If `source` is specified, this attribute will be set to `rgba256` otherwise it defaults to `rgb`. */
     colormodel?: 'rgb' | 'rgba' | 'rgba256' | 'hsl' | 'hsla';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Set the pixel's horizontal size.
      * @default 1
@@ -5146,9 +5147,9 @@ export interface ImageData {
      */
     hovertemplatefallback?: any;
     /** Same as `text`. */
-    hovertext?: Datum[] | Datum[][] | TypedArray;
+    hovertext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -5178,7 +5179,7 @@ export interface ImageData {
     /** Specifies the data URI of the image to be visualized. The URI consists of "data:image/[<media subtype\\>][;base64\\],<data\\>" */
     source?: string;
     /** Sets the text elements associated with each z value. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     type?: 'image';
     /** Assign an id to this trace, Use this to provide object constancy between traces during animations and transitions. */
     uid?: string;
@@ -5210,11 +5211,11 @@ export interface ImageData {
      */
     yaxis?: string;
     /** A 2-dimensional array in which each element is an array of 3 or 4 numbers representing a color. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: (number[] | TypedArray | null)[][] | TypedArraySpec;
     /** Array defining the higher bound for each color component. Note that the default value will depend on the colormodel. For the `rgb` colormodel, it is [255, 255, 255]. For the `rgba` colormodel, it is [255, 255, 255, 1]. For the `rgba256` colormodel, it is [255, 255, 255, 255]. For the `hsl` colormodel, it is [360, 100, 100]. For the `hsla` colormodel, it is [360, 100, 100, 1]. */
-    zmax?: [number, number, number, number];
+    zmax?: [number, number, number, number?];
     /** Array defining the lower bound for each color component. Note that the default value will depend on the colormodel. For the `rgb` colormodel, it is [0, 0, 0]. For the `rgba` colormodel, it is [0, 0, 0, 0]. For the `rgba256` colormodel, it is [0, 0, 0, 0]. For the `hsl` colormodel, it is [0, 0, 0]. For the `hsla` colormodel, it is [0, 0, 0, 0]. */
-    zmin?: [number, number, number, number];
+    zmin?: [number, number, number, number?];
     /**
      * Sets the layer on which this trace is displayed, relative to other SVG traces on the same subplot. SVG traces with higher `zorder` appear in front of those with lower `zorder`.
      * @default 0
@@ -5231,7 +5232,7 @@ export interface IndicatorData {
     /** Sets the horizontal alignment of the `text` within the box. Note that this attribute has no effect if an angular gauge is displayed: in this case, it is always centered */
     align?: 'left' | 'center' | 'right';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     delta?: {
         decreasing?: {
             /**
@@ -5380,9 +5381,9 @@ export interface IndicatorData {
             /** Sets a tick label suffix. */
             ticksuffix?: string;
             /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-            ticktext?: Datum[] | Datum[][] | TypedArray;
+            ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-            tickvals?: Datum[] | Datum[][] | TypedArray;
+            tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Sets the tick width (in px).
              * @default 1
@@ -5461,7 +5462,7 @@ export interface IndicatorData {
         };
     };
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -5610,7 +5611,7 @@ export interface IsosurfaceData {
         width?: number;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not normal smoothing is applied to the meshes, creating meshes with an angular, low-poly look via flat reflections.
      * @default true
@@ -5632,7 +5633,7 @@ export interface IsosurfaceData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the maximum boundary for iso-surface plot. */
     isomax?: number;
     /** Sets the minimum boundary for iso-surface plot. */
@@ -5718,7 +5719,7 @@ export interface IsosurfaceData {
              * Specifies the location(s) of slices on the axis. When not specified slices would be created for all points of the axis x except start and end.
              * @default []
              */
-            locations?: Datum[] | Datum[][] | TypedArray;
+            locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Determines whether or not slice planes about the x dimension are drawn.
              * @default false
@@ -5736,7 +5737,7 @@ export interface IsosurfaceData {
              * Specifies the location(s) of slices on the axis. When not specified slices would be created for all points of the axis y except start and end.
              * @default []
              */
-            locations?: Datum[] | Datum[][] | TypedArray;
+            locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Determines whether or not slice planes about the y dimension are drawn.
              * @default false
@@ -5754,7 +5755,7 @@ export interface IsosurfaceData {
              * Specifies the location(s) of slices on the axis. When not specified slices would be created for all points of the axis z except start and end.
              * @default []
              */
-            locations?: Datum[] | Datum[][] | TypedArray;
+            locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Determines whether or not slice planes about the z dimension are drawn.
              * @default false
@@ -5807,7 +5808,7 @@ export interface IsosurfaceData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the 4th dimension (value) of the vertices. */
-    value?: Datum[] | Datum[][] | TypedArray;
+    value?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `value` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     valuehoverformat?: string;
     /**
@@ -5816,15 +5817,15 @@ export interface IsosurfaceData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the X coordinates of the vertices on X axis. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the Y coordinates of the vertices on Y axis. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the Z coordinates of the vertices on Z axis. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `z` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `zaxis.hoverformat`. */
     zhoverformat?: string;
 }
@@ -5886,14 +5887,14 @@ export interface Mesh3dData {
         width?: number;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the Delaunay axis, which is the axis that is perpendicular to the surface of the Delaunay triangulation. It has an effect if `i`, `j`, `k` are not provided and `alphahull` is set to indicate Delaunay triangulation.
      * @default 'z'
      */
     delaunayaxis?: 'x' | 'y' | 'z';
     /** Sets the color of each face Overrides *color* and *vertexcolor*. */
-    facecolor?: Datum[] | Datum[][] | TypedArray;
+    facecolor?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not normal smoothing is applied to the meshes, creating meshes with an angular, low-poly look via flat reflections.
      * @default false
@@ -5915,20 +5916,20 @@ export interface Mesh3dData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** A vector of vertex indices, i.e. integer values between 0 and the length of the vertex vectors, representing the *first* vertex of a triangle. For example, `{i[m], j[m], k[m]}` together represent face m (triangle m) in the mesh, where `i[m] = n` points to the triplet `{x[n], y[n], z[n]}` in the vertex arrays. Therefore, each element in `i` represents a point in space, which is the first vertex of a triangle. */
-    i?: Datum[] | Datum[][] | TypedArray;
+    i?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the intensity values for vertices or cells as defined by `intensitymode`. It can be used for plotting fields on meshes. */
-    intensity?: Datum[] | Datum[][] | TypedArray;
+    intensity?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines the source of `intensity` values.
      * @default 'vertex'
      */
     intensitymode?: 'vertex' | 'cell';
     /** A vector of vertex indices, i.e. integer values between 0 and the length of the vertex vectors, representing the *second* vertex of a triangle. For example, `{i[m], j[m], k[m]}` together represent face m (triangle m) in the mesh, where `j[m] = n` points to the triplet `{x[n], y[n], z[n]}` in the vertex arrays. Therefore, each element in `j` represents a point in space, which is the second vertex of a triangle. */
-    j?: Datum[] | Datum[][] | TypedArray;
+    j?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** A vector of vertex indices, i.e. integer values between 0 and the length of the vertex vectors, representing the *third* vertex of a triangle. For example, `{i[m], j[m], k[m]}` together represent face m (triangle m) in the mesh, where `k[m] = n` points to the triplet `{x[n], y[n], z[n]}` in the vertex arrays. Therefore, each element in `k` represents a point in space, which is the third vertex of a triangle. */
-    k?: Datum[] | Datum[][] | TypedArray;
+    k?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -6006,14 +6007,14 @@ export interface Mesh3dData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the color of each vertex Overrides *color*. While Red, green and blue colors are in the range of 0 and 255; in the case of having vertex color data in RGBA format, the alpha color should be normalized to be between 0 and 1. */
-    vertexcolor?: Datum[] | Datum[][] | TypedArray;
+    vertexcolor?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
      */
     visible?: true | false | 'legendonly';
     /** Sets the X coordinates of the vertices. The nth element of vectors `x`, `y` and `z` jointly represent the X, Y and Z coordinates of the nth vertex. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `x` date data.
      * @default 'gregorian'
@@ -6022,7 +6023,7 @@ export interface Mesh3dData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the Y coordinates of the vertices. The nth element of vectors `x`, `y` and `z` jointly represent the X, Y and Z coordinates of the nth vertex. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `y` date data.
      * @default 'gregorian'
@@ -6031,7 +6032,7 @@ export interface Mesh3dData {
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the Z coordinates of the vertices. The nth element of vectors `x`, `y` and `z` jointly represent the X, Y and Z coordinates of the nth vertex. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `z` date data.
      * @default 'gregorian'
@@ -6043,9 +6044,9 @@ export interface Mesh3dData {
 
 export interface OhlcData {
     /** Sets the close values. */
-    close?: Datum[] | Datum[][] | TypedArray;
+    close?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     decreasing?: {
         line?: {
             /**
@@ -6057,7 +6058,7 @@ export interface OhlcData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 2
@@ -6067,7 +6068,7 @@ export interface OhlcData {
         };
     };
     /** Sets the high values. */
-    high?: Datum[] | Datum[][] | TypedArray;
+    high?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
      * @default 'all'
@@ -6080,9 +6081,9 @@ export interface OhlcData {
          */
         align?: 'left' | 'right' | 'auto' | ('left' | 'right' | 'auto')[];
         /** Sets the background color of the hover labels for this trace */
-        bgcolor?: Color | Color[] | TypedArray;
+        bgcolor?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets the border color of the hover labels for this trace. */
-        bordercolor?: Color | Color[] | TypedArray;
+        bordercolor?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets the font used in hover labels. */
         font?: FontArray;
         /**
@@ -6090,7 +6091,7 @@ export interface OhlcData {
          * @default 15
          * Minimum: -1
          */
-        namelength?: number | number[] | TypedArray;
+        namelength?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets whether or not to show the hover label arrow/triangle pointing to the data point.
          * @default true
@@ -6112,7 +6113,7 @@ export interface OhlcData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     increasing?: {
         line?: {
             /**
@@ -6124,7 +6125,7 @@ export interface OhlcData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 2
@@ -6156,7 +6157,7 @@ export interface OhlcData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Note that this style setting can also be set per direction via `increasing.line.dash` and `decreasing.line.dash`.
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px). Note that this style setting can also be set per direction via `increasing.line.width` and `decreasing.line.width`.
          * @default 2
@@ -6165,7 +6166,7 @@ export interface OhlcData {
         width?: number;
     };
     /** Sets the low values. */
-    low?: Datum[] | Datum[][] | TypedArray;
+    low?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
     /** Sets the trace name. The trace name appears as the legend item and on hover. */
@@ -6177,7 +6178,7 @@ export interface OhlcData {
      */
     opacity?: number;
     /** Sets the open values. */
-    open?: Datum[] | Datum[][] | TypedArray;
+    open?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Array containing integer indices of selected points. Has an effect only for traces that support selections. Note that an empty array means an empty selection where the `unselected` are turned on for all points, whereas, any other non-array values means no selection all where the `selected` and `unselected` styles have no effect. */
     selectedpoints?: any;
     /**
@@ -6204,7 +6205,7 @@ export interface OhlcData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the x coordinates. If absent, linear coordinate will be generated. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets a reference between this trace's x coordinates and a 2D cartesian x axis. If *x* (the default value), the x coordinates refer to `layout.xaxis`. If *x2*, the x coordinates refer to `layout.xaxis2`, and so on.
      * @default 'x'
@@ -6259,10 +6260,10 @@ export interface ParcatsData {
      * @default 1
      * Minimum: 0
      */
-    counts?: number | number[] | TypedArray;
+    counts?: number | number[] | TypedArray | TypedArraySpec;
     dimensions?: Array<{
         /** Sets the order in which categories in this dimension appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the categories in the dimension. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`.
          * @default 'trace'
@@ -6273,12 +6274,12 @@ export interface ParcatsData {
         /** The shown name of the dimension. */
         label?: string;
         /** Sets alternative tick labels for the categories in this dimension. Only has an effect if `categoryorder` is set to *array*. Should be an array the same length as `categoryarray` Used with `categoryorder`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Dimension values. `values[n]` represents the category value of the `n`th point in the dataset, therefore the `values` vector for all dimensions must be the same (longer vectors will be truncated).
          * @default []
          */
-        values?: Datum[] | Datum[][] | TypedArray;
+        values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Shows the dimension when set to `true` (the default). Hides the dimension for `false`.
          * @default true
@@ -6335,7 +6336,7 @@ export interface ParcatsData {
          */
         cmin?: number;
         /** Sets the line color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `line.cmin` and `line.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -6392,10 +6393,10 @@ export interface ParcatsData {
 
 export interface ParcoordsData {
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     dimensions?: Array<{
         /** The domain range to which the filter on the dimension is constrained. Must be an array of `[fromValue, toValue]` with `fromValue <= toValue`, or if `multiselect` is not disabled, you may give an array of arrays, where each inner array is `[fromValue, toValue]`. */
-        constraintrange?: any[];
+        constraintrange?: any[] | any[][];
         /** The shown name of the dimension. */
         label?: string;
         /**
@@ -6412,11 +6413,11 @@ export interface ParcoordsData {
         /** Sets the tick label formatting rule using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46* */
         tickformat?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Dimension values. `values[n]` represents the value of the `n`th point in the dataset, therefore the `values` vector for all dimensions must be the same (longer vectors will be truncated). Each value must be a finite number. */
-        values?: Datum[] | Datum[][] | TypedArray;
+        values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Shows the dimension when set to `true` (the default). Hides the dimension for `false`.
          * @default true
@@ -6425,7 +6426,7 @@ export interface ParcoordsData {
     }>;
     domain?: Domain;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the angle of the labels with respect to the horizontal. For example, a `tickangle` of -90 draws the labels vertically. Tilted labels with *labelangle* may be positioned better inside margins when `labelposition` is set to *bottom*.
      * @default 0
@@ -6478,7 +6479,7 @@ export interface ParcoordsData {
          */
         cmin?: number;
         /** Sets the line color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `line.cmin` and `line.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -6541,7 +6542,7 @@ export interface PieData {
      */
     automargin?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Specifies the direction at which succeeding sectors follow one another.
      * @default 'counterclockwise'
@@ -6575,7 +6576,7 @@ export interface PieData {
     /** Sets hover text elements associated with each sector. If a single string, the same string appears for all data points. If an array of string, the items are mapped in order of this trace's sectors. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo` lying inside the sector. */
     insidetextfont?: FontArray;
     /**
@@ -6589,7 +6590,7 @@ export interface PieData {
      */
     label0?: number;
     /** Sets the sector labels. If `labels` entries are duplicated, we sum associated `values` or simply count occurrences if `values` is not provided. For other array attributes (including color) we use the first non-empty entry among all occurrences of the label. */
-    labels?: Datum[] | Datum[][] | TypedArray;
+    labels?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show the pie slices in. Can be an array if `values` is set. In that case, each entry specifies the legend reference for one slice. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -6602,7 +6603,7 @@ export interface PieData {
      * Sets the legend rank for this pie. If passed as an array, this will set the legend rank of the individual pie slices. Items and groups with smaller ranks are presented on top/left side while with *reversed* `legend.traceorder` they are on bottom/right side. The default legendrank is 1000, so that you can use ranks less than 1000 to place certain items before all unranked items, and ranks greater than 1000 to go after all unranked items. When having unranked or equal rank items shapes would be displayed after traces i.e. according to their order in data and layout.
      * @default 1000
      */
-    legendrank?: number | number[] | TypedArray;
+    legendrank?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Sets the width (in px or fraction) of the legend for this trace.
      * Minimum: 0
@@ -6610,7 +6611,7 @@ export interface PieData {
     legendwidth?: number;
     marker?: {
         /** Sets the color of each sector. If not specified, the default trace color set is used to pick the sector colors. */
-        colors?: Datum[] | Datum[][] | TypedArray;
+        colors?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         line?: _internal.Line;
         /** Sets the pattern within the marker. */
         pattern?: Pattern;
@@ -6632,7 +6633,7 @@ export interface PieData {
      * @default 0
      * Range: [0, 1]
      */
-    pull?: number | number[] | TypedArray;
+    pull?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Instead of the first slice starting at 12 o'clock, rotate to some other angle.
      * @default 0
@@ -6651,7 +6652,7 @@ export interface PieData {
      */
     sort?: boolean;
     /** Sets text elements associated with each sector. If trace `textinfo` contains a *text* flag, these elements will be seen on the chart. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo`. */
     textfont?: FontArray;
     /** Determines what trace information appears on the graph. Flags are rendered in a fixed order; use `texttemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text. */
@@ -6682,7 +6683,7 @@ export interface PieData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the values of the sectors. If omitted, we count occurrences of each label. */
-    values?: Datum[] | Datum[][] | TypedArray;
+    values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
@@ -6702,7 +6703,7 @@ export interface QuiverData {
      */
     arrowref?: 'paper' | 'data';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -6722,7 +6723,7 @@ export interface QuiverData {
     /** Template string used for rendering the information that appear on hover box. Note that this will override `hoverinfo`. Variables are inserted using %{variable}, for example "y: %{y}" as well as %{xother}, {%_xother}, {%_xother_}, {%xother_}. When showing info for several points, *xother* will be added to those with different x positions from the first point. An underscore before or after *(x|y)other* will add a space on that side, only when this field is shown. Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. The variables available in `hovertemplate` are the ones emitted as event data described at this link https://plotly.com/javascript/plotlyjs-events/#event-data. Additionally, all attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `x`, `y`, `u`, `v`, `text` and `name`. Anything contained in tag `<extra>` is displayed in the secondary box, for example `<extra>%{fullData.name}</extra>`. To hide the secondary box completely, use an empty tag `<extra></extra>`. */
     hovertemplate?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -6782,7 +6783,7 @@ export interface QuiverData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -6796,7 +6797,7 @@ export interface QuiverData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the width (in px) of the vector arrow lines.
              * @default 2
@@ -6851,7 +6852,7 @@ export interface QuiverData {
     textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right')[];
     type?: 'quiver';
     /** Sets the x components of the vector arrows. */
-    u?: Datum[] | Datum[][] | TypedArray;
+    u?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `u` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     uhoverformat?: string;
     /** Assign an id to this trace, Use this to provide object constancy between traces during animations and transitions. */
@@ -6867,7 +6868,7 @@ export interface QuiverData {
         textfont?: Font;
     };
     /** Sets the y components of the vector arrows. */
-    v?: Datum[] | Datum[][] | TypedArray;
+    v?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `v` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     vhoverformat?: string;
     /**
@@ -6876,7 +6877,7 @@ export interface QuiverData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the x coordinates of the vector arrow locations. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -6890,7 +6891,7 @@ export interface QuiverData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the y coordinates of the vector arrow locations. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -6912,7 +6913,7 @@ export interface SankeyData {
      */
     arrangement?: 'snap' | 'perpendicular' | 'freeform' | 'fixed';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the direction of the flow along the `orientation` axis. With `forward` (the default), sources are on the left (horizontal) or top (vertical). With `reversed`, sources are on the right (horizontal) or bottom (vertical).
      * @default 'forward'
@@ -6926,7 +6927,7 @@ export interface SankeyData {
     hoverinfo?: 'all' | 'none' | 'skip' | (string & {});
     hoverlabel?: HoverLabel;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -6952,7 +6953,7 @@ export interface SankeyData {
          */
         arrowlen?: number;
         /** Sets the `link` color. It can be a single value, or an array for specifying color for each `link`. If `link.color` is omitted, then by default, a translucent grey link will be used. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         colorscales?: Array<{
             /**
              * Sets the upper bound of the color domain.
@@ -6978,9 +6979,9 @@ export interface SankeyData {
             templateitemname?: string;
         }>;
         /** Assigns extra data to each link. */
-        customdata?: Datum[] | Datum[][] | TypedArray;
+        customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the `link` hover color. It can be a single value, or an array for specifying hover colors for each `link`. If `link.hovercolor` is omitted, then by default, links will become slightly more opaque when hovered over. */
-        hovercolor?: Color | Color[] | TypedArray;
+        hovercolor?: Color | Color[] | TypedArray | TypedArraySpec;
         /**
          * Determines what trace information appears when hovering links. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
          * @default 'all'
@@ -6998,7 +6999,7 @@ export interface SankeyData {
          * The shown name of the link.
          * @default []
          */
-        label?: Datum[] | Datum[][] | TypedArray;
+        label?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         line?: _internal.Line;
         /**
          * For `auto` (the default), the order of links attached to each node is determined automatically by the layout. For `input`, the order of links at each node is kept the same as the order in the input array.
@@ -7009,12 +7010,12 @@ export interface SankeyData {
          * An integer number `[0..nodes.length - 1]` that represents the source node.
          * @default []
          */
-        source?: Datum[] | Datum[][] | TypedArray;
+        source?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * An integer number `[0..nodes.length - 1]` that represents the target node.
          * @default []
          */
-        target?: Datum[] | Datum[][] | TypedArray;
+        target?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the font for the permanent link labels. */
         textfont?: Font;
         /**
@@ -7033,7 +7034,7 @@ export interface SankeyData {
          * A numeric value representing the flow volume value.
          * @default []
          */
-        value?: Datum[] | Datum[][] | TypedArray;
+        value?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
@@ -7047,15 +7048,15 @@ export interface SankeyData {
          */
         align?: 'justify' | 'left' | 'right' | 'center';
         /** Sets the `node` color. It can be a single value, or an array for specifying color for each `node`. If `node.color` is omitted, then the default `Plotly` color palette will be cycled through to have a variety of colors. These defaults are not fully opaque, to allow some visibility of what is beneath the node. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Assigns extra data to each node. */
-        customdata?: Datum[] | Datum[][] | TypedArray;
+        customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Groups of nodes. Each group is defined by an array with the indices of the nodes it contains. Multiple groups can be specified.
          * @default []
          * Setting this also sets: x = [], y = []
          */
-        groups?: number[];
+        groups?: number[][];
         /**
          * Determines what trace information appears when hovering nodes. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
          * @default 'all'
@@ -7073,7 +7074,7 @@ export interface SankeyData {
          * The shown name of the node.
          * @default []
          */
-        label?: Datum[] | Datum[][] | TypedArray;
+        label?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         line?: _internal.Line;
         /**
          * Sets the padding (in px) between the `nodes`.
@@ -7096,12 +7097,12 @@ export interface SankeyData {
          * The normalized position of the node center along the flow axis, measured from the source end. For `orientation` *h* the flow axis is horizontal. For `orientation` *v* the flow axis is vertical. With `direction` *reversed* the source end is the right or bottom edge.
          * @default []
          */
-        x?: Datum[] | Datum[][] | TypedArray;
+        x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * The normalized position of the node center across the flow axis. For `orientation` *h* the value counts down from the top edge. For `orientation` *v* the value counts from the left edge. The value does not depend on `direction`. If the node would extend past the domain edge, the node moves inside the domain. With `arrangement` *snap*, overlapping nodes also move to stay inside the domain.
          * @default []
          */
-        y?: Datum[] | Datum[][] | TypedArray;
+        y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /**
      * Sets the orientation of the Sankey diagram. With `h` (the default), the flow runs horizontally. With `v`, the flow runs vertically. Use `direction` to control which side the sources are placed on.
@@ -7145,7 +7146,7 @@ export interface ScatterData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -7158,9 +7159,9 @@ export interface ScatterData {
     dy?: number;
     error_x?: {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         copy_ystyle?: boolean;
@@ -7245,7 +7246,7 @@ export interface ScatterData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -7270,14 +7271,14 @@ export interface ScatterData {
          * @default 'auto'
          * Minimum: 0
          */
-        backoff?: number | number[] | TypedArray;
+        backoff?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the line color. */
         color?: Color;
         /**
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -7362,7 +7363,7 @@ export interface ScatterData {
      * Sets the placement rank of the `text` elements with `textposition` *auto*, per point or for the whole trace. A label with a smaller rank takes its position before the labels of larger rank on the subplot, so it stays next to its point and is hidden last. The default rank is 1000, so that you can use ranks less than 1000 to place certain labels before all unranked labels, and ranks greater than 1000 to place certain labels after them. A rank can be a fraction, which puts a label between two others. Labels of equal rank are placed in trace and data order.
      * @default 1000
      */
-    textrank?: number | number[] | TypedArray;
+    textrank?: number | number[] | TypedArray | TypedArraySpec;
     /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available.  */
     texttemplate?: string | string[];
     /**
@@ -7398,7 +7399,7 @@ export interface ScatterData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -7429,7 +7430,7 @@ export interface ScatterData {
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -7473,12 +7474,12 @@ export interface Scatter3dData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     error_x?: {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         copy_zstyle?: boolean;
@@ -7524,9 +7525,9 @@ export interface Scatter3dData {
     };
     error_y?: {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         copy_zstyle?: boolean;
@@ -7587,7 +7588,7 @@ export interface Scatter3dData {
     /** Sets text elements associated with each (x,y,z) triplet. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y,z) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -7630,7 +7631,7 @@ export interface Scatter3dData {
          */
         cmin?: number;
         /** Sets the line color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `line.cmin` and `line.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -7685,7 +7686,7 @@ export interface Scatter3dData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -7718,7 +7719,7 @@ export interface Scatter3dData {
              */
             cmin?: number;
             /** Sets the marker.line color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.line.cmin` and `marker.line.cmax` if set. */
-            color?: Color | Color[] | TypedArray;
+            color?: Color | Color[] | TypedArray | TypedArraySpec;
             /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
             coloraxis?: string;
             /**
@@ -7757,7 +7758,7 @@ export interface Scatter3dData {
          * @default 8
          * Minimum: 0
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Has an effect only if `marker.size` is set to a numerical array. Sets the minimum size (in px) of the rendered marker points.
          * @default 0
@@ -7875,13 +7876,13 @@ export interface Scatter3dData {
     text?: string | string[];
     /** Sets the text font. */
     textfont?: {
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
         family?: string | string[];
         /**
          * Minimum: 1
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets whether a font should be styled with a normal or italic face from its family.
          * @default 'normal'
@@ -7897,7 +7898,7 @@ export interface Scatter3dData {
          * @default 'normal'
          * Range: [1, 1000]
          */
-        weight?: number | 'normal' | 'bold' | (number | 'normal' | 'bold')[] | TypedArray;
+        weight?: number | 'normal' | 'bold' | (number | 'normal' | 'bold')[] | TypedArray | TypedArraySpec;
     };
     /**
      * Sets the positions of the `text` elements with respects to the (x,y) coordinates.
@@ -7922,7 +7923,7 @@ export interface Scatter3dData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `x` date data.
      * @default 'gregorian'
@@ -7931,7 +7932,7 @@ export interface Scatter3dData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `y` date data.
      * @default 'gregorian'
@@ -7940,7 +7941,7 @@ export interface Scatter3dData {
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the z coordinates. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `z` date data.
      * @default 'gregorian'
@@ -7952,9 +7953,9 @@ export interface Scatter3dData {
 
 export interface ScattercarpetData {
     /** Sets the a-axis coordinates. */
-    a?: Datum[] | Datum[][] | TypedArray;
+    a?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the b-axis coordinates. */
-    b?: Datum[] | Datum[][] | TypedArray;
+    b?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** An identifier for this carpet, so that `scattercarpet` and `contourcarpet` traces can specify a carpet plot on which they lie */
     carpet?: string;
     /**
@@ -7963,7 +7964,7 @@ export interface ScattercarpetData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the area to fill with a solid color. Use with `fillcolor` if not *none*. scatterternary has a subset of the options available to scatter. *toself* connects the endpoints of the trace (or each segment of the trace if it has gaps) into a closed shape. *tonext* fills the space between two traces if one completely encloses the other (eg consecutive contour lines), and behaves like *toself* if there is no trace before it. *tonext* should not be used if one trace does not enclose the other.
      * @default 'none'
@@ -7989,7 +7990,7 @@ export interface ScattercarpetData {
     /** Sets hover text elements associated with each (a,b) point. If a single string, the same string appears over all the data points. If an array of strings, the items are mapped in order to the data points in (a,b). To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -8014,14 +8015,14 @@ export interface ScattercarpetData {
          * @default 'auto'
          * Minimum: 0
          */
-        backoff?: number | number[] | TypedArray;
+        backoff?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the line color. */
         color?: Color;
         /**
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -8093,7 +8094,7 @@ export interface ScattercarpetData {
      * Sets the placement rank of the `text` elements with `textposition` *auto*, per point or for the whole trace. A label with a smaller rank takes its position before the labels of larger rank on the subplot, so it stays next to its point and is hidden last. The default rank is 1000, so that you can use ranks less than 1000 to place certain labels before all unranked labels, and ranks greater than 1000 to place certain labels after them. A rank can be a fraction, which puts a label between two others. Labels of equal rank are placed in trace and data order.
      * @default 1000
      */
-    textrank?: number | number[] | TypedArray;
+    textrank?: number | number[] | TypedArray | TypedArraySpec;
     /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `a`, `b` and `text`. */
     texttemplate?: string | string[];
     /**
@@ -8152,7 +8153,7 @@ export interface ScattergeoData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the key in GeoJSON features which is used as id to match the items included in the `locations` array. Only has an effect when `geojson` is set. Support nested property, for example *properties.name*.
      * @default 'id'
@@ -8188,9 +8189,9 @@ export interface ScattergeoData {
     /** Sets hover text elements associated with each (lon,lat) pair or item in `locations`. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (lon,lat) or `locations` coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the latitude coordinates (in degrees North). */
-    lat?: Datum[] | Datum[][] | TypedArray;
+    lat?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -8216,7 +8217,7 @@ export interface ScattergeoData {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px).
          * @default 2
@@ -8230,15 +8231,15 @@ export interface ScattergeoData {
      */
     locationmode?: 'ISO-3' | 'USA-states' | 'country names' | 'geojson-id';
     /** Sets the coordinates via location IDs or names. Coordinates correspond to the centroid of each location given. See `locationmode` for more info. */
-    locations?: Datum[] | Datum[][] | TypedArray;
+    locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the longitude coordinates (in degrees East). */
-    lon?: Datum[] | Datum[][] | TypedArray;
+    lon?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     marker?: {
         /**
          * Sets the marker angle in respect to `angleref`.
          * @default 0
          */
-        angle?: number | 'auto' | (number | 'auto')[] | TypedArray;
+        angle?: number | 'auto' | (number | 'auto')[] | TypedArray | TypedArraySpec;
         /**
          * Sets the reference for marker angle. With *previous*, angle 0 points along the line from the previous point to this one. With *up*, angle 0 points toward the top of the screen. With *north*, angle 0 points north based on the current map projection.
          * @default 'up'
@@ -8267,7 +8268,7 @@ export interface ScattergeoData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -8278,7 +8279,7 @@ export interface ScattergeoData {
         colorscale?: ColorScale;
         gradient?: {
             /** Sets the final color of the gradient fill: the center color for radial, the right for horizontal, or the bottom for vertical. */
-            color?: Color | Color[] | TypedArray;
+            color?: Color | Color[] | TypedArray | TypedArraySpec;
             /**
              * Sets the type of gradient used to fill the markers
              * @default 'none'
@@ -8290,7 +8291,7 @@ export interface ScattergeoData {
          * Sets the marker opacity.
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Reverses the color mapping if true. Has an effect only if in `marker.color` is set to a numerical array. If true, `marker.cmin` will correspond to the last color in the array and `marker.cmax` will correspond to the first color.
          * @default false
@@ -8306,7 +8307,7 @@ export interface ScattergeoData {
          * @default 6
          * Minimum: 0
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Has an effect only if `marker.size` is set to a numerical array. Sets the minimum size (in px) of the rendered marker points.
          * @default 0
@@ -8328,7 +8329,7 @@ export interface ScattergeoData {
          * @default 0
          * Minimum: 0
          */
-        standoff?: number | number[] | TypedArray;
+        standoff?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets the marker symbol type. Adding 100 is equivalent to appending *-open* to a symbol name. Adding 200 is equivalent to appending *-dot* to a symbol name. Adding 300 is equivalent to appending *-open-dot* or *dot-open* to a symbol name.
          * @default 'circle'
@@ -8426,7 +8427,7 @@ export interface ScatterglData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the x coordinate step. See `x0` for more info.
      * @default 1
@@ -8439,9 +8440,9 @@ export interface ScatterglData {
     dy?: number;
     error_x?: {
         /** Sets the data corresponding the length of each error bar. Values are plotted relative to the underlying data. */
-        array?: Datum[] | Datum[][] | TypedArray;
+        array?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the data corresponding the length of each error bar in the bottom (left) direction for vertical (horizontal) bars Values are plotted relative to the underlying data. */
-        arrayminus?: Datum[] | Datum[][] | TypedArray;
+        arrayminus?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the stroke color of the error bars. */
         color?: Color;
         copy_ystyle?: boolean;
@@ -8509,7 +8510,7 @@ export interface ScatterglData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -8537,10 +8538,16 @@ export interface ScatterglData {
          */
         dash?: Dash;
         /**
-         * Determines the line shape. The values correspond to step-wise line shapes.
+         * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
          */
-        shape?: 'linear' | 'hv' | 'vh' | 'hvh' | 'vhv';
+        shape?: 'linear' | 'spline' | 'hv' | 'vh' | 'hvh' | 'vhv';
+        /**
+         * Has an effect only if `shape` is set to *spline* Sets the amount of smoothing. *0* corresponds to no smoothing (equivalent to a *linear* shape).
+         * @default 1
+         * Range: [0, 1.3]
+         */
+        smoothing?: number;
         /**
          * Sets the line width (in px).
          * @default 2
@@ -8589,13 +8596,13 @@ export interface ScatterglData {
     text?: string | string[];
     /** Sets the text font. */
     textfont?: {
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
         family?: string | string[];
         /**
          * Minimum: 1
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets whether a font should be styled with a normal or italic face from its family.
          * @default 'normal'
@@ -8652,7 +8659,7 @@ export interface ScatterglData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -8683,7 +8690,7 @@ export interface ScatterglData {
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -8720,7 +8727,7 @@ export interface ScattermapData {
     below?: string;
     cluster?: {
         /** Sets the color for each cluster step. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Determines whether clustering is enabled or disabled. */
         enabled?: boolean;
         /**
@@ -8734,19 +8741,19 @@ export interface ScattermapData {
          * @default 1
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets the size for each cluster step.
          * @default 20
          * Minimum: 0
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets how many points it takes to create a cluster or advance to the next cluster step. Use this in conjunction with arrays for `size` and / or `color`. If an integer, steps start at multiples of this number. If an array, each step extends from the given value until one less than the next value.
          * @default -1
          * Minimum: -1
          */
-        step?: number | number[] | TypedArray;
+        step?: number | number[] | TypedArray | TypedArraySpec;
     };
     /**
      * Determines whether or not gaps (i.e. {nan} or missing values) in the provided data arrays are connected.
@@ -8754,7 +8761,7 @@ export interface ScattermapData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the area to fill with a solid color. Use with `fillcolor` if not *none*. *toself* connects the endpoints of the trace (or each segment of the trace if it has gaps) into a closed shape.
      * @default 'none'
@@ -8778,9 +8785,9 @@ export interface ScattermapData {
     /** Sets hover text elements associated with each (lon,lat) pair If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (lon,lat) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the latitude coordinates (in degrees North). */
-    lat?: Datum[] | Datum[][] | TypedArray;
+    lat?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -8801,7 +8808,7 @@ export interface ScattermapData {
     legendwidth?: number;
     line?: _internal.ErrorY;
     /** Sets the longitude coordinates (in degrees East). */
-    lon?: Datum[] | Datum[][] | TypedArray;
+    lon?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     marker?: {
         /**
          * Flag to draw all symbols, even if they overlap.
@@ -8812,7 +8819,7 @@ export interface ScattermapData {
          * Sets the marker orientation from true North, in degrees clockwise. When using the *auto* default, no rotation would be applied in perspective views which is different from using a zero angle.
          * @default 'auto'
          */
-        angle?: number | number[] | TypedArray;
+        angle?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Determines whether the colorscale is a default palette (`autocolorscale: true`) or the palette determined by `marker.colorscale`. Has an effect only if in `marker.color` is set to a numerical array. In case `colorscale` is unspecified or `autocolorscale` is true, the default palette will be chosen according to whether numbers in the `color` array are all positive, all negative or mixed.
          * @default true
@@ -8836,7 +8843,7 @@ export interface ScattermapData {
          */
         cmin?: number;
         /** Sets the marker color. It accepts either a specific color or an array of numbers that are mapped to the colorscale relative to the max and min values of the array or relative to `marker.cmin` and `marker.cmax` if set. */
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
         coloraxis?: string;
         colorbar?: ColorBar;
@@ -8849,7 +8856,7 @@ export interface ScattermapData {
          * Sets the marker opacity.
          * Range: [0, 1]
          */
-        opacity?: number | number[] | TypedArray;
+        opacity?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Reverses the color mapping if true. Has an effect only if in `marker.color` is set to a numerical array. If true, `marker.cmin` will correspond to the last color in the array and `marker.cmax` will correspond to the first color.
          * @default false
@@ -8865,7 +8872,7 @@ export interface ScattermapData {
          * @default 6
          * Minimum: 0
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Has an effect only if `marker.size` is set to a numerical array. Sets the minimum size (in px) of the rendered marker points.
          * @default 0
@@ -8987,7 +8994,7 @@ export interface ScatterpolarData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the r coordinate step.
      * @default 1
@@ -9020,7 +9027,7 @@ export interface ScatterpolarData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -9045,14 +9052,14 @@ export interface ScatterpolarData {
          * @default 'auto'
          * Minimum: 0
          */
-        backoff?: number | number[] | TypedArray;
+        backoff?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the line color. */
         color?: Color;
         /**
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -9085,7 +9092,7 @@ export interface ScatterpolarData {
      */
     opacity?: number;
     /** Sets the radial coordinates */
-    r?: Datum[] | Datum[][] | TypedArray;
+    r?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `r`. Builds a linear space of r coordinates. Use with `dr` where `r0` is the starting coordinate and `dr` the step.
      * @default 0
@@ -9133,7 +9140,7 @@ export interface ScatterpolarData {
      * Sets the placement rank of the `text` elements with `textposition` *auto*, per point or for the whole trace. A label with a smaller rank takes its position before the labels of larger rank on the subplot, so it stays next to its point and is hidden last. The default rank is 1000, so that you can use ranks less than 1000 to place certain labels before all unranked labels, and ranks greater than 1000 to place certain labels after them. A rank can be a fraction, which puts a label between two others. Labels of equal rank are placed in trace and data order.
      * @default 1000
      */
-    textrank?: number | number[] | TypedArray;
+    textrank?: number | number[] | TypedArray | TypedArraySpec;
     /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `r`, `theta` and `text`. */
     texttemplate?: string | string[];
     /**
@@ -9142,7 +9149,7 @@ export interface ScatterpolarData {
      */
     texttemplatefallback?: any;
     /** Sets the angular coordinates */
-    theta?: Datum[] | Datum[][] | TypedArray;
+    theta?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `theta`. Builds a linear space of theta coordinates. Use with `dtheta` where `theta0` is the starting coordinate and `dtheta` the step.
      * @default 0
@@ -9189,7 +9196,7 @@ export interface ScatterpolarglData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the r coordinate step.
      * @default 1
@@ -9220,7 +9227,7 @@ export interface ScatterpolarglData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -9268,7 +9275,7 @@ export interface ScatterpolarglData {
      */
     opacity?: number;
     /** Sets the radial coordinates */
-    r?: Datum[] | Datum[][] | TypedArray;
+    r?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `r`. Builds a linear space of r coordinates. Use with `dr` where `r0` is the starting coordinate and `dr` the step.
      * @default 0
@@ -9307,13 +9314,13 @@ export interface ScatterpolarglData {
     text?: string | string[];
     /** Sets the text font. */
     textfont?: {
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
         family?: string | string[];
         /**
          * Minimum: 1
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets whether a font should be styled with a normal or italic face from its family.
          * @default 'normal'
@@ -9343,7 +9350,7 @@ export interface ScatterpolarglData {
      */
     texttemplatefallback?: any;
     /** Sets the angular coordinates */
-    theta?: Datum[] | Datum[][] | TypedArray;
+    theta?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `theta`. Builds a linear space of theta coordinates. Use with `dtheta` where `theta0` is the starting coordinate and `dtheta` the step.
      * @default 0
@@ -9395,7 +9402,7 @@ export interface ScattersmithData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the area to fill with a solid color. Use with `fillcolor` if not *none*. scattersmith has a subset of the options available to scatter. *toself* connects the endpoints of the trace (or each segment of the trace if it has gaps) into a closed shape. *tonext* fills the space between two traces if one completely encloses the other (eg consecutive contour lines), and behaves like *toself* if there is no trace before it. *tonext* should not be used if one trace does not enclose the other.
      * @default 'none'
@@ -9421,9 +9428,9 @@ export interface ScattersmithData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the imaginary component of the data, in units of normalized impedance such that real=1, imag=0 is the center of the chart. */
-    imag?: Datum[] | Datum[][] | TypedArray;
+    imag?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -9448,14 +9455,14 @@ export interface ScattersmithData {
          * @default 'auto'
          * Minimum: 0
          */
-        backoff?: number | number[] | TypedArray;
+        backoff?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the line color. */
         color?: Color;
         /**
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -9488,7 +9495,7 @@ export interface ScattersmithData {
      */
     opacity?: number;
     /** Sets the real component of the data, in units of normalized impedance such that real=1, imag=0 is the center of the chart. */
-    real?: Datum[] | Datum[][] | TypedArray;
+    real?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     selected?: {
         marker?: {
             /** Sets the marker color of selected points. */
@@ -9531,7 +9538,7 @@ export interface ScattersmithData {
      * Sets the placement rank of the `text` elements with `textposition` *auto*, per point or for the whole trace. A label with a smaller rank takes its position before the labels of larger rank on the subplot, so it stays next to its point and is hidden last. The default rank is 1000, so that you can use ranks less than 1000 to place certain labels before all unranked labels, and ranks greater than 1000 to place certain labels after them. A rank can be a fraction, which puts a label between two others. Labels of equal rank are placed in trace and data order.
      * @default 1000
      */
-    textrank?: number | number[] | TypedArray;
+    textrank?: number | number[] | TypedArray | TypedArraySpec;
     /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `real`, `imag` and `text`. */
     texttemplate?: string | string[];
     /**
@@ -9570,11 +9577,11 @@ export interface ScattersmithData {
 
 export interface ScatterternaryData {
     /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
-    a?: Datum[] | Datum[][] | TypedArray;
+    a?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
-    b?: Datum[] | Datum[][] | TypedArray;
+    b?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
-    c?: Datum[] | Datum[][] | TypedArray;
+    c?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not markers and text nodes are clipped about the subplot axes. To show markers and text nodes above axis lines and tick labels, make sure to set `xaxis.layer` and `yaxis.layer` to *below traces*.
      * @default true
@@ -9586,7 +9593,7 @@ export interface ScatterternaryData {
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the area to fill with a solid color. Use with `fillcolor` if not *none*. scatterternary has a subset of the options available to scatter. *toself* connects the endpoints of the trace (or each segment of the trace if it has gaps) into a closed shape. *tonext* fills the space between two traces if one completely encloses the other (eg consecutive contour lines), and behaves like *toself* if there is no trace before it. *tonext* should not be used if one trace does not enclose the other.
      * @default 'none'
@@ -9612,7 +9619,7 @@ export interface ScatterternaryData {
     /** Sets hover text elements associated with each (a,b,c) point. If a single string, the same string appears over all the data points. If an array of strings, the items are mapped in order to the data points in (a,b,c). To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -9637,14 +9644,14 @@ export interface ScatterternaryData {
          * @default 'auto'
          * Minimum: 0
          */
-        backoff?: number | number[] | TypedArray;
+        backoff?: number | number[] | TypedArray | TypedArraySpec;
         /** Sets the line color. */
         color?: Color;
         /**
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Determines the line shape. With *spline* the lines are drawn using spline interpolation. The other available values correspond to step-wise line shapes.
          * @default 'linear'
@@ -9727,7 +9734,7 @@ export interface ScatterternaryData {
      * Sets the placement rank of the `text` elements with `textposition` *auto*, per point or for the whole trace. A label with a smaller rank takes its position before the labels of larger rank on the subplot, so it stays next to its point and is hidden last. The default rank is 1000, so that you can use ranks less than 1000 to place certain labels before all unranked labels, and ranks greater than 1000 to place certain labels after them. A rank can be a fraction, which puts a label between two others. Labels of equal rank are placed in trace and data order.
      * @default 1000
      */
-    textrank?: number | number[] | TypedArray;
+    textrank?: number | number[] | TypedArray | TypedArraySpec;
     /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `a`, `b`, `c` and `text`. */
     texttemplate?: string | string[];
     /**
@@ -9764,9 +9771,199 @@ export interface ScatterternaryData {
     visible?: true | false | 'legendonly';
 }
 
+export interface ScatterternaryglData {
+    /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
+    a?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
+    b?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
+    c?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Determines whether or not gaps (i.e. {nan} or missing values) in the provided data arrays are connected.
+     * @default false
+     */
+    connectgaps?: boolean;
+    /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Sets the area to fill with a solid color. Use with `fillcolor` if not *none*. scatterternary has a subset of the options available to scatter. *toself* connects the endpoints of the trace (or each segment of the trace if it has gaps) into a closed shape. *tonext* fills the space between two traces if one completely encloses the other (eg consecutive contour lines), and behaves like *toself* if there is no trace before it. *tonext* should not be used if one trace does not enclose the other.
+     * @default 'none'
+     */
+    fill?: 'none' | 'toself' | 'tonext';
+    /** Sets the fill color. Defaults to a half-transparent variant of the line color, marker color, or marker line color, whichever is available. */
+    fillcolor?: Color;
+    /**
+     * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
+     * @default 'all'
+     */
+    hoverinfo?: 'a' | 'b' | 'c' | 'text' | 'name' | 'all' | 'none' | 'skip' | (string & {}) | ('a' | 'b' | 'c' | 'text' | 'name' | 'all' | 'none' | 'skip' | (string & {}))[];
+    hoverlabel?: HoverLabel;
+    /** Template string used for rendering the information that appear on hover box. Note that this will override `hoverinfo`. Variables are inserted using %{variable}, for example "y: %{y}" as well as %{xother}, {%_xother}, {%_xother_}, {%xother_}. When showing info for several points, *xother* will be added to those with different x positions from the first point. An underscore before or after *(x|y)other* will add a space on that side, only when this field is shown. Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. The variables available in `hovertemplate` are the ones emitted as event data described at this link https://plotly.com/javascript/plotlyjs-events/#event-data. Additionally, all attributes that can be specified per-point (the ones that are `arrayOk: true`) are available.  Anything contained in tag `<extra>` is displayed in the secondary box, for example `<extra>%{fullData.name}</extra>`. To hide the secondary box completely, use an empty tag `<extra></extra>`. */
+    hovertemplate?: string | string[];
+    /**
+     * Fallback string that's displayed when a variable referenced in a template is missing. If the boolean value 'false' is passed in, the specifier with the missing variable will be displayed.
+     * @default '-'
+     */
+    hovertemplatefallback?: any;
+    /** Sets hover text elements associated with each (a,b,c) point. If a single string, the same string appears over all the data points. If an array of strings, the items are mapped in order to the data points in (a,b,c). To be seen, trace `hoverinfo` must contain a *text* flag. */
+    hovertext?: string | string[];
+    /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
+     * @default 'legend'
+     */
+    legend?: string;
+    /** Sets the legend group for this trace. Traces and shapes part of the same legend group hide/show at the same time when toggling legend items. */
+    legendgroup?: string;
+    legendgrouptitle?: LegendGroupTitle;
+    /**
+     * Sets the legend rank for this trace. Items and groups with smaller ranks are presented on top/left side while with *reversed* `legend.traceorder` they are on bottom/right side. The default legendrank is 1000, so that you can use ranks less than 1000 to place certain items before all unranked items, and ranks greater than 1000 to go after all unranked items. When having unranked or equal rank items shapes would be displayed after traces i.e. according to their order in data and layout.
+     * @default 1000
+     */
+    legendrank?: number;
+    /**
+     * Sets the width (in px or fraction) of the legend for this trace.
+     * Minimum: 0
+     */
+    legendwidth?: number;
+    line?: {
+        /** Sets the line color. */
+        color?: Color;
+        /**
+         * Sets the style of the lines.
+         * @default 'solid'
+         */
+        dash?: Dash;
+        /**
+         * Sets the line width (in px).
+         * @default 2
+         * Minimum: 0
+         */
+        width?: number;
+    };
+    marker?: _internal.Marker;
+    /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
+    meta?: any;
+    /**
+     * Determines the drawing mode for this scatter trace. If the provided `mode` includes *text* then the `text` elements appear at the coordinates. Otherwise, the `text` elements appear on hover. If there are less than 20 points and the trace is not stacked then the default is *lines+markers*. Otherwise, *lines*.
+     * @default 'markers'
+     */
+    mode?: 'lines' | 'markers' | 'text' | 'none' | (string & {});
+    /** Sets the trace name. The trace name appears as the legend item and on hover. */
+    name?: string;
+    /**
+     * Sets the opacity of the trace.
+     * @default 1
+     * Range: [0, 1]
+     */
+    opacity?: number;
+    selected?: {
+        marker?: {
+            /** Sets the marker color of selected points. */
+            color?: Color;
+            /**
+             * Sets the marker opacity of selected points.
+             * Range: [0, 1]
+             */
+            opacity?: number;
+            /**
+             * Sets the marker size of selected points.
+             * Minimum: 0
+             */
+            size?: number;
+        };
+        textfont?: Font;
+    };
+    /** Array containing integer indices of selected points. Has an effect only for traces that support selections. Note that an empty array means an empty selection where the `unselected` are turned on for all points, whereas, any other non-array values means no selection all where the `selected` and `unselected` styles have no effect. */
+    selectedpoints?: any;
+    /**
+     * Determines whether or not an item corresponding to this trace is shown in the legend.
+     * @default true
+     */
+    showlegend?: boolean;
+    /**
+     * Sets a reference between this trace's data coordinates and a ternary subplot. If *ternary* (the default value), the data refer to `layout.ternary`. If *ternary2*, the data refer to `layout.ternary2`, and so on.
+     * @default 'ternary'
+     */
+    subplot?: string;
+    /**
+     * The number each triplet should sum to, if only two of `a`, `b`, and `c` are provided. This overrides `ternary<i>.sum` to normalize this specific trace, but does not affect the values displayed on the axes. 0 (or missing) means to use ternary<i>.sum
+     * @default 0
+     * Minimum: 0
+     */
+    sum?: number;
+    /** Sets text elements associated with each (a,b,c) point. If a single string, the same string appears over all the data points. If an array of strings, the items are mapped in order to the data points in (a,b,c). If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
+    text?: string | string[];
+    /** Sets the text font. */
+    textfont?: {
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
+        /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
+        family?: string | string[];
+        /**
+         * Minimum: 1
+         */
+        size?: number | number[] | TypedArray | TypedArraySpec;
+        /**
+         * Sets whether a font should be styled with a normal or italic face from its family.
+         * @default 'normal'
+         */
+        style?: 'normal' | 'italic' | ('normal' | 'italic')[];
+        /**
+         * Sets the variant of the font.
+         * @default 'normal'
+         */
+        variant?: 'normal' | 'small-caps' | ('normal' | 'small-caps')[];
+        /**
+         * Sets the weight (or boldness) of the font.
+         * @default 'normal'
+         */
+        weight?: 'normal' | 'bold' | ('normal' | 'bold')[];
+    };
+    /**
+     * Sets the positions of the `text` elements with respects to the (x,y) coordinates.
+     * @default 'middle center'
+     */
+    textposition?: 'top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right' | ('top left' | 'top center' | 'top right' | 'middle left' | 'middle center' | 'middle right' | 'bottom left' | 'bottom center' | 'bottom right')[];
+    /** Template string used for rendering the information text that appears on points. Note that this will override `textinfo`. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. All attributes that can be specified per-point (the ones that are `arrayOk: true`) are available. Finally, the template string has access to variables `a`, `b`, `c` and `text`. */
+    texttemplate?: string | string[];
+    /**
+     * Fallback string that's displayed when a variable referenced in a template is missing. If the boolean value 'false' is passed in, the specifier with the missing variable will be displayed.
+     * @default '-'
+     */
+    texttemplatefallback?: any;
+    type?: 'scatterternarygl';
+    /** Assign an id to this trace, Use this to provide object constancy between traces during animations and transitions. */
+    uid?: string;
+    /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
+    uirevision?: any;
+    unselected?: {
+        marker?: {
+            /** Sets the marker color of unselected points, applied only when a selection exists. */
+            color?: Color;
+            /**
+             * Sets the marker opacity of unselected points, applied only when a selection exists.
+             * Range: [0, 1]
+             */
+            opacity?: number;
+            /**
+             * Sets the marker size of unselected points, applied only when a selection exists.
+             * Minimum: 0
+             */
+            size?: number;
+        };
+        textfont?: Font;
+    };
+    /**
+     * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
+     * @default true
+     */
+    visible?: true | false | 'legendonly';
+}
+
 export interface SplomData {
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     diagonal?: {
         /**
          * Determines whether or not subplots on the diagonal are displayed.
@@ -9791,7 +9988,7 @@ export interface SplomData {
         /** Used to refer to a named item in this array in the template. Named items from the template will be created even without a matching item in the input figure, but you can modify one by making an item with `templateitemname` matching its `name`, alongside your modifications (including `visible: false` or `enabled: false` to hide it). If there is no template or no matching item, this item will be hidden unless you explicitly show it with `visible: true`. */
         templateitemname?: string;
         /** Sets the dimension values to be plotted. */
-        values?: Datum[] | Datum[][] | TypedArray;
+        values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Determines whether or not this dimension is shown on the graph. Note that even visible false dimension contribute to the default grid generate by this splom trace.
          * @default true
@@ -9814,7 +10011,7 @@ export interface SplomData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -9947,7 +10144,7 @@ export interface StreamtubeData {
      */
     colorscale?: ColorScale;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
      * @default 'x+y+z+norm+text+name'
@@ -9964,7 +10161,7 @@ export interface StreamtubeData {
     /** Same as `text`. */
     hovertext?: string;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -10048,17 +10245,17 @@ export interface StreamtubeData {
     sizeref?: number;
     starts?: {
         /** Sets the x components of the starting position of the streamtubes */
-        x?: Datum[] | Datum[][] | TypedArray;
+        x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the y components of the starting position of the streamtubes */
-        y?: Datum[] | Datum[][] | TypedArray;
+        y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the z components of the starting position of the streamtubes */
-        z?: Datum[] | Datum[][] | TypedArray;
+        z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /** Sets a text element associated with this trace. If trace `hoverinfo` contains a *text* flag, this text element will be seen in all hover labels. Note that streamtube traces do not support array `text` values. */
     text?: string;
     type?: 'streamtube';
     /** Sets the x components of the vector field. */
-    u?: Datum[] | Datum[][] | TypedArray;
+    u?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `u` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     uhoverformat?: string;
     /** Assign an id to this trace, Use this to provide object constancy between traces during animations and transitions. */
@@ -10066,7 +10263,7 @@ export interface StreamtubeData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the y components of the vector field. */
-    v?: Datum[] | Datum[][] | TypedArray;
+    v?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `v` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     vhoverformat?: string;
     /**
@@ -10075,19 +10272,19 @@ export interface StreamtubeData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the z components of the vector field. */
-    w?: Datum[] | Datum[][] | TypedArray;
+    w?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `w` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     whoverformat?: string;
     /** Sets the x coordinates of the vector field. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the y coordinates of the vector field. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the z coordinates of the vector field. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `z` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `zaxis.hoverformat`. */
     zhoverformat?: string;
 }
@@ -10104,7 +10301,7 @@ export interface SunburstData {
      */
     count?: 'branches' | 'leaves' | (string & {});
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     domain?: Domain;
     /**
      * Determines what trace information appears on hover. Flags are rendered in a fixed order; use `hovertemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text.
@@ -10122,7 +10319,7 @@ export interface SunburstData {
     /** Sets hover text elements associated with each sector. If a single string, the same string appears for all data points. If an array of string, the items are mapped in order of this trace's sectors. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo` lying inside the sector. */
     insidetextfont?: FontArray;
     /**
@@ -10131,7 +10328,7 @@ export interface SunburstData {
      */
     insidetextorientation?: 'horizontal' | 'radial' | 'tangential' | 'auto';
     /** Sets the labels of each of the sectors. */
-    labels?: Datum[] | Datum[][] | TypedArray;
+    labels?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     leaf?: {
         /**
          * Sets the opacity of the leaves. With colorscale it is defaulted to 1; otherwise it is defaulted to 0.7
@@ -10184,7 +10381,7 @@ export interface SunburstData {
         coloraxis?: string;
         colorbar?: ColorBar;
         /** Sets the color of each sector of this trace. If not specified, the default trace color set is used to pick the sector colors. */
-        colors?: Datum[] | Datum[][] | TypedArray;
+        colors?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the colorscale. Has an effect only if colors is set to a numerical array. The colorscale must be an array containing arrays mapping a normalized value to an rgb, rgba, hex, hsl, hsla, hwb, or named color string. At minimum, a mapping for the lowest (0) and highest (1) values are required. For example, `[[0, 'rgb(0,0,255)'], [1, 'rgb(255,0,0)']]`. To control the bounds of the colorscale in color space, use `marker.cmin` and `marker.cmax`. Alternatively, `colorscale` may be a palette name string of the following list: Blackbody,Bluered,Blues,Cividis,Earth,Electric,Greens,Greys,Hot,Jet,Picnic,Portland,Rainbow,RdBu,Reds,Viridis,YlGnBu,YlOrRd.
          * Setting this also sets: autocolorscale = false
@@ -10222,7 +10419,7 @@ export interface SunburstData {
     /** Sets the font used for `textinfo` lying outside the sector. This option refers to the root of the hierarchy presented at the center of a sunburst graph. Please note that if a hierarchy has multiple root nodes, this option won't have any effect and `insidetextfont` would be used. */
     outsidetextfont?: FontArray;
     /** Sets the parent sectors for each of the sectors. Empty string items '' are understood to reference the root node in the hierarchy. If `ids` is filled, `parents` items are understood to be "ids" themselves. When `ids` is not set, plotly attempts to find matching items in `labels`, but beware they must be unique. */
-    parents?: Datum[] | Datum[][] | TypedArray;
+    parents?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     root?: Font;
     /**
      * Rotates the whole diagram counterclockwise by some angle. By default the first slice starts at 3 o'clock.
@@ -10235,7 +10432,7 @@ export interface SunburstData {
      */
     sort?: boolean;
     /** Sets text elements associated with each sector. If trace `textinfo` contains a *text* flag, these elements will be seen on the chart. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo`. */
     textfont?: FontArray;
     /** Determines what trace information appears on the graph. Flags are rendered in a fixed order; use `texttemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text. */
@@ -10253,7 +10450,7 @@ export interface SunburstData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the values associated with each of the sectors. Use with `branchvalues` to determine how the values are summed. */
-    values?: Datum[] | Datum[][] | TypedArray;
+    values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
@@ -10495,7 +10692,7 @@ export interface SurfaceData {
         };
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not a surface is drawn. For example, set `hidesurface` to *false* `contours.x.show` to *true* and `contours.y.show` to *true* to draw a wire frame plot.
      * @default false
@@ -10517,7 +10714,7 @@ export interface SurfaceData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -10621,7 +10818,7 @@ export interface SurfaceData {
      */
     showscale?: boolean;
     /** Sets the surface color values, used for setting a color scale independent of `z`. */
-    surfacecolor?: Datum[] | Datum[][] | TypedArray;
+    surfacecolor?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the text elements associated with each z value. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
     text?: string | string[];
     type?: 'surface';
@@ -10635,7 +10832,7 @@ export interface SurfaceData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `x` date data.
      * @default 'gregorian'
@@ -10644,7 +10841,7 @@ export interface SurfaceData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `y` date data.
      * @default 'gregorian'
@@ -10653,7 +10850,7 @@ export interface SurfaceData {
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the z coordinates. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the calendar system to use with `z` date data.
      * @default 'gregorian'
@@ -10676,7 +10873,7 @@ export interface TableData {
          * Sets the cell value formatting rule using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.
          * @default []
          */
-        format?: Datum[] | Datum[][] | TypedArray;
+        format?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * The height of cells.
          * @default 20
@@ -10691,14 +10888,14 @@ export interface TableData {
          * Cell values. `values[m][n]` represents the value of the `n`th point in column `m`, therefore the `values[m]` vector length for all columns must be the same (longer vectors will be truncated). Each value must be a finite number or a string.
          * @default []
          */
-        values?: Datum[] | Datum[][] | TypedArray;
+        values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /** Specifies the rendered order of the data columns; for example, a value `2` at position `0` means that column index `0` in the data will be rendered as the third column, as columns have an index base of zero. */
-    columnorder?: Datum[] | Datum[][] | TypedArray;
+    columnorder?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** The width of columns expressed as a ratio. Columns fill the available width in proportion of their specified column widths. */
-    columnwidth?: number | number[] | TypedArray;
+    columnwidth?: number | number[] | TypedArray | TypedArraySpec;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     domain?: Domain;
     header?: {
         /**
@@ -10712,7 +10909,7 @@ export interface TableData {
          * Sets the cell value formatting rule using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.
          * @default []
          */
-        format?: Datum[] | Datum[][] | TypedArray;
+        format?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * The height of cells.
          * @default 28
@@ -10727,7 +10924,7 @@ export interface TableData {
          * Header cell values. `values[m][n]` represents the value of the `n`th point in column `m`, therefore the `values[m]` vector length for all columns must be the same (longer vectors will be truncated). Each value must be a finite number or a string.
          * @default []
          */
-        values?: Datum[] | Datum[][] | TypedArray;
+        values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     };
     /**
      * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
@@ -10736,7 +10933,7 @@ export interface TableData {
     hoverinfo?: 'x' | 'y' | 'z' | 'text' | 'name' | 'all' | 'none' | 'skip' | (string & {}) | ('x' | 'y' | 'z' | 'text' | 'name' | 'all' | 'none' | 'skip' | (string & {}))[];
     hoverlabel?: HoverLabel;
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -10781,7 +10978,7 @@ export interface TreemapData {
      */
     count?: 'branches' | 'leaves' | (string & {});
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     domain?: Domain;
     /**
      * Determines what trace information appears on hover. Flags are rendered in a fixed order; use `hovertemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text.
@@ -10799,11 +10996,11 @@ export interface TreemapData {
     /** Sets hover text elements associated with each sector. If a single string, the same string appears for all data points. If an array of string, the items are mapped in order of this trace's sectors. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo` lying inside the sector. */
     insidetextfont?: FontArray;
     /** Sets the labels of each of the sectors. */
-    labels?: Datum[] | Datum[][] | TypedArray;
+    labels?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -10849,7 +11046,7 @@ export interface TreemapData {
         coloraxis?: string;
         colorbar?: ColorBar;
         /** Sets the color of each sector of this trace. If not specified, the default trace color set is used to pick the sector colors. */
-        colors?: Datum[] | Datum[][] | TypedArray;
+        colors?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the colorscale. Has an effect only if colors is set to a numerical array. The colorscale must be an array containing arrays mapping a normalized value to an rgb, rgba, hex, hsl, hsla, hwb, or named color string. At minimum, a mapping for the lowest (0) and highest (1) values are required. For example, `[[0, 'rgb(0,0,255)'], [1, 'rgb(255,0,0)']]`. To control the bounds of the colorscale in color space, use `marker.cmin` and `marker.cmax`. Alternatively, `colorscale` may be a palette name string of the following list: Blackbody,Bluered,Blues,Cividis,Earth,Electric,Greens,Greys,Hot,Jet,Picnic,Portland,Rainbow,RdBu,Reds,Viridis,YlGnBu,YlOrRd.
          * Setting this also sets: autocolorscale = false
@@ -10917,7 +11114,7 @@ export interface TreemapData {
     /** Sets the font used for `textinfo` lying outside the sector. This option refers to the root of the hierarchy presented on top left corner of a treemap graph. Please note that if a hierarchy has multiple root nodes, this option won't have any effect and `insidetextfont` would be used. */
     outsidetextfont?: FontArray;
     /** Sets the parent sectors for each of the sectors. Empty string items '' are understood to reference the root node in the hierarchy. If `ids` is filled, `parents` items are understood to be "ids" themselves. When `ids` is not set, plotly attempts to find matching items in `labels`, but beware they must be unique. */
-    parents?: Datum[] | Datum[][] | TypedArray;
+    parents?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     pathbar?: {
         /**
          * Determines which shape is used for edges between `barpath` labels.
@@ -10949,7 +11146,7 @@ export interface TreemapData {
      */
     sort?: boolean;
     /** Sets text elements associated with each sector. If trace `textinfo` contains a *text* flag, these elements will be seen on the chart. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
-    text?: Datum[] | Datum[][] | TypedArray;
+    text?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the font used for `textinfo`. */
     textfont?: FontArray;
     /** Determines what trace information appears on the graph. Flags are rendered in a fixed order; use `texttemplate` if you need explicit control over the rendered string, including the order of fields and surrounding text. */
@@ -10993,7 +11190,7 @@ export interface TreemapData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the values associated with each of the sectors. Use with `branchvalues` to determine how the values are summed. */
-    values?: Datum[] | Datum[][] | TypedArray;
+    values?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
      * @default true
@@ -11026,7 +11223,7 @@ export interface ViolinData {
         width?: number;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the fill color. Defaults to a half-transparent variant of the line color, marker color, or marker line color, whichever is available. */
     fillcolor?: Color;
     /**
@@ -11050,7 +11247,7 @@ export interface ViolinData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the amount of jitter in the sample points drawn. If *0*, the sample points align along the distribution axis. If *1*, the sample points are drawn in a random jitter of width equal to the width of the violins.
      * Range: [0, 1]
@@ -11244,7 +11441,7 @@ export interface ViolinData {
      */
     width?: number;
     /** Sets the x sample data or coordinates. See overview for more info. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the x coordinate for single-box traces or the starting coordinate for multi-box traces set using q1/median/q3. See overview for more info. */
     x0?: any;
     /**
@@ -11255,7 +11452,7 @@ export interface ViolinData {
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the y sample data or coordinates. See overview for more info. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the y coordinate for single-box traces or the starting coordinate for multi-box traces set using q1/median/q3. See overview for more info. */
     y0?: any;
     /**
@@ -11363,7 +11560,7 @@ export interface VolumeData {
         width?: number;
     };
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not normal smoothing is applied to the meshes, creating meshes with an angular, low-poly look via flat reflections.
      * @default true
@@ -11385,7 +11582,7 @@ export interface VolumeData {
     /** Same as `text`. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the maximum boundary for iso-surface plot. */
     isomax?: number;
     /** Sets the minimum boundary for iso-surface plot. */
@@ -11473,7 +11670,7 @@ export interface VolumeData {
              * Specifies the location(s) of slices on the axis. When not specified slices would be created for all points of the axis x except start and end.
              * @default []
              */
-            locations?: Datum[] | Datum[][] | TypedArray;
+            locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Determines whether or not slice planes about the x dimension are drawn.
              * @default false
@@ -11491,7 +11688,7 @@ export interface VolumeData {
              * Specifies the location(s) of slices on the axis. When not specified slices would be created for all points of the axis y except start and end.
              * @default []
              */
-            locations?: Datum[] | Datum[][] | TypedArray;
+            locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Determines whether or not slice planes about the y dimension are drawn.
              * @default false
@@ -11509,7 +11706,7 @@ export interface VolumeData {
              * Specifies the location(s) of slices on the axis. When not specified slices would be created for all points of the axis z except start and end.
              * @default []
              */
-            locations?: Datum[] | Datum[][] | TypedArray;
+            locations?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Determines whether or not slice planes about the z dimension are drawn.
              * @default false
@@ -11562,7 +11759,7 @@ export interface VolumeData {
     /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
     uirevision?: any;
     /** Sets the 4th dimension (value) of the vertices. */
-    value?: Datum[] | Datum[][] | TypedArray;
+    value?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `value` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
     valuehoverformat?: string;
     /**
@@ -11571,15 +11768,15 @@ export interface VolumeData {
      */
     visible?: true | false | 'legendonly';
     /** Sets the X coordinates of the vertices on X axis. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
     xhoverformat?: string;
     /** Sets the Y coordinates of the vertices on Y axis. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
     yhoverformat?: string;
     /** Sets the Z coordinates of the vertices on Z axis. */
-    z?: Datum[] | Datum[][] | TypedArray;
+    z?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the hover text formatting rule for `z` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `zaxis.hoverformat`. */
     zhoverformat?: string;
 }
@@ -11605,7 +11802,7 @@ export interface WaterfallData {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 2
@@ -11630,7 +11827,7 @@ export interface WaterfallData {
      */
     constraintext?: 'inside' | 'outside' | 'both' | 'none';
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     decreasing?: {
         marker?: {
             /** Sets the marker color of all decreasing values. */
@@ -11678,7 +11875,7 @@ export interface WaterfallData {
     /** Sets hover text elements associated with each (x,y) pair. If a single string, the same string appears over all the data points. If an array of string, the items are mapped in order to the this trace's (x,y) coordinates. To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     increasing?: {
         marker?: {
             /** Sets the marker color of all increasing values. */
@@ -11729,13 +11926,13 @@ export interface WaterfallData {
      * An array containing types of values. By default the values are considered as 'relative'. However; it is possible to use 'total' to compute the sums. Also 'absolute' could be applied to reset the computed total or to declare an initial value where needed.
      * @default []
      */
-    measure?: Datum[] | Datum[][] | TypedArray;
+    measure?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
     meta?: any;
     /** Sets the trace name. The trace name appears as the legend item and on hover. */
     name?: string;
     /** Shifts the position where the bar is drawn (in position axis units). In *group* barmode, traces that set *offset* will be excluded and drawn in *overlay* mode instead. */
-    offset?: number | number[] | TypedArray;
+    offset?: number | number[] | TypedArray | TypedArraySpec;
     /** Set several traces linked to the same position axis or matching axes to the same offsetgroup where bars of the same position coordinate will line up. */
     offsetgroup?: string;
     /**
@@ -11813,9 +12010,9 @@ export interface WaterfallData {
      * Sets the bar width (in position axis units).
      * Minimum: 0
      */
-    width?: number | number[] | TypedArray;
+    width?: number | number[] | TypedArray | TypedArraySpec;
     /** Sets the x coordinates. */
-    x?: Datum[] | Datum[][] | TypedArray;
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `x`. Builds a linear space of x coordinates. Use with `dx` where `x0` is the starting coordinate and `dx` the step.
      * @default 0
@@ -11841,7 +12038,7 @@ export interface WaterfallData {
      */
     xperiodalignment?: 'start' | 'middle' | 'end';
     /** Sets the y coordinates. */
-    y?: Datum[] | Datum[][] | TypedArray;
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Alternate to `y`. Builds a linear space of y coordinates. Use with `dy` where `y0` is the starting coordinate and `dy` the step.
      * @default 0
@@ -11920,6 +12117,7 @@ export type Data =
     | Partial<ScatterpolarglData>
     | Partial<ScattersmithData>
     | Partial<ScatterternaryData>
+    | Partial<ScatterternaryglData>
     | Partial<SplomData>
     | Partial<StreamtubeData>
     | Partial<SunburstData>
@@ -12048,7 +12246,7 @@ export interface GeoLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the graticule's stroke width (in px).
          * @default 1
@@ -12080,7 +12278,7 @@ export interface GeoLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the graticule's stroke width (in px).
          * @default 1
@@ -12251,7 +12449,7 @@ export interface LayoutAxis {
      */
     calendar?: Calendar;
     /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-    categoryarray?: Datum[] | Datum[][] | TypedArray;
+    categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`. Set `categoryorder` to *total ascending* or *total descending* if order should be determined by the numerical order of the values. Similarly, the order can be determined by the min, max, sum, mean, geometric mean or median of all the values.
      * @default 'trace'
@@ -12332,7 +12530,7 @@ export interface LayoutAxis {
      * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
      * @default 'solid'
      */
-    griddash?: Dash;
+    griddash?: Dash | (string & {});
     /**
      * Sets the width (in px) of the grid lines.
      * @default 1
@@ -12397,7 +12595,7 @@ export interface LayoutAxis {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * Minimum: 0
@@ -12431,7 +12629,7 @@ export interface LayoutAxis {
         /** Determines whether ticks are drawn or not. If **, this axis' ticks are not drawn. If *outside* (*inside*), this axis' are drawn outside (inside) the axis lines. */
         ticks?: 'outside' | 'inside' | '';
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * Minimum: 0
@@ -12681,7 +12879,7 @@ export interface LayoutAxis {
      * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
      * @default 'dash'
      */
-    spikedash?: Dash;
+    spikedash?: Dash | (string & {});
     /**
      * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
      * @default 'toaxis'
@@ -12718,7 +12916,7 @@ export interface LayoutAxis {
     tickformat?: string;
     tickformatstops?: TickFormatStops[];
     /** Only for axes with `type` *date* or *linear*. Instead of drawing the major tick label, draw the label for the minor tick that is n positions away from the major tick. E.g. to always draw the label for the minor tick before each major tick, choose `ticklabelindex` -1. This is useful for date axes with `ticklabelmode` *period* if you want to label the period that ends with each major tick instead of the period that begins there. */
-    ticklabelindex?: number | number[] | TypedArray;
+    ticklabelindex?: number | number[] | TypedArray | TypedArraySpec;
     /**
      * Determines where tick labels are drawn with respect to their corresponding ticks and grid lines. Only has an effect for axes of `type` *date* When set to *period*, tick labels are drawn in the middle of the period between ticks.
      * @default 'instant'
@@ -12767,9 +12965,9 @@ export interface LayoutAxis {
     /** Sets a tick label suffix. */
     ticksuffix?: string;
     /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-    ticktext?: Datum[] | Datum[][] | TypedArray;
+    ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-    tickvals?: Datum[] | Datum[][] | TypedArray;
+    tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the tick width (in px).
      * @default 1
@@ -13009,7 +13207,7 @@ export interface MapLayout {
         };
         line?: {
             /** Sets the length of dashes and gaps (map.layer.paint.line-dasharray). Has an effect only when `type` is set to *line*. */
-            dash?: Datum[] | Datum[][] | TypedArray;
+            dash?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
             /**
              * Sets the line width (map.layer.paint.line-width). Has an effect only when `type` is set to *line*.
              * @default 2
@@ -13113,7 +13311,7 @@ export interface PolarLayout {
          */
         autotypenumbers?: 'convert types' | 'strict';
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`. Set `categoryorder` to *total ascending* or *total descending* if order should be determined by the numerical order of the values. Similarly, the order can be determined by the min, max, sum, mean, geometric mean or median of all the values.
          * @default 'trace'
@@ -13148,7 +13346,7 @@ export interface PolarLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -13283,9 +13481,9 @@ export interface PolarLayout {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -13358,7 +13556,7 @@ export interface PolarLayout {
          */
         calendar?: Calendar;
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`. Set `categoryorder` to *total ascending* or *total descending* if order should be determined by the numerical order of the values. Similarly, the order can be determined by the min, max, sum, mean, geometric mean or median of all the values.
          * @default 'trace'
@@ -13388,7 +13586,7 @@ export interface PolarLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -13536,9 +13734,9 @@ export interface PolarLayout {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -13849,7 +14047,7 @@ export interface Scene {
          */
         calendar?: Calendar;
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`. Set `categoryorder` to *total ascending* or *total descending* if order should be determined by the numerical order of the values. Similarly, the order can be determined by the min, max, sum, mean, geometric mean or median of all the values.
          * @default 'trace'
@@ -14034,9 +14232,9 @@ export interface Scene {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -14087,7 +14285,7 @@ export interface Scene {
          */
         calendar?: Calendar;
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`. Set `categoryorder` to *total ascending* or *total descending* if order should be determined by the numerical order of the values. Similarly, the order can be determined by the min, max, sum, mean, geometric mean or median of all the values.
          * @default 'trace'
@@ -14272,9 +14470,9 @@ export interface Scene {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -14325,7 +14523,7 @@ export interface Scene {
          */
         calendar?: Calendar;
         /** Sets the order in which categories on this axis appear. Only has an effect if `categoryorder` is set to *array*. Used with `categoryorder`. */
-        categoryarray?: Datum[] | Datum[][] | TypedArray;
+        categoryarray?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Specifies the ordering logic for the case of categorical variables. By default, plotly uses *trace*, which specifies the order that is present in the data supplied. Set `categoryorder` to *category ascending* or *category descending* if order should be determined by the alphanumerical order of the category names. Set `categoryorder` to *array* to derive the ordering from the attribute `categoryarray`. If a category is not found in the `categoryarray` array, the sorting behavior for that attribute will be identical to the *trace* mode. The unspecified categories will follow the categories in `categoryarray`. Set `categoryorder` to *total ascending* or *total descending* if order should be determined by the numerical order of the values. Similarly, the order can be determined by the min, max, sum, mean, geometric mean or median of all the values.
          * @default 'trace'
@@ -14510,9 +14708,9 @@ export interface Scene {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -14564,7 +14762,7 @@ export interface SmithLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14641,7 +14839,7 @@ export interface SmithLayout {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the values at which ticks on this axis appear. Defaults to `realaxis.tickvals` plus the same as negatives and zero. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 2
@@ -14669,7 +14867,7 @@ export interface SmithLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14759,7 +14957,7 @@ export interface SmithLayout {
          * Sets the values at which ticks on this axis appear.
          * @default [0.2,0.5,1,2,5]
          */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 2
@@ -14800,7 +14998,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -14894,7 +15092,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dash'
          */
-        spikedash?: Dash;
+        spikedash?: Dash | (string & {});
         /**
          * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
          * @default 'toaxis'
@@ -14951,9 +15149,9 @@ export interface TernaryLayout {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -14989,7 +15187,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -15083,7 +15281,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dash'
          */
-        spikedash?: Dash;
+        spikedash?: Dash | (string & {});
         /**
          * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
          * @default 'toaxis'
@@ -15140,9 +15338,9 @@ export interface TernaryLayout {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -15183,7 +15381,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        griddash?: Dash;
+        griddash?: Dash | (string & {});
         /**
          * Sets the width (in px) of the grid lines.
          * @default 1
@@ -15277,7 +15475,7 @@ export interface TernaryLayout {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dash'
          */
-        spikedash?: Dash;
+        spikedash?: Dash | (string & {});
         /**
          * Determines the drawing mode for the spike line If *toaxis*, the line is drawn from the data point to the axis the series is plotted on. If *across*, the line is drawn across the entire plot area, and supercedes *toaxis*. If *marker*, then a marker dot is drawn on the axis the series is plotted on
          * @default 'toaxis'
@@ -15334,9 +15532,9 @@ export interface TernaryLayout {
         /** Sets a tick label suffix. */
         ticksuffix?: string;
         /** Sets the text displayed at the ticks position via `tickvals`. Only has an effect if `tickmode` is set to *array*. Used with `tickvals`. */
-        ticktext?: Datum[] | Datum[][] | TypedArray;
+        ticktext?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /** Sets the values at which ticks on this axis appear. Only has an effect if `tickmode` is set to *array*. Used with `ticktext`. */
-        tickvals?: Datum[] | Datum[][] | TypedArray;
+        tickvals?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
         /**
          * Sets the tick width (in px).
          * @default 1
@@ -15621,7 +15819,7 @@ export interface LayoutSelection {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'dot'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px).
          * @default 1
@@ -15736,7 +15934,7 @@ export interface Shape {
          * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
-        dash?: Dash;
+        dash?: Dash | (string & {});
         /**
          * Sets the line width (in px).
          * @default 2
@@ -16325,7 +16523,7 @@ export interface Layout {
          */
         rows?: number;
         /** Used for freeform grids, where some axes may be shared across subplots but others are not. Each entry should be a cartesian subplot id, like *xy* or *x3y2*, or ** to leave that cell empty. You may reuse x axes within the same column, and y axes within the same row. Non-cartesian subplots and traces that support `domain` can place themselves in this grid separately using the `gridcell` attribute. */
-        subplots?: (CartesianSubplotId | '')[];
+        subplots?: (CartesianSubplotId | '')[][];
         /** Used with `yaxes` when the x and y axes are shared across columns and rows. Each entry should be an x axis id like *x*, *x2*, etc., or ** to not put an x axis in that column. Entries other than ** must be unique. Ignored if `subplots` is present. If missing but `yaxes` is present, will generate consecutive IDs. */
         xaxes?: (XAxisName | '')[];
         /**
@@ -16358,7 +16556,7 @@ export interface Layout {
      */
     height?: number;
     /** hiddenlabels is the funnelarea & pie chart analog of visible:'legendonly' but it can contain many labels, and can simultaneously hide slices from several pies/funnelarea charts */
-    hiddenlabels?: Datum[] | Datum[][] | TypedArray;
+    hiddenlabels?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * If true, `plotly_hover` events will fire for any cursor position within the plot area, not just over traces. When the cursor is not over a trace, the event will have an empty `points` array but will include `xvals` and `yvals` with cursor coordinates in data space, and `xPixel` and `yPixel` with cursor coordinates in pixels, relative to the top-left corner of the graph div. A `plotly_unhover` event fires when the cursor leaves the plot area.
      * @default false
@@ -16494,7 +16692,7 @@ export interface Layout {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'dot'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 1
@@ -16587,7 +16785,7 @@ export interface Layout {
              * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
              * @default 'solid'
              */
-            dash?: Dash;
+            dash?: Dash | (string & {});
             /**
              * Sets the line width (in px).
              * @default 4
