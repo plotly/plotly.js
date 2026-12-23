@@ -6,6 +6,7 @@ var dragElement = require('../dragelement');
 var helpers = require('./helpers');
 var layoutAttributes = require('./layout_attributes');
 var hoverModule = require('./hover');
+const hoverCard = require('./hover_card');
 
 module.exports = {
     moduleType: 'component',
@@ -52,6 +53,10 @@ function loneUnhover(containerOrSelection) {
 
     selection.selectAll('g.hovertext').remove();
     selection.selectAll('.spikeline').remove();
+
+    const container = selection.node();
+    const gd = container?.closest('.js-plotly-plot');
+    if(gd) hoverCard.hide(gd, container);
 }
 
 // helpers for traces that use Fx.loneHover

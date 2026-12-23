@@ -228,6 +228,7 @@ exports.loneHover = function loneHover(hoverItems, opts) {
         rotateLabels: rotateLabels,
         bgColor: opts.bgColor || Color.background,
         container: d3.select(opts.container),
+        loneContainer: d3.select(opts.container).node(),
         outerContainer: opts.outerContainer || opts.container
     });
     var hoverLabel = hoverText.hoverLabels;
@@ -1564,7 +1565,12 @@ function createHoverText(hoverData, opts) {
         if (isHoverCard(fullLayout, hovermode)) {
             container.selectAll('g.legend').remove();
             const spikeAx = axLetter === 'x' ? xa : ya;
-            const rows = mockLegend.entries.map(([pt]) => ({ name: pt.name, text: pt._cardText, pt }));
+            const rows = mockLegend.entries.map(([pt]) => ({
+                color: hoverCard.getColor(pt),
+                name: pt.name,
+                text: pt._cardText,
+                pt
+            }));
             if ((mockLegend.traceorder || '').includes('reversed')) rows.reverse();
             hoverCard.draw(gd, {
                 axLetter,
@@ -1573,6 +1579,7 @@ function createHoverText(hoverData, opts) {
                     : undefined,
                 pointerX: opts.event.pointerX,
                 pointerY: opts.event.pointerY,
+                points: groupedHoverData,
                 rows,
                 title: String(mainText ?? '')
             });
@@ -1703,6 +1710,27 @@ function createHoverText(hoverData, opts) {
 
         legendContainer.attr('transform', strTranslate(lx - 1, ly - 1));
         return legendContainer;
+    }
+
+    if (fullLayout.hoverlabel.renderer === 'html') {
+        // `loneHover` draws labels without a trace for annotations
+        if (['array', 'closest'].includes(hovermode) && hoverData.length === 1 && c0.eventData) {
+            container.selectAll('g.hovertext').remove();
+            const [text, name] = getHoverLabelText(c0, false, hovermode, fullLayout, t0);
+            const color = Array.isArray(c0.color) ? c0.color[c0.eventData[0].pointNumber] : c0.color;
+            hoverCard.drawPoint(
+                gd,
+                c0,
+                {
+                    color: Color.opacity(color) ? Color.combine(color, bgColor) : undefined,
+                    name,
+                    text
+                },
+                opts.loneContainer
+            );
+            return { hoverLabels: container.selectAll('g.hovertext'), commonLabelBoundingBox: commonLabelRect };
+        }
+        hoverCard.hide(gd);
     }
 
     // show all the individual labels

@@ -3,16 +3,30 @@
  *
  * This file overlays a small hand-written interface on the schema-derived
  * `ConfigBase` to build `Config`. Most fields come straight from the schema.
- * The overrides cover the five fields whose schema `valType` is `any`. Those
+ * The overrides cover the six fields whose schema `valType` is `any`. Those
  * fields accept a function value, an arbitrary-key map, or a structure too
  * irregular for the schema to model.
  */
 
 import type { ConfigBase, Edits, ToImageButtonOptions, ToImageFormat } from '../generated/schema';
-import type { PlotlyHTMLElement } from './events';
+import type { PlotDatum, PlotlyHTMLElement } from './events';
 import type { ModeBarButtonAny, ModeBarDefaultButtons } from './layout';
 
 export type { Edits, ToImageButtonOptions, ToImageFormat };
+
+// ---------------------------------------------------------------------------
+// Hover card
+// ---------------------------------------------------------------------------
+
+/** The content of the hover card, as passed to `config.renderHoverCard` */
+export interface HoverCardData {
+    /** The hovered points, as in the `plotly_hover` event */
+    points: PlotDatum[];
+    title: string;
+    subtitle: string;
+    rows: { name: string; value: string; color?: string; point: PlotDatum }[];
+    footer: string;
+}
 
 // ---------------------------------------------------------------------------
 // Image export options
@@ -62,6 +76,8 @@ export interface DownloadImgopts extends Omit<ToImgopts, 'imageDataOnly'> {
 interface ConfigOverrides {
     /** Override the background color with a static color name, or with a function that runs on each render */
     setBackground?: SetBackground;
+    /** Extend or replace the content of the HTML hover card. Plotly does not sanitize what the function adds. */
+    renderHoverCard?: false | ((card: HTMLElement, data: HoverCardData) => void);
     /** Define fully custom mode bar buttons as a nested array of button groups */
     modeBarButtons?: ModeBarButtonAny[][] | false;
     /** Add mode bar buttons with config objects or default-button names */

@@ -3,6 +3,7 @@
 var constants = require('./constants');
 
 var fontAttrs = require('../../plots/font_attributes');
+const { templateFormatStringDescription } = require('../../plots/template_attributes');
 
 var font = fontAttrs({
     editType: 'none',
@@ -10,6 +11,17 @@ var font = fontAttrs({
 });
 font.family.dflt = constants.HOVERFONT;
 font.size.dflt = constants.HOVERFONTSIZE;
+
+const cardText = (description) => ({
+    valType: 'string',
+    dflt: '',
+    editType: 'none',
+    description: [
+        description,
+        'The template can use the same variables as the `hovertemplate` of the hovered trace.',
+        templateFormatStringDescription()
+    ].join(' ')
+});
 
 module.exports = {
     clickmode: {
@@ -208,6 +220,38 @@ module.exports = {
                 '`namelength - 3` characters and add an ellipsis.'
             ].join(' ')
         },
+        card: {
+            title: {
+                text: cardText('Template for the title of the hover card. By default, the name of the point.'),
+                editType: 'none'
+            },
+            subtitle: {
+                text: cardText('Template for the line below the title of the hover card.'),
+                editType: 'none'
+            },
+            rows: {
+                _isLinkedToArray: 'row',
+                visible: {
+                    valType: 'boolean',
+                    dflt: true,
+                    editType: 'none',
+                    description: 'Determines whether or not this row is visible.'
+                },
+                label: cardText('Template for the label of the row.'),
+                value: cardText('Template for the value of the row.'),
+                editType: 'none',
+                description: [
+                    'Replaces the rows of a hover card that shows a single point.',
+                    'A unified card keeps one row for each point.'
+                ].join(' ')
+            },
+            footer: {
+                text: cardText('Template for the last line of the hover card, for example a source or a note.'),
+                editType: 'none'
+            },
+            editType: 'none',
+            description: 'Sets the content of the hover card. Has an effect only if `hoverlabel.renderer` is *html*.'
+        },
         renderer: {
             valType: 'enumerated',
             values: ['classic', 'svg', 'html'],
@@ -218,8 +262,10 @@ module.exports = {
                 'If *classic*, the labels keep their original style.',
                 'If *svg*, each label is a neutral tag with a color key,',
                 'and the *x unified* and *y unified* label is an animated card that highlights the hovered points.',
-                'If *html*, the unified card is an HTML element that can extend past the edge of the graph,',
-                'and all other labels are drawn as in *svg*.',
+                'If *html*, the unified label and the label of a single point are an HTML card',
+                'that can extend past the edge of the graph. Several labels at once are drawn as in *svg*.',
+                'Style the card with the `hovercard` CSS classes, set its content with `hoverlabel.card`,',
+                'or draw it with the `renderHoverCard` function in the config.',
                 'Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.'
             ].join(' ')
         },

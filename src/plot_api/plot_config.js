@@ -406,6 +406,20 @@ var configAttributes = {
         ].join(' ')
     },
 
+    renderHoverCard: {
+        valType: 'any',
+        dflt: false,
+        description: [
+            'Prototype. Set function to draw the hover card when `layout.hoverlabel.renderer` is *html*.',
+            'The function takes the card element as first argument. The card already holds its standard content,',
+            'which the function can extend or replace.',
+            'The second argument is an object with the hovered `points`, as in the `plotly_hover` event,',
+            'and the `title`, `subtitle`, `rows` and `footer` of the card.',
+            'Plotly does not sanitize what the function adds to the card.',
+            'Keep the same function between calls to `Plotly.react`, as a new config redraws the whole graph.'
+        ].join(' ')
+    },
+
     locales: {
         valType: 'any',
         dflt: {},

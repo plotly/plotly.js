@@ -16528,6 +16528,23 @@ export interface Layout {
         bgcolor?: Color;
         /** Sets the border color of all hover labels on graph. */
         bordercolor?: Color;
+        /** Sets the content of the hover card. Has an effect only if `hoverlabel.renderer` is *html*. */
+        card?: {
+            footer?: LegendGroupTitle;
+            rows?: Array<{
+                /** Template for the label of the row. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. */
+                label?: string;
+                /** Template for the value of the row. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example "y: %{y}". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. */
+                value?: string;
+                /**
+                 * Determines whether or not this row is visible.
+                 * @default true
+                 */
+                visible?: boolean;
+            }>;
+            subtitle?: LegendGroupTitle;
+            title?: LegendGroupTitle;
+        };
         /** Sets the default hover label font used by all traces on the graph. */
         font?: Font;
         /** Sets the font for group titles in hover (unified modes). Defaults to `hoverlabel.font`. */
@@ -16539,7 +16556,7 @@ export interface Layout {
          */
         namelength?: number;
         /**
-         * Prototype. Sets how hover labels are drawn. If *classic*, the labels keep their original style. If *svg*, each label is a neutral tag with a color key, and the *x unified* and *y unified* label is an animated card that highlights the hovered points. If *html*, the unified card is an HTML element that can extend past the edge of the graph, and all other labels are drawn as in *svg*. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.
+         * Prototype. Sets how hover labels are drawn. If *classic*, the labels keep their original style. If *svg*, each label is a neutral tag with a color key, and the *x unified* and *y unified* label is an animated card that highlights the hovered points. If *html*, the unified label and the label of a single point are an HTML card that can extend past the edge of the graph. Several labels at once are drawn as in *svg*. Style the card with the `hovercard` CSS classes, set its content with `hoverlabel.card`, or draw it with the `renderHoverCard` function in the config. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.
          * @default 'classic'
          */
         renderer?: 'classic' | 'svg' | 'html';
@@ -17185,6 +17202,11 @@ export interface ConfigBase {
      * Minimum: 0
      */
     queueLength?: number;
+    /**
+     * Prototype. Set function to draw the hover card when `layout.hoverlabel.renderer` is *html*. The function takes the card element as first argument. The card already holds its standard content, which the function can extend or replace. The second argument is an object with the hovered `points`, as in the `plotly_hover` event, and the `title`, `subtitle`, `rows` and `footer` of the card. Plotly does not sanitize what the function adds to the card. Keep the same function between calls to `Plotly.react`, as a new config redraws the whole graph.
+     * @default false
+     */
+    renderHoverCard?: any;
     /**
      * Determines whether to change the layout size when the graph container is resized. In v5, this option will be removed and will always be true.
      * @default false

@@ -2,7 +2,8 @@
 @use "mixins";
 
 @mixin styles {
-    &, div {
+    // Page styles must be able to reach the content of a hover card
+    &, div:not(:where(.hovercard)):not(:where(.hovercard *)) {
         direction: ltr;
         font-family: 'Open Sans', verdana, arial, sans-serif;
         margin: 0;
@@ -18,7 +19,7 @@
         }
     }
 
-    a {
+    a:not(:where(.hovercard a)) {
         text-decoration: none;
 
         &:hover {

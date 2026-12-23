@@ -1,0 +1,105 @@
+// Defaults for the HTML hover card. `:where()` lowers them to the specificity of one element,
+// so a single class in the stylesheet of the page overrides them, and a `*` reset does not.
+// `Lib.addStyleRule` reverses the order of the rules, so no two rules here can set the same property
+// on the same element.
+
+@mixin styles {
+    div:where(.js-plotly-plot .plotly .hovercard) {
+        z-index: 1002;
+        box-sizing: border-box;
+        width: max-content;
+        max-width: min(360px, 100vw - 16px);
+        padding: 10px 12px;
+        border: 1px solid var(--hovercard-border, color-mix(in srgb, currentcolor 12%, transparent));
+        border-radius: 8px;
+        background: var(--hovercard-background);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10), 0 6px 20px rgba(0, 0, 0, 0.14);
+        color: var(--hovercard-color);
+        font-family: var(--hovercard-font-family);
+        font-size: var(--hovercard-font-size);
+        font-style: var(--hovercard-font-style);
+        font-variant-numeric: tabular-nums;
+        font-weight: var(--hovercard-font-weight);
+        line-height: 1.3;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard:not(.hovercard-pinned)) { user-select: none; }
+
+    div:where(.js-plotly-plot .plotly .hovercard-pinned) {
+        outline: 2px solid color-mix(in srgb, currentcolor 45%, transparent);
+        user-select: text;
+    }
+
+    a:where(.js-plotly-plot .plotly .hovercard a) {
+        color: inherit;
+        text-decoration: underline;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-title) { font-weight: 600; }
+
+    div:where(.js-plotly-plot .plotly .hovercard-subtitle) { color: color-mix(in srgb, currentcolor 72%, transparent); }
+
+    div:where(.js-plotly-plot .plotly .hovercard-rows) {
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-rows:not(:first-child)) { margin-top: 4px; }
+
+    div:where(.js-plotly-plot .plotly .hovercard-row) {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        padding: 3px 0;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-cell) {
+        display: flex;
+        grid-column: 1;
+        align-items: center;
+        height: 1.3em;
+        padding-right: 8px;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-name) {
+        grid-column: 2;
+        padding-right: 20px;
+        color: color-mix(in srgb, currentcolor 72%, transparent);
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-value) {
+        grid-column: 3;
+        font-weight: 600;
+        text-align: right;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-text) { grid-column: 2 / -1; }
+
+    span:where(.js-plotly-plot .plotly .hovercard-key) {
+        display: inline-block;
+        border-radius: 2px;
+        background: var(--hovercard-key);
+    }
+
+    span:where(.js-plotly-plot .plotly .hovercard-title .hovercard-key) { margin-right: 6px; }
+
+    span:where(.js-plotly-plot .plotly .hovercard-key:not(.hovercard-key-line)) {
+        width: 8px;
+        height: 8px;
+        vertical-align: 0.05em;
+    }
+
+    span:where(.js-plotly-plot .plotly .hovercard-key-line) {
+        width: 10px;
+        height: 3px;
+        vertical-align: 0.25em;
+    }
+
+    div:where(.js-plotly-plot .plotly .hovercard-footer) {
+        margin-top: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--hovercard-border, color-mix(in srgb, currentcolor 12%, transparent));
+        color: color-mix(in srgb, currentcolor 72%, transparent);
+        font-size: 0.85em;
+    }
+}

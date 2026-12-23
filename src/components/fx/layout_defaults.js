@@ -1,9 +1,18 @@
 'use strict';
 
 var Lib = require('../../lib');
+const handleArrayContainerDefaults = require('../../plots/array_container_defaults');
 var layoutAttributes = require('./layout_attributes');
 var handleHoverModeDefaults = require('./hovermode_defaults');
 var handleHoverLabelDefaults = require('./hoverlabel_defaults');
+
+function handleRowDefaults(rowIn, rowOut) {
+    const coerce = (attr) => Lib.coerce(rowIn, rowOut, layoutAttributes.hoverlabel.card.rows, attr);
+    if(coerce('visible')) {
+        coerce('label');
+        coerce('value');
+    }
+}
 
 module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
     function coerce(attr, dflt) {
@@ -37,7 +46,16 @@ module.exports = function supplyLayoutDefaults(layoutIn, layoutOut) {
     }
 
     handleHoverLabelDefaults(layoutIn, layoutOut, coerce);
-    coerce('hoverlabel.renderer');
+    const renderer = coerce('hoverlabel.renderer');
+    if(renderer === 'html') {
+        coerce('hoverlabel.card.title.text');
+        coerce('hoverlabel.card.subtitle.text');
+        coerce('hoverlabel.card.footer.text');
+        handleArrayContainerDefaults(layoutIn.hoverlabel.card || {}, layoutOut.hoverlabel.card, {
+            name: 'rows',
+            handleItemDefaults: handleRowDefaults
+        });
+    }
 
     Lib.coerceFont(coerce, 'hoverlabel.grouptitlefont', layoutOut.hoverlabel.font);
 };

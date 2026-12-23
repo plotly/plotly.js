@@ -1,6 +1,7 @@
 @use "base";
 @use "cloud_dialog";
 @use "cursor";
+@use "hovercard";
 @use "modebar";
 @use "tooltip";
 @use "notifier";
@@ -13,3 +14,4 @@
     @include cloud_dialog.styles;
 }
 @include notifier.styles;
+@include hovercard.styles;

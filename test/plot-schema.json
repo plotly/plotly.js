@@ -279,6 +279,11 @@
       "min": 0,
       "valType": "integer"
     },
+    "renderHoverCard": {
+      "description": "Prototype. Set function to draw the hover card when `layout.hoverlabel.renderer` is *html*. The function takes the card element as first argument. The card already holds its standard content, which the function can extend or replace. The second argument is an object with the hovered `points`, as in the `plotly_hover` event, and the `title`, `subtitle`, `rows` and `footer` of the card. Plotly does not sanitize what the function adds to the card. Keep the same function between calls to `Plotly.react`, as a new config redraws the whole graph.",
+      "dflt": false,
+      "valType": "any"
+    },
     "responsive": {
       "description": "Determines whether to change the layout size when the graph container is resized. In v5, this option will be removed and will always be true.",
       "dflt": false,
@@ -2850,6 +2855,69 @@
           "editType": "none",
           "valType": "color"
         },
+        "card": {
+          "description": "Sets the content of the hover card. Has an effect only if `hoverlabel.renderer` is *html*.",
+          "editType": "none",
+          "footer": {
+            "editType": "none",
+            "role": "object",
+            "text": {
+              "description": "Template for the last line of the hover card, for example a source or a note. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example \"y: %{y}\". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example \"Price: %{y:$.2f}\". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example \"Day: %{2019-01-01|%A}\". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of \"data: %{x}, %{y}\" will result in a value of \"data: 1, %{y}\" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value.",
+              "dflt": "",
+              "editType": "none",
+              "valType": "string"
+            }
+          },
+          "role": "object",
+          "rows": {
+            "items": {
+              "row": {
+                "description": "Replaces the rows of a hover card that shows a single point. A unified card keeps one row for each point.",
+                "editType": "none",
+                "label": {
+                  "description": "Template for the label of the row. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example \"y: %{y}\". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example \"Price: %{y:$.2f}\". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example \"Day: %{2019-01-01|%A}\". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of \"data: %{x}, %{y}\" will result in a value of \"data: 1, %{y}\" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value.",
+                  "dflt": "",
+                  "editType": "none",
+                  "valType": "string"
+                },
+                "role": "object",
+                "value": {
+                  "description": "Template for the value of the row. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example \"y: %{y}\". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example \"Price: %{y:$.2f}\". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example \"Day: %{2019-01-01|%A}\". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of \"data: %{x}, %{y}\" will result in a value of \"data: 1, %{y}\" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value.",
+                  "dflt": "",
+                  "editType": "none",
+                  "valType": "string"
+                },
+                "visible": {
+                  "description": "Determines whether or not this row is visible.",
+                  "dflt": true,
+                  "editType": "none",
+                  "valType": "boolean"
+                }
+              }
+            },
+            "role": "object"
+          },
+          "subtitle": {
+            "editType": "none",
+            "role": "object",
+            "text": {
+              "description": "Template for the line below the title of the hover card. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example \"y: %{y}\". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example \"Price: %{y:$.2f}\". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example \"Day: %{2019-01-01|%A}\". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of \"data: %{x}, %{y}\" will result in a value of \"data: 1, %{y}\" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value.",
+              "dflt": "",
+              "editType": "none",
+              "valType": "string"
+            }
+          },
+          "title": {
+            "editType": "none",
+            "role": "object",
+            "text": {
+              "description": "Template for the title of the hover card. By default, the name of the point. The template can use the same variables as the `hovertemplate` of the hovered trace. Variables are inserted using %{variable}, for example \"y: %{y}\". Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example \"Price: %{y:$.2f}\". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example \"Day: %{2019-01-01|%A}\". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of \"data: %{x}, %{y}\" will result in a value of \"data: 1, %{y}\" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value.",
+              "dflt": "",
+              "editType": "none",
+              "valType": "string"
+            }
+          }
+        },
         "editType": "none",
         "font": {
           "color": {
@@ -3039,7 +3107,7 @@
           "valType": "integer"
         },
         "renderer": {
-          "description": "Prototype. Sets how hover labels are drawn. If *classic*, the labels keep their original style. If *svg*, each label is a neutral tag with a color key, and the *x unified* and *y unified* label is an animated card that highlights the hovered points. If *html*, the unified card is an HTML element that can extend past the edge of the graph, and all other labels are drawn as in *svg*. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.",
+          "description": "Prototype. Sets how hover labels are drawn. If *classic*, the labels keep their original style. If *svg*, each label is a neutral tag with a color key, and the *x unified* and *y unified* label is an animated card that highlights the hovered points. If *html*, the unified label and the label of a single point are an HTML card that can extend past the edge of the graph. Several labels at once are drawn as in *svg*. Style the card with the `hovercard` CSS classes, set its content with `hoverlabel.card`, or draw it with the `renderHoverCard` function in the config. Clicking the graph pins an *html* card, so that its text can be selected and its links clicked.",
           "dflt": "classic",
           "editType": "none",
           "valType": "enumerated",

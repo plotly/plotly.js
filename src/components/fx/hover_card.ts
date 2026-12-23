@@ -3,16 +3,22 @@ import Lib from '../../lib';
 import svgTextUtils from '../../lib/svg_text_utils';
 import Registry from '../../registry';
 import Color from '../color';
+import { hasColorscale, makeColorScaleFuncFromTrace } from '../colorscale/helpers';
 import Drawing from '../drawing';
+import { getColors as getTagColors } from './hover_tag';
 
 const { select } = d3 as any;
 
-// Prototype of an opt-in card for the unified hover modes.
+// Prototype of an opt-in card for the unified hover modes, and for any single point in the *html* renderer.
+// `src/css/_hovercard.scss` holds the look of the HTML card. The inline styles here only place it.
 // The card element survives from one point to the next, so CSS transitions can move it.
 
 const MOVE_MS = 160;
 const FADE_MS = 140;
 const EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+
+const BREAK = /^<br\s*\/?>/i;
+const BREAKS = /<br\s*\/?>/i;
 
 const PAD_X = 12;
 const PAD_Y = 10;
@@ -21,26 +27,41 @@ const COLUMN_GAP = 20;
 const KEY_WIDTH = 10;
 const KEY_GAP = 8;
 const ANCHOR_GAP = 16;
+const POINT_GAP = 10;
 const EDGE_GAP = 4;
 const RADIUS = 8;
-const SHADOW = '0 1px 2px rgba(0, 0, 0, 0.10), 0 6px 20px rgba(0, 0, 0, 0.14)';
 const SVG_SHADOW = 'drop-shadow(0 1px 1px rgba(0, 0, 0, 0.10)) drop-shadow(0 4px 9px rgba(0, 0, 0, 0.14))';
 
 export interface CardRow {
+    /** Color of the key. Without a color, the row has no key. */
+    color?: string;
     name: string;
     text: string;
     pt: any;
 }
 
 export interface CardOptions {
-    /** 'x' or 'y', the axis that the points share */
-    axLetter: 'x' | 'y';
+    /** 'x' or 'y', the axis that the points share. Leave it out for a card with one point. */
+    axLetter?: 'x' | 'y';
+    /** The element that `loneHover` draws in, if the point has pixel positions relative to it */
+    container?: Element;
     /** Pixel range of the crosshair along the other axis */
     crosshairSpan?: [number, number];
     pointerX?: number;
     pointerY?: number;
+    /** The hovered points in the order of the event data */
+    points: any[];
     rows: CardRow[];
     title: string;
+    /** Color of the key next to the title */
+    titleColor?: string;
+}
+
+interface CardStyle {
+    background: string;
+    border?: string;
+    font: any;
+    text: string;
 }
 
 interface Size {
@@ -49,10 +70,13 @@ interface Size {
 }
 
 interface CardState {
+    calcdata?: any;
     card: any;
+    container?: Element;
     content: string;
     hiddenAt: number;
     layer: any;
+    opts?: CardOptions;
     pinned: boolean;
     renderer: 'svg' | 'html';
     size: Size;
@@ -71,40 +95,138 @@ export function draw(gd: any, opts: CardOptions): void {
     if (state.pinned) return;
 
     const { hoverlabel } = gd._fullLayout;
+    const isHtml = state.renderer === 'html';
     // A card that is still fading out glides to the next point. A hidden card must appear in place.
     const snap = !state.visible && Date.now() - state.hiddenAt > FADE_MS;
 
+    state.container = opts.container;
+    state.opts = opts;
     drawEmphasis(gd, state, opts, snap);
 
     state.card.style('display', null);
 
     const content = JSON.stringify([
         opts.title,
-        opts.rows.map((row) => [row.name, row.text, getColor(row.pt), hasLineKey(row.pt)]),
+        opts.titleColor,
+        opts.rows.map((row) => [row.name, row.text, row.color, hasLineKey(row.pt)]),
+        opts.points.map((pt) => [pt.trace.uid, pt.index]),
         hoverlabel
     ]);
-    if (content !== state.content) {
+    // The same point can have new data after an update, and only the custom function knows what it reads
+    if (content !== state.content || gd.calcdata !== state.calcdata) {
         state.content = content;
-        state.size =
-            state.renderer === 'html' ? fillHtml(state, opts, hoverlabel) : fillSvg(gd, state, opts, hoverlabel);
+        state.calcdata = gd.calcdata;
+        if (isHtml) fillHtml(gd, state, opts);
+        else state.size = fillSvg(gd, state, opts, hoverlabel);
     }
+    if (isHtml) measureHtml(state);
 
-    const { x, y } = getPosition(gd, state, opts);
-    moveTo(state.card, x, y, snap);
+    place(gd, state, snap);
 
     state.visible = true;
     state.layer.style('opacity', 1);
-    if (state.renderer === 'html') state.card.style('opacity', 1);
+    if (isHtml) state.card.style('opacity', 1);
+}
+
+/**
+ * Draw the card for one hovered point.
+ *
+ * @param gd - the graph div
+ * @param pt - the hovered point
+ * @param label - the text and the name that a standard label shows, and the color of the point
+ * @param container - the element that `loneHover` draws in, for a point that comes from there
+ */
+export function drawPoint(
+    gd: any,
+    pt: any,
+    label: { color?: string; name: string; text: string },
+    container?: Element
+): void {
+    const { card } = gd._fullLayout.hoverlabel;
+    const hasContent =
+        label.text ||
+        label.name ||
+        card.title.text ||
+        card.rows.some((row: any) => row.visible) ||
+        gd._context.renderHoverCard;
+    if (!hasContent || ['none', 'skip'].includes(pt.hoverinfo || pt.trace.hoverinfo)) {
+        hide(gd);
+        return;
+    }
+
+    const color = getScaleColor(pt) || label.color;
+    const { orientation } = pt.trace;
+    const [positionLabel, sizeLabel] = orientation === 'h' ? [pt.yLabel, pt.xLabel] : [pt.xLabel, pt.yLabel];
+    const isPlainBar =
+        isBarLike(pt) &&
+        positionLabel !== undefined &&
+        label.text === `(${pt.xLabel}, ${pt.yLabel})` &&
+        !pt.hovertemplate;
+    const rows: CardRow[] = isPlainBar
+        ? [{ name: label.name || getAxisName(orientation === 'h' ? pt.xa : pt.ya, ''), text: sizeLabel, pt }]
+        : getPointRows(pt, label.text).map(([name, text]) => ({ name, text, pt }));
+    // Match the unified card, with the position of the bar as the title
+    let title = isPlainBar ? positionLabel : label.name;
+    // Without a name, the first line identifies the point, for example a pie slice or a candlestick date
+    if (!title && rows.length > 1 && !rows[0].name) title = rows.shift()!.text;
+    if (title && rows.length === 1 && rows[0].text === title) rows.pop();
+    if (!title && !card.title.text && rows.length) rows[0].color = color;
+
+    draw(gd, { container, points: [pt], rows, title, titleColor: color });
+}
+
+/** Split the text of a standard label into rows with a name and a value */
+function getPointRows(pt: any, text: string): [string, string][] {
+    if (!text) return [];
+    // The author of a template chose its layout, so keep each line as it is
+    if (pt.hovertemplate) return [['', text]];
+
+    const { xLabel, yLabel } = pt;
+    const coordinates = `(${xLabel}, ${yLabel})`;
+    const rows: [string, string][] = [];
+    if (xLabel !== undefined && yLabel !== undefined && text.startsWith(coordinates)) {
+        rows.push([getAxisName(pt.xa, 'x'), xLabel], [getAxisName(pt.ya, 'y'), yLabel]);
+        text = text.slice(coordinates.length).replace(BREAK, '');
+    }
+    for (const line of text.split(BREAKS)) {
+        const pair = /^([^:<]+): (.+)$/.exec(line);
+        if (pair) rows.push([pair[1], pair[2]]);
+        else if (line) rows.push(['', line]);
+    }
+    return rows;
+}
+
+function getAxisName(ax: any, letter: string): string {
+    // The full title falls back to a placeholder, so look for the one the user set
+    return ax._input?.title?.text ? ax.title.text : letter;
+}
+
+/** The color that a color scale gives to the point, for traces that do not pass it on, such as maps */
+function getScaleColor(pt: any): string | undefined {
+    const z = pt.zLabelVal ?? pt.z;
+    if (typeof z !== 'number' || !pt.trace.z || !hasColorscale(pt.trace)) return undefined;
+    return makeColorScaleFuncFromTrace(pt.trace)(z) as string;
+}
+
+function place(gd: any, state: CardState, snap: boolean): void {
+    const { x, y } = getPosition(gd, state, state.opts!);
+    moveTo(state.card, x, y, snap);
+}
+
+function measureHtml(state: CardState): void {
+    const node = state.card.node();
+    state.size = { width: node.offsetWidth, height: node.offsetHeight };
 }
 
 /**
  * Fade out the card. A pinned card stays.
  *
  * @param gd - the graph div
+ * @param container - hide the card only if `loneHover` drew it for this element
  */
-export function hide(gd: any): void {
+export function hide(gd: any, container?: Element): void {
     const state: CardState | undefined = gd._hoverCard;
-    if (!state) return;
+    if (!state || (container && state.container !== container)) return;
     // The points move under a pinned card when the user pans or zooms
     if (state.pinned && gd._dragging) state.unpin?.();
     if (state.pinned || !state.visible) return;
@@ -144,11 +266,7 @@ export function togglePin(gd: any): void {
     };
 
     state.pinned = true;
-    state.card.classed('hovercard-pinned', true).style({
-        'pointer-events': 'all',
-        'user-select': 'text',
-        outline: `2px solid ${Color.addOpacity(gd._fullLayout.hoverlabel.font.color, 0.35)}`
-    });
+    state.card.classed('hovercard-pinned', true).style('pointer-events', 'all');
     document.addEventListener('keydown', onKeydown);
     document.addEventListener('pointerdown', onPointerdown);
 
@@ -157,11 +275,7 @@ export function togglePin(gd: any): void {
         document.removeEventListener('pointerdown', onPointerdown);
         state.pinned = false;
         state.unpin = undefined;
-        state.card.classed('hovercard-pinned', false).style({
-            'pointer-events': 'none',
-            'user-select': 'none',
-            outline: 'none'
-        });
+        state.card.classed('hovercard-pinned', false).style('pointer-events', 'none');
         hide(gd);
     };
 }
@@ -183,24 +297,13 @@ function getState(gd: any): CardState {
         .style({ opacity: 0, transition: transition('opacity', FADE_MS) });
     const card =
         renderer === 'html'
-            ? fullLayout._paperdiv
-                  .append('div')
-                  .classed('hovercard', true)
-                  .style({
-                      position: 'absolute',
-                      top: 0,
-                      left: 0,
-                      'z-index': 1002,
-                      'box-sizing': 'border-box',
-                      width: 'max-content',
-                      padding: `${PAD_Y}px ${PAD_X}px`,
-                      'border-radius': `${RADIUS}px`,
-                      'box-shadow': SHADOW,
-                      'line-height': 1.3,
-                      'pointer-events': 'none',
-                      'user-select': 'none',
-                      opacity: 0
-                  })
+            ? fullLayout._paperdiv.append('div').classed('hovercard', true).style({
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  'pointer-events': 'none',
+                  opacity: 0
+              })
             : layer.append('g').classed('hovercard', true);
 
     gd._hoverCard = {
@@ -213,6 +316,18 @@ function getState(gd: any): CardState {
         size: { width: 0, height: 0 },
         visible: false
     };
+    if (renderer === 'html') {
+        // An image or a web font can change the size after the card is in place
+        const state: CardState = gd._hoverCard;
+        new ResizeObserver(() => {
+            // A purge removes the card
+            if (!card.node().isConnected) return;
+            const { width, height } = state.size;
+            measureHtml(state);
+            const changed = width !== state.size.width || height !== state.size.height;
+            if (state.visible && changed && gd._hoverCard === state) place(gd, state, false);
+        }).observe(card.node());
+    }
     return gd._hoverCard;
 }
 
@@ -221,19 +336,19 @@ function transition(property: string, ms: number): string {
 }
 
 function moveTo(selection: any, x: number, y: number, snap: boolean): void {
-    const node = selection.node();
+    const node: HTMLElement | SVGElement = selection.node();
+    const transform = `translate(${x}px, ${y}px)`;
     if (snap) {
-        selection.style({ transition: 'none', transform: `translate(${x}px, ${y}px)` });
+        node.style.transition = 'none';
+        node.style.transform = transform;
         // Flush the styles, or the browser merges both changes and the element still glides
         node.getBoundingClientRect();
     }
-    selection.style({
-        transition: `${transition('transform', MOVE_MS)}, ${transition('opacity', FADE_MS)}`.replace(
-            /^none, none$/,
-            'none'
-        ),
-        transform: `translate(${x}px, ${y}px)`
-    });
+    node.style.transition = `${transition('transform', MOVE_MS)}, ${transition('opacity', FADE_MS)}`.replace(
+        /^none, none$/,
+        'none'
+    );
+    node.style.transform = transform;
 }
 
 function isBarLike(pt: any): boolean {
@@ -244,22 +359,24 @@ function isScatter(pt: any): boolean {
     return ['scatter', 'scattergl'].includes(pt.trace.type);
 }
 
-function getColor(pt: any): string {
+/**
+ * Get the color of a point in a unified label.
+ *
+ * @param pt - the hovered point
+ * @returns the color of the marker, or else of the trace
+ */
+export function getColor(pt: any): string {
     const color = pt.mc || pt.color;
     return Array.isArray(color) ? color[0] : color;
 }
 
-function getColors(hoverlabel: any) {
-    const text = hoverlabel.font.color;
+function getUnifiedStyle({ bgcolor, bordercolor, font }: any): CardStyle {
     return {
-        background: hoverlabel.bgcolor,
+        background: bgcolor,
         // The legend's default border is too heavy for a card with a shadow
-        border:
-            hoverlabel.bordercolor && hoverlabel.bordercolor !== Color.defaultLine
-                ? hoverlabel.bordercolor
-                : Color.addOpacity(text, 0.12),
-        muted: Color.addOpacity(text, 0.72),
-        text
+        border: bordercolor !== Color.defaultLine ? bordercolor : undefined,
+        font,
+        text: font.color
     };
 }
 
@@ -283,10 +400,10 @@ function drawEmphasis(gd: any, state: CardState, opts: CardOptions, snap: boolea
     const { axLetter, crosshairSpan, rows } = opts;
     const { hoverlabel, plot_bgcolor: plotColor, paper_bgcolor: paperColor } = gd._fullLayout;
     const isX = axLetter === 'x';
-    const { pt } = rows[0];
+    const [pt] = opts.points;
     const ax = pt[`${axLetter}a`];
     const counterAx = pt[isX ? 'ya' : 'xa'];
-    const barExtent = getBarExtent(rows, axLetter);
+    const barExtent = axLetter ? getBarExtent(rows, axLetter) : null;
 
     const band = state.layer.selectAll('rect.hovercard-band').data(barExtent ? [barExtent] : []);
     band.enter().insert('rect', ':first-child').classed('hovercard-band', true);
@@ -305,7 +422,7 @@ function drawEmphasis(gd: any, state: CardState, opts: CardOptions, snap: boolea
     line.enter().insert('line', ':first-child').classed('hovercard-crosshair', true);
     line.exit().remove();
     line.each(function (this: Element, span: [number, number]) {
-        const center = getCenter(pt, axLetter);
+        const center = getCenter(pt, axLetter!);
         // `spikecolor` always has a value in the unified modes, so look for the one the user set
         const color = ax._input.spikecolor || Color.addOpacity(hoverlabel.font.color, 0.35);
         select(this)
@@ -321,20 +438,30 @@ function drawEmphasis(gd: any, state: CardState, opts: CardOptions, snap: boolea
         moveTo(select(this), isX ? center : span[0], isX ? span[0] : center, snap);
     });
 
-    const dots = state.layer.selectAll('g.hovercard-dot').data(
-        rows.filter((row) => isScatter(row.pt)),
-        (row: CardRow) => row.pt.trace.uid
-    );
+    const dots = state.layer
+        .selectAll('g.hovercard-dot')
+        .data(
+            axLetter
+                ? rows.filter((row) => isScatter(row.pt))
+                : isScatter(pt)
+                  ? [{ pt, color: opts.titleColor, name: '', text: '' }]
+                  : [],
+            (row: CardRow) => row.pt.trace.uid
+        );
     const surface = Color.combine(plotColor, paperColor);
     const enter = dots.enter().insert('g', 'g.hovercard').classed('hovercard-dot', true);
-    enter.append('circle').attr('r', 10).style('opacity', 0.2);
-    enter.append('circle').attr('r', 5).style('stroke-width', '2px');
+    enter.append('circle').classed('hovercard-halo', true).style('opacity', 0.2);
+    enter.append('circle').classed('hovercard-point', true).style('stroke-width', '2px');
     dots.exit().remove();
     dots.each(function (this: Element, row: CardRow) {
         const dot = select(this);
         const isNew = !dot.style('transform') || dot.style('transform') === 'none';
-        dot.selectAll('circle').call(Color.fill, getColor(row.pt)).call(Color.stroke, surface);
-        dot.select('circle').style('stroke', 'none');
+        // A large marker must not end up with a small dot on top of it
+        const radius = axLetter ? 5 : Math.max(5, (row.pt.x1 - row.pt.x0) / 2);
+        dot.select('.hovercard-halo').attr('r', radius + 5);
+        dot.select('.hovercard-point').attr('r', radius);
+        dot.selectAll('circle').call(Color.fill, row.color).call(Color.stroke, surface);
+        dot.select('.hovercard-halo').style('stroke', 'none');
         moveTo(dot, getCenter(row.pt, 'x'), getCenter(row.pt, 'y'), snap || isNew);
     });
 }
@@ -342,12 +469,13 @@ function drawEmphasis(gd: any, state: CardState, opts: CardOptions, snap: boolea
 function fillSvg(gd: any, state: CardState, opts: CardOptions, hoverlabel: any): Size {
     const { card } = state;
     const { font } = hoverlabel;
-    const colors = getColors(hoverlabel);
+    const { background, border = Color.addOpacity(font.color, 0.12), text: textColor } = getUnifiedStyle(hoverlabel);
+    const mutedColor = Color.addOpacity(textColor, 0.72);
     const lineHeight = font.size * 1.3;
 
     card.selectAll('*').remove();
     const box = card.append('rect').attr({ rx: RADIUS, 'stroke-width': 1 }).style('filter', SVG_SHADOW);
-    box.call(Color.fill, colors.background).call(Color.stroke, colors.border);
+    box.call(Color.fill, background).call(Color.stroke, border);
 
     const addText = (text: string, color: string, weight: string | number) => {
         const selection = card
@@ -361,11 +489,12 @@ function fillSvg(gd: any, state: CardState, opts: CardOptions, hoverlabel: any):
         return { selection, width: selection.node().getBBox().width, lines: svgTextUtils.lineCount(selection) };
     };
 
-    const title = opts.title ? addText(opts.title, colors.muted, font.weight) : null;
+    const title = opts.title ? addText(opts.title, mutedColor, font.weight) : null;
     const cells = opts.rows.map((row) => ({
+        color: row.color,
         pt: row.pt,
-        name: addText(row.name, colors.muted, font.weight),
-        value: addText(row.text, colors.text, 600)
+        name: addText(row.name, mutedColor, font.weight),
+        value: addText(row.text, textColor, 600)
     }));
 
     const nameX = PAD_X + KEY_WIDTH + KEY_GAP;
@@ -379,7 +508,7 @@ function fillSvg(gd: any, state: CardState, opts: CardOptions, hoverlabel: any):
         title.selection.call(svgTextUtils.positionText, PAD_X, top + font.size);
         top += title.lines * lineHeight + ROW_GAP;
     }
-    for (const { name, pt, value } of cells) {
+    for (const { color, name, pt, value } of cells) {
         const isLine = hasLineKey(pt);
         const keyHeight = isLine ? 3 : KEY_WIDTH - 2;
         const keyWidth = isLine ? KEY_WIDTH : KEY_WIDTH - 2;
@@ -391,7 +520,7 @@ function fillSvg(gd: any, state: CardState, opts: CardOptions, hoverlabel: any):
                 height: keyHeight,
                 rx: 1.5
             })
-            .call(Color.fill, getColor(pt));
+            .call(Color.fill, color);
         name.selection.call(svgTextUtils.positionText, nameX, top + font.size);
         value.selection.attr('text-anchor', 'end').call(svgTextUtils.positionText, width - PAD_X, top + font.size);
         top += Math.max(name.lines, value.lines) * lineHeight + ROW_GAP;
@@ -402,64 +531,119 @@ function fillSvg(gd: any, state: CardState, opts: CardOptions, hoverlabel: any):
     return { width, height };
 }
 
-function fillHtml(state: CardState, opts: CardOptions, hoverlabel: any): Size {
-    const { card } = state;
-    const { font } = hoverlabel;
-    const colors = getColors(hoverlabel);
+function fillHtml(gd: any, state: CardState, opts: CardOptions): void {
+    const { hoverlabel } = gd._fullLayout;
+    const { card: templates } = hoverlabel;
+    const [pt] = opts.points;
+    const isUnified = !!opts.axLetter;
+    const node: HTMLElement = state.card.node();
+    const style = isUnified ? getUnifiedStyle(hoverlabel) : getPointStyle(pt, gd._fullLayout);
 
-    card.selectAll('*').remove();
-    card.style({
-        background: colors.background,
-        border: `1px solid ${colors.border}`,
-        color: colors.text,
-        'font-family': font.family,
-        'font-size': `${font.size}px`,
-        'font-style': font.style,
-        'font-weight': font.weight,
-        'font-variant-numeric': 'tabular-nums'
-    });
-    if (opts.title) {
-        card.append('div')
-            .classed('hovercard-title', true)
-            .style({ color: colors.muted, 'font-family': 'inherit', 'margin-bottom': `${ROW_GAP}px` })
-            .html(toHtml(opts.title));
-    }
-    const grid = card.append('div').style({
-        display: 'grid',
-        'font-family': 'inherit',
-        'grid-template-columns': `${KEY_WIDTH}px auto auto`,
-        'row-gap': `${ROW_GAP}px`
-    });
-    for (const { name, pt, text } of opts.rows) {
-        const isLine = hasLineKey(pt);
-        grid.append('span').style({
-            'align-self': 'center',
-            'justify-self': 'center',
-            width: `${isLine ? KEY_WIDTH : KEY_WIDTH - 2}px`,
-            height: `${isLine ? 3 : KEY_WIDTH - 2}px`,
-            'border-radius': '1.5px',
-            background: getColor(pt)
+    // Expose the colors and the font as variables, so that a stylesheet can use them or override their effect
+    const variables: Record<string, string | undefined> = {
+        background: style.background,
+        // The stylesheet derives the default border from the text color
+        border: style.border,
+        color: style.text,
+        key: opts.titleColor,
+        'font-family': style.font.family,
+        'font-size': `${style.font.size}px`,
+        'font-style': style.font.style,
+        'font-weight': style.font.weight
+    };
+    for (const [name, value] of Object.entries(variables)) node.style.setProperty(`--hovercard-${name}`, value ?? null);
+
+    const fill = (template: string) =>
+        template &&
+        Lib.hovertemplateString({
+            data: [pt.eventData?.[0] || {}, pt.trace._meta],
+            fallback: pt.trace.hovertemplatefallback ?? '-',
+            labels: pt.hovertemplateLabels || pt,
+            locale: gd._fullLayout._d3locale,
+            template
         });
-        grid.append('span')
-            .classed('hovercard-name', true)
-            .style({ color: colors.muted, padding: `0 ${COLUMN_GAP}px 0 ${KEY_GAP}px` })
-            .html(toHtml(name));
-        grid.append('span')
-            .classed('hovercard-value', true)
-            .style({ 'font-weight': 600, 'text-align': 'right' })
-            .html(toHtml(text));
+    const title = fill(templates.title.text) || opts.title;
+    const subtitle = fill(templates.subtitle.text);
+    const footer = fill(templates.footer.text);
+    const rowTemplates = isUnified ? [] : templates.rows.filter((row: any) => row.visible);
+    const rows: CardRow[] = rowTemplates.length
+        ? rowTemplates.map((row: any) => ({ name: fill(row.label), text: fill(row.value), pt }))
+        : opts.rows;
+
+    node.replaceChildren();
+    if (title) {
+        const element = append(node, 'title', title);
+        if (opts.titleColor) element.prepend(createKey(opts.titleColor, hasLineKey(pt)));
     }
+    if (subtitle) append(node, 'subtitle', subtitle);
+    if (rows.length) {
+        const list = append(node, 'rows');
+        for (const { color, name, pt: rowPoint, text } of rows) {
+            const row = append(list, 'row');
+            if (color) append(row, 'cell').append(createKey(color, hasLineKey(rowPoint)));
+            if (name) append(row, 'name', name);
+            // A line without a name is running text, not a value
+            append(row, name || isUnified ? 'value' : 'text', text);
+        }
+    }
+    if (footer) append(node, 'footer', footer);
 
-    card.selectAll('a').style({ color: 'inherit', 'text-decoration': 'underline' });
+    const { renderHoverCard } = gd._context;
+    if (typeof renderHoverCard !== 'function') return;
+    try {
+        renderHoverCard(node, {
+            points: opts.points.map((point) => point.eventData[0]),
+            title,
+            subtitle,
+            rows: rows.map((row) => ({
+                name: row.name,
+                value: row.text,
+                color: row.color,
+                point: row.pt.eventData[0]
+            })),
+            footer
+        });
+    } catch (error) {
+        // The hover events must still fire
+        Lib.error('config.renderHoverCard failed.', error);
+    }
+}
 
-    const node = card.node();
-    return { width: node.offsetWidth, height: node.offsetHeight };
+function getPointStyle(pt: any, fullLayout: any): CardStyle {
+    const { background, text } = getTagColors(pt, fullLayout);
+    const { font } = fullLayout.hoverlabel;
+    return {
+        background,
+        border: pt.borderColor,
+        font: {
+            family: pt.fontFamily || font.family,
+            size: pt.fontSize || font.size,
+            style: pt.fontStyle || font.style,
+            weight: pt.fontWeight || font.weight
+        },
+        text
+    };
+}
+
+function append(parent: Element, name: string, text = ''): HTMLElement {
+    const element = document.createElement('div');
+    element.className = `hovercard-${name}`;
+    element.innerHTML = toHtml(text);
+    parent.append(element);
+    return element;
+}
+
+function createKey(color: string, isLine: boolean): HTMLElement {
+    const key = document.createElement('span');
+    key.className = `hovercard-key${isLine ? ' hovercard-key-line' : ''}`;
+    key.style.setProperty('--hovercard-key', color);
+    return key;
 }
 
 // `sanitizeHTML` escapes line breaks, so clean each line on its own
 function toHtml(text: string): string {
     return String(text)
-        .split(/<br\s*\/?>/i)
+        .split(BREAKS)
         .map((line) => svgTextUtils.sanitizeHTML(line))
         .join('<br>');
 }
@@ -470,8 +654,9 @@ function hasLineKey(pt: any): boolean {
 
 function getPosition(gd: any, state: CardState, opts: CardOptions): { x: number; y: number } {
     const fullLayout = gd._fullLayout;
-    const { axLetter, rows } = opts;
-    const isX = axLetter === 'x';
+    const { axLetter, container, rows } = opts;
+    const [pt] = opts.points;
+    const isX = axLetter !== 'y';
     const { width, height } = state.size;
 
     // The SVG layer clips the card at the edge of the graph. The HTML card can use the whole viewport.
@@ -486,16 +671,35 @@ function getPosition(gd: any, state: CardState, opts: CardOptions): { x: number;
         };
     }
 
-    const center = getCenter(rows[0].pt, axLetter);
-    const [start, end] = getBarExtent(rows, axLetter) || [center, center];
-    const across = isX ? width : height;
-    const [min, max] = isX ? [bounds.left, bounds.right] : [bounds.top, bounds.bottom];
-    let main = end + ANCHOR_GAP;
-    if (main + across > max - EDGE_GAP && start - ANCHOR_GAP - across >= min + EDGE_GAP) {
-        main = start - ANCHOR_GAP - across;
+    // `loneHover` positions are relative to the SVG that it draws in, which covers only the scene in 3D
+    const shift = { x: 0, y: 0 };
+    const svg = container && ((container as SVGElement).ownerSVGElement || container);
+    if (svg) {
+        const rect = svg.getBoundingClientRect();
+        shift.x = rect.left + bounds.left;
+        shift.y = rect.top + bounds.top;
     }
 
-    const pointer = isX ? opts.pointerY : opts.pointerX;
+    let start: number;
+    let end: number;
+    if (axLetter) {
+        const center = getCenter(pt, axLetter);
+        [start, end] = getBarExtent(rows, axLetter) || [center, center];
+    } else {
+        const offset = pt.xa._offset + shift.x;
+        start = offset + Math.min(pt.x0, pt.x1);
+        end = offset + Math.max(pt.x0, pt.x1);
+    }
+    const across = isX ? width : height;
+    const [min, max] = isX ? [bounds.left, bounds.right] : [bounds.top, bounds.bottom];
+    const gap = axLetter ? ANCHOR_GAP : POINT_GAP;
+    const after = end + gap;
+    const before = start - gap - across;
+    const fitsAfter = after + across <= max - EDGE_GAP;
+    const fitsBefore = before >= min + EDGE_GAP;
+    const main = fitsBefore && (!fitsAfter || pt.idealAlign === 'left') ? before : after;
+
+    const pointer = axLetter ? (isX ? opts.pointerY : opts.pointerX) : getCenter(pt, 'y') + shift.y;
     const counterLetter = isX ? 'y' : 'x';
     const counter = pointer ?? Lib.mean(rows.map((row) => getCenter(row.pt, counterLetter)));
 

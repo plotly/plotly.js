@@ -2,11 +2,11 @@
 
 var Lib = require('../src/lib');
 var rules = {
-    "X,X div": "direction:ltr;font-family:\"Open Sans\",verdana,arial,sans-serif;margin:0;padding:0;border:0;",
+    "X,X div:not(:where(.hovercard)):not(:where(.hovercard *))": "direction:ltr;font-family:\"Open Sans\",verdana,arial,sans-serif;margin:0;padding:0;border:0;",
     "X input,X button": "font-family:\"Open Sans\",verdana,arial,sans-serif;",
     "X input:focus,X button:focus": "outline:none;",
-    "X a": "text-decoration:none;",
-    "X a:hover": "text-decoration:none;",
+    "X a:not(:where(.hovercard a))": "text-decoration:none;",
+    "X a:not(:where(.hovercard a)):hover": "text-decoration:none;",
     "X .crisp": "shape-rendering:crispEdges;",
     "X .user-select-none": "-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;-o-user-select:none;user-select:none;",
     "X svg a": "fill:#447adb;",
@@ -67,7 +67,25 @@ var rules = {
     "Y p": "margin:0;",
     "Y .notifier-note": "min-width:180px;max-width:250px;border:1px solid #fff;z-index:3000;margin:0;background-color:#8c97af;background-color:rgba(140,151,175,.9);color:#fff;padding:10px;overflow-wrap:break-word;word-wrap:break-word;-ms-hyphens:auto;-webkit-hyphens:auto;hyphens:auto;",
     "Y .notifier-close": "color:#fff;opacity:.8;float:right;padding:0 5px;background:none;border:none;font-size:20px;font-weight:bold;line-height:20px;",
-    "Y .notifier-close:hover": "color:#444;text-decoration:none;cursor:pointer;"
+    "Y .notifier-close:hover": "color:#444;text-decoration:none;cursor:pointer;",
+    "div:where(X .hovercard)": "z-index:1002;box-sizing:border-box;width:max-content;max-width:min(360px,100vw - 16px);padding:10px 12px;border:1px solid var(--hovercard-border, color-mix(in srgb, currentcolor 12%, transparent));border-radius:8px;background:var(--hovercard-background);box-shadow:0 1px 2px rgba(0,0,0,.1),0 6px 20px rgba(0,0,0,.14);color:var(--hovercard-color);font-family:var(--hovercard-font-family);font-size:var(--hovercard-font-size);font-style:var(--hovercard-font-style);font-variant-numeric:tabular-nums;font-weight:var(--hovercard-font-weight);line-height:1.3;",
+    "div:where(X .hovercard:not(.hovercard-pinned))": "user-select:none;",
+    "div:where(X .hovercard-pinned)": "outline:2px solid color-mix(in srgb, currentcolor 45%, transparent);user-select:text;",
+    "a:where(X .hovercard a)": "color:inherit;text-decoration:underline;",
+    "div:where(X .hovercard-title)": "font-weight:600;",
+    "div:where(X .hovercard-subtitle)": "color:color-mix(in srgb, currentcolor 72%, transparent);",
+    "div:where(X .hovercard-rows)": "display:grid;grid-template-columns:auto auto 1fr;",
+    "div:where(X .hovercard-rows:not(:first-child))": "margin-top:4px;",
+    "div:where(X .hovercard-row)": "display:grid;grid-column:1/-1;grid-template-columns:subgrid;padding:3px 0;",
+    "div:where(X .hovercard-cell)": "display:flex;grid-column:1;align-items:center;height:1.3em;padding-right:8px;",
+    "div:where(X .hovercard-name)": "grid-column:2;padding-right:20px;color:color-mix(in srgb, currentcolor 72%, transparent);",
+    "div:where(X .hovercard-value)": "grid-column:3;font-weight:600;text-align:right;",
+    "div:where(X .hovercard-text)": "grid-column:2/-1;",
+    "span:where(X .hovercard-key)": "display:inline-block;border-radius:2px;background:var(--hovercard-key);",
+    "span:where(X .hovercard-title .hovercard-key)": "margin-right:6px;",
+    "span:where(X .hovercard-key:not(.hovercard-key-line))": "width:8px;height:8px;vertical-align:.05em;",
+    "span:where(X .hovercard-key-line)": "width:10px;height:3px;vertical-align:.25em;",
+    "div:where(X .hovercard-footer)": "margin-top:6px;padding-top:6px;border-top:1px solid var(--hovercard-border, color-mix(in srgb, currentcolor 12%, transparent));color:color-mix(in srgb, currentcolor 72%, transparent);font-size:.85em;"
 };
 
 for(var selector in rules) {

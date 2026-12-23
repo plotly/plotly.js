@@ -863,8 +863,9 @@ exports.sanitizeHTML = function sanitizeHTML(str) {
                 currentNode.appendChild(newNode);
                 d3.select(newNode).attr(nodeAttrs);
 
+                // The closing tag goes back to the parent
+                nodeStack.push(currentNode);
                 currentNode = newNode;
-                nodeStack.push(newNode);
             }
         } else {
             currentNode.appendChild(
