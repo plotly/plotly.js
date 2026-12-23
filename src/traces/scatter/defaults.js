@@ -62,7 +62,8 @@ module.exports = function supplyDefaults(traceIn, traceOut, defaultColor, layout
     var dfltHoverOn = [];
 
     if (subTypes.hasMarkers(traceOut) || subTypes.hasText(traceOut)) {
-        coerce('cliponaxis');
+        // *auto* labels can sit past the axis ends, as the end labels of lines do
+        coerce('cliponaxis', !(subTypes.hasText(traceOut) && subTypes.hasAutoTextPosition(traceOut)));
         coerce('marker.maxdisplayed');
         dfltHoverOn.push('points');
     }

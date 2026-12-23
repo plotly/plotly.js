@@ -149,6 +149,7 @@ module.exports = {
     },
 
     cliponaxis: extendFlat({}, scatterAttrs.cliponaxis, {
+        editType: 'plot',
         description: [
             'Determines whether the text nodes',
             'are clipped about the subplot axes.',

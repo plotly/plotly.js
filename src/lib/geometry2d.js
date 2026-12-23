@@ -250,12 +250,18 @@ const POSITIONS_ON_POINT = ['middle center', ...POSITIONS];
 
 // ring 0 touches the point, every ring after it adds LEADER_STEP
 // font sizes of distance and a leader line back to the point
-const LEADER_RINGS = 6;
+const LEADER_RINGS = 4;
 const LEADER_STEP = 1;
 
-// a label without a leader line must keep CLUSTER_GAP font sizes
-// from every other marker, or a reader cannot tell which point is its own
-const CLUSTER_GAP = 1;
+// px that every other marker must keep from a label, or a reader cannot tell which point is its own.
+// Labels already keep 2 * PAD = 4 px from every marker, so this doubles that clearance.
+const CLARITY_GAP = 8;
+
+// the owner of a data line, which labels and leader lines stay clear of
+const DATA_LINE = {};
+
+// the owner of an axis line inside the area, such as a zero line, which labels stay clear of and leader lines can cross
+const AXIS_LINE = {};
 
 // minimum px between a label and anything else
 const PAD = 2;
@@ -264,8 +270,12 @@ const PAD = 2;
 // to the far side, so labels around a cluster point away from it
 const NEIGHBOR_RADIUS = 3;
 
-// side of one cell of the spatial index, in px
-const CELL_SIZE = 64;
+// a push below this fraction of the total push is noise, such as the rounding left by markers
+// that sit at equal distances on both sides, and it does not change the order of the positions
+const NEIGHBOR_BALANCE = 0.01;
+
+// side of one cell of the spatial index, in px, about the height of two labels
+const CELL_SIZE = 32;
 
 /**
  * Place labels around their points, so that no label covers a marker,
@@ -287,25 +297,33 @@ const CELL_SIZE = 64;
  * @param opts.markers - the marker boxes, as `{x0, y0, x1, y1, owner}`;
  *   a label may cover the marker with its own `owner`
  * @param opts.fixed - the other boxes that labels stay clear of, as `{x0, y0, x1, y1}`
+ * @param opts.lines - the segments of the drawn data lines, as `{x0, y0, x1, y1}`;
+ *   a label can touch a line only at its own point
+ * @param opts.axisLines - the segments of the axis lines inside the area, such as zero lines
  * @param opts.labels - the labels to place, each with:
  *   `x`, `y` - the point in px;
  *   `owner` - the value that links the label to its marker, the label itself when absent;
  *   `radius` - the marker radius in px, or 0;
- *   `fontSize` - the font size in px, which scales the leader step and the clearance from other markers;
+ *   `fontSize` - the font size in px, which scales the leader step;
  *   `priority` - a number, higher first, 0 when absent;
  *   `onPoint` - true when the label may also sit on its point;
+ *   `slot` - optional, a spot that the caller chose for the label, such as a place in a column of labels,
+ *     as `{position, gap, dy, box}`, with `box` in the shape that `rect` returns. The labels take their
+ *     slots before any label searches, and a label whose slot is not free searches as usual;
  *   `prefer`, `preferGap` - the position and gap the label had before: the label goes back next to
  *     its point at that position when it can, else it stays where it was, and only then it searches again;
  *   `rect(position, gap)` - the box of the label at a `textposition` value, `gap` px farther
  *     from the point, as `{x0, y0, x1, y1, leader}`, with `leader` as `[x0, y0, x1, y1]`
  *     from the marker edge to the box when `gap` is above 0, else null
- * @returns one entry per label, in the given order: `{position, gap, leader}`,
- *   or null when the label is hidden
+ * @returns one entry per label, in the given order: `{position, gap, leader}`, plus `dy`, the vertical
+ *   offset of the slot, for a label in its slot; or null when the label is hidden
  */
 exports.placeLabels = function placeLabels(opts) {
     const index = makeIndex(opts.width, opts.height);
     const markers = opts.markers || [];
     const fixed = opts.fixed || [];
+    const lines = opts.lines || [];
+    const axisLines = opts.axisLines || [];
     const labels = opts.labels;
 
     // A marker farther from the area than any label can reach cannot block or push a label,
@@ -323,11 +341,29 @@ exports.placeLabels = function placeLabels(opts) {
         const f = fixed[i];
         insert(index, makeRect(f.x0, f.y0, f.x1, f.y1, f.owner));
     }
+    for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        if (Math.max(l.x0, l.x1) < -reach || Math.min(l.x0, l.x1) > opts.width + reach) continue;
+        if (Math.max(l.y0, l.y1) < -reach || Math.min(l.y0, l.y1) > opts.height + reach) continue;
+        insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, DATA_LINE));
+    }
+    for (let i = 0; i < axisLines.length; i++) {
+        const l = axisLines[i];
+        insert(index, makeLine(l.x0, l.y0, l.x1, l.y1, AXIS_LINE));
+    }
+
+    // In a column of slots, as at the line ends of a slope chart, the leader lines fan out across
+    // the markers of the other points with slots, so a slot leader can cross those markers
+    index.slotOwners = new Set(labels.filter((l) => l.slot).map((l) => (l.owner === undefined ? l : l.owner)));
 
     const results = new Array(labels.length);
     const order = sortLabels(labels);
-    for (let i = 0; i < order.length; i++) {
-        results[order[i]] = placeOne(index, labels[order[i]]);
+    // Every slot is taken before any search, so a label that misses its slot cannot search its way into another one
+    for (const i of order) {
+        if (labels[i].slot) results[i] = takeSlot(index, labels[i]);
+    }
+    for (const i of order) {
+        if (!results[i]) results[i] = placeOne(index, labels[i]);
     }
     return results;
 };
@@ -369,18 +405,33 @@ function placeOne(index, label) {
     return null;
 }
 
-// take a candidate when its box and leader line are free, and it is not ambiguous
+// the slot of a label when it is free, as a result of `placeLabels` with the `dy` of the slot, else null
+function takeSlot(index, label) {
+    if (label.x < 0 || label.x > index.width || label.y < 0 || label.y > index.height) return null;
+    const owner = label.owner === undefined ? label : label.owner;
+    const rings = LEADER_STEP * label.fontSize ? LEADER_RINGS : 0;
+    const { position, gap, dy, box } = label.slot;
+    const out = takeBox(index, label, owner, box, rings, position, gap, true);
+    return out && { ...out, dy };
+}
+
 function tryCandidate(index, label, owner, pos, gap, rings) {
     if (gap && pos === 'middle center') return null;
+    return takeBox(index, label, owner, label.rect(pos, gap), rings, pos, gap, false);
+}
 
-    const box = label.rect(pos, gap);
+// take a box when it and its leader line are free, and it is not ambiguous.
+// A label on a leader line still reads as the label of a marker right next to it,
+// so the clearance from other markers holds at every gap, when a leader line is allowed at all.
+function takeBox(index, label, owner, box, rings, pos, gap, isSlot) {
     const rect = makeRect(box.x0, box.y0, box.x1, box.y1, owner);
-    if (!rectIsFree(index, rect)) return null;
-    if (!gap && rings && isAmbiguous(index, rect, CLUSTER_GAP * label.fontSize)) return null;
+    if (!rectIsFree(index, rect, label.x, label.y)) return null;
+    // the marker boxes in the index are padded by PAD, so measure the gap from the drawn marker
+    if (rings && isAmbiguous(index, rect, CLARITY_GAP - PAD)) return null;
 
     const seg = box.leader;
     const line = seg ? makeLine(seg[0], seg[1], seg[2], seg[3], owner) : null;
-    if (line && !lineIsFree(index, line, label.x, label.y)) return null;
+    if (line && !lineIsFree(index, line, label.x, label.y, isSlot ? index.slotOwners : null)) return null;
 
     insert(index, rect);
     if (line) insert(index, line);
@@ -402,6 +453,7 @@ function orderPositions(index, label, owner) {
     const cells = index.cells;
     let ax = 0;
     let ay = 0;
+    let total = 0;
 
     for (let row = b[1]; row <= b[3]; row++) {
         for (let col = b[0]; col <= b[2]; col++) {
@@ -411,16 +463,25 @@ function orderPositions(index, label, owner) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (!ob.isMarker || ob.owner === owner) continue;
-                const dx = label.x - (ob.x0 + ob.x1) / 2;
-                const dy = label.y - (ob.y0 + ob.y1) / 2;
+                const cx = (ob.x0 + ob.x1) / 2;
+                const cy = (ob.y0 + ob.y1) / 2;
+                const dx = label.x - cx;
+                const dy = label.y - cy;
                 const d2 = dx * dx + dy * dy;
                 if (!d2 || d2 > r) continue;
+                // A marker that spans two cells is in both, so count it only in the cell of its center
+                const home = cellBounds(index, cx, cy, cx, cy);
+                if (home[0] !== col || home[1] !== row) continue;
                 // nearer markers push harder
                 ax += dx / d2;
                 ay += dy / d2;
+                total += 1 / Math.sqrt(d2);
             }
         }
     }
+
+    if (Math.abs(ax) < NEIGHBOR_BALANCE * total) ax = 0;
+    if (Math.abs(ay) < NEIGHBOR_BALANCE * total) ay = 0;
 
     let out = positions;
     if (ax || ay) {
@@ -467,8 +528,21 @@ function makeRect(x0, y0, x1, y1, owner) {
     return { x0, y0, x1, y1, owner, isLine: false, isMarker: false };
 }
 
+// a segment, with its bounding box, so that most hit tests end with one comparison
 function makeLine(x0, y0, x1, y1, owner) {
-    return { x0, y0, x1, y1, owner, isLine: true, isMarker: false };
+    return {
+        x0,
+        y0,
+        x1,
+        y1,
+        owner,
+        isLine: true,
+        isMarker: false,
+        minX: Math.min(x0, x1),
+        maxX: Math.max(x0, x1),
+        minY: Math.min(y0, y1),
+        maxY: Math.max(y0, y1)
+    };
 }
 
 function makeIndex(width, height) {
@@ -506,9 +580,9 @@ function insert(index, ob) {
     }
 }
 
-// a label box is free when it stays inside the area
-// and hits nothing but the marker of its own point
-function rectIsFree(index, rect) {
+// A label box is free when it stays inside the area and hits nothing but the marker of its own point.
+// A data line through the point (px, py) of the label can touch the box at that point only.
+function rectIsFree(index, rect, px, py) {
     const x0 = rect.x0 - PAD;
     const y0 = rect.y0 - PAD;
     const x1 = rect.x1 + PAD;
@@ -526,10 +600,7 @@ function rectIsFree(index, rect) {
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
                 if (ob.owner === rect.owner) continue;
-                const hit = ob.isLine
-                    ? lineHitsRect(ob, x0, y0, x1, y1)
-                    : ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
-                if (hit) return false;
+                if (hitsBox(ob, x0, y0, x1, y1, px, py)) return false;
             }
         }
     }
@@ -537,9 +608,10 @@ function rectIsFree(index, rect) {
     return true;
 }
 
-// a leader line is free when it crosses nothing but the marker of its own point
-// and the obstacles that already cover the point (px, py), which no candidate can escape
-function lineIsFree(index, line, px, py) {
+// a leader line is free when it crosses nothing but the marker of its own point,
+// the obstacles that already cover the point (px, py), which no candidate can escape,
+// and the markers whose owners are in `passable`, or null
+function lineIsFree(index, line, px, py, passable) {
     const b = cellBounds(index, line.x0, line.y0, line.x1, line.y1);
     const cells = index.cells;
 
@@ -550,10 +622,16 @@ function lineIsFree(index, line, px, py) {
 
             for (let i = 0; i < cell.length; i++) {
                 const ob = cell[i];
-                if (ob.owner === line.owner) continue;
+                if (ob.owner === line.owner || ob.owner === AXIS_LINE) continue;
+                if (passable && ob.isMarker && passable.has(ob.owner)) continue;
                 let hit;
                 if (ob.isLine) {
+                    const apart =
+                        ob.maxX < line.minX || ob.minX > line.maxX || ob.maxY < line.minY || ob.minY > line.maxY;
+                    if (apart) continue;
                     hit = segmentsIntersect(line.x0, line.y0, line.x1, line.y1, ob.x0, ob.y0, ob.x1, ob.y1);
+                } else if (ob.x1 < line.minX || ob.x0 > line.maxX || ob.y1 < line.minY || ob.y0 > line.maxY) {
+                    continue;
                 } else if (!pointInRect(px, py, ob.x0, ob.y0, ob.x1, ob.y1)) {
                     hit = lineHitsRect(line, ob.x0, ob.y0, ob.x1, ob.y1);
                 }
@@ -563,6 +641,24 @@ function lineIsFree(index, line, px, py) {
     }
 
     return true;
+}
+
+// whether an object of the index hits a padded label box of the point (px, py)
+function hitsBox(ob, x0, y0, x1, y1, px, py) {
+    if (!ob.isLine) return ob.x0 < x1 && ob.x1 > x0 && ob.y0 < y1 && ob.y1 > y0;
+    if (ob.maxX < x0 || ob.minX > x1 || ob.maxY < y0 || ob.minY > y1) return false;
+    return lineHitsRect(ob.owner === DATA_LINE ? awayFrom(ob, px, py) : ob, x0, y0, x1, y1);
+}
+
+// the segment with an end at the point (px, py) moved PAD + 1 px away from that point, else the segment itself
+function awayFrom(seg, px, py) {
+    const at0 = Math.abs(seg.x0 - px) < 0.5 && Math.abs(seg.y0 - py) < 0.5;
+    const at1 = Math.abs(seg.x1 - px) < 0.5 && Math.abs(seg.y1 - py) < 0.5;
+    if (!at0 && !at1) return seg;
+    const len = Math.hypot(seg.x1 - seg.x0, seg.y1 - seg.y0) || 1;
+    const k = Math.min(1, (PAD + 1) / len);
+    if (at0) return { x0: seg.x0 + (seg.x1 - seg.x0) * k, y0: seg.y0 + (seg.y1 - seg.y0) * k, x1: seg.x1, y1: seg.y1 };
+    return { x0: seg.x0, y0: seg.y0, x1: seg.x1 + (seg.x0 - seg.x1) * k, y1: seg.y1 + (seg.y0 - seg.y1) * k };
 }
 
 function lineHitsRect(line, x0, y0, x1, y1) {
