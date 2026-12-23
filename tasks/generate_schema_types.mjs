@@ -61,7 +61,18 @@ const VALUES_TO_COMMON_TYPE = new Map();
 /** Attribute name patterns that should use a specific common type. */
 const ATTR_NAME_OVERRIDES = new Map([['marker.symbol', 'MarkerSymbol']]);
 
-/** Value types whose `arrayOk` form also accepts a `TypedArray` */
+/** Trace name → top-level attribute name → TypeScript type, for a type that the schema cannot express */
+const TRACE_FIELD_OVERRIDES = {
+    image: {
+        // `z` holds one array of color components for each pixel. A `null` pixel leaves a gap.
+        z: '(number[] | TypedArray | null)[][] | TypedArraySpec',
+        // The `rgb` and `hsl` color models have three components. The others have four.
+        zmax: '[number, number, number, number?]',
+        zmin: '[number, number, number, number?]'
+    }
+};
+
+/** Value types whose `arrayOk` form also accepts a `TypedArray` or a `TypedArraySpec` */
 const NUMERIC_ARRAY_OK_VAL_TYPES = new Set(['number', 'integer', 'angle', 'color']);
 
 /**
@@ -266,6 +277,16 @@ function matchCommonType(values) {
 function infoArrayToTS(attr, attrPath) {
     if (!attr.items) return 'any[]';
 
+    const row = infoArrayRowToTS(attr, attrPath);
+
+    // `dimensions: 2` makes the value an array of rows. `'1-2'` accepts one row or an array of rows.
+    if (attr.dimensions === 2) return `${row}[]`;
+    if (attr.dimensions === '1-2') return `${row} | ${row}[]`;
+    return row;
+}
+
+/** Map the items of an info_array to the TypeScript type of one row */
+function infoArrayRowToTS(attr, attrPath) {
     // items can be an array of item descriptors or a single descriptor
     // (single descriptor = freeLength homogeneous array)
     if (!Array.isArray(attr.items)) {
@@ -389,7 +410,7 @@ function valTypeToTS(attr, attrPath) {
         case 'data_array':
             // Loose union — `data_array` has no dimensionality in the schema. See the
             // dimensionality TODO in src/types/README.md for the precise long-term fix.
-            return 'Datum[] | Datum[][] | TypedArray';
+            return 'Datum[] | Datum[][] | TypedArray | TypedArraySpec';
 
         case 'number':
         case 'integer': {
@@ -404,12 +425,11 @@ function valTypeToTS(attr, attrPath) {
 
         case 'string': {
             if (attr.values && Array.isArray(attr.values)) {
-                const common = matchCommonType(attr.values);
-                if (common) {
-                    base = common;
-                    break;
-                }
-                base = attr.values.map((v) => enumValueToTS(v, attrPath)).join(' | ');
+                // The `string` coercion does not enforce `values`, so any other string is valid too.
+                // `(string & {})` keeps editor autocomplete for the listed values.
+                const listed =
+                    matchCommonType(attr.values) ?? attr.values.map((v) => enumValueToTS(v, attrPath)).join(' | ');
+                base = `${listed} | (string & {})`;
             } else {
                 base = 'string';
             }
@@ -487,7 +507,7 @@ function valTypeToTS(attr, attrPath) {
         const needsParens = base.includes('|');
         const arrayType = needsParens ? `${base} | (${base})[]` : `${base} | ${base}[]`;
         // A typed array holds only numbers, so allow one only for value types that accept numeric values
-        return NUMERIC_ARRAY_OK_VAL_TYPES.has(valType) ? `${arrayType} | TypedArray` : arrayType;
+        return NUMERIC_ARRAY_OK_VAL_TYPES.has(valType) ? `${arrayType} | TypedArray | TypedArraySpec` : arrayType;
     }
 
     return base;
@@ -1234,6 +1254,7 @@ export function generateSchemaTypes(schema, outputPath) {
         '    Datum,',
         '    MarkerSymbol,',
         '    TypedArray,',
+        '    TypedArraySpec,',
         '    XAxisName,',
         '    YAxisName',
         "} from '../lib/common';",
@@ -1308,7 +1329,13 @@ export function generateSchemaTypes(schema, outputPath) {
         const trace = schema.traces[traceName];
         const interfaceName = traceNameToInterfaceName(traceName);
 
-        const properties = attrsToProperties(trace.attributes, '    ', '', sharedTypes);
+        const properties = attrsToProperties(
+            trace.attributes,
+            '    ',
+            '',
+            sharedTypes,
+            TRACE_FIELD_OVERRIDES[traceName]
+        );
 
         chunks.push(`export interface ${interfaceName} {`);
         chunks.push(...properties);
