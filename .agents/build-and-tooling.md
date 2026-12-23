@@ -42,7 +42,7 @@ The dashboard bundles the source and opens a browser tab. It exposes `Tabs.plotM
 |---|---|
 | `npm run schema` | `test/plot-schema.json`, `src/types/generated/schema.d.ts` |
 | `npm run preprocess` | the js form of the css and svg sources |
-| `npm run regl-codegen` | `src/generated/regl-codegen/`, four `regl_precompiled.js` files |
+| `npm run regl-codegen` | `src/generated/regl-codegen/`, five `regl_precompiled.js` files |
 
 Check the drift before you hand the work back:
 
@@ -54,7 +54,7 @@ npm run schema-typegen-diff-check
 
 Regl generates code at runtime, which breaks CSP compliance. So the repository precompiles the shaders. Regenerate them after an edit under:
 
-- `src/traces/{scattergl,scatterpolargl,splom,parcoords}/`
+- `src/traces/{scattergl,scatterpolargl,scatterternarygl,splom,parcoords}/`
 - `src/lib/prepare_regl.js`
 - `stackgl_modules/`
 - `devtools/regl_codegen/`
@@ -67,6 +67,6 @@ The `check-regl-codegen` CI job uploads a `regl-codegen` artifact that holds the
 - `test/plot-schema.json`
 - `src/types/generated/schema.d.ts`
 - `src/generated/regl-codegen/`
-- the four `src/traces/*/regl_precompiled.js` files
+- the five `src/traces/*/regl_precompiled.js` files
 
 Change the source and rerun the generator instead.

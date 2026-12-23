@@ -124,7 +124,9 @@ var attrs = (module.exports = overrideAll(
                     'The normalized position of the node center across the flow axis.',
                     'For `orientation` *h* the value counts down from the top edge.',
                     'For `orientation` *v* the value counts from the left edge.',
-                    'The value does not depend on `direction`.'
+                    'The value does not depend on `direction`.',
+                    'If the node would extend past the domain edge, the node moves inside the domain.',
+                    'With `arrangement` *snap*, overlapping nodes also move to stay inside the domain.'
                 ].join(' ')
             },
             color: {

@@ -220,6 +220,29 @@ function sankeyModel(layout, d, traceIndex) {
         });
     }
 
+    // Length of the plot area across the flow axis, which bounds node y0/y1
+    const crossExtent = horizontal ? height : width;
+
+    // Push any overlapping nodes up, bounded by the end of the cross axis.
+    // resolveCollisionsTopToBottom only moves nodes down, so a column near the end edge
+    // can leave the plot area. @plotly/d3-sankey bounds its own collision pass on both edges.
+    // Nodes that already fit do not move.
+    function resolveCollisionsBottomToTop(columns) {
+        columns.forEach((nodes) => {
+            nodes.sort((a, b) => a.y0 - b.y0);
+            let y = crossExtent;
+            for (let i = nodes.length - 1; i >= 0; --i) {
+                const node = nodes[i];
+                const dy = node.y1 - y;
+                if (dy > 1e-6) {
+                    node.y0 -= dy;
+                    node.y1 -= dy;
+                }
+                y = node.y0 - nodePad;
+            }
+        });
+    }
+
     // Group nodes into columns based on their x position
     function snapToColumns(nodes) {
         // Sort nodes by x position
@@ -278,14 +301,19 @@ function sankeyModel(layout, d, traceIndex) {
                 forcedNode.x1 = pos[0] + nodeThickness / 2;
 
                 var nodeHeight = forcedNode.y1 - forcedNode.y0;
-                forcedNode.y0 = pos[1] - nodeHeight / 2;
-                forcedNode.y1 = pos[1] + nodeHeight / 2;
+                // trace.node.y positions the node center, so a value near 1 would put
+                // half the node outside the plot area. If the node is longer than the
+                // cross axis, the bounds invert and Lib.constrain pins the node to the start edge.
+                const center = Lib.constrain(pos[1], nodeHeight / 2, crossExtent - nodeHeight / 2);
+                forcedNode.y0 = center - nodeHeight / 2;
+                forcedNode.y1 = center + nodeHeight / 2;
             }
         }
         if(trace.arrangement === 'snap') {
             nodes = graph.nodes;
             var columns = snapToColumns(nodes);
             resolveCollisionsTopToBottom(columns);
+            resolveCollisionsBottomToTop(columns);
         }
         // Update links
         sankey.update(graph);

@@ -9,6 +9,38 @@ To see all merged commits on the main branch that will be part of the next plotl
 
 where X.Y.Z is the semver of most recent plotly.js release.
 
+## [4.4.0] -- 2026-12-22
+
+### Added
+- Add support for error bars on date axes [[#7570](https://github.com/plotly/plotly.js/pull/7570)], with thanks to @mshvarts for the contribution!
+  - Bar lengths are in milliseconds
+- Add labels on Sankey links [[#7888](https://github.com/plotly/plotly.js/pull/7888)], with thanks to @wf-r for the contribution!
+  - `link.textinfo` shows the `label`, the `value`, or the two on each link, and is `none` by default
+  - `link.texttemplate` sets custom label text, with the variables `label`, `value`, `valueLabel`, `source`, `target`, `customdata` and `meta`
+  - `link.textfont` sets the label font, and uses the trace-level `textfont` as the default
+  - `link.texttemplatefallback` sets the text for a missing template variable
+- Add *auto* to the `textposition` of `scatter`, `scatterpolar`, `scatterternary`, `scattercarpet` and `scattersmith` traces, to place text labels without overlaps and with leader lines for labels moved away from their points, and `textrank` to set the order in which those labels take their positions [[#8065](https://github.com/plotly/plotly.js/pull/8065)]
+- Add the `scatterternarygl` trace for ternary plots with WebGL [[#8083](https://github.com/plotly/plotly.js/pull/8083)], with thanks to @Lexachoc for the contribution!
+
+### Fixed
+- Fix `sankey` nodes with explicit `node.x`/`node.y` positions extending past the edge of the plot area [[#7725](https://github.com/plotly/plotly.js/pull/7725)], with thanks to @jdonaldson for the contribution!
+- Fix `histogram2dcontour` fill colors when bin values are negative [[#8088](https://github.com/plotly/plotly.js/pull/8088)], with thanks to @jamalkamaladdin for the contribution!
+- Fix directional axis automargins that discard anchor coordinates and clip labels [[#8090](https://github.com/plotly/plotly.js/pull/8090)], with thanks to @FistOfMight for the contribution!
+- Remove tick labels and titles of the previous orientation when a colorbar changes orientation [[#8091](https://github.com/plotly/plotly.js/pull/8091)], with thanks to @nwiswell for the contribution!
+- Use consistent cursors across all plot types and modes [[#8152](https://github.com/plotly/plotly.js/pull/8152)]
+- Fix the `geo` base maps so that the eastern tip of Vanua Levu in Fiji connects to the rest of the island [[#8188](https://github.com/plotly/plotly.js/pull/8188)]
+- Fix the `geo` base maps so that each country code has one feature [[#8188](https://github.com/plotly/plotly.js/pull/8188)]
+  - Before, a choropleth colored only the first part of PRT, ESP, ECU, PSE, MUS, and BES
+  - With the default `fitbounds: 'locations'`, a map that shows one of these countries now zooms out to include all of the parts of that country
+- Fix the `oceania` base maps so that the Fiji islands that cross the antimeridian draw without a seam [[#8188](https://github.com/plotly/plotly.js/pull/8188)]
+- Fix `layout.xaxis.rangeslider.yaxis` so that it no longer holds the internal `_template` key [[#8234](https://github.com/plotly/plotly.js/pull/8234)], with thanks to @imharjot for the contribution!
+- Render whole-label `<b>`, `<i>` and `<em>` tags in `scattergl` and `scatterpolargl` text templates and warn about unsupported markup [[#8260](https://github.com/plotly/plotly.js/pull/8260)], with thanks to @Armubakh for the contribution!
+- Fix `choropleth` traces so that a GeoJSON polygon with a counterclockwise outer ring draws as the polygon and not as the rest of the globe [[#8261](https://github.com/plotly/plotly.js/pull/8261)]
+- Fix `scattergeo` traces with `fill: 'toself'` so that a counterclockwise path fills the area inside the path and not the rest of the globe [[#8261](https://github.com/plotly/plotly.js/pull/8261)]
+- Fix `scattergeo` traces with `fill: 'toself'` so that a path whose last point differs from its first point keeps its last corner [[#8261](https://github.com/plotly/plotly.js/pull/8261)]
+- Update `plotly/d3-sankey` to v0.12.4 to fix `sankey` links not sorting after a node moves [[#8269](https://github.com/plotly/plotly.js/pull/8269)]
+
+
 ## [4.3.1] -- 2026-11-27
 
 ### Fixed

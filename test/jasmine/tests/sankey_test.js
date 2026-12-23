@@ -773,7 +773,9 @@ describe('sankey tests', function () {
         });
 
         describe('explicit node.(x|y) positions', () => {
-            // Node 1 has no links, so it is absent from the rendered graph
+            // Node 1 has no links, so it is absent from the rendered graph.
+            // Nodes a and b fill most of the plot height, so their y values stay where
+            // the clamp that keeps each node inside the plot area does not move them.
             const makeFixedMock = () => ({
                 data: [
                     {
@@ -782,7 +784,7 @@ describe('sankey tests', function () {
                         node: {
                             label: ['a', 'unlinked', 'b', 'c', 'd'],
                             x: [0.1, 0.5, 0.5, 0.9, 0.9],
-                            y: [0.2, 0.5, 0.3, 0.8, 0.1],
+                            y: [0.5, 0.5, 0.3, 0.75, 0.25],
                             pad: 5
                         },
                         link: {

@@ -33,8 +33,10 @@ function plot(gd, geo, calcData) {
         if (subTypes.hasLines(trace) || trace.fill !== 'none') {
             var lineCoords = geoJsonUtils.calcTraceToLineCoords(calcTrace);
 
-            var lineData =
-                trace.fill !== 'none' ? geoJsonUtils.makePolygon(lineCoords) : geoJsonUtils.makeLine(lineCoords);
+            const lineData =
+                trace.fill !== 'none'
+                    ? geoJsonUtils.rewindGeometry(geoJsonUtils.makePolygon(lineCoords))
+                    : geoJsonUtils.makeLine(lineCoords);
 
             s.selectAll('path.js-line')
                 .data([{ geojson: lineData, trace: trace }])
