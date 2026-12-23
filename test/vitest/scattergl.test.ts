@@ -51,6 +51,22 @@ describe('scattergl splines', () => {
         expect(points.some((v, i) => i % 2 === 1 && v > 2)).toBe(true);
     });
 
+    test('keeps a single point between two gaps', async ({ gd }) => {
+        await Plotly.newPlot(gd, [
+            { type: 'scattergl', mode: 'lines', y: [1, 2, null, 3, null, 2, 1], line: { shape: 'spline' } }
+        ]);
+        expect(linePositions(gd)).toEqual([0, 1, 1, 2, NaN, NaN, 3, 3, NaN, NaN, 5, 2, 6, 1]);
+    });
+
+    test('draws a valid spline next to a spline with no valid points', async ({ gd }) => {
+        await Plotly.newPlot(gd, [
+            { type: 'scattergl', mode: 'lines', y: [1, 3, 2], line: { shape: 'spline' } },
+            { type: 'scattergl', mode: 'lines', y: [null, null], line: { shape: 'spline' } }
+        ]);
+        // The curve holds more vertices than the three data points.
+        expect(linePositions(gd).length).toBeGreaterThan(6);
+    });
+
     test('resamples a closed curve on zoom without adding marker or hover points', async ({ gd }) => {
         await Plotly.newPlot(
             gd,

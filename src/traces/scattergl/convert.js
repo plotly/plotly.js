@@ -529,7 +529,7 @@ function getSymbolSdf(d, trace) {
 function convertLinePositions(gd, trace, positions) {
     var len = positions.length;
     var count = len / 2;
-    var linePositions;
+    let linePositions = [];
     var i;
 
     if (subTypes.hasLines(trace) && count) {
