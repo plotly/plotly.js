@@ -1580,28 +1580,31 @@ function roundY(p) {
 }
 
 function makeTangent(prevpt, thispt, nextpt, smoothness) {
-    const tangent = [[0, 0], [0, 0]];
-    drawing.splineTangent(prevpt[0] - thispt[0], prevpt[1] - thispt[1],
-        nextpt[0] - thispt[0], nextpt[1] - thispt[1], smoothness, tangent);
-    for (const point of tangent) {
-        point[0] = roundX(thispt[0] + point[0]);
-        point[1] = roundY(thispt[1] + point[1]);
-    }
-    return tangent;
+    return drawing.splineTangent(
+        prevpt[0] - thispt[0],
+        prevpt[1] - thispt[1],
+        nextpt[0] - thispt[0],
+        nextpt[1] - thispt[1],
+        smoothness
+    ).map(([dx, dy]) => [roundX(thispt[0] + dx), roundY(thispt[1] + dy)]);
 }
 
-// Keep the control points relative to the knot. Only SVG rounds the absolute coordinates.
-drawing.splineTangent = function (d1x, d1y, d2x, d2y, smoothness, tangent) {
-    var d1a = Math.pow(d1x * d1x + d1y * d1y, CatmullRomExp / 2);
-    var d2a = Math.pow(d2x * d2x + d2y * d2y, CatmullRomExp / 2);
-    var numx = (d2a * d2a * d1x - d1a * d1a * d2x) * smoothness;
-    var numy = (d2a * d2a * d1y - d1a * d1a * d2y) * smoothness;
-    var denom1 = 3 * d2a * (d1a + d2a);
-    var denom2 = 3 * d1a * (d1a + d2a);
-    tangent[0][0] = denom1 && numx / denom1;
-    tangent[0][1] = denom1 && numy / denom1;
-    tangent[1][0] = denom2 && -numx / denom2;
-    tangent[1][1] = denom2 && -numy / denom2;
+/**
+ * Keep the control points relative to the knot. Only SVG rounds the absolute coordinates.
+ *
+ * @returns {[number, number][]} Offsets from the knot to its incoming and outgoing control points
+ */
+drawing.splineTangent = (d1x, d1y, d2x, d2y, smoothness) => {
+    const d1a = Math.pow(d1x * d1x + d1y * d1y, CatmullRomExp / 2);
+    const d2a = Math.pow(d2x * d2x + d2y * d2y, CatmullRomExp / 2);
+    const numx = (d2a * d2a * d1x - d1a * d1a * d2x) * smoothness;
+    const numy = (d2a * d2a * d1y - d1a * d1a * d2y) * smoothness;
+    const denom1 = 3 * d2a * (d1a + d2a);
+    const denom2 = 3 * d1a * (d1a + d2a);
+    return [
+        [denom1 && numx / denom1, denom1 && numy / denom1],
+        [denom2 && -numx / denom2, denom2 && -numy / denom2]
+    ];
 };
 
 // step paths - returns a generator function for paths

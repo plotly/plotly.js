@@ -11,21 +11,15 @@ export default function splinePositions(
     if (!smoothing) return points.slice();
 
     const result: number[] = [];
-    const tangent = [
-        [0, 0],
-        [0, 0]
-    ];
     const valid = (i: number) => Number.isFinite(points[i]) && Number.isFinite(points[i + 1]);
-    const setTangent = (prev: number, at: number, next: number) => {
+    const getTangent = (prev: number, at: number, next: number) =>
         Drawing.splineTangent(
             (points[prev] - points[at]) * xScale,
             (points[prev + 1] - points[at + 1]) * yScale,
             (points[next] - points[at]) * xScale,
             (points[next + 1] - points[at + 1]) * yScale,
-            smoothing,
-            tangent
+            smoothing
         );
-    };
 
     for (let start = 0; start < points.length; ) {
         if (!valid(start)) {
@@ -51,10 +45,14 @@ export default function splinePositions(
             start = end + 2;
             continue;
         }
+        let tangent: [number, number][] = [
+            [0, 0],
+            [0, 0]
+        ];
         if (closed && first < end) {
             let last = end - 2;
             while (!valid(last)) last -= 2;
-            setTangent(last, start, first);
+            tangent = getTangent(last, start, first);
         }
 
         let from = start;
@@ -69,7 +67,7 @@ export default function splinePositions(
             const dy = (points[to + 1] - y) * yScale;
             let ax = tangent[1][0];
             let ay = tangent[1][1];
-            if (to < end || closed) setTangent(from, to, to === end ? first : next);
+            if (to < end || closed) tangent = getTangent(from, to, to === end ? first : next);
             let bx = dx + tangent[0][0];
             let by = dy + tangent[0][1];
 
