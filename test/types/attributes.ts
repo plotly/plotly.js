@@ -66,6 +66,15 @@ const flatImage: Data = { type: 'image', z: [[255, 0, 0]] };
 const stringComponent: Data = { type: 'image', z: [[['red', 0, 0]]] };
 
 // ---------------------------------------------------------------------------
+// Image color limits
+// ---------------------------------------------------------------------------
+
+const rgbLimits: Data = { type: 'image', zmin: [0, 0, 0], zmax: [255, 255, 255] };
+const rgbaLimits: Data = { type: 'image', colormodel: 'rgba', zmin: [0, 0, 0, 0], zmax: [255, 255, 255, 1] };
+// @ts-expect-error each color model has at least three components
+const shortLimits: Data = { type: 'image', zmax: [255, 255] };
+
+// ---------------------------------------------------------------------------
 // Encoded typed arrays
 // ---------------------------------------------------------------------------
 

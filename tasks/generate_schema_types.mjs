@@ -63,8 +63,13 @@ const ATTR_NAME_OVERRIDES = new Map([['marker.symbol', 'MarkerSymbol']]);
 
 /** Trace name → top-level attribute name → TypeScript type, for a type that the schema cannot express */
 const TRACE_FIELD_OVERRIDES = {
-    // `z` holds one array of color components for each pixel. A `null` pixel leaves a gap.
-    image: { z: '(number[] | TypedArray | null)[][] | TypedArraySpec' }
+    image: {
+        // `z` holds one array of color components for each pixel. A `null` pixel leaves a gap.
+        z: '(number[] | TypedArray | null)[][] | TypedArraySpec',
+        // The `rgb` and `hsl` color models have three components. The others have four.
+        zmax: '[number, number, number, number?]',
+        zmin: '[number, number, number, number?]'
+    }
 };
 
 /** Value types whose `arrayOk` form also accepts a `TypedArray` or a `TypedArraySpec` */
