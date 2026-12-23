@@ -45,6 +45,27 @@ const gridSubplots: Partial<Layout> = {
 const flatGridSubplots: Partial<Layout> = { grid: { subplots: ['xy', 'x2y'] } };
 
 // ---------------------------------------------------------------------------
+// 3-D arrays
+// ---------------------------------------------------------------------------
+
+const imagePixels: Data = {
+    type: 'image',
+    z: [
+        [
+            [255, 0, 0],
+            [0, 255, 0]
+        ]
+    ]
+};
+const imageGap: Data = { type: 'image', z: [[[255, 0, 0], null, new Uint8Array([0, 0, 255])]] };
+const typedImagePixels: Data = { type: 'image', z: [[new Uint8Array([255, 0, 0])]] };
+const encodedImage: Data = { type: 'image', z: { dtype: 'u1', bdata: '/wAA', shape: '1,1,3' } };
+// @ts-expect-error each pixel is an array of color components
+const flatImage: Data = { type: 'image', z: [[255, 0, 0]] };
+// @ts-expect-error a color component is a number
+const stringComponent: Data = { type: 'image', z: [[['red', 0, 0]]] };
+
+// ---------------------------------------------------------------------------
 // Encoded typed arrays
 // ---------------------------------------------------------------------------
 

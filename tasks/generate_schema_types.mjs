@@ -61,6 +61,12 @@ const VALUES_TO_COMMON_TYPE = new Map();
 /** Attribute name patterns that should use a specific common type. */
 const ATTR_NAME_OVERRIDES = new Map([['marker.symbol', 'MarkerSymbol']]);
 
+/** Trace name → top-level attribute name → TypeScript type, for a type that the schema cannot express */
+const TRACE_FIELD_OVERRIDES = {
+    // `z` holds one array of color components for each pixel. A `null` pixel leaves a gap.
+    image: { z: '(number[] | TypedArray | null)[][] | TypedArraySpec' }
+};
+
 /** Value types whose `arrayOk` form also accepts a `TypedArray` or a `TypedArraySpec` */
 const NUMERIC_ARRAY_OK_VAL_TYPES = new Set(['number', 'integer', 'angle', 'color']);
 
@@ -1318,7 +1324,13 @@ export function generateSchemaTypes(schema, outputPath) {
         const trace = schema.traces[traceName];
         const interfaceName = traceNameToInterfaceName(traceName);
 
-        const properties = attrsToProperties(trace.attributes, '    ', '', sharedTypes);
+        const properties = attrsToProperties(
+            trace.attributes,
+            '    ',
+            '',
+            sharedTypes,
+            TRACE_FIELD_OVERRIDES[traceName]
+        );
 
         chunks.push(`export interface ${interfaceName} {`);
         chunks.push(...properties);
