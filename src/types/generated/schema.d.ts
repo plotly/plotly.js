@@ -9766,18 +9766,18 @@ export interface ScatterternaryData {
 
 export interface ScatterternaryglData {
     /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
-    a?: Datum[] | Datum[][] | TypedArray;
+    a?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
-    b?: Datum[] | Datum[][] | TypedArray;
+    b?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /** Sets the quantity of component `a` in each data point. If `a`, `b`, and `c` are all provided, they need not be normalized, only the relative values matter. If only two arrays are provided they must be normalized to match `ternary<i>.sum`. */
-    c?: Datum[] | Datum[][] | TypedArray;
+    c?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Determines whether or not gaps (i.e. {nan} or missing values) in the provided data arrays are connected.
      * @default false
      */
     connectgaps?: boolean;
     /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
-    customdata?: Datum[] | Datum[][] | TypedArray;
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the area to fill with a solid color. Use with `fillcolor` if not *none*. scatterternary has a subset of the options available to scatter. *toself* connects the endpoints of the trace (or each segment of the trace if it has gaps) into a closed shape. *tonext* fills the space between two traces if one completely encloses the other (eg consecutive contour lines), and behaves like *toself* if there is no trace before it. *tonext* should not be used if one trace does not enclose the other.
      * @default 'none'
@@ -9801,7 +9801,7 @@ export interface ScatterternaryglData {
     /** Sets hover text elements associated with each (a,b,c) point. If a single string, the same string appears over all the data points. If an array of strings, the items are mapped in order to the data points in (a,b,c). To be seen, trace `hoverinfo` must contain a *text* flag. */
     hovertext?: string | string[];
     /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
-    ids?: Datum[] | Datum[][] | TypedArray;
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
     /**
      * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
      * @default 'legend'
@@ -9890,13 +9890,13 @@ export interface ScatterternaryglData {
     text?: string | string[];
     /** Sets the text font. */
     textfont?: {
-        color?: Color | Color[] | TypedArray;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /** HTML font family - the typeface that will be applied by the web browser. The web browser can only apply a font if it is available on the system where it runs. Provide multiple font families, separated by commas, to indicate the order in which to apply fonts if they aren't available. */
         family?: string | string[];
         /**
          * Minimum: 1
          */
-        size?: number | number[] | TypedArray;
+        size?: number | number[] | TypedArray | TypedArraySpec;
         /**
          * Sets whether a font should be styled with a normal or italic face from its family.
          * @default 'normal'
