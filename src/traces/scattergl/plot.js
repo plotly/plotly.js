@@ -12,6 +12,8 @@ var prepareRegl = require('../../lib/prepare_regl');
 
 var subTypes = require('../scatter/subtypes');
 var linkTraces = require('../scatter/link_traces');
+const convert = require('./convert');
+const splinePositions = require('./spline').default;
 
 var styleTextSelection = require('./edit_style').styleTextSelection;
 
@@ -65,6 +67,20 @@ var exports = module.exports = function plot(gd, subplot, cdata) {
 
     // that is needed for fills
     linkTraces(gd, subplot, cdata);
+
+    // Spline tangents depend on the final axis scales, which calc does not know yet.
+    if (scene.line2d) {
+        for (const [cd] of cdata) {
+            if (cd?.trace.line?.shape !== 'spline') continue;
+            const { trace, t } = cd;
+            if (!scene.dirty && t.xScale === xaxis._m && t.yScale === yaxis._m) continue;
+            t.xScale = xaxis._m;
+            t.yScale = yaxis._m;
+            const points = splinePositions(t.positions, trace.line.smoothing, trace.connectgaps, t.xScale, t.yScale);
+            Lib.extendFlat(scene.lineOptions[t.index], convert.linePositions(gd, trace, points));
+            scene.dirty = true;
+        }
+    }
 
     if(scene.dirty) {
         if (
