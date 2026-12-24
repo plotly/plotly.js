@@ -3141,6 +3141,22 @@ describe('legend bar-like marker.line.dash icons', function() {
         })
         .then(done, done.fail);
     });
+    it('should render dash style on the bar legend icon from first entry if dash is an array', function(done) {
+        Plotly.newPlot(gd, [{
+            type: 'bar',
+            x: ['a', 'b'],
+            y: [1, 2],
+            name: 'bar trace',
+            marker: { line: { width: 3, dash: ['dash', 'dot' } }
+        }], {
+            showlegend: true
+        })
+        .then(function() {
+            var icon = gd.querySelector('.legendpoints path.legendundefined');
+            expect(icon.style.strokeDasharray).toBe('9px, 9px');
+        })
+        .then(done, done.fail);
+    });
 
     it('should render dash style on the funnel legend icon', function(done) {
         Plotly.newPlot(gd, [{
