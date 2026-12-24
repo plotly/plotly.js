@@ -11839,7 +11839,7 @@ export interface WaterfallData {
                  * Sets the dash style of the lines of all decreasing values.
                  * @default 'solid'
                  */
-                dash?: Dash;
+                dash?: Dash | (string & {});
                 /**
                  * Sets the line width of all decreasing values.
                  * @default 0
@@ -11887,7 +11887,7 @@ export interface WaterfallData {
                  * Sets the dash style of the lines of all increasing values.
                  * @default 'solid'
                  */
-                dash?: Dash;
+                dash?: Dash | (string & {});
                 /**
                  * Sets the line width of all increasing values.
                  * @default 0
@@ -11986,7 +11986,7 @@ export interface WaterfallData {
                  * Sets the dash style of the lines of all intermediate sums and total values.
                  * @default 'solid'
                  */
-                dash?: Dash;
+                dash?: Dash | (string & {});
                 /**
                  * Sets the line width of all intermediate sums and total values.
                  * @default 0
