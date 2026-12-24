@@ -17392,6 +17392,21 @@
               },
               "valType": "colorscale"
             },
+            "dash": {
+              "arrayOk": true,
+              "description": "Sets the dash style of the lines bounding the marker points.",
+              "dflt": "solid",
+              "editType": "style",
+              "valType": "string",
+              "values": [
+                "solid",
+                "dot",
+                "dash",
+                "longdash",
+                "dashdot",
+                "longdashdot"
+              ]
+            },
             "editType": "calc",
             "reversescale": {
               "description": "Reverses the color mapping if true. Has an effect only if in `marker.line.color` is set to a numerical array. If true, `marker.line.cmin` will correspond to the last color in the array and `marker.line.cmax` will correspond to the first color.",
@@ -19145,6 +19160,21 @@
                 "autocolorscale": false
               },
               "valType": "colorscale"
+            },
+            "dash": {
+              "arrayOk": true,
+              "description": "Sets the dash style of the lines bounding the marker points.",
+              "dflt": "solid",
+              "editType": "style",
+              "valType": "string",
+              "values": [
+                "solid",
+                "dot",
+                "dash",
+                "longdash",
+                "dashdot",
+                "longdashdot"
+              ]
             },
             "editType": "calc",
             "reversescale": {
@@ -31748,6 +31778,21 @@
               },
               "valType": "colorscale"
             },
+            "dash": {
+              "arrayOk": true,
+              "description": "Sets the dash style of the lines bounding the marker points.",
+              "dflt": "solid",
+              "editType": "style",
+              "valType": "string",
+              "values": [
+                "solid",
+                "dot",
+                "dash",
+                "longdash",
+                "dashdot",
+                "longdashdot"
+              ]
+            },
             "editType": "calc",
             "reversescale": {
               "description": "Reverses the color mapping if true. Has an effect only if in `marker.line.color` is set to a numerical array. If true, `marker.line.cmin` will correspond to the last color in the array and `marker.line.cmax` will correspond to the first color.",
@@ -36027,6 +36072,21 @@
                 "autocolorscale": false
               },
               "valType": "colorscale"
+            },
+            "dash": {
+              "arrayOk": true,
+              "description": "Sets the dash style of the lines bounding the marker points.",
+              "dflt": "solid",
+              "editType": "style",
+              "valType": "string",
+              "values": [
+                "solid",
+                "dot",
+                "dash",
+                "longdash",
+                "dashdot",
+                "longdashdot"
+              ]
             },
             "editType": "calc",
             "reversescale": {
@@ -87317,6 +87377,21 @@
                 "editType": "style",
                 "valType": "color"
               },
+              "dash": {
+                "arrayOk": false,
+                "description": "Sets the dash style of the lines of all decreasing values.",
+                "dflt": "solid",
+                "editType": "style",
+                "valType": "string",
+                "values": [
+                  "solid",
+                  "dot",
+                  "dash",
+                  "longdash",
+                  "dashdot",
+                  "longdashdot"
+                ]
+              },
               "editType": "style",
               "role": "object",
               "width": {
@@ -87546,6 +87621,21 @@
                 "description": "Sets the line color of all increasing values.",
                 "editType": "style",
                 "valType": "color"
+              },
+              "dash": {
+                "arrayOk": false,
+                "description": "Sets the dash style of the lines of all increasing values.",
+                "dflt": "solid",
+                "editType": "style",
+                "valType": "string",
+                "values": [
+                  "solid",
+                  "dot",
+                  "dash",
+                  "longdash",
+                  "dashdot",
+                  "longdashdot"
+                ]
               },
               "editType": "style",
               "role": "object",
@@ -88119,6 +88209,21 @@
                 "description": "Sets the line color of all intermediate sums and total values.",
                 "editType": "style",
                 "valType": "color"
+              },
+              "dash": {
+                "arrayOk": false,
+                "description": "Sets the dash style of the lines of all intermediate sums and total values.",
+                "dflt": "solid",
+                "editType": "style",
+                "valType": "string",
+                "values": [
+                  "solid",
+                  "dot",
+                  "dash",
+                  "longdash",
+                  "dashdot",
+                  "longdashdot"
+                ]
               },
               "editType": "style",
               "role": "object",

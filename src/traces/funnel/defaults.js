@@ -51,6 +51,7 @@ function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
     var markerColor = coerce('marker.color', defaultColor);
     coerce('marker.line.color', Color.defaultLine);
     coerce('marker.line.width');
+    coerce('marker.line.dash');
 
     var connectorVisible = coerce('connector.visible');
     if (connectorVisible) {

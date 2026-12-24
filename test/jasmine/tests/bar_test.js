@@ -357,6 +357,60 @@ describe('Bar.supplyDefaults', function() {
         expect(traceOut.marker.pattern.fgcolor).toBeUndefined();
         expect(traceOut.marker.pattern.fgopacity).toBe(0.5);
     });
+
+    it('should default marker.line.dash to *solid*', function() {
+        traceIn = {
+            y: [1, 2, 3]
+        };
+
+        supplyDefaults(traceIn, traceOut, defaultColor, {});
+
+        expect(traceOut.marker.line.dash).toBe('solid');
+    });
+
+    it('should coerce marker.line.dash to a valid dash style name', function() {
+        traceIn = {
+            marker: { line: { dash: 'dashdot' } },
+            y: [1, 2, 3]
+        };
+
+        supplyDefaults(traceIn, traceOut, defaultColor, {});
+
+        expect(traceOut.marker.line.dash).toBe('dashdot');
+    });
+
+    it('should coerce marker.line.dash to a custom dash length list', function() {
+        traceIn = {
+            marker: { line: { dash: '5px,10px,2px,2px' } },
+            y: [1, 2, 3]
+        };
+
+        supplyDefaults(traceIn, traceOut, defaultColor, {});
+
+        expect(traceOut.marker.line.dash).toBe('5px,10px,2px,2px');
+    });
+
+    it('should accept an array of marker.line.dash values (one per bar)', function() {
+        traceIn = {
+            marker: { line: { dash: ['dash', 'dot', 'solid'] } },
+            y: [1, 2, 3]
+        };
+
+        supplyDefaults(traceIn, traceOut, defaultColor, {});
+
+        expect(traceOut.marker.line.dash).toEqual(['dash', 'dot', 'solid']);
+    });
+
+    it('should pass through a numeric marker.line.dash value as a custom dash string', function() {
+        traceIn = {
+            marker: { line: { dash: 123 } },
+            y: [1, 2, 3]
+        };
+
+        supplyDefaults(traceIn, traceOut, defaultColor, {});
+
+        expect(traceOut.marker.line.dash).toBe('123');
+    });
 });
 
 describe('bar calc / crossTraceCalc (formerly known as setPositions)', function() {
@@ -2242,6 +2296,56 @@ describe('A bar plot', function() {
                 var d = nodes[i].getAttribute('d');
                 var visible = e[1];
                 expect(getArea(d) > 0).toBe(visible, 'item:' + i);
+            });
+        })
+        .then(done, done.fail);
+    });
+
+    it('should render marker.line.dash as stroke-dasharray on bar paths', function(done) {
+        var mock = {
+            data: [{
+                type: 'bar',
+                x: ['a', 'b', 'c'],
+                y: [1, 2, 3],
+                marker: {
+                    line: {
+                        width: 3,
+                        dash: ['dash', 'dot', 'solid']
+                    }
+                }
+            }]
+        };
+
+        Plotly.newPlot(gd, mock)
+        .then(function() {
+            var nodes = gd.querySelectorAll('g.point > path');
+            expect(nodes.length).toBe(3, '# of bars');
+
+            // 'dash' -> dash length is 3x the line width (per Drawing.dashStyle)
+            expect(nodes[0].style.strokeDasharray).toBe('9px, 9px');
+            // 'dot' -> dash length equals the line width
+            expect(nodes[1].style.strokeDasharray).toBe('3px, 3px');
+            // 'solid' -> no dasharray
+            expect(nodes[2].style.strokeDasharray).toBe('');
+        })
+        .then(done, done.fail);
+    });
+
+    it('should default marker.line.dash to *solid* (no stroke-dasharray) on bar paths', function(done) {
+        var mock = {
+            data: [{
+                type: 'bar',
+                x: ['a', 'b'],
+                y: [1, 2],
+                marker: { line: { width: 2 } }
+            }]
+        };
+
+        Plotly.newPlot(gd, mock)
+        .then(function() {
+            var nodes = gd.querySelectorAll('g.point > path');
+            nodes.forEach(function(n) {
+                expect(n.style.strokeDasharray).toBe('');
             });
         })
         .then(done, done.fail);

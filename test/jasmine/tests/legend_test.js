@@ -3116,6 +3116,89 @@ describe('legend DOM', function () {
     });
 });
 
+describe('legend bar-like marker.line.dash icons', function() {
+    var gd;
+
+    beforeEach(function() {
+        gd = createGraphDiv();
+    });
+
+    afterEach(destroyGraphDiv);
+
+    it('should render dash style on the bar legend icon', function(done) {
+        Plotly.newPlot(gd, [{
+            type: 'bar',
+            x: ['a', 'b'],
+            y: [1, 2],
+            name: 'bar trace',
+            marker: { line: { width: 3, dash: 'dash' } }
+        }], {
+            showlegend: true
+        })
+        .then(function() {
+            var icon = gd.querySelector('.legendpoints path.legendundefined');
+            expect(icon.style.strokeDasharray).toBe('9px, 9px');
+        })
+        .then(done, done.fail);
+    });
+    it('should render dash style on the bar legend icon from first entry if dash is an array', function(done) {
+        Plotly.newPlot(gd, [{
+            type: 'bar',
+            x: ['a', 'b'],
+            y: [1, 2],
+            name: 'bar trace',
+            marker: { line: { width: 3, dash: ['dash', 'dot'] } }
+        }], {
+            showlegend: true
+        })
+        .then(function() {
+            var icon = gd.querySelector('.legendpoints path.legendundefined');
+            expect(icon.style.strokeDasharray).toBe('9px, 9px');
+        })
+        .then(done, done.fail);
+    });
+
+    it('should render dash style on the funnel legend icon', function(done) {
+        Plotly.newPlot(gd, [{
+            type: 'funnel',
+            x: ['a', 'b'],
+            y: [1, 2],
+            name: 'funnel trace',
+            marker: { line: { width: 2, dash: 'dot' } }
+        }], {
+            showlegend: true
+        })
+        .then(function() {
+            var icon = gd.querySelector('.legendpoints path.legendfunnel');
+            expect(icon.style.strokeDasharray).toBe('3px, 3px');
+        })
+        .then(done, done.fail);
+    });
+
+    it('should render dash style on the waterfall legend icon (distinct entries)', function(done) {
+        Plotly.newPlot(gd, [{
+            type: 'waterfall',
+            x: ['a', 'b', 'c'],
+            y: [1, -1, 1],
+            measure: ['relative', 'relative', 'total'],
+            showlegend: true,
+            increasing: { marker: { line: { width: 3, dash: 'dash' } } },
+            decreasing: { marker: { line: { width: 3, dash: 'dot' } } },
+            totals: { marker: { line: { width: 3, dash: 'solid' } } }
+        }], {
+            showlegend: true,
+            legend: { traceorder: 'grouped' }
+        })
+        .then(function() {
+            var icons = gd.querySelectorAll('.legendpoints path.legendwaterfall');
+            var dasharrays = Array.prototype.map.call(icons, function(n) { return n.style.strokeDasharray; });
+            expect(dasharrays).toContain('9px, 9px');
+            expect(dasharrays).toContain('3px, 3px');
+        })
+        .then(done, done.fail);
+    });
+});
+
 describe('legend with custom doubleClickDelay', function () {
     var gd;
 

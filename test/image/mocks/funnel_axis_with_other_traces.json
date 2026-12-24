@@ -7,7 +7,10 @@
       "opacity": 0.8,
       "orientation": "v",
       "x": [1, 2, 3],
-      "y": [10, 8, 6]
+      "y": [10, 8, 6],
+      "marker": {
+        "line": { "width": 3, "dash": "dot" }
+      }
     },
     {
       "type": "histogram",
@@ -24,7 +27,10 @@
       "y": [5, 4, 3],
       "xaxis": "x2",
       "yaxis": "y2",
-      "zorder": 10
+      "zorder": 10,
+      "marker": {
+        "line": { "width": 3, "dash": ["dash", "dot", "solid"] }
+      }
     },
     {
       "type": "bar",
@@ -32,7 +38,10 @@
       "x": ["A", "B", "C"],
       "y": [5, 4, 3],
       "xaxis": "x2",
-      "yaxis": "y2"
+      "yaxis": "y2",
+      "marker": {
+        "line": { "width": 3, "dash": "longdash" }
+      }
     },
     {
       "type": "funnel",
@@ -42,7 +51,10 @@
       "x": [5, 4, 3],
       "y": ["A", "B", "C"],
       "xaxis": "x3",
-      "yaxis": "y3"
+      "yaxis": "y3",
+      "marker": {
+        "line": { "width": 2, "dash": "dashdot" }
+      }
     },
     {
       "type": "waterfall",
@@ -52,7 +64,16 @@
       "y": ["A", "B", "C"],
       "measure": ["r", "r", "t"],
       "xaxis": "x3",
-      "yaxis": "y3"
+      "yaxis": "y3",
+      "increasing": {
+        "marker": { "line": { "width": 3, "dash": "dash" } }
+      },
+      "decreasing": {
+        "marker": { "line": { "width": 3, "dash": "dot" } }
+      },
+      "totals": {
+        "marker": { "line": { "width": 3, "dash": "solid" } }
+      }
     },
     {
       "type": "scatter",
