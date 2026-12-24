@@ -401,7 +401,7 @@ describe('Bar.supplyDefaults', function() {
         expect(traceOut.marker.line.dash).toEqual(['dash', 'dot', 'solid']);
     });
 
-    it('should fall back to *solid* for a non-string marker.line.dash value', function() {
+    it('should pass through a numeric marker.line.dash value as a custom dash string', function() {
         traceIn = {
             marker: { line: { dash: 123 } },
             y: [1, 2, 3]

@@ -375,7 +375,9 @@ module.exports = function style(s, gd, legend) {
             var w = boundLineWidth(d0.mlw, marker.line, MAX_MARKER_LINE_WIDTH, CST_MARKER_LINE_WIDTH);
 
             p.style('stroke-width', w + 'px');
-            p.call(Drawing.dashLine, d0.mld || markerLine.dash, w);
+            var dash = d0.mld || markerLine.dash;
+                // marker.line.dash can be array-ok; use its first entry for the legend
+                p.call(Drawing.dashLine, Array.isArray(dash) ? dash[0] : dash, w);
 
             var mcc = d0.mcc;
             if (!legend._inHover && 'mc' in d0) {
