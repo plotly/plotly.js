@@ -3147,7 +3147,7 @@ describe('legend bar-like marker.line.dash icons', function() {
             x: ['a', 'b'],
             y: [1, 2],
             name: 'bar trace',
-            marker: { line: { width: 3, dash: ['dash', 'dot' } }
+            marker: { line: { width: 3, dash: ['dash', 'dot'] } }
         }], {
             showlegend: true
         })
