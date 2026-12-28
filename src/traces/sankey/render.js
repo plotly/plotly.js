@@ -88,7 +88,8 @@ function sankeyModel(layout, d, traceIndex) {
     applyInputSort('link');
     applyInputSort('node');
 
-    var graph = sankey();
+    // d3-sankey throws on an empty graph
+    const graph = nodes.length ? sankey() : { nodes: [], links: [] };
 
     if(sankey.nodePadding() < nodePad) {
         Lib.warn('node.pad was reduced to ', sankey.nodePadding(), ' to fit within the figure.');
