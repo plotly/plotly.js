@@ -17394,7 +17394,7 @@
             },
             "dash": {
               "arrayOk": true,
-              "description": "Sets the dash style of the lines bounding the marker points.",
+              "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).",
               "dflt": "solid",
               "editType": "style",
               "valType": "string",
@@ -19163,7 +19163,7 @@
             },
             "dash": {
               "arrayOk": true,
-              "description": "Sets the dash style of the lines bounding the marker points.",
+              "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).",
               "dflt": "solid",
               "editType": "style",
               "valType": "string",
@@ -31780,7 +31780,7 @@
             },
             "dash": {
               "arrayOk": true,
-              "description": "Sets the dash style of the lines bounding the marker points.",
+              "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).",
               "dflt": "solid",
               "editType": "style",
               "valType": "string",
@@ -36075,7 +36075,7 @@
             },
             "dash": {
               "arrayOk": true,
-              "description": "Sets the dash style of the lines bounding the marker points.",
+              "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).",
               "dflt": "solid",
               "editType": "style",
               "valType": "string",
@@ -87379,7 +87379,7 @@
               },
               "dash": {
                 "arrayOk": false,
-                "description": "Sets the dash style of the lines of all decreasing values.",
+                "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Applies to all decreasing values.",
                 "dflt": "solid",
                 "editType": "style",
                 "valType": "string",
@@ -87624,7 +87624,7 @@
               },
               "dash": {
                 "arrayOk": false,
-                "description": "Sets the dash style of the lines of all increasing values.",
+                "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Applies to all increasing values.",
                 "dflt": "solid",
                 "editType": "style",
                 "valType": "string",
@@ -88212,7 +88212,7 @@
               },
               "dash": {
                 "arrayOk": false,
-                "description": "Sets the dash style of the lines of all intermediate sums and total values.",
+                "description": "Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Applies to all intermediate sums and total values.",
                 "dflt": "solid",
                 "editType": "style",
                 "valType": "string",

@@ -31,7 +31,10 @@ function directionAttrs(dirTxt) {
                 dash: extendFlat({}, barAttrs.marker.line.dash, {
                     arrayOk: false,
                     editType: 'style',
-                    description: 'Sets the dash style of the lines of all ' + dirTxt + ' values.'
+                    description: [
+                        barAttrs.marker.line.dash.description,
+                        'Applies to all ' + dirTxt + ' values.'
+                    ].join(' ')
                 }),
                 editType: 'style'
             },

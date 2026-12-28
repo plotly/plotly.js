@@ -615,7 +615,7 @@ export namespace _internal {
          */
         colorscale?: ColorScale;
         /**
-         * Sets the dash style of the lines bounding the marker points.
+         * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*).
          * @default 'solid'
          */
         dash?: Dash | (string & {}) | (Dash | (string & {}))[];
@@ -11836,7 +11836,7 @@ export interface WaterfallData {
                 /** Sets the line color of all decreasing values. */
                 color?: Color;
                 /**
-                 * Sets the dash style of the lines of all decreasing values.
+                 * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Applies to all decreasing values.
                  * @default 'solid'
                  */
                 dash?: Dash | (string & {});
@@ -11884,7 +11884,7 @@ export interface WaterfallData {
                 /** Sets the line color of all increasing values. */
                 color?: Color;
                 /**
-                 * Sets the dash style of the lines of all increasing values.
+                 * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Applies to all increasing values.
                  * @default 'solid'
                  */
                 dash?: Dash | (string & {});
@@ -11983,7 +11983,7 @@ export interface WaterfallData {
                 /** Sets the line color of all intermediate sums and total values. */
                 color?: Color;
                 /**
-                 * Sets the dash style of the lines of all intermediate sums and total values.
+                 * Sets the dash style of lines. Set to a dash type string (*solid*, *dot*, *dash*, *longdash*, *dashdot*, or *longdashdot*) or a dash length list in px (eg *5px,10px,2px,2px*). Applies to all intermediate sums and total values.
                  * @default 'solid'
                  */
                 dash?: Dash | (string & {});
