@@ -203,7 +203,8 @@ drawing.dashStyle = function (dash, lineWidth) {
     lineWidth = +lineWidth || 1;
     var dlw = Math.max(lineWidth, 3);
 
-    if (dash === 'solid') dash = '';
+    // An array here means that the point has no dash of its own, so draw a solid line
+    if (dash === 'solid' || Lib.isArrayOrTypedArray(dash)) dash = '';
     else if (dash === 'dot') dash = dlw + 'px,' + dlw + 'px';
     else if (dash === 'dash') dash = 3 * dlw + 'px,' + 3 * dlw + 'px';
     else if (dash === 'longdash') dash = 5 * dlw + 'px,' + 5 * dlw + 'px';

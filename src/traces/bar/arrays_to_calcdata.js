@@ -18,6 +18,7 @@ module.exports = function arraysToCalcdata(cd, trace) {
         if(markerLine) {
             Lib.mergeArray(markerLine.color, cd, 'mlc');
             Lib.mergeArrayCastPositive(markerLine.width, cd, 'mlw');
+            Lib.mergeArray(markerLine.dash, cd, 'mld');
         }
     }
 };

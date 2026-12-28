@@ -25,6 +25,7 @@ var markerLineWidth = extendFlat({}, scatterMarkerLineAttrs.width, { dflt: 0 });
 var markerLine = extendFlat(
     {
         width: markerLineWidth,
+        dash: scatterMarkerLineAttrs.dash,
         editType: 'calc'
     },
     colorScaleAttrs('marker.line')

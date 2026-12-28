@@ -1523,6 +1523,7 @@ function createHoverText(hoverData, opts) {
                 if (cd.mlc) pt.mlc = cd.mlc;
                 if (cd.mlcc) pt.mlc = cd.mlcc;
                 if (cd.mlw) pt.mlw = cd.mlw;
+                if (cd.mld) pt.mld = cd.mld;
                 if (cd.mrc) pt.mrc = cd.mrc;
                 if (cd.dir) pt.dir = cd.dir;
             }

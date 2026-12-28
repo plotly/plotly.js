@@ -18,6 +18,7 @@ function handleDirection(coerce, direction, defaultColor) {
     coerce(direction + '.marker.color', defaultColor);
     coerce(direction + '.marker.line.color', Color.defaultLine);
     coerce(direction + '.marker.line.width');
+    coerce(direction + '.marker.line.dash');
 }
 
 function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
