@@ -94,6 +94,10 @@ module.exports = function handleAxisDefaults(containerIn, containerOut, coerce, 
         );
     }
 
+    if(axType === 'arcsinh' && !coerce('linearthreshold')) {
+        containerOut.linearthreshold = layoutAttributes.linearthreshold.dflt;
+    }
+
     setConvert(containerOut, layoutOut);
 
     handleRangeDefaults(containerIn, containerOut, coerce, options);

@@ -19,8 +19,8 @@ var toLogRange = require('../../lib/to_log_range');
 module.exports = function convertCoords(gd, ax, newType, doExtra) {
     ax = ax || {};
 
-    var toLog = (newType === 'log') && (ax.type === 'linear');
-    var fromLog = (newType === 'linear') && (ax.type === 'log');
+    var toLog = (newType === 'log') && (ax.type === 'linear' || ax.type === 'arcsinh');
+    var fromLog = (newType === 'linear' || newType === 'arcsinh') && (ax.type === 'log');
 
     if(!(toLog || fromLog)) return;
 

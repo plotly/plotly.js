@@ -435,7 +435,7 @@ function doAutoRange(gd, ax, presetRange) {
  *          separate padding for each side, overrides symmetric
  *      padded: (boolean) add 5% padding to both ends
  *          (unless one end is overridden by tozero)
- *      tozero: (boolean) make sure to include zero if axis is linear,
+ *      tozero: (boolean) make sure to include zero if axis is linear or arcsinh,
  *          and make it a tight bound if possible
  *      vpadLinearized: (boolean) whether or not vpad (or vpadplus/vpadminus)
  *          is linearized (for log scale axes)
@@ -458,7 +458,7 @@ function findExtremes(ax, data, opts) {
 
     var len = data.length;
     var extrapad = opts.padded || false;
-    var tozero = opts.tozero && (ax.type === 'linear' || ax.type === '-');
+    var tozero = opts.tozero && ['linear', 'arcsinh', '-'].includes(ax.type);
     var isLog = ax.type === 'log';
     var hasArrayOption = false;
     var vpadLinearized = opts.vpadLinearized || false;
@@ -642,7 +642,7 @@ function applyAutorangeMinOptions(v, ax) {
         autorangeoptions.minallowed !== undefined &&
         hasValidMinAndMax(ax, autorangeoptions.minallowed, autorangeoptions.maxallowed)
     ) {
-        return autorangeoptions.minallowed;
+        return ax.type === 'arcsinh' ? ax.r2l(autorangeoptions.minallowed) : autorangeoptions.minallowed;
     }
 
     if(
@@ -663,7 +663,7 @@ function applyAutorangeMaxOptions(v, ax) {
         autorangeoptions.maxallowed !== undefined &&
         hasValidMinAndMax(ax, autorangeoptions.minallowed, autorangeoptions.maxallowed)
     ) {
-        return autorangeoptions.maxallowed;
+        return ax.type === 'arcsinh' ? ax.r2l(autorangeoptions.maxallowed) : autorangeoptions.maxallowed;
     }
 
     if(
@@ -700,8 +700,9 @@ function applyAutorangeOptions(range, ax) {
 
     var include = ax.autorangeoptions.include;
     if(include !== undefined) {
-        var lMin = ax.d2l(min);
-        var lMax = ax.d2l(max);
+        const isArcsinh = ax.type === 'arcsinh';
+        var lMin = isArcsinh ? min : ax.d2l(min);
+        var lMax = isArcsinh ? max : ax.d2l(max);
 
         if(!Lib.isArrayOrTypedArray(include)) include = [include];
         for(var i = 0; i < include.length; i++) {

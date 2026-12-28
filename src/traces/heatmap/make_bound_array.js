@@ -37,6 +37,12 @@ module.exports = function makeBoundArray(trace, arrayIn, v0In, dvIn, numbricks, 
                 }
 
                 arrayOut.push(Math.pow(arrayIn[len - 1], 1.5) / Math.pow(arrayIn[len - 2], 0.5));
+            } else if(ax.type === 'arcsinh') {
+                // like the geomean on log axes: put each edge halfway between the centers on screen
+                const centers = Array.from(arrayIn, (v) => ax.c2l(v));
+                arrayOut = [ax.l2c(1.5 * centers[0] - 0.5 * centers[1])];
+                for(i = 1; i < len; i++) arrayOut.push(ax.l2c((centers[i - 1] + centers[i]) * 0.5));
+                arrayOut.push(ax.l2c(1.5 * centers[len - 1] - 0.5 * centers[len - 2]));
             } else {
                 arrayOut = [1.5 * arrayIn[0] - 0.5 * arrayIn[1]];
 

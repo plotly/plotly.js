@@ -2044,11 +2044,11 @@ function _relayout(gd, aobj) {
         // positions for components that are still using linearized values,
         // not data values like newer components.
         // previously we did this for log <-> not-log, but now only do it
-        // for log <-> linear
+        // for log <-> linear or arcsinh
         if (pleaf === 'type') {
             ax = parentIn;
-            var toLog = parentFull.type === 'linear' && vi === 'log';
-            var fromLog = parentFull.type === 'log' && vi === 'linear';
+            var toLog = ['linear', 'arcsinh'].includes(parentFull.type) && vi === 'log';
+            var fromLog = parentFull.type === 'log' && ['linear', 'arcsinh'].includes(vi);
 
             if (toLog || fromLog) {
                 if (!ax || !ax.range) {

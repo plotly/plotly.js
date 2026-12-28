@@ -213,12 +213,14 @@ function createShapeObj(outlines, dragOptions, dragmode) {
 
         var xDateOrLog = plotinfo.xaxis && (
             plotinfo.xaxis.type === 'date' ||
-            plotinfo.xaxis.type === 'log'
+            plotinfo.xaxis.type === 'log' ||
+            plotinfo.xaxis.type === 'arcsinh'
         );
 
         var yDateOrLog = plotinfo.yaxis && (
             plotinfo.yaxis.type === 'date' ||
-            plotinfo.yaxis.type === 'log'
+            plotinfo.yaxis.type === 'log' ||
+            plotinfo.yaxis.type === 'arcsinh'
         );
 
         if(xDateOrLog) {

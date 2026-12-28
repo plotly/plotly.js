@@ -351,7 +351,7 @@ axes.counterLetter = function(id) {
 axes.minDtick = function(ax, newDiff, newFirst, allow) {
     // doesn't make sense to do forced min dTick on log or category axes,
     // and the plot itself may decide to cancel (ie non-grouped bars)
-    if(['log', 'category', 'multicategory'].indexOf(ax.type) !== -1 || !allow) {
+    if(['log', 'arcsinh', 'category', 'multicategory'].includes(ax.type) || !allow) {
         ax._minDtick = 0;
     } else if(ax._minDtick === undefined) {
         // undefined means there's nothing there yet
@@ -450,7 +450,7 @@ axes.autoBin = function(data, ax, nbins, is2d, calendar, size) {
 
     // piggyback off tick code to make "nice" bin sizes and edges
     var dummyAx;
-    if(ax.type === 'log') {
+    if(ax.type === 'log' || ax.type === 'arcsinh') {
         dummyAx = {
             type: 'linear',
             range: [dataMin, dataMax]
@@ -625,7 +625,10 @@ function autoShiftMonthBins(binStart, data, dtick, dataMin, calendar) {
 
 // ensure we have minor tick0 and dtick calculated
 axes.prepMinorTicks = function(mockAx, ax, opts) {
-    if(!ax.minor?.dtick) {
+    if(ax.type === 'arcsinh') {
+        mockAx._isMinor = true;
+        if(!ax.minor.dtick) mockAx.dtick = arcsinhMinorDtick(ax);
+    } else if(!ax.minor?.dtick) {
         delete mockAx.dtick;
         var hasMajor = ax.dtick && isNumeric(ax._tmin);
         var mockMinorRange;
@@ -1068,6 +1071,17 @@ axes.calcTicks = function calcTicks(ax, opts) {
         if(mockAx.tickmode === 'sync') {
             tickVals = [];
             ticksOut = syncTicks(ax);
+            continue;
+        }
+
+        if(type === 'arcsinh') {
+            const arcsinhVals = arcsinhTickVals(mockAx, rng, maxTicks);
+            if(major) {
+                tickVals = arcsinhVals;
+                ax._tmin = (tickVals[0] || {}).value;
+            } else {
+                minorTickVals = arcsinhVals;
+            }
             continue;
         }
 
@@ -1614,7 +1628,7 @@ axes.autoTicks = function(ax, roughDTick, isMinor) {
             base = getBase(10);
             ax.dtick = roundDTick(roughDTick, base, roundBase10);
         }
-    } else if(ax.type === 'log') {
+    } else if(ax.type === 'log' || ax.type === 'arcsinh') {
         ax.tick0 = 0;
         var rng = Lib.simpleMap(ax.range, ax.r2l);
         if(ax._isMinor) {
@@ -1626,13 +1640,12 @@ axes.autoTicks = function(ax, roughDTick, isMinor) {
         if(roughDTick > 0.7) {
             // only show powers of 10
             ax.dtick = Math.ceil(roughDTick);
-        } else if(Math.abs(rng[1] - rng[0]) < 1) {
+        } else if(ax.type === 'arcsinh' ? isNearlyLinear(ax) : Math.abs(rng[1] - rng[0]) < 1) {
             // span is less than one power of 10
             var nt = 1.5 * Math.abs((rng[1] - rng[0]) / roughDTick);
 
             // ticks on a linear scale, labeled fully
-            roughDTick = Math.abs(Math.pow(10, rng[1]) -
-                Math.pow(10, rng[0])) / nt;
+            roughDTick = Math.abs(ax.l2c(rng[1]) - ax.l2c(rng[0])) / nt;
             base = getBase(10);
             ax.dtick = 'L' + roundDTick(roughDTick, base, roundBase10);
         } else {
@@ -1665,6 +1678,96 @@ axes.autoTicks = function(ax, roughDTick, isMinor) {
         throw 'ax.dtick error: ' + String(olddtick);
     }
 };
+
+// Does the scale of an arcsinh axis change by less than a factor of 10 over its range?
+function isNearlyLinear(ax) {
+    const [r0, r1] = ax.range.map(ax.r2c);
+    const threshold = ax.linearthreshold;
+    const steps = [r0, r1].map((v) => Math.hypot(v, threshold));
+    const minStep = r0 * r1 <= 0 ? threshold : Math.min(...steps);
+    return Math.max(...steps) < 10 * minStep;
+}
+
+function arcsinhMinorDtick(ax) {
+    const { dtick } = ax;
+    const nticks = ax.minor.nticks || 5;
+
+    if(isNumeric(dtick)) {
+        if(dtick <= 1) return 'D1';
+        const minorDtick = Math.ceil(dtick / nticks);
+        return isMultiple(dtick, minorDtick) ? minorDtick : dtick;
+    }
+    if(dtick.charAt(0) === 'D') return 'D1';
+
+    const step = Number(dtick.slice(1));
+    // stay a bit below the exact step, or `roundDTick` can round 1 up to 2
+    const roughStep = 0.99 * step / nticks;
+    const minorStep = roundDTick(roughStep, Math.pow(10, Math.floor(Math.log10(roughStep))), roundBase10);
+    return isMultiple(step, minorStep) ? `L${minorStep}` : dtick;
+}
+
+/**
+ * Find the ticks of an arcsinh axis. Except for *L<f>*, `dtick` has the same meaning as on a log axis,
+ * applied to the distance from zero on each side. Zero always gets a tick.
+ *
+ * @param ax - the axis, with `dtick` and `tick0` already set
+ * @param rng - the linearized axis range
+ * @param maxTicks - the maximum number of ticks to return
+ * @returns the tick objects for `calcTicks`, in the direction of the range
+ */
+function arcsinhTickVals(ax, rng, maxTicks) {
+    const { dtick, linearthreshold, ticklabelstep } = ax;
+    const [start, end] = expandRange(rng).map(ax.l2c);
+    const min = Math.min(start, end);
+    const max = Math.max(start, end);
+    const out = [];
+
+    // `index` counts from zero (or `tick0`), so that a pan does not move the labels of `ticklabelstep`
+    const addTick = (v, index, simpleLabel) => {
+        if(v < min || v > max) return;
+        const tick = { value: ax.c2l(v) };
+        if(ax._isMinor) tick.minor = true;
+        else {
+            if(simpleLabel) tick.simpleLabel = true;
+            if(ticklabelstep > 1 && index % ticklabelstep) tick.skipLabel = true;
+        }
+        out.push(tick);
+    };
+
+    if(!isNumeric(dtick) && dtick.charAt(0) === 'L') {
+        const step = Number(dtick.slice(1));
+        const tick0 = Number(ax.tick0) || 0;
+        const first = Math.ceil((min - tick0) / step);
+        for(let i = first; i <= first + maxTicks && tick0 + i * step <= max; i++) addTick(tick0 + i * step, i);
+    } else {
+        const decades = isNumeric(dtick) ? dtick : 1;
+        const digits = dtick === 'D1' ? [1, 2, 3, 4, 5, 6, 7, 8, 9] : dtick === 'D2' ? [1, 2, 5] : [1];
+        // Below the threshold the axis is close to linear, so more decades would only crowd around zero.
+        // Unlabeled minor ticks have room for one decade more.
+        const firstDecade = Math.ceil(Math.log10(linearthreshold)) - (dtick === 'D1' && ax._isMinor ? 1 : 0);
+        const smallest = Math.pow(10, firstDecade) * (1 - epsilon);
+        const largest = Math.max(-min, max);
+        const distances = [];
+
+        for(let i = Math.floor(firstDecade / decades); distances.length < maxTicks; i++) {
+            const power = Math.pow(10, i * decades);
+            if(power > largest) break;
+            for(const digit of digits) {
+                const v = digit * power;
+                // with several decades per tick, the first tick can still be too close to zero
+                if(v >= smallest && (decades <= 1 || ax.c2l(v) > decades / 3)) distances.push([v, digit !== 1]);
+            }
+        }
+
+        for(let i = distances.length; i > 0; i--) addTick(-distances[i - 1][0], -i, distances[i - 1][1]);
+        addTick(0, 0);
+        for(let i = 1; i <= distances.length; i++) addTick(distances[i - 1][0], i, distances[i - 1][1]);
+    }
+
+    if(rng[0] > rng[1]) out.reverse();
+    if(out.length && !ax._isMinor) out[0].first = true;
+    return out;
+}
 
 // after dtick is already known, find tickround = precision
 // to display in tick labels
@@ -1892,6 +1995,7 @@ axes.tickText = function(ax, x, hover, noSuffixPrefix, positionFlags) {
 
     if(axType === 'date') formatDate(ax, out, hover, extraPrecision);
     else if(axType === 'log') formatLog(ax, out, hover, extraPrecision, hideexp);
+    else if(axType === 'arcsinh') formatArcsinh(ax, out, hover, extraPrecision, hideexp);
     else if(axType === 'category') formatCategory(ax, out);
     else if(axType === 'multicategory') formatMultiCategory(ax, out, hover);
     else if(isAngular(ax)) formatAngle(ax, out, hover, extraPrecision, hideexp);
@@ -2123,6 +2227,24 @@ function formatLog(ax, out, hover, extraPrecision, hideexp) {
                     out.fontSize * (x < 0 ? 0.5 : 0.25);
             }
         }
+    }
+}
+
+function formatArcsinh(ax, out, hover, extraPrecision, hideexp) {
+    const v = ax.l2c(out.x);
+    const distance = Math.abs(v);
+    const isLinearDtick = String(ax.dtick).charAt(0) === 'L';
+    const isOneDigit = Math.abs(Number(distance.toExponential(0)) - distance) < distance * 1e-6;
+
+    if(extraPrecision || ax.tickformat || isLinearDtick || !isOneDigit) {
+        // away from its regular ticks, the axis has no common precision to round to
+        out.text = numFormat(v, ax, hideexp === 'never' ? '' : hideexp, extraPrecision || !isLinearDtick);
+    } else {
+        const x = out.x;
+        out.x = Math.log10(distance);
+        formatLog(ax, out, hover, extraPrecision, hideexp);
+        out.x = x;
+        if(v < 0 && out.text) out.text = MINUS_SIGN + out.text;
     }
 }
 
@@ -2428,7 +2550,8 @@ axes.getTickFormat = function(ax) {
                 }
                 break;
             }
-            case 'log': {
+            case 'log':
+            case 'arcsinh': {
                 for(i = 0; i < ax.tickformatstops.length; i++) {
                     stopi = ax.tickformatstops[i];
                     if(stopi.enabled && isProperLogStop(ax.dtick, stopi.dtickrange)) {
@@ -4034,7 +4157,7 @@ axes.drawLabels = function(gd, ax, opts) {
         // don't auto-angle at all for log axes with
         // base and digit format
         if(vals.length && ax.autotickangles &&
-            (ax.type !== 'log' || String(ax.dtick).charAt(0) !== 'D')
+            ((ax.type !== 'log' && ax.type !== 'arcsinh') || String(ax.dtick).charAt(0) !== 'D')
         ) {
             autoangle = ax.autotickangles[0];
 
@@ -4505,7 +4628,7 @@ axes.shouldShowZeroLine = function(gd, ax, counterAxis) {
     return (
         (rng[0] * rng[1] <= 0) &&
         ax.zeroline &&
-        (ax.type === 'linear' || ax.type === '-') &&
+        ['linear', 'arcsinh', '-'].includes(ax.type) &&
         !(ax.rangebreaks && ax.maskBreaks(0) === BADNUM) &&
         (
             clipEnds(ax, 0) ||
@@ -4699,7 +4822,7 @@ function swapAxisGroup(gd, xIds, yIds) {
         'anchor', 'domain', 'domainpad', 'overlaying', 'position', 'side',
         'tickangle', 'editType'
     ];
-    var numericTypes = ['linear', 'log'];
+    var numericTypes = ['linear', 'log', 'arcsinh'];
 
     for(i = 0; i < allAxKeys.length; i++) {
         var keyi = allAxKeys[i];

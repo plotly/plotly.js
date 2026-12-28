@@ -99,6 +99,7 @@ exports.handleDefaults = function(layoutIn, layoutOut, opts) {
         'range',
         'autorange',
         'rangemode',
+        'linearthreshold',
         'rangebreaks',
         'categoryorder',
         'categoryarray'

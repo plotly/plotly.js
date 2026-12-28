@@ -324,7 +324,7 @@ function getPosArrays(trace, posLetter, posAxis, num) {
     } else if('name' in trace && (
         posAxis.type === 'category' || (
             isNumeric(trace.name) &&
-            ['linear', 'log'].indexOf(posAxis.type) !== -1
+            ['linear', 'log', 'arcsinh'].includes(posAxis.type)
         ) || (
             Lib.isDateTime(trace.name) &&
             posAxis.type === 'date'

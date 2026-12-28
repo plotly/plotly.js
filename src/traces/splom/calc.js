@@ -18,7 +18,7 @@ module.exports = function calc(gd, trace) {
     var commonLength = trace._length;
     var opts = {};
     // 'c' for calculated, 'l' for linear,
-    // only differ here for log axes, pass ldata to createMatrix as 'data'
+    // only differ here for log and arcsinh axes, pass ldata to createMatrix as 'data'
     var cdata = opts.cdata = [];
     var ldata = opts.data = [];
     // keep track of visible dimensions
@@ -36,7 +36,7 @@ module.exports = function calc(gd, trace) {
             ccol[j] = ccol[j] === BADNUM ? NaN : ccol[j];
         }
         cdata.push(ccol);
-        ldata.push(ax.type === 'log' ? Lib.simpleMap(ccol, ax.c2l) : ccol);
+        ldata.push(ax.type === 'log' || ax.type === 'arcsinh' ? Lib.simpleMap(ccol, ax.c2l) : ccol);
     }
 
     for(i = 0; i < dimensions.length; i++) {

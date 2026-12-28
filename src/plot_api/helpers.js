@@ -494,8 +494,8 @@ exports.clearAxisTypes = function (gd, traces, layoutUpdate) {
         for (var j = 0; j < 3; j++) {
             var ax = getFromTrace(gd, trace, AX_LETTERS[j]);
 
-            // do not clear log type - that's never an auto result so must have been intentional
-            if (ax && ax.type !== 'log') {
+            // do not clear log or arcsinh type - that's never an auto result so must have been intentional
+            if (ax && ax.type !== 'log' && ax.type !== 'arcsinh') {
                 var axAttr = ax._name;
                 var sceneName = ax._id.slice(1);
                 if (sceneName.slice(0, 5) === 'scene') {

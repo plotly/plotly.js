@@ -88,6 +88,8 @@ var dtick = {
         'For example `tick0` = 0.1, `dtick` = *L0.5* will put ticks at 0.1, 0.6, 1.1, 1.6 etc.',
         'To show powers of 10 plus small digits between, use *D1* (all digits) or *D2* (only 2 and 5).',
         '`tick0` is ignored for *D1* and *D2*.',
+        'If the axis `type` is *arcsinh*, `dtick` has the same meaning as for *log*, applied to the distance from zero.',
+        'Zero always has a tick, and `tick0` has an effect only for *L<f>*.',
         'If the axis `type` is *date*, then you must convert the time to milliseconds.',
         'For example, to set the interval between ticks to one day,',
         'set `dtick` to 86400000.0.',
@@ -236,7 +238,7 @@ module.exports = {
         // '-' means we haven't yet run autotype or couldn't find any data
         // it gets turned into linear in gd._fullLayout but not copied back
         // to gd.data like the others are.
-        values: ['-', 'linear', 'log', 'date', 'category', 'multicategory'],
+        values: ['-', 'linear', 'log', 'arcsinh', 'date', 'category', 'multicategory'],
         dflt: '-',
         editType: 'calc',
         // we forget when an axis has been autotyped, just writing the auto
@@ -248,7 +250,22 @@ module.exports = {
             'Sets the axis type.',
             'By default, plotly attempts to determined the axis type',
             'by looking into the data of the traces that referenced',
-            'the axis in question.'
+            'the axis in question.',
+            'Use *arcsinh* for data that spans many orders of magnitude on the two sides of zero.',
+            'It is close to linear near zero and close to logarithmic far from zero, see `linearthreshold`.'
+        ].join(' ')
+    },
+    linearthreshold: {
+        valType: 'number',
+        min: 0,
+        dflt: 1,
+        editType: 'calc',
+        description: [
+            'Sets the distance from zero at which an axis with `type` *arcsinh*',
+            'changes from a linear to a logarithmic scale.',
+            'The change is smooth. The position of a value `v` on the axis is',
+            'proportional to arcsinh(v / linearthreshold).',
+            'Must be greater than 0.'
         ].join(' ')
     },
     autotypenumbers: {
