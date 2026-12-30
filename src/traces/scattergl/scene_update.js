@@ -24,7 +24,9 @@ module.exports = function sceneUpdate(gd, subplot) {
         textUnselectedOptions: [],
         // selection batches
         selectBatch: [],
-        unselectBatch: []
+        unselectBatch: [],
+        // for each trace, how far in px the markers can draw past the plot area
+        markerPads: []
     };
 
     // regl- component stubs, initialized in dirty plot call
@@ -50,11 +52,33 @@ module.exports = function sceneUpdate(gd, subplot) {
         scene.update = function update(opt) {
             var opts = Lib.repeat(opt, scene.count);
 
+            // grow the marker viewport by the pad, and the range by the same amount, so that edge markers show in full
+            const pixelRatio = gd._context.plotGlPixelRatio;
+            const markerOpts = opts.map((_, i) => {
+                const pad = scene.markerPads[i];
+                if (!pad) return opt;
+
+                // regl truncates viewports to whole device px, so pad by whole device px to keep markers on the lines
+                const vpPad = Math.ceil(pad * pixelRatio);
+                const markerOpt = { ...opt };
+                if (opt.viewport) {
+                    const [left, bottom, right, top] = opt.viewport;
+                    markerOpt.viewport = [left - vpPad, bottom - vpPad, right + vpPad, top + vpPad];
+                }
+                if (opt.range) {
+                    const [x0, y0, x1, y1] = opt.range;
+                    const dx = ((x1 - x0) * vpPad) / (subplot.xaxis._length * pixelRatio);
+                    const dy = ((y1 - y0) * vpPad) / (subplot.yaxis._length * pixelRatio);
+                    markerOpt.range = [x0 - dx, y0 - dy, x1 + dx, y1 + dy];
+                }
+                return markerOpt;
+            });
+
             if(scene.fill2d) scene.fill2d.update(opts);
-            if(scene.scatter2d) scene.scatter2d.update(opts);
+            if (scene.scatter2d) scene.scatter2d.update(markerOpts);
             if(scene.line2d) scene.line2d.update(opts);
             if(scene.error2d) scene.error2d.update(opts.concat(opts));
-            if(scene.select2d) scene.select2d.update(opts);
+            if (scene.select2d) scene.select2d.update(markerOpts);
             if(scene.glText) {
                 for(var i = 0; i < scene.count; i++) {
                     scene.glText[i].update(opt);
@@ -132,6 +156,7 @@ module.exports = function sceneUpdate(gd, subplot) {
 
             scene.selectBatch = null;
             scene.unselectBatch = null;
+            scene.markerPads = null;
 
             // we can't just delete _scene, because `destroy` is called in the
             // middle of supplyDefaults, before relinkPrivateKeys which will put it back.

@@ -13,6 +13,7 @@ var touchEvent = require('../assets/touch_event');
 var drag = require('../assets/drag');
 var selectButton = require('../assets/modebar_button');
 var delay = require('../assets/delay');
+const readPixel = require('../assets/read_pixel');
 
 function countCanvases() {
     return d3SelectAll('canvas').size();
@@ -715,5 +716,63 @@ describe('Test gl2d plot interactions:', function() {
             expect(relayoutCallback).toHaveBeenCalledTimes(1);
         })
         .then(done, done.fail);
+    });
+
+    it('@gl should keep the markers of `cliponaxis: false` traces unclipped while panning', (done) => {
+        const fns = drag.makeFns({ pos0: [200, 200], posN: [250, 150] });
+
+        const assertRanges = (msg) => {
+            const scene = gd._fullLayout._plots.xy._scene;
+            const [x0, x1] = gd._fullLayout.xaxis.range;
+            const [y0, y1] = gd._fullLayout.yaxis.range;
+            // the 20px marker radius is a tenth of the 200px plot area
+            const dx = (x1 - x0) / 10;
+            const dy = (y1 - y0) / 10;
+
+            expect(scene.scatter2d.groups[0].range).toBeCloseToArray(
+                [x0 - dx, y0 - dy, x1 + dx, y1 + dy],
+                2,
+                `markers ${msg}`
+            );
+            expect(scene.scatter2d.groups[1].range).toBeCloseToArray([x0, y0, x1, y1], 2, `default markers ${msg}`);
+            expect(scene.line2d.passes[0].range).toBeCloseToArray([x0, y0, x1, y1], 2, `line ${msg}`);
+        };
+
+        Plotly.newPlot(
+            gd,
+            [
+                {
+                    type: 'scattergl',
+                    mode: 'lines+markers',
+                    x: [0, 1, 1.5],
+                    y: [1, 1, 1.5],
+                    marker: { size: 40 },
+                    cliponaxis: false
+                },
+                { type: 'scattergl', mode: 'markers', x: [1], y: [0], marker: { size: 40 } }
+            ],
+            {
+                width: 400,
+                height: 400,
+                margin: { l: 100, r: 100, t: 100, b: 100 },
+                xaxis: { range: [0, 2] },
+                yaxis: { range: [0, 2] },
+                dragmode: 'pan',
+                showlegend: false
+            },
+            { plotGlPixelRatio: 2 }
+        )
+            .then(fns.start)
+            .then(() => {
+                expect(gd._fullLayout.xaxis.range).toBeCloseToArray([-0.5, 1.5]);
+                expect(gd._fullLayout.yaxis.range).toBeCloseToArray([-0.5, 1.5]);
+                assertRanges('while panning');
+
+                // the marker at (1.5, 1.5) is now on the top right corner of the plot area
+                expect(readPixel(gd.querySelector('.gl-canvas-context'), 620, 620)[3]).not.toBe(0);
+            })
+            .then(fns.end)
+            .then(() => assertRanges('after panning'))
+            .then(done, done.fail);
     });
 });
