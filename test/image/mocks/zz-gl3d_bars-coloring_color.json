@@ -1,15 +1,13 @@
 {
     "data": [{
         "type": "bar3d",
-        "colorscale": "Blackbody",
-        "reversescale": true,
         "contour": {
             "show": true,
             "color": "black"
         },
         "marker": {
             "fill": 1,
-            "color": "light",
+            "color": "lightgrey",
             "coloring": "color"
         },
         "xgap": 0.2,
