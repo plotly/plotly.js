@@ -347,7 +347,8 @@ module.exports = {
     cliponaxis: {
         valType: 'boolean',
         dflt: true,
-        editType: 'plot',
+        // calc makes room for the end labels of *auto* text only when this is false
+        editType: 'calc',
         description: [
             'Determines whether or not markers and text nodes',
             'are clipped about the subplot axes.',
@@ -680,9 +681,14 @@ module.exports = {
             'In a trace without markers or lines, a label sits on its point when',
             'it can, and moves out the same way when another label is in the way.',
             'Labels are placed in the order of `textrank`.',
-            'Auto placement considers markers, text labels, and the axis labels',
-            'that sit inside the plot area.',
-            'It does not avoid annotations, shapes, images, or the legend.'
+            'On a trace with lines and `cliponaxis` set to false, the labels of the first and last points',
+            'stack in a column beside the line ends, and the x autorange makes room for them.',
+            'This applies to an end that is also the smallest or largest x of its line.',
+            'Auto placement considers markers, lines, zero lines, text labels,',
+            'and the axis labels that sit inside the plot area.',
+            'It does not avoid annotations, shapes, images, or the legend.',
+            'With *auto*, the default `textfont.size` is 2 px smaller than the layout font size,',
+            'and in a `scatter` trace the default `cliponaxis` is false.'
         ].join(' ')
     },
     textrank: {

@@ -25,6 +25,9 @@ module.exports = function plot(gd, plotinfo, cdscatter, scatterLayer, transition
     // Link traces so the z-order of fill layers is correct
     var cdscatterSorted = linkTraces(gd, plotinfo, cdscatter);
 
+    // The line segments are kept for *auto* labels only, which any trace of the figure can have
+    const keepLines = gd._fullData.some((t) => subTypes.hasText(t) && subTypes.hasAutoTextPosition(t));
+
     join = scatterLayer.selectAll('g.trace')
         .data(cdscatterSorted, function(d) { return d[0].trace.uid; });
 
@@ -60,13 +63,13 @@ module.exports = function plot(gd, plotinfo, cdscatter, scatterLayer, transition
             // Must run the selection again since otherwise enters/updates get grouped together
             // and these get executed out of order. Except we need them in order!
             scatterLayer.selectAll('g.trace').each(function(d, i) {
-                plotOne(gd, i, plotinfo, d, cdscatterSorted, this, transitionOpts);
+                plotOne(gd, i, plotinfo, d, cdscatterSorted, this, transitionOpts, keepLines);
             });
             autoTextPosition(gd, plotinfo, scatterLayer.selectAll('g.trace'));
         });
     } else {
         join.each(function(d, i) {
-            plotOne(gd, i, plotinfo, d, cdscatterSorted, this, transitionOpts);
+            plotOne(gd, i, plotinfo, d, cdscatterSorted, this, transitionOpts, keepLines);
         });
         autoTextPosition(gd, plotinfo, join);
     }
@@ -113,7 +116,7 @@ function createFills(gd, traceJoin, plotinfo) {
     });
 }
 
-function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transitionOpts) {
+function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transitionOpts, keepLines) {
     var isStatic = gd._context.staticPlot;
     var i;
 
@@ -203,6 +206,7 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
     var makeUpdate = Lib.noop;
 
     ownFillEl3 = trace._ownFill;
+    trace._lineSegments = null;
 
     if(subTypes.hasLines(trace) || trace.fill !== 'none') {
         if(tonext) {
@@ -248,6 +252,10 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
             simplify: line.simplify,
             fill: trace.fill
         });
+
+        // *auto* labels of every trace in the plot area stay off the drawn line.
+        // Copy the points, because the paths below reverse them in place.
+        if (keepLines && subTypes.hasLines(trace)) trace._lineSegments = segments.map((pts) => pts.slice());
 
         // since we already have the pixel segments here, use them to make
         // polygons for hover on fill; we first merge segments where the fill
@@ -528,7 +536,7 @@ function plotOne(gd, idx, plotinfo, cdscatter, cdscatterAll, element, transition
         // An *auto* label is hidden when its point is off the plot area, so draw none for those points.
         // The placement would reset them to hidden, so reset them here, and a point back in view has no preferred position.
         const tp = trace.textposition;
-        if (showText && (tp === 'auto' || (Lib.isArrayOrTypedArray(tp) && tp.includes('auto')))) {
+        if (showText && subTypes.hasAutoTextPosition(trace)) {
             const baseFilter = textFilter;
             textFilter = (d) =>
                 baseFilter(d).filter((v) => {

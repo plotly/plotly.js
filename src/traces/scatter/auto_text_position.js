@@ -8,19 +8,38 @@ const subTypes = require('./subtypes');
 const isNumeric = require('fast-isnumeric');
 const { textrank } = require('./attributes');
 
+// px between the farthest line end and its column of end labels. As large as the clearance that `Lib.placeLabels`
+// keeps from every other marker, so the markers at the other line ends do not take the slots of the column.
+const END_GAP = 8;
+
+// a line end this many font sizes short of the farthest line end still joins the stack of end labels
+const END_REACH = 2;
+
+// px of space between two stacked end labels, a little more than the 2 px that `Lib.placeLabels` keeps between labels
+const END_SPACING = 2.5;
+
+// px between the column and the top or bottom of the area. With half of END_SPACING on each side of a slot,
+// this leaves the 2 px that `Lib.placeLabels` keeps between a label and the edge of the area.
+const END_EDGE = 1;
+
 /**
  * Resolve the *auto* text positions of all scatter traces on one subplot.
  *
- * Every drawn marker and every label with a fixed position blocks the *auto*
+ * Every drawn marker, data line, and zero line, and every label with a fixed position, blocks the *auto*
  * labels, which `Lib.placeLabels` then places by `textrank`, trace order,
  * and data order. The text in `plotinfo.axisLayers` blocks them too.
+ *
+ * On a trace with lines and `cliponaxis: false`, the labels of the line ends that `calc` made room for
+ * are end labels. Each one gets a slot in a column beside the line ends, in the order of the lines,
+ * with a leader line when the slot is off its line end. The slots are checked like any other spot,
+ * so a label whose slot is taken, by a marker or a line of another trace for example, is placed as usual.
  *
  * A cartesian `plot` call draws one zorder group, one carpet, or one overlaid subplot.
  * So the pass covers every scatter trace in the plot area of `plotinfo`,
  * with the axes of its own subplot. The pass of the last group sees all traces,
  * and `_tpAuto` keeps the labels of the earlier passes in place where it can.
  *
- * Sets `_tpAuto`, `_tpAutoGap`, `_tpAutoLeader`, and `_tpAutoRadius` on every calcdata point
+ * Sets `_tpAuto`, `_tpAutoGap`, `_tpAutoLeader`, `_tpAutoRadius`, and `_tpAutoDy` on every calcdata point
  * with an *auto* position and repositions its `<text>` node. Does nothing
  * when no trace of the plot area uses *auto*, or in the plot of a range slider,
  * where labels are never placed.
@@ -38,12 +57,15 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
     if (plotinfo.isRangePlot) return;
 
     const area = plotArea(gd, plotinfo, traceGroups);
-    const hasAuto = area.traces.some(({ cd }) => cd[0].trace.visible === true && hasAutoTextPosition(cd[0].trace));
+    const hasAuto = area.traces.some(
+        ({ cd }) => cd[0].trace.visible === true && subTypes.hasAutoTextPosition(cd[0].trace)
+    );
     if (!hasAuto) return;
 
     const xa = plotinfo.xaxis;
     const ya = plotinfo.yaxis;
     const markers = [];
+    const lines = [];
     // Read the axis text before the label measurements, which write to the tester and force a layout each
     const fixed = axisTextBoxes(area.axisLayers, traceGroups.node());
     const labels = [];
@@ -65,10 +87,13 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
             });
         }
 
+        if (trace._lineSegments) addLineSegments(trace._lineSegments, trace.line.shape, lines);
+
         if (!subTypes.hasText(trace)) return;
 
         // a label without a marker or a line can also sit on its point
         const onPoint = !hasMarkers && !subTypes.hasLines(trace);
+        const ends = lineEnds(cd, trace, xaxis);
 
         tr.selectAll('g.textpoint').each(function (d) {
             const g = d3.select(this);
@@ -102,7 +127,9 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
                 // `_tpAuto` survives a relayout, so a pan or zoom keeps the labels in place where it can
                 prefer: d._tpAuto || undefined,
                 preferGap: d._tpAutoGap,
-                rect: labelRect(d, trace, x, y, bb)
+                rect: labelRect(d, trace, x, y, bb),
+                bb,
+                end: ends && (d === ends.right ? 'right' : d === ends.left ? 'left' : null)
             };
 
             if (pos === 'auto') {
@@ -116,12 +143,22 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
         });
     });
 
-    const results = Lib.placeLabels({ width: xa._length, height: ya._length, markers, fixed, labels });
+    stackEndLabels(labels, xa._length, ya._length);
+    const results = Lib.placeLabels({
+        width: xa._length,
+        height: ya._length,
+        markers,
+        fixed,
+        lines,
+        axisLines: zeroLines(gd, area.axes, xa, ya),
+        labels
+    });
 
     for (let i = 0; i < labels.length; i++) {
         const label = labels[i];
         const d = label.owner;
         const out = results[i];
+        d._tpAutoDy = out ? out.dy : undefined;
         d._tpAuto = out ? out.position : null;
         d._tpAutoGap = out ? out.gap : 0;
         // in the plot frame, so the leader does not depend on the `<text>` node in mid-transition
@@ -147,7 +184,8 @@ module.exports = function autoTextPosition(gd, plotinfo, traceGroups) {
  * @param plotinfo - the subplot, or the stand-in that a carpet trace passes
  * @param traceGroups - d3 selection of the `g.trace` groups of the calling `plot` call
  * @returns `traces`, the calcdata, `<g>` node, `xaxis` and `yaxis` of each trace,
- *   and `axisLayers`, the d3 selections of the axis text inside the plot area
+ *   `axisLayers`, the d3 selections of the axis text inside the plot area,
+ *   and `axes`, the cartesian axes of the plot area, which is empty for any other subplot
  */
 function plotArea(gd, plotinfo, traceGroups) {
     const isFigureAxis = (ax) => ax && ax._id && Axes.getFromId(gd, ax._id) === ax;
@@ -158,7 +196,7 @@ function plotArea(gd, plotinfo, traceGroups) {
         traceGroups.each(function (cd) {
             traces.push({ cd, node: this, xaxis: plotinfo.xaxis, yaxis: plotinfo.yaxis });
         });
-        return { traces, axisLayers: plotinfo.axisLayers };
+        return { traces, axisLayers: plotinfo.axisLayers, axes: [] };
     }
 
     const fullLayout = gd._fullLayout;
@@ -194,7 +232,7 @@ function plotArea(gd, plotinfo, traceGroups) {
             layers.add(fullLayout._plots[ax._mainSubplot][ax._id.charAt(0) + 'axislayer']);
         }
     });
-    return { traces, axisLayers: [...layers] };
+    return { traces, axisLayers: [...layers], axes: [...axes] };
 }
 
 /**
@@ -229,11 +267,6 @@ function axisTextBoxes(layers, frame) {
     return boxes;
 }
 
-function hasAutoTextPosition(trace) {
-    const tp = trace.textposition;
-    return tp === 'auto' || (Lib.isArrayOrTypedArray(tp) && tp.includes('auto'));
-}
-
 // The box of a label at a given offset, plus its leader line, in the plot frame
 function boxAt(x, y, bb, offset) {
     let x0 = x + offset.dx;
@@ -251,8 +284,160 @@ function boxAt(x, y, bb, offset) {
     };
 }
 
+/**
+ * The points whose labels stack beside the line ends. `calc` picks them, because it makes room for them.
+ *
+ * @returns `left` and `right`, the end points by their position on the x axis, either one can be undefined;
+ *   or null for a trace without end labels
+ */
+function lineEnds(cd, trace, xaxis) {
+    const ends = trace._endLabels;
+    if (!ends) return null;
+    const lo = cd[ends.lo];
+    const hi = cd[ends.hi];
+    return xaxis._m > 0 ? { left: lo, right: hi } : { left: hi, right: lo };
+}
+
+/**
+ * Give the end labels of each side a slot in a column beside the line ends, as `label.slot`.
+ * A column takes the line ends within END_REACH font sizes of the farthest one, and only points inside the area.
+ * Each label moves up or down as little as it can, and the labels keep the order of their line ends.
+ * The column stays inside the area height when it fits there.
+ */
+function stackEndLabels(labels, width, height) {
+    for (const side of ['left', 'right']) {
+        const sign = side === 'right' ? 1 : -1;
+        const ends = labels.filter((l) => l.end === side && l.x >= 0 && l.x <= width && l.y >= 0 && l.y <= height);
+        if (!ends.length) continue;
+        const far = sign * Math.max(...ends.map((l) => sign * l.x));
+        const column = ends.filter((l) => sign * (far - l.x) <= END_REACH * l.fontSize);
+
+        // where the column starts: past the widest marker reach, plus a gap
+        const reach = (l) => (l.radius ? l.radius * 1.25 + 1 : 0);
+        const start = sign * Math.max(...column.map((l) => sign * l.x + reach(l))) + sign * END_GAP;
+
+        const items = column.map((l) => ({ label: l, target: l.y, h: l.bb.height + END_SPACING }));
+        stackColumn(items, END_EDGE, height - END_EDGE);
+
+        const position = side === 'right' ? 'middle right' : 'middle left';
+        for (const { label, center } of items) {
+            const gap = sign * (start - label.x) - reach(label);
+            const dy = center - label.y;
+            const box = label.rect(position, gap);
+            // A label level with its line end, and close to it, needs no leader line
+            const leader = Math.abs(dy) > 1.5 || gap > 2 * END_GAP ? box.leader : null;
+            label.slot = {
+                position,
+                gap,
+                dy,
+                box: {
+                    x0: box.x0,
+                    x1: box.x1,
+                    y0: box.y0 + dy,
+                    y1: box.y1 + dy,
+                    leader: leader && [leader[0], leader[1], leader[2], leader[3] + dy]
+                }
+            };
+        }
+    }
+}
+
+/**
+ * Give each item a `center` near its `target`, with no two items overlapping, in the order of the targets.
+ * Overlapping items merge into a block centered on the mean of their targets, which minimizes the squared moves.
+ * When all items fit between `lo` and `hi`, the blocks stay inside them.
+ */
+function stackColumn(items, lo, hi) {
+    items.sort((a, b) => a.target - b.target);
+    const total = items.reduce((h, it) => h + it.h, 0);
+    const fits = total <= hi - lo;
+    const clamp = (top, h) => (fits ? Math.max(lo, Math.min(top, hi - h)) : top);
+    const blocks = [];
+    for (const it of items) {
+        const block = { items: [it], h: it.h, sum: it.target - it.h / 2 };
+        block.top = clamp(block.sum, block.h);
+        blocks.push(block);
+        while (blocks.length > 1) {
+            const a = blocks[blocks.length - 2];
+            const b = blocks[blocks.length - 1];
+            if (a.top + a.h <= b.top) break;
+            // the top of a merged block is the mean of the tops its items want
+            for (const x of b.items) {
+                a.sum += x.target - x.h / 2 - a.h;
+                a.h += x.h;
+                a.items.push(x);
+            }
+            a.top = clamp(a.sum / a.items.length, a.h);
+            blocks.pop();
+        }
+    }
+    for (const block of blocks) {
+        let y = block.top;
+        for (const it of block.items) {
+            it.center = y + it.h / 2;
+            y += it.h;
+        }
+    }
+}
+
+/**
+ * Add the segments of the drawn line of a trace to `out`, with the steps of a step shape.
+ *
+ * @param pointLists - the point lists from `linePoints`, in px
+ * @param shape - the `line.shape` of the trace; a spline counts as its chords
+ * @param out - the array of segments, as `{x0, y0, x1, y1}`
+ */
+function addLineSegments(pointLists, shape, out) {
+    for (const pts of pointLists) {
+        for (let i = 1; i < pts.length; i++) {
+            const [px, py] = pts[i - 1];
+            const [x, y] = pts[i];
+            if (shape === 'hv') {
+                out.push({ x0: px, y0: py, x1: x, y1: py }, { x0: x, y0: py, x1: x, y1: y });
+            } else if (shape === 'vh') {
+                out.push({ x0: px, y0: py, x1: px, y1: y }, { x0: px, y0: y, x1: x, y1: y });
+            } else if (shape === 'hvh') {
+                const mx = (px + x) / 2;
+                out.push(
+                    { x0: px, y0: py, x1: mx, y1: py },
+                    { x0: mx, y0: py, x1: mx, y1: y },
+                    { x0: mx, y0: y, x1: x, y1: y }
+                );
+            } else if (shape === 'vhv') {
+                const my = (py + y) / 2;
+                out.push(
+                    { x0: px, y0: py, x1: px, y1: my },
+                    { x0: px, y0: my, x1: x, y1: my },
+                    { x0: x, y0: my, x1: x, y1: y }
+                );
+            } else {
+                out.push({ x0: px, y0: py, x1: x, y1: y });
+            }
+        }
+    }
+}
+
+/**
+ * The zero lines that the axes of a cartesian plot area draw, in px.
+ *
+ * @param axes - the axes of the plot area
+ * @param xa - the main x axis, the counter axis of every y axis
+ * @param ya - the main y axis, the counter axis of every x axis
+ */
+function zeroLines(gd, axes, xa, ya) {
+    const out = [];
+    for (const ax of axes) {
+        const isX = ax._id.charAt(0) === 'x';
+        if (!Axes.shouldShowZeroLine(gd, ax, isX ? ya : xa)) continue;
+        const p = ax.c2p(0);
+        out.push(isX ? { x0: p, y0: 0, x1: p, y1: ya._length } : { x0: 0, y0: p, x1: xa._length, y1: p });
+    }
+    return out;
+}
+
 // The box of an *auto* label at a given position and gap
 function labelRect(d, trace, x, y, bb) {
-    const symbol = d.mx || (trace.marker || {}).symbol;
+    // look up the symbol once, not once per candidate
+    const symbol = d.mrc ? Drawing.symbolNumber(d.mx || (trace.marker || {}).symbol) : 0;
     return (pos, gap) => boxAt(x, y, bb, Drawing.textPointBoxOffset(pos, d.mrc, symbol, bb, gap));
 }

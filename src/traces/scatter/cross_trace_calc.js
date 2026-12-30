@@ -155,11 +155,13 @@ module.exports = function crossTraceCalc(gd, plotinfo) {
             }
             var x = new Array(serieslen);
             var y = new Array(serieslen);
+            var pointIndex = new Array(serieslen);
             for(j = 0; j < serieslen; j++) {
                 x[j] = cd[j].x;
                 y[j] = cd[j].y;
+                pointIndex[j] = cd[j].i;
             }
-            calc.calcAxisExpansion(gd, trace, xa, ya, x, y, ppad);
+            calc.calcAxisExpansion(gd, trace, xa, ya, x, y, ppad, pointIndex);
 
             // while we're here (in a loop over all traces in the stack)
             // record the orientation, so hover can find it easily

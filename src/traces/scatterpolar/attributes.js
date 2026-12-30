@@ -91,7 +91,7 @@ module.exports = {
     connectgaps: scatterAttrs.connectgaps,
 
     marker: scatterAttrs.marker,
-    cliponaxis: extendFlat({}, scatterAttrs.cliponaxis, { dflt: false }),
+    cliponaxis: extendFlat({}, scatterAttrs.cliponaxis, { dflt: false, editType: 'plot' }),
 
     textposition: scatterAttrs.textposition,
     textrank: scatterAttrs.textrank,
