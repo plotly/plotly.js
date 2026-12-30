@@ -60,7 +60,7 @@ For an interaction test, fix the width, height, margins, and both axis ranges. I
 
 ## Vitest tests
 
-Tests live in `test/vitest/`, one `<area>.test.ts` file per area. Run one file:
+Tests live in `test/vitest/`, one `<area>.test.ts` file per area. If one file cannot hold an area at a readable size, use a folder with one file per behavior, such as `test/vitest/gl3d/scroll_zoom.test.ts`. Run one file:
 
 ```bash
 npm run test-vitest run test/vitest/<area>.test.ts

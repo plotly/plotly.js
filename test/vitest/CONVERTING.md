@@ -19,8 +19,9 @@ A conversion is a rewrite, not a translation. Write the test the way Vitest inte
 ## Files
 
 - Name the file `<name>.test.ts` and put it in `test/vitest/`. Vitest collects only `test/vitest/**/*.test.{js,ts}`.
+- If an area is too large for one file, put its files in `test/vitest/<area>/`. Name each file after the behavior that it tests, not after the Jasmine file. For example, the 3D scene tests go in `test/vitest/gl3d/`, and the scroll zoom tests are in `scroll_zoom.test.ts`.
 - Import source modules from `src/` or `lib/` directly. The Vite plugins in `vitest.config.mts` convert the CommonJS files to ESM.
-- Import the `test` function from `./fixtures` when a test needs a graph div. Import `test` from `vitest` for the other tests.
+- Import the `test` function from `./fixtures` (`../fixtures` in an area folder) when a test needs a graph div. Import `test` from `vitest` for the other tests.
 - Do not import from `test/jasmine/assets/create_graph_div` or `destroy_graph_div`. The `gd` fixture replaces them.
 
 ## Setup that every spec gets
