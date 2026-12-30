@@ -206,8 +206,10 @@ function handleShapeDefaults(shapeIn, shapeOut, fullLayout) {
         Lib.noneOrAll(shapeIn, shapeOut, ['x0', 'x1', 'y0', 'y1']);
     }
 
+    const isLine = shapeType === 'line';
+    if (isLine && !Array.isArray(shapeOut.xref) && !Array.isArray(shapeOut.yref)) coerce('extension.ends');
+
     // Label options
-    var isLine = shapeType === 'line';
     var labelTextTemplate, labelText;
     if (noPath) {
         labelTextTemplate = coerce('label.texttemplate');
@@ -220,7 +222,11 @@ function handleShapeDefaults(shapeIn, shapeOut, fullLayout) {
         coerce('label.textangle');
         var labelTextPosition = coerce('label.textposition', isLine ? 'middle' : 'middle center');
         coerce('label.xanchor');
-        coerce('label.yanchor', dfltLabelYanchor(isLine, labelTextPosition));
+        if (!coerce('label.yanchor', null)) {
+            shapeOut.label.yanchor = dfltLabelYanchor(isLine, labelTextPosition);
+            // Drawing can move a default label to the inner side of an extended line end
+            shapeOut.label._yanchorDflt = true;
+        }
         coerce('label.padding');
         Lib.coerceFont(coerce, 'label.font', fullLayout.font);
     }
