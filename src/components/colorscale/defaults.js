@@ -99,6 +99,7 @@ module.exports = function colorScaleDefaults(parentContIn, parentContOut, layout
 
     coerce(prefix + 'colorscale');
     coerce(prefix + 'reversescale');
+    coerce(prefix + 'colorscaletype');
 
     if(prefix !== 'marker.line.') {
         // handles both the trace case where the dflt is listed in attributes and
