@@ -5,6 +5,9 @@ var isNumeric = require('fast-isnumeric');
 var Lib = require('../../lib');
 var Registry = require('../../registry');
 var Axes = require('../../plots/cartesian/axes');
+const { hasColorscale } = require('../../components/colorscale/helpers');
+const colorscaleCalc = require('../../components/colorscale/calc');
+
 
 var arraysToCalcdata = require('../bar/arrays_to_calcdata');
 var binFunctions = require('./bin_functions');
@@ -202,6 +205,22 @@ function calc(gd, trace) {
         cd[0].width1 = Axes.tickIncrement(cd[0].p, binSpec.size, false, calendar) - cd[0].p;
     }
 
+    // auto-z and autocolorscale if applicable
+    if(hasColorscale(trace, 'marker')) {
+        colorscaleCalc(gd, trace, {
+            vals: trace.marker.color,
+            containerStr: 'marker',
+            cLetter: 'c'
+        });
+    }
+    if(hasColorscale(trace, 'marker.line')) {
+        colorscaleCalc(gd, trace, {
+            vals: trace.marker.line.color,
+            containerStr: 'marker.line',
+            cLetter: 'c'
+        });
+    }
+
     arraysToCalcdata(cd, trace);
 
     if(Lib.isArrayOrTypedArray(trace.selectedpoints)) {
@@ -308,10 +327,10 @@ function calcAllAutoBins(gd, trace, pa, mainData, _overlayEdgeCase) {
 
         // Edge case: single-valued histogram overlaying others
         // Use them all together to calculate the bin size for the single-valued one
-        // Don't re-calculate bin width if user manually specified it (checing in bingroup=='' or xbins is defined)
+        // Don't re-calculate bin width if user manually specified it
         if(isOverlay && !Registry.traceIs(trace, '2dMap') && newBinSpec._dataSpan === 0 &&
         pa.type !== 'category' && pa.type !== 'multicategory' &&
-        trace.bingroup === '' && (typeof trace.xbins === 'undefined')) {
+        trace.bingroup === '' && !trace._input[binAttr]?.size) {
             // Several single-valued histograms! Stop infinite recursion,
             // just return an extra flag that tells handleSingleValueOverlays
             // to sort out this trace too

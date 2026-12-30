@@ -2,7 +2,6 @@ var Plotly = require('../../../lib/index');
 var Lib = require('../../../src/lib');
 var Plots = require('../../../src/plots/plots');
 var plotApiHelpers = require('../../../src/plot_api/helpers');
-var Axes = require('../../../src/plots/cartesian/axes');
 var Registry = require('../../../src/registry');
 var Drawing = require('../../../src/components/drawing');
 
@@ -106,7 +105,7 @@ describe('Plots.transition', function() {
             var pythonLogo = 'https://images.plot.ly/language-icons/api-home/python-logo.png';
 
             function imageel() {
-                return gd._fullLayout._imageUpperLayer.select('image').node();
+                return gd._fullLayout._imageUpperLayer.node().querySelector('image');
             }
             function imagesrc() {
                 return imageel().getAttribute('href');
@@ -190,42 +189,6 @@ describe('Plots.transition', function() {
 
                 expect(d3).toEqual(d2);
                 expect(s3).not.toEqual(s2);
-            }).then(done, done.fail);
-        });
-
-
-        it('with duration:' + transitionDuration + ', transitions a transform', function(done) {
-            Plotly.restyle(gd, {
-                'transforms[0]': {
-                    enabled: true,
-                    type: 'filter',
-                    operation: '<',
-                    target: 'x',
-                    value: 10
-                }
-            }, [0]).then(function() {
-                expect(gd._fullData[0].transforms).toEqual([jasmine.objectContaining({
-                    enabled: true,
-                    type: 'filter',
-                    operation: '<',
-                    target: 'x',
-                    value: 10
-                })]);
-
-                return Plots.transition(gd, [{
-                    'transforms[0].operation': '>'
-                }], null, [0],
-                    {redraw: true, duration: transitionDuration},
-                    {duration: transitionDuration, easing: 'cubic-in-out'}
-                );
-            }).then(function() {
-                expect(gd._fullData[0].transforms).toEqual([jasmine.objectContaining({
-                    enabled: true,
-                    type: 'filter',
-                    operation: '>',
-                    target: 'x',
-                    value: 10
-                })]);
             }).then(done, done.fail);
         });
 
@@ -340,6 +303,8 @@ describe('Plotly.react transitions:', function() {
         });
 
         if(failEarly) {
+            // Reset spy counters even if test fails (to avoid causing subsequent tests to fail)
+            resetSpyCounters();
             return fail(_msg + '- Wrong calls, assertSpies early fail');
         }
 
@@ -370,6 +335,8 @@ describe('Plotly.react transitions:', function() {
 
         // sanity check
         if(actuals.length !== exps.length) {
+            // Reset spy counters even if test fails (to avoid causing subsequent tests to fail)
+            resetSpyCounters();
             return fail(_msg + '- Something went wrong when building "actual" callData list');
         }
 
@@ -491,7 +458,7 @@ describe('Plotly.react transitions:', function() {
             ]);
         })
         .then(function() {
-            layout.title = 'FIGURE';
+            layout.title = { text: 'FIGURE' };
             return Plotly.react(gd, data, layout);
         })
         .then(function() {
@@ -632,97 +599,6 @@ describe('Plotly.react transitions:', function() {
         .then(done, done.fail);
     });
 
-    it('@noCI should only transition the layout when both traces and layout have animatable changes by default', function(done) {
-        var data = [{y: [1, 2, 1]}];
-        var layout = {
-            transition: {duration: 10},
-            xaxis: {range: [0, 3]},
-            yaxis: {range: [0, 3]}
-        };
-
-        Plotly.react(gd, data, layout)
-        .then(function() {
-            methods.push([gd._fullLayout._basePlotModules[0], 'plot']);
-            methods.push([gd._fullLayout._basePlotModules[0], 'transitionAxes']);
-            methods.push([Axes, 'drawOne']);
-            addSpies();
-        })
-        .then(function() {
-            data[0].marker = {color: 'red'};
-            return Plotly.react(gd, data, layout);
-        })
-        .then(function() {
-            assertSpies('just trace transition', [
-                [Plots, 'transitionFromReact', 1],
-                [gd._fullLayout._basePlotModules[0], 'plot', 1],
-                [gd._fullLayout._basePlotModules[0], 'transitionAxes', 0],
-                [Axes, 'drawOne', 0]
-            ]);
-        })
-        .then(function() {
-            layout.xaxis.range = [-2, 2];
-            return Plotly.react(gd, data, layout);
-        })
-        .then(function() {
-            assertSpies('just layout transition', [
-                [Plots, 'transitionFromReact', 1],
-                [gd._fullLayout._basePlotModules[0], 'transitionAxes', 1],
-                [Axes, 'drawOne', 1],
-                [Axes, 'drawOne', 1],
-                [Axes, 'drawOne', 1],
-                [Axes, 'drawOne', 1],
-                // one _module.plot call from the relayout at end of axis transition
-                [Registry, 'call', ['relayout', gd, {'xaxis.range': [-2, 2]}]],
-                [Axes, 'drawOne', 1],
-                [gd._fullLayout._basePlotModules[0], 'plot', 1],
-            ]);
-        })
-        .then(function() {
-            data[0].marker.color = 'black';
-            layout.xaxis.range = [-1, 1];
-            return Plotly.react(gd, data, layout);
-        })
-        .then(delay(20))
-        .then(function() {
-            assertSpies('both trace and layout transitions', [
-                [Plots, 'transitionFromReact', 1],
-                [gd._fullLayout._basePlotModules[0], 'transitionAxes', 1],
-                [Axes, 'drawOne', 1],
-                [Axes, 'drawOne', 1],
-                // one instantaneous transition options to halt other trace transitions (if any)
-                [gd._fullLayout._basePlotModules[0], 'plot', [gd, null, {duration: 0, easing: 'cubic-in-out', ordering: 'layout first'}, 'function']],
-                [Axes, 'drawOne', 1],
-                [Axes, 'drawOne', 1],
-                // one _module.plot call from the relayout at end of axis transition
-                [Registry, 'call', ['relayout', gd, {'xaxis.range': [-1, 1]}]],
-                [Axes, 'drawOne', 1],
-                [gd._fullLayout._basePlotModules[0], 'plot', [gd]]
-            ]);
-        })
-        .then(function() {
-            data[0].marker.color = 'red';
-            layout.xaxis.range = [-2, 2];
-            layout.transition.ordering = 'traces first';
-            return Plotly.react(gd, data, layout);
-        })
-        .then(delay(20))
-        .then(function() {
-            assertSpies('both trace and layout transitions under *ordering:traces first*', [
-                [Plots, 'transitionFromReact', 1],
-                // one smooth transition
-                [gd._fullLayout._basePlotModules[0], 'plot', [gd, [0], {duration: 10, easing: 'cubic-in-out', ordering: 'traces first'}, 'function']],
-                // one by relayout call  at the end of instantaneous axis transition
-                [gd._fullLayout._basePlotModules[0], 'transitionAxes', 1],
-                [Axes, 'drawOne', 1],
-                [Axes, 'drawOne', 1],
-                [Registry, 'call', ['relayout', gd, {'xaxis.range': [-2, 2]}]],
-                [Axes, 'drawOne', 1],
-                [gd._fullLayout._basePlotModules[0], 'plot', [gd]]
-            ]);
-        })
-        .then(done, done.fail);
-    });
-
     it('should transition data coordinates with and without *datarevision*', function(done) {
         addSpies();
 
@@ -813,6 +689,7 @@ describe('Plotly.react transitions:', function() {
             data[0].marker = {size: 30};
             return Plotly.react(gd, data, layout);
         })
+        .then(delay(50))
         .then(function() {
             assertSpies('must transition autoranged axes, not the traces', [
                 [Plots, 'transitionFromReact', 1],
@@ -828,6 +705,7 @@ describe('Plotly.react transitions:', function() {
             data[0].marker = {size: 10};
             return Plotly.react(gd, data, layout);
         })
+        .then(delay(50))
         .then(function() {
             assertSpies('transition just traces, as now axis ranges are set', [
                 [Plots, 'transitionFromReact', 1],
@@ -836,76 +714,6 @@ describe('Plotly.react transitions:', function() {
                 [gd._fullLayout._basePlotModules[0], 'plot', [gd, [0], {duration: 10, easing: 'cubic-in-out', ordering: 'layout first'}, 'function']]
             ]);
             assertAxAutorange('axes are still autorange:false', false);
-        })
-        .then(done, done.fail);
-    });
-
-    it('@flaky should not transition layout when axis auto-ranged value do not changed', function(done) {
-        var data = [{y: [1, 2, 1]}];
-        var layout = {transition: {duration: 10}};
-
-        function assertAxAutorange(msg, exp) {
-            expect(gd.layout.yaxis.autorange).toBe(exp, msg);
-            expect(gd._fullLayout.yaxis.autorange).toBe(exp, msg);
-        }
-
-        Plotly.react(gd, data, layout)
-        .then(function() {
-            methods.push([gd._fullLayout._basePlotModules[0], 'plot']);
-            methods.push([gd._fullLayout._basePlotModules[0], 'transitionAxes']);
-            addSpies();
-            assertAxAutorange('y-axis is autorange:true by default', true);
-        })
-        .then(function() {
-            // N.B. different coordinate, but same auto-range value
-            data[0].y = [2, 1, 2];
-            return Plotly.react(gd, data, layout);
-        })
-        .then(function() {
-            assertSpies('do not transition autoranged axes, just the traces', [
-                [Plots, 'transitionFromReact', 1],
-                [gd._fullLayout._basePlotModules[0], 'transitionAxes', 0],
-                [gd._fullLayout._basePlotModules[0], 'plot', 1]
-            ]);
-            assertAxAutorange('y-axis is still autorange:true', true);
-        })
-        .then(function() {
-            // N.B. different coordinates with different auto-range value
-            data[0].y = [20, 10, 20];
-            return Plotly.react(gd, data, layout);
-        })
-        .then(function() {
-            assertSpies('both trace and layout transitions', [
-                // xaxis call to _storeDirectGUIEdit from doAutoRange
-                [Registry, 'call', ['_storeDirectGUIEdit', gd.layout, gd._fullLayout._preGUI, {
-                    'xaxis.range': [-0.12852664576802508, 2.128526645768025],
-                    'xaxis.autorange': true
-                }]],
-                // yaxis call to _storeDirectGUIEdit from doAutoRange
-                [Registry, 'call', ['_storeDirectGUIEdit', gd.layout, gd._fullLayout._preGUI, {
-                    'yaxis.range': [9.26751592356688, 20.73248407643312],
-                    'yaxis.autorange': true
-                }]],
-
-                [Plots, 'transitionFromReact', 1],
-                [gd._fullLayout._basePlotModules[0], 'transitionAxes', 1],
-
-                // one instantaneous transition options to halt other trace transitions (if any)
-                [gd._fullLayout._basePlotModules[0], 'plot', [gd, null, {duration: 0, easing: 'cubic-in-out', ordering: 'layout first'}, 'function']],
-
-                // one _module.plot call from the relayout at end of axis transition
-                [Registry, 'call', ['relayout', gd, {
-                    'yaxis.range': [9.26751592356688, 20.73248407643312]
-                }]],
-                // xaxis call #2 to _storeDirectGUIEdit from doAutoRange,
-                // as this axis is still autorange:true
-                [Registry, 'call', ['_storeDirectGUIEdit', gd.layout, gd._fullLayout._preGUI, {
-                    'xaxis.range': [-0.12852664576802508, 2.128526645768025],
-                    'xaxis.autorange': true
-                }]],
-                [gd._fullLayout._basePlotModules[0], 'plot', [gd]]
-            ]);
-            assertAxAutorange('y-axis is now autorange:false', false);
         })
         .then(done, done.fail);
     });

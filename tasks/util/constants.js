@@ -24,29 +24,10 @@ var strictIndex = fs.readFileSync(pathToPlotlyStrict, 'utf-8');
 var allTraces = fs.readdirSync(path.join(pathToSrc, 'traces'))
     .filter(startsWithLowerCase);
 
-var allTransforms = fs.readdirSync(path.join(pathToSrc, 'transforms'))
-    .filter(function(v) {
-        return startsWithLowerCase(v) && v !== 'helpers.js';
-    })
-    .map(function(e) { return e.replace('.js', ''); });
-
-var pathToTopojsonSrc;
-try {
-    pathToTopojsonSrc = path.join(path.dirname(require.resolve('sane-topojson')), 'dist/');
-} catch(e) {
-    console.log([
-        '',
-        'WARN: Cannot resolve path to *sane-topojson* package.',
-        '  This can happen when one `npm link sane-topojson`',
-        '  and runs a command in a Docker container.',
-        '  There is nothing to worry, if you see this warning while running',
-        '  `npm run test-image`, `npm run test-export` or `npm run baseline` ;)',
-        ''
-    ].join('\n'));
-}
+var pathToTopojsonSrc = path.join(pathToRoot, 'topojson/dist');
 
 var partialBundleNames = [
-    'basic', 'cartesian', 'geo', 'gl3d', 'gl2d', 'mapbox', 'finance', 'strict'
+    'basic', 'cartesian', 'geo', 'gl3d', 'gl2d', 'map', 'finance', 'strict'
 ];
 
 var partialBundleTraces = {
@@ -87,9 +68,7 @@ var partialBundleTraces = {
         'scattergeo'
     ],
     gl2d: [
-        'heatmapgl',
         'parcoords',
-        'pointcloud',
         'scatter',
         'scattergl',
         'splom'
@@ -105,11 +84,11 @@ var partialBundleTraces = {
         'surface',
         'volume'
     ],
-    mapbox: [
-        'choroplethmapbox',
-        'densitymapbox',
+    map: [
+        'choroplethmap',
+        'densitymap',
         'scatter',
-        'scattermapbox'
+        'scattermap'
     ],
     strict: [
         'bar',
@@ -119,15 +98,14 @@ var partialBundleTraces = {
         'candlestick',
         'carpet',
         'choropleth',
-        'choroplethmapbox',
+        'choroplethmap',
         'cone',
         'contour',
         'contourcarpet',
-        'densitymapbox',
+        'densitymap',
         'funnel',
         'funnelarea',
         'heatmap',
-        'heatmapgl',
         'histogram',
         'histogram2d',
         'histogram2dcontour',
@@ -140,18 +118,18 @@ var partialBundleTraces = {
         'parcats',
         'parcoords',
         'pie',
-        'pointcloud',
         'sankey',
         'scatter',
         'scattergl',
         'scatter3d',
         'scattercarpet',
         'scattergeo',
-        'scattermapbox',
+        'scattermap',
         'scatterpolar',
         'scatterpolargl',
         'scattersmith',
         'scatterternary',
+        'scatterternarygl',
         'splom',
         'streamtube',
         'sunburst',
@@ -168,7 +146,6 @@ function makePartialBundleOpts(name) {
     return {
         name: name,
         traceList: partialBundleTraces[name],
-        transformList: allTransforms,
         calendars: true,
         index: path.join(pathToLib, 'index-' + name + '.js'),
         dist: path.join(pathToDist, 'plotly-' + name + '.js'),
@@ -191,7 +168,6 @@ module.exports = {
 
     partialBundleTraces: partialBundleTraces,
 
-    allTransforms: allTransforms,
     allTraces: allTraces,
     mainIndex: mainIndex,
     strictIndex: strictIndex,
@@ -223,6 +199,10 @@ module.exports = {
 
     pathToSCSS: path.join(pathToSrc, 'css/style.scss'),
     pathToCSSBuild: path.join(pathToBuild, 'plotcss.js'),
+    pathToCSSDist: path.join(pathToDist, 'plotly.css'),
+
+    pathToMapLibreWorkerSrc: require.resolve('maplibre-gl/dist/maplibre-gl-worker.mjs'),
+    pathToMapLibreWorkerBuild: path.join(pathToBuild, 'maplibre_worker.js'),
 
     pathToTestDashboardBundle: path.join(pathToBuild, 'test_dashboard-bundle.js'),
     pathToReglCodegenBundle: path.join(pathToBuild, 'regl_codegen-bundle.js'),
@@ -238,11 +218,6 @@ module.exports = {
 
     pathToJasmineTests: path.join(pathToRoot, 'test/jasmine/tests'),
     pathToJasmineBundleTests: path.join(pathToRoot, 'test/jasmine/bundle_tests'),
-
-    // this mapbox access token is 'public', no need to hide it
-    // more info: https://www.mapbox.com/help/define-access-token/
-    mapboxAccessToken: 'pk.eyJ1IjoicGxvdGx5LWRvY3MiLCJhIjoiY2xpMGYyNWgxMGJhdzNzbXhtNGI0Nnk0aSJ9.0oBvi_UUZ0O1N0xk0yfRwg',
-    pathToCredentials: path.join(pathToBuild, 'credentials.json'),
 
     testContainerImage: 'plotly/testbed:latest',
     testContainerName: process.env.PLOTLYJS_TEST_CONTAINER_NAME || 'imagetest',

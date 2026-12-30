@@ -1,1834 +1,30 @@
-/******/ (function() { // webpackBootstrap
+/******/ (() => { // webpackBootstrap
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 1964:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3065
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = {
-  alpha_shape: __webpack_require__(3502),
-  convex_hull: __webpack_require__(7352),
-  delaunay_triangulate: __webpack_require__(7642),
-  gl_cone3d: __webpack_require__(6405),
-  gl_error3d: __webpack_require__(9165),
-  gl_heatmap2d: __webpack_require__(2510),
-  gl_line3d: __webpack_require__(5714),
-  gl_mesh3d: __webpack_require__(7201),
-  gl_plot2d: __webpack_require__(1850),
-  gl_plot3d: __webpack_require__(4100),
-  gl_pointcloud2d: __webpack_require__(4696),
-  gl_scatter3d: __webpack_require__(8418),
-  gl_select_box: __webpack_require__(3161),
-  gl_spikes2d: __webpack_require__(4098),
-  gl_streamtube3d: __webpack_require__(7815),
-  gl_surface3d: __webpack_require__(9499),
-  ndarray: __webpack_require__(9618),
-  ndarray_linear_interpolate: __webpack_require__(4317)
+    alpha_shape: __webpack_require__(3502),
+    convex_hull: __webpack_require__(7352),
+    delaunay_triangulate: __webpack_require__(7642),
+    gl_cone3d: __webpack_require__(6405),
+    gl_error3d: __webpack_require__(9165),
+    gl_line3d: __webpack_require__(5714),
+    gl_mesh3d: __webpack_require__(7201),
+    gl_plot3d: __webpack_require__(4100),
+    gl_scatter3d: __webpack_require__(8418),
+    gl_streamtube3d: __webpack_require__(7815),
+    gl_surface3d: __webpack_require__(9499),
+    ndarray: __webpack_require__(9618),
+    ndarray_linear_interpolate: __webpack_require__(4317),
 };
 
-/***/ }),
 
-/***/ 4793:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ },
 
-"use strict";
-var __webpack_unused_export__;
-/*!
- * The buffer module from node.js, for the browser.
- *
- * @author   Feross Aboukhadijeh <https://feross.org>
- * @license  MIT
- */
-/* eslint-disable no-proto */
-
-
-
-function _classCallCheck(a, n) { if (!(a instanceof n)) throw new TypeError("Cannot call a class as a function"); }
-function _defineProperties(e, r) { for (var t = 0; t < r.length; t++) { var o = r[t]; o.enumerable = o.enumerable || !1, o.configurable = !0, "value" in o && (o.writable = !0), Object.defineProperty(e, _toPropertyKey(o.key), o); } }
-function _createClass(e, r, t) { return r && _defineProperties(e.prototype, r), t && _defineProperties(e, t), Object.defineProperty(e, "prototype", { writable: !1 }), e; }
-function _toPropertyKey(t) { var i = _toPrimitive(t, "string"); return "symbol" == _typeof(i) ? i : i + ""; }
-function _toPrimitive(t, r) { if ("object" != _typeof(t) || !t) return t; var e = t[Symbol.toPrimitive]; if (void 0 !== e) { var i = e.call(t, r || "default"); if ("object" != _typeof(i)) return i; throw new TypeError("@@toPrimitive must return a primitive value."); } return ("string" === r ? String : Number)(t); }
-function _callSuper(t, o, e) { return o = _getPrototypeOf(o), _possibleConstructorReturn(t, _isNativeReflectConstruct() ? Reflect.construct(o, e || [], _getPrototypeOf(t).constructor) : o.apply(t, e)); }
-function _possibleConstructorReturn(t, e) { if (e && ("object" == _typeof(e) || "function" == typeof e)) return e; if (void 0 !== e) throw new TypeError("Derived constructors may only return object or undefined"); return _assertThisInitialized(t); }
-function _assertThisInitialized(e) { if (void 0 === e) throw new ReferenceError("this hasn't been initialised - super() hasn't been called"); return e; }
-function _isNativeReflectConstruct() { try { var t = !Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function () {})); } catch (t) {} return (_isNativeReflectConstruct = function _isNativeReflectConstruct() { return !!t; })(); }
-function _getPrototypeOf(t) { return _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function (t) { return t.__proto__ || Object.getPrototypeOf(t); }, _getPrototypeOf(t); }
-function _inherits(t, e) { if ("function" != typeof e && null !== e) throw new TypeError("Super expression must either be null or a function"); t.prototype = Object.create(e && e.prototype, { constructor: { value: t, writable: !0, configurable: !0 } }), Object.defineProperty(t, "prototype", { writable: !1 }), e && _setPrototypeOf(t, e); }
-function _setPrototypeOf(t, e) { return _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function (t, e) { return t.__proto__ = e, t; }, _setPrototypeOf(t, e); }
-function _typeof(o) { "@babel/helpers - typeof"; return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function (o) { return typeof o; } : function (o) { return o && "function" == typeof Symbol && o.constructor === Symbol && o !== Symbol.prototype ? "symbol" : typeof o; }, _typeof(o); }
-var base64 = __webpack_require__(7507);
-var ieee754 = __webpack_require__(3778);
-var customInspectSymbol = typeof Symbol === 'function' && typeof Symbol['for'] === 'function' // eslint-disable-line dot-notation
-? Symbol['for']('nodejs.util.inspect.custom') // eslint-disable-line dot-notation
-: null;
-exports.hp = Buffer;
-__webpack_unused_export__ = SlowBuffer;
-exports.IS = 50;
-var K_MAX_LENGTH = 0x7fffffff;
-__webpack_unused_export__ = K_MAX_LENGTH;
-
-/**
- * If `Buffer.TYPED_ARRAY_SUPPORT`:
- *   === true    Use Uint8Array implementation (fastest)
- *   === false   Print warning and recommend using `buffer` v4.x which has an Object
- *               implementation (most compatible, even IE6)
- *
- * Browsers that support typed arrays are IE 10+, Firefox 4+, Chrome 7+, Safari 5.1+,
- * Opera 11.6+, iOS 4.2+.
- *
- * We report that the browser does not support typed arrays if the are not subclassable
- * using __proto__. Firefox 4-29 lacks support for adding new properties to `Uint8Array`
- * (See: https://bugzilla.mozilla.org/show_bug.cgi?id=695438). IE 10 lacks support
- * for __proto__ and has a buggy typed array implementation.
- */
-Buffer.TYPED_ARRAY_SUPPORT = typedArraySupport();
-if (!Buffer.TYPED_ARRAY_SUPPORT && typeof console !== 'undefined' && typeof console.error === 'function') {
-  console.error('This browser lacks typed array (Uint8Array) support which is required by ' + '`buffer` v5.x. Use `buffer` v4.x if you require old browser support.');
-}
-function typedArraySupport() {
-  // Can typed array instances can be augmented?
-  try {
-    var arr = new Uint8Array(1);
-    var proto = {
-      foo: function foo() {
-        return 42;
-      }
-    };
-    Object.setPrototypeOf(proto, Uint8Array.prototype);
-    Object.setPrototypeOf(arr, proto);
-    return arr.foo() === 42;
-  } catch (e) {
-    return false;
-  }
-}
-Object.defineProperty(Buffer.prototype, 'parent', {
-  enumerable: true,
-  get: function get() {
-    if (!Buffer.isBuffer(this)) return undefined;
-    return this.buffer;
-  }
-});
-Object.defineProperty(Buffer.prototype, 'offset', {
-  enumerable: true,
-  get: function get() {
-    if (!Buffer.isBuffer(this)) return undefined;
-    return this.byteOffset;
-  }
-});
-function createBuffer(length) {
-  if (length > K_MAX_LENGTH) {
-    throw new RangeError('The value "' + length + '" is invalid for option "size"');
-  }
-  // Return an augmented `Uint8Array` instance
-  var buf = new Uint8Array(length);
-  Object.setPrototypeOf(buf, Buffer.prototype);
-  return buf;
-}
-
-/**
- * The Buffer constructor returns instances of `Uint8Array` that have their
- * prototype changed to `Buffer.prototype`. Furthermore, `Buffer` is a subclass of
- * `Uint8Array`, so the returned instances will have all the node `Buffer` methods
- * and the `Uint8Array` methods. Square bracket notation works as expected -- it
- * returns a single octet.
- *
- * The `Uint8Array` prototype remains unmodified.
- */
-
-function Buffer(arg, encodingOrOffset, length) {
-  // Common case.
-  if (typeof arg === 'number') {
-    if (typeof encodingOrOffset === 'string') {
-      throw new TypeError('The "string" argument must be of type string. Received type number');
-    }
-    return allocUnsafe(arg);
-  }
-  return from(arg, encodingOrOffset, length);
-}
-Buffer.poolSize = 8192; // not used by this implementation
-
-function from(value, encodingOrOffset, length) {
-  if (typeof value === 'string') {
-    return fromString(value, encodingOrOffset);
-  }
-  if (ArrayBuffer.isView(value)) {
-    return fromArrayView(value);
-  }
-  if (value == null) {
-    throw new TypeError('The first argument must be one of type string, Buffer, ArrayBuffer, Array, ' + 'or Array-like Object. Received type ' + _typeof(value));
-  }
-  if (isInstance(value, ArrayBuffer) || value && isInstance(value.buffer, ArrayBuffer)) {
-    return fromArrayBuffer(value, encodingOrOffset, length);
-  }
-  if (typeof SharedArrayBuffer !== 'undefined' && (isInstance(value, SharedArrayBuffer) || value && isInstance(value.buffer, SharedArrayBuffer))) {
-    return fromArrayBuffer(value, encodingOrOffset, length);
-  }
-  if (typeof value === 'number') {
-    throw new TypeError('The "value" argument must not be of type number. Received type number');
-  }
-  var valueOf = value.valueOf && value.valueOf();
-  if (valueOf != null && valueOf !== value) {
-    return Buffer.from(valueOf, encodingOrOffset, length);
-  }
-  var b = fromObject(value);
-  if (b) return b;
-  if (typeof Symbol !== 'undefined' && Symbol.toPrimitive != null && typeof value[Symbol.toPrimitive] === 'function') {
-    return Buffer.from(value[Symbol.toPrimitive]('string'), encodingOrOffset, length);
-  }
-  throw new TypeError('The first argument must be one of type string, Buffer, ArrayBuffer, Array, ' + 'or Array-like Object. Received type ' + _typeof(value));
-}
-
-/**
- * Functionally equivalent to Buffer(arg, encoding) but throws a TypeError
- * if value is a number.
- * Buffer.from(str[, encoding])
- * Buffer.from(array)
- * Buffer.from(buffer)
- * Buffer.from(arrayBuffer[, byteOffset[, length]])
- **/
-Buffer.from = function (value, encodingOrOffset, length) {
-  return from(value, encodingOrOffset, length);
-};
-
-// Note: Change prototype *after* Buffer.from is defined to workaround Chrome bug:
-// https://github.com/feross/buffer/pull/148
-Object.setPrototypeOf(Buffer.prototype, Uint8Array.prototype);
-Object.setPrototypeOf(Buffer, Uint8Array);
-function assertSize(size) {
-  if (typeof size !== 'number') {
-    throw new TypeError('"size" argument must be of type number');
-  } else if (size < 0) {
-    throw new RangeError('The value "' + size + '" is invalid for option "size"');
-  }
-}
-function alloc(size, fill, encoding) {
-  assertSize(size);
-  if (size <= 0) {
-    return createBuffer(size);
-  }
-  if (fill !== undefined) {
-    // Only pay attention to encoding if it's a string. This
-    // prevents accidentally sending in a number that would
-    // be interpreted as a start offset.
-    return typeof encoding === 'string' ? createBuffer(size).fill(fill, encoding) : createBuffer(size).fill(fill);
-  }
-  return createBuffer(size);
-}
-
-/**
- * Creates a new filled Buffer instance.
- * alloc(size[, fill[, encoding]])
- **/
-Buffer.alloc = function (size, fill, encoding) {
-  return alloc(size, fill, encoding);
-};
-function allocUnsafe(size) {
-  assertSize(size);
-  return createBuffer(size < 0 ? 0 : checked(size) | 0);
-}
-
-/**
- * Equivalent to Buffer(num), by default creates a non-zero-filled Buffer instance.
- * */
-Buffer.allocUnsafe = function (size) {
-  return allocUnsafe(size);
-};
-/**
- * Equivalent to SlowBuffer(num), by default creates a non-zero-filled Buffer instance.
- */
-Buffer.allocUnsafeSlow = function (size) {
-  return allocUnsafe(size);
-};
-function fromString(string, encoding) {
-  if (typeof encoding !== 'string' || encoding === '') {
-    encoding = 'utf8';
-  }
-  if (!Buffer.isEncoding(encoding)) {
-    throw new TypeError('Unknown encoding: ' + encoding);
-  }
-  var length = byteLength(string, encoding) | 0;
-  var buf = createBuffer(length);
-  var actual = buf.write(string, encoding);
-  if (actual !== length) {
-    // Writing a hex string, for example, that contains invalid characters will
-    // cause everything after the first invalid character to be ignored. (e.g.
-    // 'abxxcd' will be treated as 'ab')
-    buf = buf.slice(0, actual);
-  }
-  return buf;
-}
-function fromArrayLike(array) {
-  var length = array.length < 0 ? 0 : checked(array.length) | 0;
-  var buf = createBuffer(length);
-  for (var i = 0; i < length; i += 1) {
-    buf[i] = array[i] & 255;
-  }
-  return buf;
-}
-function fromArrayView(arrayView) {
-  if (isInstance(arrayView, Uint8Array)) {
-    var copy = new Uint8Array(arrayView);
-    return fromArrayBuffer(copy.buffer, copy.byteOffset, copy.byteLength);
-  }
-  return fromArrayLike(arrayView);
-}
-function fromArrayBuffer(array, byteOffset, length) {
-  if (byteOffset < 0 || array.byteLength < byteOffset) {
-    throw new RangeError('"offset" is outside of buffer bounds');
-  }
-  if (array.byteLength < byteOffset + (length || 0)) {
-    throw new RangeError('"length" is outside of buffer bounds');
-  }
-  var buf;
-  if (byteOffset === undefined && length === undefined) {
-    buf = new Uint8Array(array);
-  } else if (length === undefined) {
-    buf = new Uint8Array(array, byteOffset);
-  } else {
-    buf = new Uint8Array(array, byteOffset, length);
-  }
-
-  // Return an augmented `Uint8Array` instance
-  Object.setPrototypeOf(buf, Buffer.prototype);
-  return buf;
-}
-function fromObject(obj) {
-  if (Buffer.isBuffer(obj)) {
-    var len = checked(obj.length) | 0;
-    var buf = createBuffer(len);
-    if (buf.length === 0) {
-      return buf;
-    }
-    obj.copy(buf, 0, 0, len);
-    return buf;
-  }
-  if (obj.length !== undefined) {
-    if (typeof obj.length !== 'number' || numberIsNaN(obj.length)) {
-      return createBuffer(0);
-    }
-    return fromArrayLike(obj);
-  }
-  if (obj.type === 'Buffer' && Array.isArray(obj.data)) {
-    return fromArrayLike(obj.data);
-  }
-}
-function checked(length) {
-  // Note: cannot use `length < K_MAX_LENGTH` here because that fails when
-  // length is NaN (which is otherwise coerced to zero.)
-  if (length >= K_MAX_LENGTH) {
-    throw new RangeError('Attempt to allocate Buffer larger than maximum ' + 'size: 0x' + K_MAX_LENGTH.toString(16) + ' bytes');
-  }
-  return length | 0;
-}
-function SlowBuffer(length) {
-  if (+length != length) {
-    // eslint-disable-line eqeqeq
-    length = 0;
-  }
-  return Buffer.alloc(+length);
-}
-Buffer.isBuffer = function isBuffer(b) {
-  return b != null && b._isBuffer === true && b !== Buffer.prototype; // so Buffer.isBuffer(Buffer.prototype) will be false
-};
-Buffer.compare = function compare(a, b) {
-  if (isInstance(a, Uint8Array)) a = Buffer.from(a, a.offset, a.byteLength);
-  if (isInstance(b, Uint8Array)) b = Buffer.from(b, b.offset, b.byteLength);
-  if (!Buffer.isBuffer(a) || !Buffer.isBuffer(b)) {
-    throw new TypeError('The "buf1", "buf2" arguments must be one of type Buffer or Uint8Array');
-  }
-  if (a === b) return 0;
-  var x = a.length;
-  var y = b.length;
-  for (var i = 0, len = Math.min(x, y); i < len; ++i) {
-    if (a[i] !== b[i]) {
-      x = a[i];
-      y = b[i];
-      break;
-    }
-  }
-  if (x < y) return -1;
-  if (y < x) return 1;
-  return 0;
-};
-Buffer.isEncoding = function isEncoding(encoding) {
-  switch (String(encoding).toLowerCase()) {
-    case 'hex':
-    case 'utf8':
-    case 'utf-8':
-    case 'ascii':
-    case 'latin1':
-    case 'binary':
-    case 'base64':
-    case 'ucs2':
-    case 'ucs-2':
-    case 'utf16le':
-    case 'utf-16le':
-      return true;
-    default:
-      return false;
-  }
-};
-Buffer.concat = function concat(list, length) {
-  if (!Array.isArray(list)) {
-    throw new TypeError('"list" argument must be an Array of Buffers');
-  }
-  if (list.length === 0) {
-    return Buffer.alloc(0);
-  }
-  var i;
-  if (length === undefined) {
-    length = 0;
-    for (i = 0; i < list.length; ++i) {
-      length += list[i].length;
-    }
-  }
-  var buffer = Buffer.allocUnsafe(length);
-  var pos = 0;
-  for (i = 0; i < list.length; ++i) {
-    var buf = list[i];
-    if (isInstance(buf, Uint8Array)) {
-      if (pos + buf.length > buffer.length) {
-        if (!Buffer.isBuffer(buf)) buf = Buffer.from(buf);
-        buf.copy(buffer, pos);
-      } else {
-        Uint8Array.prototype.set.call(buffer, buf, pos);
-      }
-    } else if (!Buffer.isBuffer(buf)) {
-      throw new TypeError('"list" argument must be an Array of Buffers');
-    } else {
-      buf.copy(buffer, pos);
-    }
-    pos += buf.length;
-  }
-  return buffer;
-};
-function byteLength(string, encoding) {
-  if (Buffer.isBuffer(string)) {
-    return string.length;
-  }
-  if (ArrayBuffer.isView(string) || isInstance(string, ArrayBuffer)) {
-    return string.byteLength;
-  }
-  if (typeof string !== 'string') {
-    throw new TypeError('The "string" argument must be one of type string, Buffer, or ArrayBuffer. ' + 'Received type ' + _typeof(string));
-  }
-  var len = string.length;
-  var mustMatch = arguments.length > 2 && arguments[2] === true;
-  if (!mustMatch && len === 0) return 0;
-
-  // Use a for loop to avoid recursion
-  var loweredCase = false;
-  for (;;) {
-    switch (encoding) {
-      case 'ascii':
-      case 'latin1':
-      case 'binary':
-        return len;
-      case 'utf8':
-      case 'utf-8':
-        return utf8ToBytes(string).length;
-      case 'ucs2':
-      case 'ucs-2':
-      case 'utf16le':
-      case 'utf-16le':
-        return len * 2;
-      case 'hex':
-        return len >>> 1;
-      case 'base64':
-        return base64ToBytes(string).length;
-      default:
-        if (loweredCase) {
-          return mustMatch ? -1 : utf8ToBytes(string).length; // assume utf8
-        }
-        encoding = ('' + encoding).toLowerCase();
-        loweredCase = true;
-    }
-  }
-}
-Buffer.byteLength = byteLength;
-function slowToString(encoding, start, end) {
-  var loweredCase = false;
-
-  // No need to verify that "this.length <= MAX_UINT32" since it's a read-only
-  // property of a typed array.
-
-  // This behaves neither like String nor Uint8Array in that we set start/end
-  // to their upper/lower bounds if the value passed is out of range.
-  // undefined is handled specially as per ECMA-262 6th Edition,
-  // Section 13.3.3.7 Runtime Semantics: KeyedBindingInitialization.
-  if (start === undefined || start < 0) {
-    start = 0;
-  }
-  // Return early if start > this.length. Done here to prevent potential uint32
-  // coercion fail below.
-  if (start > this.length) {
-    return '';
-  }
-  if (end === undefined || end > this.length) {
-    end = this.length;
-  }
-  if (end <= 0) {
-    return '';
-  }
-
-  // Force coercion to uint32. This will also coerce falsey/NaN values to 0.
-  end >>>= 0;
-  start >>>= 0;
-  if (end <= start) {
-    return '';
-  }
-  if (!encoding) encoding = 'utf8';
-  while (true) {
-    switch (encoding) {
-      case 'hex':
-        return hexSlice(this, start, end);
-      case 'utf8':
-      case 'utf-8':
-        return utf8Slice(this, start, end);
-      case 'ascii':
-        return asciiSlice(this, start, end);
-      case 'latin1':
-      case 'binary':
-        return latin1Slice(this, start, end);
-      case 'base64':
-        return base64Slice(this, start, end);
-      case 'ucs2':
-      case 'ucs-2':
-      case 'utf16le':
-      case 'utf-16le':
-        return utf16leSlice(this, start, end);
-      default:
-        if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding);
-        encoding = (encoding + '').toLowerCase();
-        loweredCase = true;
-    }
-  }
-}
-
-// This property is used by `Buffer.isBuffer` (and the `is-buffer` npm package)
-// to detect a Buffer instance. It's not possible to use `instanceof Buffer`
-// reliably in a browserify context because there could be multiple different
-// copies of the 'buffer' package in use. This method works even for Buffer
-// instances that were created from another copy of the `buffer` package.
-// See: https://github.com/feross/buffer/issues/154
-Buffer.prototype._isBuffer = true;
-function swap(b, n, m) {
-  var i = b[n];
-  b[n] = b[m];
-  b[m] = i;
-}
-Buffer.prototype.swap16 = function swap16() {
-  var len = this.length;
-  if (len % 2 !== 0) {
-    throw new RangeError('Buffer size must be a multiple of 16-bits');
-  }
-  for (var i = 0; i < len; i += 2) {
-    swap(this, i, i + 1);
-  }
-  return this;
-};
-Buffer.prototype.swap32 = function swap32() {
-  var len = this.length;
-  if (len % 4 !== 0) {
-    throw new RangeError('Buffer size must be a multiple of 32-bits');
-  }
-  for (var i = 0; i < len; i += 4) {
-    swap(this, i, i + 3);
-    swap(this, i + 1, i + 2);
-  }
-  return this;
-};
-Buffer.prototype.swap64 = function swap64() {
-  var len = this.length;
-  if (len % 8 !== 0) {
-    throw new RangeError('Buffer size must be a multiple of 64-bits');
-  }
-  for (var i = 0; i < len; i += 8) {
-    swap(this, i, i + 7);
-    swap(this, i + 1, i + 6);
-    swap(this, i + 2, i + 5);
-    swap(this, i + 3, i + 4);
-  }
-  return this;
-};
-Buffer.prototype.toString = function toString() {
-  var length = this.length;
-  if (length === 0) return '';
-  if (arguments.length === 0) return utf8Slice(this, 0, length);
-  return slowToString.apply(this, arguments);
-};
-Buffer.prototype.toLocaleString = Buffer.prototype.toString;
-Buffer.prototype.equals = function equals(b) {
-  if (!Buffer.isBuffer(b)) throw new TypeError('Argument must be a Buffer');
-  if (this === b) return true;
-  return Buffer.compare(this, b) === 0;
-};
-Buffer.prototype.inspect = function inspect() {
-  var str = '';
-  var max = exports.IS;
-  str = this.toString('hex', 0, max).replace(/(.{2})/g, '$1 ').trim();
-  if (this.length > max) str += ' ... ';
-  return '<Buffer ' + str + '>';
-};
-if (customInspectSymbol) {
-  Buffer.prototype[customInspectSymbol] = Buffer.prototype.inspect;
-}
-Buffer.prototype.compare = function compare(target, start, end, thisStart, thisEnd) {
-  if (isInstance(target, Uint8Array)) {
-    target = Buffer.from(target, target.offset, target.byteLength);
-  }
-  if (!Buffer.isBuffer(target)) {
-    throw new TypeError('The "target" argument must be one of type Buffer or Uint8Array. ' + 'Received type ' + _typeof(target));
-  }
-  if (start === undefined) {
-    start = 0;
-  }
-  if (end === undefined) {
-    end = target ? target.length : 0;
-  }
-  if (thisStart === undefined) {
-    thisStart = 0;
-  }
-  if (thisEnd === undefined) {
-    thisEnd = this.length;
-  }
-  if (start < 0 || end > target.length || thisStart < 0 || thisEnd > this.length) {
-    throw new RangeError('out of range index');
-  }
-  if (thisStart >= thisEnd && start >= end) {
-    return 0;
-  }
-  if (thisStart >= thisEnd) {
-    return -1;
-  }
-  if (start >= end) {
-    return 1;
-  }
-  start >>>= 0;
-  end >>>= 0;
-  thisStart >>>= 0;
-  thisEnd >>>= 0;
-  if (this === target) return 0;
-  var x = thisEnd - thisStart;
-  var y = end - start;
-  var len = Math.min(x, y);
-  var thisCopy = this.slice(thisStart, thisEnd);
-  var targetCopy = target.slice(start, end);
-  for (var i = 0; i < len; ++i) {
-    if (thisCopy[i] !== targetCopy[i]) {
-      x = thisCopy[i];
-      y = targetCopy[i];
-      break;
-    }
-  }
-  if (x < y) return -1;
-  if (y < x) return 1;
-  return 0;
-};
-
-// Finds either the first index of `val` in `buffer` at offset >= `byteOffset`,
-// OR the last index of `val` in `buffer` at offset <= `byteOffset`.
-//
-// Arguments:
-// - buffer - a Buffer to search
-// - val - a string, Buffer, or number
-// - byteOffset - an index into `buffer`; will be clamped to an int32
-// - encoding - an optional encoding, relevant is val is a string
-// - dir - true for indexOf, false for lastIndexOf
-function bidirectionalIndexOf(buffer, val, byteOffset, encoding, dir) {
-  // Empty buffer means no match
-  if (buffer.length === 0) return -1;
-
-  // Normalize byteOffset
-  if (typeof byteOffset === 'string') {
-    encoding = byteOffset;
-    byteOffset = 0;
-  } else if (byteOffset > 0x7fffffff) {
-    byteOffset = 0x7fffffff;
-  } else if (byteOffset < -0x80000000) {
-    byteOffset = -0x80000000;
-  }
-  byteOffset = +byteOffset; // Coerce to Number.
-  if (numberIsNaN(byteOffset)) {
-    // byteOffset: it it's undefined, null, NaN, "foo", etc, search whole buffer
-    byteOffset = dir ? 0 : buffer.length - 1;
-  }
-
-  // Normalize byteOffset: negative offsets start from the end of the buffer
-  if (byteOffset < 0) byteOffset = buffer.length + byteOffset;
-  if (byteOffset >= buffer.length) {
-    if (dir) return -1;else byteOffset = buffer.length - 1;
-  } else if (byteOffset < 0) {
-    if (dir) byteOffset = 0;else return -1;
-  }
-
-  // Normalize val
-  if (typeof val === 'string') {
-    val = Buffer.from(val, encoding);
-  }
-
-  // Finally, search either indexOf (if dir is true) or lastIndexOf
-  if (Buffer.isBuffer(val)) {
-    // Special case: looking for empty string/buffer always fails
-    if (val.length === 0) {
-      return -1;
-    }
-    return arrayIndexOf(buffer, val, byteOffset, encoding, dir);
-  } else if (typeof val === 'number') {
-    val = val & 0xFF; // Search for a byte value [0-255]
-    if (typeof Uint8Array.prototype.indexOf === 'function') {
-      if (dir) {
-        return Uint8Array.prototype.indexOf.call(buffer, val, byteOffset);
-      } else {
-        return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset);
-      }
-    }
-    return arrayIndexOf(buffer, [val], byteOffset, encoding, dir);
-  }
-  throw new TypeError('val must be string, number or Buffer');
-}
-function arrayIndexOf(arr, val, byteOffset, encoding, dir) {
-  var indexSize = 1;
-  var arrLength = arr.length;
-  var valLength = val.length;
-  if (encoding !== undefined) {
-    encoding = String(encoding).toLowerCase();
-    if (encoding === 'ucs2' || encoding === 'ucs-2' || encoding === 'utf16le' || encoding === 'utf-16le') {
-      if (arr.length < 2 || val.length < 2) {
-        return -1;
-      }
-      indexSize = 2;
-      arrLength /= 2;
-      valLength /= 2;
-      byteOffset /= 2;
-    }
-  }
-  function read(buf, i) {
-    if (indexSize === 1) {
-      return buf[i];
-    } else {
-      return buf.readUInt16BE(i * indexSize);
-    }
-  }
-  var i;
-  if (dir) {
-    var foundIndex = -1;
-    for (i = byteOffset; i < arrLength; i++) {
-      if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
-        if (foundIndex === -1) foundIndex = i;
-        if (i - foundIndex + 1 === valLength) return foundIndex * indexSize;
-      } else {
-        if (foundIndex !== -1) i -= i - foundIndex;
-        foundIndex = -1;
-      }
-    }
-  } else {
-    if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength;
-    for (i = byteOffset; i >= 0; i--) {
-      var found = true;
-      for (var j = 0; j < valLength; j++) {
-        if (read(arr, i + j) !== read(val, j)) {
-          found = false;
-          break;
-        }
-      }
-      if (found) return i;
-    }
-  }
-  return -1;
-}
-Buffer.prototype.includes = function includes(val, byteOffset, encoding) {
-  return this.indexOf(val, byteOffset, encoding) !== -1;
-};
-Buffer.prototype.indexOf = function indexOf(val, byteOffset, encoding) {
-  return bidirectionalIndexOf(this, val, byteOffset, encoding, true);
-};
-Buffer.prototype.lastIndexOf = function lastIndexOf(val, byteOffset, encoding) {
-  return bidirectionalIndexOf(this, val, byteOffset, encoding, false);
-};
-function hexWrite(buf, string, offset, length) {
-  offset = Number(offset) || 0;
-  var remaining = buf.length - offset;
-  if (!length) {
-    length = remaining;
-  } else {
-    length = Number(length);
-    if (length > remaining) {
-      length = remaining;
-    }
-  }
-  var strLen = string.length;
-  if (length > strLen / 2) {
-    length = strLen / 2;
-  }
-  var i;
-  for (i = 0; i < length; ++i) {
-    var parsed = parseInt(string.substr(i * 2, 2), 16);
-    if (numberIsNaN(parsed)) return i;
-    buf[offset + i] = parsed;
-  }
-  return i;
-}
-function utf8Write(buf, string, offset, length) {
-  return blitBuffer(utf8ToBytes(string, buf.length - offset), buf, offset, length);
-}
-function asciiWrite(buf, string, offset, length) {
-  return blitBuffer(asciiToBytes(string), buf, offset, length);
-}
-function base64Write(buf, string, offset, length) {
-  return blitBuffer(base64ToBytes(string), buf, offset, length);
-}
-function ucs2Write(buf, string, offset, length) {
-  return blitBuffer(utf16leToBytes(string, buf.length - offset), buf, offset, length);
-}
-Buffer.prototype.write = function write(string, offset, length, encoding) {
-  // Buffer#write(string)
-  if (offset === undefined) {
-    encoding = 'utf8';
-    length = this.length;
-    offset = 0;
-    // Buffer#write(string, encoding)
-  } else if (length === undefined && typeof offset === 'string') {
-    encoding = offset;
-    length = this.length;
-    offset = 0;
-    // Buffer#write(string, offset[, length][, encoding])
-  } else if (isFinite(offset)) {
-    offset = offset >>> 0;
-    if (isFinite(length)) {
-      length = length >>> 0;
-      if (encoding === undefined) encoding = 'utf8';
-    } else {
-      encoding = length;
-      length = undefined;
-    }
-  } else {
-    throw new Error('Buffer.write(string, encoding, offset[, length]) is no longer supported');
-  }
-  var remaining = this.length - offset;
-  if (length === undefined || length > remaining) length = remaining;
-  if (string.length > 0 && (length < 0 || offset < 0) || offset > this.length) {
-    throw new RangeError('Attempt to write outside buffer bounds');
-  }
-  if (!encoding) encoding = 'utf8';
-  var loweredCase = false;
-  for (;;) {
-    switch (encoding) {
-      case 'hex':
-        return hexWrite(this, string, offset, length);
-      case 'utf8':
-      case 'utf-8':
-        return utf8Write(this, string, offset, length);
-      case 'ascii':
-      case 'latin1':
-      case 'binary':
-        return asciiWrite(this, string, offset, length);
-      case 'base64':
-        // Warning: maxLength not taken into account in base64Write
-        return base64Write(this, string, offset, length);
-      case 'ucs2':
-      case 'ucs-2':
-      case 'utf16le':
-      case 'utf-16le':
-        return ucs2Write(this, string, offset, length);
-      default:
-        if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding);
-        encoding = ('' + encoding).toLowerCase();
-        loweredCase = true;
-    }
-  }
-};
-Buffer.prototype.toJSON = function toJSON() {
-  return {
-    type: 'Buffer',
-    data: Array.prototype.slice.call(this._arr || this, 0)
-  };
-};
-function base64Slice(buf, start, end) {
-  if (start === 0 && end === buf.length) {
-    return base64.fromByteArray(buf);
-  } else {
-    return base64.fromByteArray(buf.slice(start, end));
-  }
-}
-function utf8Slice(buf, start, end) {
-  end = Math.min(buf.length, end);
-  var res = [];
-  var i = start;
-  while (i < end) {
-    var firstByte = buf[i];
-    var codePoint = null;
-    var bytesPerSequence = firstByte > 0xEF ? 4 : firstByte > 0xDF ? 3 : firstByte > 0xBF ? 2 : 1;
-    if (i + bytesPerSequence <= end) {
-      var secondByte = void 0,
-        thirdByte = void 0,
-        fourthByte = void 0,
-        tempCodePoint = void 0;
-      switch (bytesPerSequence) {
-        case 1:
-          if (firstByte < 0x80) {
-            codePoint = firstByte;
-          }
-          break;
-        case 2:
-          secondByte = buf[i + 1];
-          if ((secondByte & 0xC0) === 0x80) {
-            tempCodePoint = (firstByte & 0x1F) << 0x6 | secondByte & 0x3F;
-            if (tempCodePoint > 0x7F) {
-              codePoint = tempCodePoint;
-            }
-          }
-          break;
-        case 3:
-          secondByte = buf[i + 1];
-          thirdByte = buf[i + 2];
-          if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80) {
-            tempCodePoint = (firstByte & 0xF) << 0xC | (secondByte & 0x3F) << 0x6 | thirdByte & 0x3F;
-            if (tempCodePoint > 0x7FF && (tempCodePoint < 0xD800 || tempCodePoint > 0xDFFF)) {
-              codePoint = tempCodePoint;
-            }
-          }
-          break;
-        case 4:
-          secondByte = buf[i + 1];
-          thirdByte = buf[i + 2];
-          fourthByte = buf[i + 3];
-          if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80 && (fourthByte & 0xC0) === 0x80) {
-            tempCodePoint = (firstByte & 0xF) << 0x12 | (secondByte & 0x3F) << 0xC | (thirdByte & 0x3F) << 0x6 | fourthByte & 0x3F;
-            if (tempCodePoint > 0xFFFF && tempCodePoint < 0x110000) {
-              codePoint = tempCodePoint;
-            }
-          }
-      }
-    }
-    if (codePoint === null) {
-      // we did not generate a valid codePoint so insert a
-      // replacement char (U+FFFD) and advance only 1 byte
-      codePoint = 0xFFFD;
-      bytesPerSequence = 1;
-    } else if (codePoint > 0xFFFF) {
-      // encode to utf16 (surrogate pair dance)
-      codePoint -= 0x10000;
-      res.push(codePoint >>> 10 & 0x3FF | 0xD800);
-      codePoint = 0xDC00 | codePoint & 0x3FF;
-    }
-    res.push(codePoint);
-    i += bytesPerSequence;
-  }
-  return decodeCodePointsArray(res);
-}
-
-// Based on http://stackoverflow.com/a/22747272/680742, the browser with
-// the lowest limit is Chrome, with 0x10000 args.
-// We go 1 magnitude less, for safety
-var MAX_ARGUMENTS_LENGTH = 0x1000;
-function decodeCodePointsArray(codePoints) {
-  var len = codePoints.length;
-  if (len <= MAX_ARGUMENTS_LENGTH) {
-    return String.fromCharCode.apply(String, codePoints); // avoid extra slice()
-  }
-
-  // Decode in chunks to avoid "call stack size exceeded".
-  var res = '';
-  var i = 0;
-  while (i < len) {
-    res += String.fromCharCode.apply(String, codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH));
-  }
-  return res;
-}
-function asciiSlice(buf, start, end) {
-  var ret = '';
-  end = Math.min(buf.length, end);
-  for (var i = start; i < end; ++i) {
-    ret += String.fromCharCode(buf[i] & 0x7F);
-  }
-  return ret;
-}
-function latin1Slice(buf, start, end) {
-  var ret = '';
-  end = Math.min(buf.length, end);
-  for (var i = start; i < end; ++i) {
-    ret += String.fromCharCode(buf[i]);
-  }
-  return ret;
-}
-function hexSlice(buf, start, end) {
-  var len = buf.length;
-  if (!start || start < 0) start = 0;
-  if (!end || end < 0 || end > len) end = len;
-  var out = '';
-  for (var i = start; i < end; ++i) {
-    out += hexSliceLookupTable[buf[i]];
-  }
-  return out;
-}
-function utf16leSlice(buf, start, end) {
-  var bytes = buf.slice(start, end);
-  var res = '';
-  // If bytes.length is odd, the last 8 bits must be ignored (same as node.js)
-  for (var i = 0; i < bytes.length - 1; i += 2) {
-    res += String.fromCharCode(bytes[i] + bytes[i + 1] * 256);
-  }
-  return res;
-}
-Buffer.prototype.slice = function slice(start, end) {
-  var len = this.length;
-  start = ~~start;
-  end = end === undefined ? len : ~~end;
-  if (start < 0) {
-    start += len;
-    if (start < 0) start = 0;
-  } else if (start > len) {
-    start = len;
-  }
-  if (end < 0) {
-    end += len;
-    if (end < 0) end = 0;
-  } else if (end > len) {
-    end = len;
-  }
-  if (end < start) end = start;
-  var newBuf = this.subarray(start, end);
-  // Return an augmented `Uint8Array` instance
-  Object.setPrototypeOf(newBuf, Buffer.prototype);
-  return newBuf;
-};
-
-/*
- * Need to make sure that buffer isn't trying to write out of bounds.
- */
-function checkOffset(offset, ext, length) {
-  if (offset % 1 !== 0 || offset < 0) throw new RangeError('offset is not uint');
-  if (offset + ext > length) throw new RangeError('Trying to access beyond buffer length');
-}
-Buffer.prototype.readUintLE = Buffer.prototype.readUIntLE = function readUIntLE(offset, byteLength, noAssert) {
-  offset = offset >>> 0;
-  byteLength = byteLength >>> 0;
-  if (!noAssert) checkOffset(offset, byteLength, this.length);
-  var val = this[offset];
-  var mul = 1;
-  var i = 0;
-  while (++i < byteLength && (mul *= 0x100)) {
-    val += this[offset + i] * mul;
-  }
-  return val;
-};
-Buffer.prototype.readUintBE = Buffer.prototype.readUIntBE = function readUIntBE(offset, byteLength, noAssert) {
-  offset = offset >>> 0;
-  byteLength = byteLength >>> 0;
-  if (!noAssert) {
-    checkOffset(offset, byteLength, this.length);
-  }
-  var val = this[offset + --byteLength];
-  var mul = 1;
-  while (byteLength > 0 && (mul *= 0x100)) {
-    val += this[offset + --byteLength] * mul;
-  }
-  return val;
-};
-Buffer.prototype.readUint8 = Buffer.prototype.readUInt8 = function readUInt8(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 1, this.length);
-  return this[offset];
-};
-Buffer.prototype.readUint16LE = Buffer.prototype.readUInt16LE = function readUInt16LE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 2, this.length);
-  return this[offset] | this[offset + 1] << 8;
-};
-Buffer.prototype.readUint16BE = Buffer.prototype.readUInt16BE = function readUInt16BE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 2, this.length);
-  return this[offset] << 8 | this[offset + 1];
-};
-Buffer.prototype.readUint32LE = Buffer.prototype.readUInt32LE = function readUInt32LE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 4, this.length);
-  return (this[offset] | this[offset + 1] << 8 | this[offset + 2] << 16) + this[offset + 3] * 0x1000000;
-};
-Buffer.prototype.readUint32BE = Buffer.prototype.readUInt32BE = function readUInt32BE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 4, this.length);
-  return this[offset] * 0x1000000 + (this[offset + 1] << 16 | this[offset + 2] << 8 | this[offset + 3]);
-};
-Buffer.prototype.readBigUInt64LE = defineBigIntMethod(function readBigUInt64LE(offset) {
-  offset = offset >>> 0;
-  validateNumber(offset, 'offset');
-  var first = this[offset];
-  var last = this[offset + 7];
-  if (first === undefined || last === undefined) {
-    boundsError(offset, this.length - 8);
-  }
-  var lo = first + this[++offset] * Math.pow(2, 8) + this[++offset] * Math.pow(2, 16) + this[++offset] * Math.pow(2, 24);
-  var hi = this[++offset] + this[++offset] * Math.pow(2, 8) + this[++offset] * Math.pow(2, 16) + last * Math.pow(2, 24);
-  return BigInt(lo) + (BigInt(hi) << BigInt(32));
-});
-Buffer.prototype.readBigUInt64BE = defineBigIntMethod(function readBigUInt64BE(offset) {
-  offset = offset >>> 0;
-  validateNumber(offset, 'offset');
-  var first = this[offset];
-  var last = this[offset + 7];
-  if (first === undefined || last === undefined) {
-    boundsError(offset, this.length - 8);
-  }
-  var hi = first * Math.pow(2, 24) + this[++offset] * Math.pow(2, 16) + this[++offset] * Math.pow(2, 8) + this[++offset];
-  var lo = this[++offset] * Math.pow(2, 24) + this[++offset] * Math.pow(2, 16) + this[++offset] * Math.pow(2, 8) + last;
-  return (BigInt(hi) << BigInt(32)) + BigInt(lo);
-});
-Buffer.prototype.readIntLE = function readIntLE(offset, byteLength, noAssert) {
-  offset = offset >>> 0;
-  byteLength = byteLength >>> 0;
-  if (!noAssert) checkOffset(offset, byteLength, this.length);
-  var val = this[offset];
-  var mul = 1;
-  var i = 0;
-  while (++i < byteLength && (mul *= 0x100)) {
-    val += this[offset + i] * mul;
-  }
-  mul *= 0x80;
-  if (val >= mul) val -= Math.pow(2, 8 * byteLength);
-  return val;
-};
-Buffer.prototype.readIntBE = function readIntBE(offset, byteLength, noAssert) {
-  offset = offset >>> 0;
-  byteLength = byteLength >>> 0;
-  if (!noAssert) checkOffset(offset, byteLength, this.length);
-  var i = byteLength;
-  var mul = 1;
-  var val = this[offset + --i];
-  while (i > 0 && (mul *= 0x100)) {
-    val += this[offset + --i] * mul;
-  }
-  mul *= 0x80;
-  if (val >= mul) val -= Math.pow(2, 8 * byteLength);
-  return val;
-};
-Buffer.prototype.readInt8 = function readInt8(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 1, this.length);
-  if (!(this[offset] & 0x80)) return this[offset];
-  return (0xff - this[offset] + 1) * -1;
-};
-Buffer.prototype.readInt16LE = function readInt16LE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 2, this.length);
-  var val = this[offset] | this[offset + 1] << 8;
-  return val & 0x8000 ? val | 0xFFFF0000 : val;
-};
-Buffer.prototype.readInt16BE = function readInt16BE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 2, this.length);
-  var val = this[offset + 1] | this[offset] << 8;
-  return val & 0x8000 ? val | 0xFFFF0000 : val;
-};
-Buffer.prototype.readInt32LE = function readInt32LE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 4, this.length);
-  return this[offset] | this[offset + 1] << 8 | this[offset + 2] << 16 | this[offset + 3] << 24;
-};
-Buffer.prototype.readInt32BE = function readInt32BE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 4, this.length);
-  return this[offset] << 24 | this[offset + 1] << 16 | this[offset + 2] << 8 | this[offset + 3];
-};
-Buffer.prototype.readBigInt64LE = defineBigIntMethod(function readBigInt64LE(offset) {
-  offset = offset >>> 0;
-  validateNumber(offset, 'offset');
-  var first = this[offset];
-  var last = this[offset + 7];
-  if (first === undefined || last === undefined) {
-    boundsError(offset, this.length - 8);
-  }
-  var val = this[offset + 4] + this[offset + 5] * Math.pow(2, 8) + this[offset + 6] * Math.pow(2, 16) + (last << 24); // Overflow
-
-  return (BigInt(val) << BigInt(32)) + BigInt(first + this[++offset] * Math.pow(2, 8) + this[++offset] * Math.pow(2, 16) + this[++offset] * Math.pow(2, 24));
-});
-Buffer.prototype.readBigInt64BE = defineBigIntMethod(function readBigInt64BE(offset) {
-  offset = offset >>> 0;
-  validateNumber(offset, 'offset');
-  var first = this[offset];
-  var last = this[offset + 7];
-  if (first === undefined || last === undefined) {
-    boundsError(offset, this.length - 8);
-  }
-  var val = (first << 24) +
-  // Overflow
-  this[++offset] * Math.pow(2, 16) + this[++offset] * Math.pow(2, 8) + this[++offset];
-  return (BigInt(val) << BigInt(32)) + BigInt(this[++offset] * Math.pow(2, 24) + this[++offset] * Math.pow(2, 16) + this[++offset] * Math.pow(2, 8) + last);
-});
-Buffer.prototype.readFloatLE = function readFloatLE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 4, this.length);
-  return ieee754.read(this, offset, true, 23, 4);
-};
-Buffer.prototype.readFloatBE = function readFloatBE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 4, this.length);
-  return ieee754.read(this, offset, false, 23, 4);
-};
-Buffer.prototype.readDoubleLE = function readDoubleLE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 8, this.length);
-  return ieee754.read(this, offset, true, 52, 8);
-};
-Buffer.prototype.readDoubleBE = function readDoubleBE(offset, noAssert) {
-  offset = offset >>> 0;
-  if (!noAssert) checkOffset(offset, 8, this.length);
-  return ieee754.read(this, offset, false, 52, 8);
-};
-function checkInt(buf, value, offset, ext, max, min) {
-  if (!Buffer.isBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance');
-  if (value > max || value < min) throw new RangeError('"value" argument is out of bounds');
-  if (offset + ext > buf.length) throw new RangeError('Index out of range');
-}
-Buffer.prototype.writeUintLE = Buffer.prototype.writeUIntLE = function writeUIntLE(value, offset, byteLength, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  byteLength = byteLength >>> 0;
-  if (!noAssert) {
-    var maxBytes = Math.pow(2, 8 * byteLength) - 1;
-    checkInt(this, value, offset, byteLength, maxBytes, 0);
-  }
-  var mul = 1;
-  var i = 0;
-  this[offset] = value & 0xFF;
-  while (++i < byteLength && (mul *= 0x100)) {
-    this[offset + i] = value / mul & 0xFF;
-  }
-  return offset + byteLength;
-};
-Buffer.prototype.writeUintBE = Buffer.prototype.writeUIntBE = function writeUIntBE(value, offset, byteLength, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  byteLength = byteLength >>> 0;
-  if (!noAssert) {
-    var maxBytes = Math.pow(2, 8 * byteLength) - 1;
-    checkInt(this, value, offset, byteLength, maxBytes, 0);
-  }
-  var i = byteLength - 1;
-  var mul = 1;
-  this[offset + i] = value & 0xFF;
-  while (--i >= 0 && (mul *= 0x100)) {
-    this[offset + i] = value / mul & 0xFF;
-  }
-  return offset + byteLength;
-};
-Buffer.prototype.writeUint8 = Buffer.prototype.writeUInt8 = function writeUInt8(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 1, 0xff, 0);
-  this[offset] = value & 0xff;
-  return offset + 1;
-};
-Buffer.prototype.writeUint16LE = Buffer.prototype.writeUInt16LE = function writeUInt16LE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0);
-  this[offset] = value & 0xff;
-  this[offset + 1] = value >>> 8;
-  return offset + 2;
-};
-Buffer.prototype.writeUint16BE = Buffer.prototype.writeUInt16BE = function writeUInt16BE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0);
-  this[offset] = value >>> 8;
-  this[offset + 1] = value & 0xff;
-  return offset + 2;
-};
-Buffer.prototype.writeUint32LE = Buffer.prototype.writeUInt32LE = function writeUInt32LE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
-  this[offset + 3] = value >>> 24;
-  this[offset + 2] = value >>> 16;
-  this[offset + 1] = value >>> 8;
-  this[offset] = value & 0xff;
-  return offset + 4;
-};
-Buffer.prototype.writeUint32BE = Buffer.prototype.writeUInt32BE = function writeUInt32BE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0);
-  this[offset] = value >>> 24;
-  this[offset + 1] = value >>> 16;
-  this[offset + 2] = value >>> 8;
-  this[offset + 3] = value & 0xff;
-  return offset + 4;
-};
-function wrtBigUInt64LE(buf, value, offset, min, max) {
-  checkIntBI(value, min, max, buf, offset, 7);
-  var lo = Number(value & BigInt(0xffffffff));
-  buf[offset++] = lo;
-  lo = lo >> 8;
-  buf[offset++] = lo;
-  lo = lo >> 8;
-  buf[offset++] = lo;
-  lo = lo >> 8;
-  buf[offset++] = lo;
-  var hi = Number(value >> BigInt(32) & BigInt(0xffffffff));
-  buf[offset++] = hi;
-  hi = hi >> 8;
-  buf[offset++] = hi;
-  hi = hi >> 8;
-  buf[offset++] = hi;
-  hi = hi >> 8;
-  buf[offset++] = hi;
-  return offset;
-}
-function wrtBigUInt64BE(buf, value, offset, min, max) {
-  checkIntBI(value, min, max, buf, offset, 7);
-  var lo = Number(value & BigInt(0xffffffff));
-  buf[offset + 7] = lo;
-  lo = lo >> 8;
-  buf[offset + 6] = lo;
-  lo = lo >> 8;
-  buf[offset + 5] = lo;
-  lo = lo >> 8;
-  buf[offset + 4] = lo;
-  var hi = Number(value >> BigInt(32) & BigInt(0xffffffff));
-  buf[offset + 3] = hi;
-  hi = hi >> 8;
-  buf[offset + 2] = hi;
-  hi = hi >> 8;
-  buf[offset + 1] = hi;
-  hi = hi >> 8;
-  buf[offset] = hi;
-  return offset + 8;
-}
-Buffer.prototype.writeBigUInt64LE = defineBigIntMethod(function writeBigUInt64LE(value) {
-  var offset = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
-  return wrtBigUInt64LE(this, value, offset, BigInt(0), BigInt('0xffffffffffffffff'));
-});
-Buffer.prototype.writeBigUInt64BE = defineBigIntMethod(function writeBigUInt64BE(value) {
-  var offset = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
-  return wrtBigUInt64BE(this, value, offset, BigInt(0), BigInt('0xffffffffffffffff'));
-});
-Buffer.prototype.writeIntLE = function writeIntLE(value, offset, byteLength, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) {
-    var limit = Math.pow(2, 8 * byteLength - 1);
-    checkInt(this, value, offset, byteLength, limit - 1, -limit);
-  }
-  var i = 0;
-  var mul = 1;
-  var sub = 0;
-  this[offset] = value & 0xFF;
-  while (++i < byteLength && (mul *= 0x100)) {
-    if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
-      sub = 1;
-    }
-    this[offset + i] = (value / mul >> 0) - sub & 0xFF;
-  }
-  return offset + byteLength;
-};
-Buffer.prototype.writeIntBE = function writeIntBE(value, offset, byteLength, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) {
-    var limit = Math.pow(2, 8 * byteLength - 1);
-    checkInt(this, value, offset, byteLength, limit - 1, -limit);
-  }
-  var i = byteLength - 1;
-  var mul = 1;
-  var sub = 0;
-  this[offset + i] = value & 0xFF;
-  while (--i >= 0 && (mul *= 0x100)) {
-    if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
-      sub = 1;
-    }
-    this[offset + i] = (value / mul >> 0) - sub & 0xFF;
-  }
-  return offset + byteLength;
-};
-Buffer.prototype.writeInt8 = function writeInt8(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 1, 0x7f, -0x80);
-  if (value < 0) value = 0xff + value + 1;
-  this[offset] = value & 0xff;
-  return offset + 1;
-};
-Buffer.prototype.writeInt16LE = function writeInt16LE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -0x8000);
-  this[offset] = value & 0xff;
-  this[offset + 1] = value >>> 8;
-  return offset + 2;
-};
-Buffer.prototype.writeInt16BE = function writeInt16BE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -0x8000);
-  this[offset] = value >>> 8;
-  this[offset + 1] = value & 0xff;
-  return offset + 2;
-};
-Buffer.prototype.writeInt32LE = function writeInt32LE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000);
-  this[offset] = value & 0xff;
-  this[offset + 1] = value >>> 8;
-  this[offset + 2] = value >>> 16;
-  this[offset + 3] = value >>> 24;
-  return offset + 4;
-};
-Buffer.prototype.writeInt32BE = function writeInt32BE(value, offset, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000);
-  if (value < 0) value = 0xffffffff + value + 1;
-  this[offset] = value >>> 24;
-  this[offset + 1] = value >>> 16;
-  this[offset + 2] = value >>> 8;
-  this[offset + 3] = value & 0xff;
-  return offset + 4;
-};
-Buffer.prototype.writeBigInt64LE = defineBigIntMethod(function writeBigInt64LE(value) {
-  var offset = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
-  return wrtBigUInt64LE(this, value, offset, -BigInt('0x8000000000000000'), BigInt('0x7fffffffffffffff'));
-});
-Buffer.prototype.writeBigInt64BE = defineBigIntMethod(function writeBigInt64BE(value) {
-  var offset = arguments.length > 1 && arguments[1] !== undefined ? arguments[1] : 0;
-  return wrtBigUInt64BE(this, value, offset, -BigInt('0x8000000000000000'), BigInt('0x7fffffffffffffff'));
-});
-function checkIEEE754(buf, value, offset, ext, max, min) {
-  if (offset + ext > buf.length) throw new RangeError('Index out of range');
-  if (offset < 0) throw new RangeError('Index out of range');
-}
-function writeFloat(buf, value, offset, littleEndian, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) {
-    checkIEEE754(buf, value, offset, 4, 3.4028234663852886e+38, -3.4028234663852886e+38);
-  }
-  ieee754.write(buf, value, offset, littleEndian, 23, 4);
-  return offset + 4;
-}
-Buffer.prototype.writeFloatLE = function writeFloatLE(value, offset, noAssert) {
-  return writeFloat(this, value, offset, true, noAssert);
-};
-Buffer.prototype.writeFloatBE = function writeFloatBE(value, offset, noAssert) {
-  return writeFloat(this, value, offset, false, noAssert);
-};
-function writeDouble(buf, value, offset, littleEndian, noAssert) {
-  value = +value;
-  offset = offset >>> 0;
-  if (!noAssert) {
-    checkIEEE754(buf, value, offset, 8, 1.7976931348623157E+308, -1.7976931348623157E+308);
-  }
-  ieee754.write(buf, value, offset, littleEndian, 52, 8);
-  return offset + 8;
-}
-Buffer.prototype.writeDoubleLE = function writeDoubleLE(value, offset, noAssert) {
-  return writeDouble(this, value, offset, true, noAssert);
-};
-Buffer.prototype.writeDoubleBE = function writeDoubleBE(value, offset, noAssert) {
-  return writeDouble(this, value, offset, false, noAssert);
-};
-
-// copy(targetBuffer, targetStart=0, sourceStart=0, sourceEnd=buffer.length)
-Buffer.prototype.copy = function copy(target, targetStart, start, end) {
-  if (!Buffer.isBuffer(target)) throw new TypeError('argument should be a Buffer');
-  if (!start) start = 0;
-  if (!end && end !== 0) end = this.length;
-  if (targetStart >= target.length) targetStart = target.length;
-  if (!targetStart) targetStart = 0;
-  if (end > 0 && end < start) end = start;
-
-  // Copy 0 bytes; we're done
-  if (end === start) return 0;
-  if (target.length === 0 || this.length === 0) return 0;
-
-  // Fatal error conditions
-  if (targetStart < 0) {
-    throw new RangeError('targetStart out of bounds');
-  }
-  if (start < 0 || start >= this.length) throw new RangeError('Index out of range');
-  if (end < 0) throw new RangeError('sourceEnd out of bounds');
-
-  // Are we oob?
-  if (end > this.length) end = this.length;
-  if (target.length - targetStart < end - start) {
-    end = target.length - targetStart + start;
-  }
-  var len = end - start;
-  if (this === target && typeof Uint8Array.prototype.copyWithin === 'function') {
-    // Use built-in when available, missing from IE11
-    this.copyWithin(targetStart, start, end);
-  } else {
-    Uint8Array.prototype.set.call(target, this.subarray(start, end), targetStart);
-  }
-  return len;
-};
-
-// Usage:
-//    buffer.fill(number[, offset[, end]])
-//    buffer.fill(buffer[, offset[, end]])
-//    buffer.fill(string[, offset[, end]][, encoding])
-Buffer.prototype.fill = function fill(val, start, end, encoding) {
-  // Handle string cases:
-  if (typeof val === 'string') {
-    if (typeof start === 'string') {
-      encoding = start;
-      start = 0;
-      end = this.length;
-    } else if (typeof end === 'string') {
-      encoding = end;
-      end = this.length;
-    }
-    if (encoding !== undefined && typeof encoding !== 'string') {
-      throw new TypeError('encoding must be a string');
-    }
-    if (typeof encoding === 'string' && !Buffer.isEncoding(encoding)) {
-      throw new TypeError('Unknown encoding: ' + encoding);
-    }
-    if (val.length === 1) {
-      var code = val.charCodeAt(0);
-      if (encoding === 'utf8' && code < 128 || encoding === 'latin1') {
-        // Fast path: If `val` fits into a single byte, use that numeric value.
-        val = code;
-      }
-    }
-  } else if (typeof val === 'number') {
-    val = val & 255;
-  } else if (typeof val === 'boolean') {
-    val = Number(val);
-  }
-
-  // Invalid ranges are not set to a default, so can range check early.
-  if (start < 0 || this.length < start || this.length < end) {
-    throw new RangeError('Out of range index');
-  }
-  if (end <= start) {
-    return this;
-  }
-  start = start >>> 0;
-  end = end === undefined ? this.length : end >>> 0;
-  if (!val) val = 0;
-  var i;
-  if (typeof val === 'number') {
-    for (i = start; i < end; ++i) {
-      this[i] = val;
-    }
-  } else {
-    var bytes = Buffer.isBuffer(val) ? val : Buffer.from(val, encoding);
-    var len = bytes.length;
-    if (len === 0) {
-      throw new TypeError('The value "' + val + '" is invalid for argument "value"');
-    }
-    for (i = 0; i < end - start; ++i) {
-      this[i + start] = bytes[i % len];
-    }
-  }
-  return this;
-};
-
-// CUSTOM ERRORS
-// =============
-
-// Simplified versions from Node, changed for Buffer-only usage
-var errors = {};
-function E(sym, getMessage, Base) {
-  errors[sym] = /*#__PURE__*/function (_Base) {
-    function NodeError() {
-      var _this;
-      _classCallCheck(this, NodeError);
-      _this = _callSuper(this, NodeError);
-      Object.defineProperty(_this, 'message', {
-        value: getMessage.apply(_this, arguments),
-        writable: true,
-        configurable: true
-      });
-
-      // Add the error code to the name to include it in the stack trace.
-      _this.name = "".concat(_this.name, " [").concat(sym, "]");
-      // Access the stack to generate the error message including the error code
-      // from the name.
-      _this.stack; // eslint-disable-line no-unused-expressions
-      // Reset the name to the actual name.
-      delete _this.name;
-      return _this;
-    }
-    _inherits(NodeError, _Base);
-    return _createClass(NodeError, [{
-      key: "code",
-      get: function get() {
-        return sym;
-      },
-      set: function set(value) {
-        Object.defineProperty(this, 'code', {
-          configurable: true,
-          enumerable: true,
-          value: value,
-          writable: true
-        });
-      }
-    }, {
-      key: "toString",
-      value: function toString() {
-        return "".concat(this.name, " [").concat(sym, "]: ").concat(this.message);
-      }
-    }]);
-  }(Base);
-}
-E('ERR_BUFFER_OUT_OF_BOUNDS', function (name) {
-  if (name) {
-    return "".concat(name, " is outside of buffer bounds");
-  }
-  return 'Attempt to access memory outside buffer bounds';
-}, RangeError);
-E('ERR_INVALID_ARG_TYPE', function (name, actual) {
-  return "The \"".concat(name, "\" argument must be of type number. Received type ").concat(_typeof(actual));
-}, TypeError);
-E('ERR_OUT_OF_RANGE', function (str, range, input) {
-  var msg = "The value of \"".concat(str, "\" is out of range.");
-  var received = input;
-  if (Number.isInteger(input) && Math.abs(input) > Math.pow(2, 32)) {
-    received = addNumericalSeparator(String(input));
-  } else if (typeof input === 'bigint') {
-    received = String(input);
-    if (input > Math.pow(BigInt(2), BigInt(32)) || input < -Math.pow(BigInt(2), BigInt(32))) {
-      received = addNumericalSeparator(received);
-    }
-    received += 'n';
-  }
-  msg += " It must be ".concat(range, ". Received ").concat(received);
-  return msg;
-}, RangeError);
-function addNumericalSeparator(val) {
-  var res = '';
-  var i = val.length;
-  var start = val[0] === '-' ? 1 : 0;
-  for (; i >= start + 4; i -= 3) {
-    res = "_".concat(val.slice(i - 3, i)).concat(res);
-  }
-  return "".concat(val.slice(0, i)).concat(res);
-}
-
-// CHECK FUNCTIONS
-// ===============
-
-function checkBounds(buf, offset, byteLength) {
-  validateNumber(offset, 'offset');
-  if (buf[offset] === undefined || buf[offset + byteLength] === undefined) {
-    boundsError(offset, buf.length - (byteLength + 1));
-  }
-}
-function checkIntBI(value, min, max, buf, offset, byteLength) {
-  if (value > max || value < min) {
-    var n = typeof min === 'bigint' ? 'n' : '';
-    var range;
-    if (byteLength > 3) {
-      if (min === 0 || min === BigInt(0)) {
-        range = ">= 0".concat(n, " and < 2").concat(n, " ** ").concat((byteLength + 1) * 8).concat(n);
-      } else {
-        range = ">= -(2".concat(n, " ** ").concat((byteLength + 1) * 8 - 1).concat(n, ") and < 2 ** ") + "".concat((byteLength + 1) * 8 - 1).concat(n);
-      }
-    } else {
-      range = ">= ".concat(min).concat(n, " and <= ").concat(max).concat(n);
-    }
-    throw new errors.ERR_OUT_OF_RANGE('value', range, value);
-  }
-  checkBounds(buf, offset, byteLength);
-}
-function validateNumber(value, name) {
-  if (typeof value !== 'number') {
-    throw new errors.ERR_INVALID_ARG_TYPE(name, 'number', value);
-  }
-}
-function boundsError(value, length, type) {
-  if (Math.floor(value) !== value) {
-    validateNumber(value, type);
-    throw new errors.ERR_OUT_OF_RANGE(type || 'offset', 'an integer', value);
-  }
-  if (length < 0) {
-    throw new errors.ERR_BUFFER_OUT_OF_BOUNDS();
-  }
-  throw new errors.ERR_OUT_OF_RANGE(type || 'offset', ">= ".concat(type ? 1 : 0, " and <= ").concat(length), value);
-}
-
-// HELPER FUNCTIONS
-// ================
-
-var INVALID_BASE64_RE = /[^+/0-9A-Za-z-_]/g;
-function base64clean(str) {
-  // Node takes equal signs as end of the Base64 encoding
-  str = str.split('=')[0];
-  // Node strips out invalid characters like \n and \t from the string, base64-js does not
-  str = str.trim().replace(INVALID_BASE64_RE, '');
-  // Node converts strings with length < 2 to ''
-  if (str.length < 2) return '';
-  // Node allows for non-padded base64 strings (missing trailing ===), base64-js does not
-  while (str.length % 4 !== 0) {
-    str = str + '=';
-  }
-  return str;
-}
-function utf8ToBytes(string, units) {
-  units = units || Infinity;
-  var codePoint;
-  var length = string.length;
-  var leadSurrogate = null;
-  var bytes = [];
-  for (var i = 0; i < length; ++i) {
-    codePoint = string.charCodeAt(i);
-
-    // is surrogate component
-    if (codePoint > 0xD7FF && codePoint < 0xE000) {
-      // last char was a lead
-      if (!leadSurrogate) {
-        // no lead yet
-        if (codePoint > 0xDBFF) {
-          // unexpected trail
-          if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
-          continue;
-        } else if (i + 1 === length) {
-          // unpaired lead
-          if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
-          continue;
-        }
-
-        // valid lead
-        leadSurrogate = codePoint;
-        continue;
-      }
-
-      // 2 leads in a row
-      if (codePoint < 0xDC00) {
-        if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
-        leadSurrogate = codePoint;
-        continue;
-      }
-
-      // valid surrogate pair
-      codePoint = (leadSurrogate - 0xD800 << 10 | codePoint - 0xDC00) + 0x10000;
-    } else if (leadSurrogate) {
-      // valid bmp char, but last char was a lead
-      if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD);
-    }
-    leadSurrogate = null;
-
-    // encode utf8
-    if (codePoint < 0x80) {
-      if ((units -= 1) < 0) break;
-      bytes.push(codePoint);
-    } else if (codePoint < 0x800) {
-      if ((units -= 2) < 0) break;
-      bytes.push(codePoint >> 0x6 | 0xC0, codePoint & 0x3F | 0x80);
-    } else if (codePoint < 0x10000) {
-      if ((units -= 3) < 0) break;
-      bytes.push(codePoint >> 0xC | 0xE0, codePoint >> 0x6 & 0x3F | 0x80, codePoint & 0x3F | 0x80);
-    } else if (codePoint < 0x110000) {
-      if ((units -= 4) < 0) break;
-      bytes.push(codePoint >> 0x12 | 0xF0, codePoint >> 0xC & 0x3F | 0x80, codePoint >> 0x6 & 0x3F | 0x80, codePoint & 0x3F | 0x80);
-    } else {
-      throw new Error('Invalid code point');
-    }
-  }
-  return bytes;
-}
-function asciiToBytes(str) {
-  var byteArray = [];
-  for (var i = 0; i < str.length; ++i) {
-    // Node's code seems to be doing this and not & 0x7F..
-    byteArray.push(str.charCodeAt(i) & 0xFF);
-  }
-  return byteArray;
-}
-function utf16leToBytes(str, units) {
-  var c, hi, lo;
-  var byteArray = [];
-  for (var i = 0; i < str.length; ++i) {
-    if ((units -= 2) < 0) break;
-    c = str.charCodeAt(i);
-    hi = c >> 8;
-    lo = c % 256;
-    byteArray.push(lo);
-    byteArray.push(hi);
-  }
-  return byteArray;
-}
-function base64ToBytes(str) {
-  return base64.toByteArray(base64clean(str));
-}
-function blitBuffer(src, dst, offset, length) {
-  var i;
-  for (i = 0; i < length; ++i) {
-    if (i + offset >= dst.length || i >= src.length) break;
-    dst[i + offset] = src[i];
-  }
-  return i;
-}
-
-// ArrayBuffer or Uint8Array objects from other contexts (i.e. iframes) do not pass
-// the `instanceof` check but they should be treated as of that type.
-// See: https://github.com/feross/buffer/issues/166
-function isInstance(obj, type) {
-  return obj instanceof type || obj != null && obj.constructor != null && obj.constructor.name != null && obj.constructor.name === type.name;
-}
-function numberIsNaN(obj) {
-  // For IE11 support
-  return obj !== obj; // eslint-disable-line no-self-compare
-}
-
-// Create lookup table for `toString('hex')`
-// See: https://github.com/feross/buffer/issues/219
-var hexSliceLookupTable = function () {
-  var alphabet = '0123456789abcdef';
-  var table = new Array(256);
-  for (var i = 0; i < 16; ++i) {
-    var i16 = i * 16;
-    for (var j = 0; j < 16; ++j) {
-      table[i16 + j] = alphabet[i] + alphabet[j];
-    }
-  }
-  return table;
-}();
-
-// Return not function with Error if BigInt not supported
-function defineBigIntMethod(fn) {
-  return typeof BigInt === 'undefined' ? BufferBigIntNotDefined : fn;
-}
-function BufferBigIntNotDefined() {
-  throw new Error('BigInt not supported');
-}
-
-/***/ }),
-
-/***/ 9216:
-/***/ (function(module) {
-
-"use strict";
-
-
-module.exports = isMobile;
-module.exports.isMobile = isMobile;
-module.exports["default"] = isMobile;
-var mobileRE = /(android|bb\d+|meego).+mobile|armv7l|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series[46]0|samsungbrowser.*mobile|symbian|treo|up\.(browser|link)|vodafone|wap|windows (ce|phone)|xda|xiino/i;
-var notMobileRE = /CrOS/;
-var tabletRE = /android|ipad|playbook|silk/i;
-function isMobile(opts) {
-  if (!opts) opts = {};
-  var ua = opts.ua;
-  if (!ua && typeof navigator !== 'undefined') ua = navigator.userAgent;
-  if (ua && ua.headers && typeof ua.headers['user-agent'] === 'string') {
-    ua = ua.headers['user-agent'];
-  }
-  if (typeof ua !== 'string') return false;
-  var result = mobileRE.test(ua) && !notMobileRE.test(ua) || !!opts.tablet && tabletRE.test(ua);
-  if (!result && opts.tablet && opts.featureDetect && navigator && navigator.maxTouchPoints > 1 && ua.indexOf('Macintosh') !== -1 && ua.indexOf('Safari') !== -1) {
-    result = true;
-  }
-  return result;
-}
-
-/***/ }),
-
-/***/ 6296:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6296
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -1837,7 +33,7 @@ module.exports = createViewController
 
 var createTurntable = __webpack_require__(7261)
 var createOrbit     = __webpack_require__(9977)
-var createMatrix    = __webpack_require__(4192)
+var createMatrix    = __webpack_require__(1811)
 
 function ViewController(controllers, mode) {
   this._controllerNames = Object.keys(controllers)
@@ -1987,10 +183,10 @@ function createViewController(options) {
   }, mode)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7169:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7169
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2024,10 +220,10 @@ function createABigTriangle(gl) {
 module.exports = createABigTriangle
 
 
-/***/ }),
+/***/ },
 
-/***/ 1085:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1085
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var padLeft = __webpack_require__(1371)
 
@@ -2047,10 +243,10 @@ function addLineNumbers (string, start, delim) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3952:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3952
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2105,10 +301,10 @@ function affineHull(points) {
   return index
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5995:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5995
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2128,10 +324,10 @@ function alphaComplex(alpha, points) {
   })
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3502:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3502
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = alphaShape
 
@@ -2142,20 +338,20 @@ function alphaShape(alpha, points) {
   return bnd(ac(alpha, points))
 }
 
-/***/ }),
+/***/ },
 
-/***/ 6468:
-/***/ (function(module) {
+/***/ 6468
+(module) {
 
 module.exports = function _atob(str) {
   return atob(str)
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2642:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2642
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2206,10 +402,10 @@ function barycentric(simplex, point) {
   return y
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7507:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 7507
+(__unused_webpack_module, exports) {
 
 "use strict";
 
@@ -2364,10 +560,10 @@ function fromByteArray (uint8) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3865:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3865
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2383,10 +579,10 @@ function add(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1318:
-/***/ (function(module) {
+/***/ 1318
+(module) {
 
 "use strict";
 
@@ -2398,10 +594,10 @@ function cmp(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8697:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8697
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2415,10 +611,10 @@ function div(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7842:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7842
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2426,7 +622,7 @@ function div(a, b) {
 var isRat = __webpack_require__(6330)
 var isBN = __webpack_require__(1533)
 var num2bn = __webpack_require__(2651)
-var str2bn = __webpack_require__(4387)
+var str2bn = __webpack_require__(6768)
 var rationalize = __webpack_require__(869)
 var div = __webpack_require__(8697)
 
@@ -2483,10 +679,10 @@ function makeRational(numer, denom) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6330:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6330
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2500,10 +696,10 @@ function isRat(x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5716:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5716
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2517,10 +713,10 @@ function sign (x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1369:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1369
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2548,10 +744,10 @@ function bn2num(b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4025:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4025
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2575,10 +771,10 @@ function ctzNumber(x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1533:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1533
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2594,10 +790,10 @@ function isBN(x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2651:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2651
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2617,10 +813,10 @@ function num2bn(x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 869:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 869
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2651,10 +847,10 @@ function rationalize(numer, denom) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4387:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6768
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2668,10 +864,10 @@ function str2BN(x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6504:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6504
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2685,10 +881,10 @@ function mul(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7721:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7721
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2702,10 +898,10 @@ function sign(x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5572:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5572
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2719,10 +915,10 @@ function sub(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 946:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 946
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -2763,10 +959,10 @@ function roundRat (f) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2478:
-/***/ (function(module) {
+/***/ 2478
+(module) {
 
 "use strict";
 
@@ -2839,10 +1035,10 @@ module.exports = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8828:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 8828
+(__unused_webpack_module, exports) {
 
 "use strict";
 /**
@@ -3051,10 +1247,10 @@ exports.nextCombination = function(v) {
 
 
 
-/***/ }),
+/***/ },
 
-/***/ 6859:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6859
+(module, __unused_webpack_exports, __webpack_require__) {
 
 /* module decorator */ module = __webpack_require__.nmd(module);
 (function (module, exports) {
@@ -3511,15 +1707,15 @@ exports.nextCombination = function(v) {
         var w = this.words[i];
         var word = (((w << off) | carry) & 0xffffff).toString(16);
         carry = (w >>> (24 - off)) & 0xffffff;
-        if (carry !== 0 || i !== this.length - 1) {
-          out = zeros[6 - word.length] + word + out;
-        } else {
-          out = word + out;
-        }
         off += 2;
         if (off >= 26) {
           off -= 26;
           i--;
+        }
+        if (carry !== 0 || i !== this.length - 1) {
+          out = zeros[6 - word.length] + word + out;
+        } else {
+          out = word + out;
         }
       }
       if (carry !== 0) {
@@ -3887,6 +2083,12 @@ exports.nextCombination = function(v) {
     // Handle the residue
     if (bitsLeft > 0) {
       this.words[i] = ~this.words[i] & (0x3ffffff >> (26 - bitsLeft));
+      i++;
+    }
+
+    // Clear words above the requested width so the result stays below 2 ** width
+    for (; i < this.length; i++) {
+      this.words[i] = 0;
     }
 
     // And remove leading zeroes
@@ -4980,6 +3182,10 @@ exports.nextCombination = function(v) {
       this.words[i] = carry;
       this.length++;
     }
+    if (num === 0) {
+      this.length = 1;
+      this._normSign();
+    }
 
     return this;
   };
@@ -5185,6 +3391,11 @@ exports.nextCombination = function(v) {
     if (r !== 0) {
       var mask = 0x3ffffff ^ ((0x3ffffff >>> r) << r);
       this.words[this.length - 1] &= mask;
+    }
+
+    if (this.length === 0) {
+      this.words[0] = 0;
+      this.length = 1;
     }
 
     return this.strip();
@@ -5513,17 +3724,19 @@ exports.nextCombination = function(v) {
     // Fast case - exact division
     if (dm.mod.isZero()) return dm.div;
 
-    var mod = dm.div.negative !== 0 ? dm.mod.isub(num) : dm.mod;
+    var mod = dm.mod.abs();
 
-    var half = num.ushrn(1);
-    var r2 = num.andln(1);
+    var half = num.abs().iushrn(1);
+    var r2 = num.words[0] & 1;
     var cmp = mod.cmp(half);
 
     // Round down
     if (cmp < 0 || r2 === 1 && cmp === 0) return dm.div;
 
-    // Round up
-    return dm.div.negative !== 0 ? dm.div.isubn(1) : dm.div.iaddn(1);
+    // Round up, away from zero
+    var up = new BN(1);
+    up.negative = this.negative ^ num.negative;
+    return dm.div.iadd(up);
   };
 
   BN.prototype.modn = function modn (num) {
@@ -6505,10 +4718,10 @@ exports.nextCombination = function(v) {
 })( false || module, this);
 
 
-/***/ }),
+/***/ },
 
-/***/ 6204:
-/***/ (function(module) {
+/***/ 6204
+(module) {
 
 "use strict";
 
@@ -6547,10 +4760,10 @@ function boundary (cells) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6867:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6867
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -6691,10 +4904,10 @@ function boxIntersectWrapper(arg0, arg1, arg2) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2455:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 2455
+(__unused_webpack_module, exports) {
 
 "use strict";
 
@@ -6837,10 +5050,10 @@ function bruteForcePlanner(isFull) {
 exports.partial = bruteForcePlanner(false)
 exports.full    = bruteForcePlanner(true)
 
-/***/ }),
+/***/ },
 
-/***/ 7150:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7150
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -7332,10 +5545,10 @@ function boxIntersectIter(
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3545:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3545
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -7481,10 +5694,10 @@ function findMedian(d, axis, start, end, boxes, ids) {
     boxes[elemSize*mid+axis])
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8105:
-/***/ (function(module) {
+/***/ 8105
+(module) {
 
 "use strict";
 
@@ -7601,10 +5814,10 @@ function lo_lessThan_p0_and_p1_lessThan_hi(a, b, c, d, e, f, p0, p1) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1811:
-/***/ (function(module) {
+/***/ 4192
+(module) {
 
 "use strict";
 
@@ -7844,10 +6057,10 @@ function quickSort(left, right, data) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 855:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 855
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -7862,7 +6075,7 @@ module.exports = {
 
 var pool  = __webpack_require__(1888)
 var bits  = __webpack_require__(8828)
-var isort = __webpack_require__(1811)
+var isort = __webpack_require__(4192)
 
 //Flag for blue
 var BLUE_FLAG = (1<<28)
@@ -8285,10 +6498,1836 @@ red_loop:
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2538:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5500
+(__unused_webpack_module, exports, __webpack_require__) {
+
+"use strict";
+var __webpack_unused_export__;
+/*!
+ * The buffer module from node.js, for the browser.
+ *
+ * @author   Feross Aboukhadijeh <https://feross.org>
+ * @license  MIT
+ */
+/* eslint-disable no-proto */
+
+
+
+var base64 = __webpack_require__(7507)
+var ieee754 = __webpack_require__(3778)
+var customInspectSymbol =
+  (typeof Symbol === 'function' && typeof Symbol['for'] === 'function') // eslint-disable-line dot-notation
+    ? Symbol['for']('nodejs.util.inspect.custom') // eslint-disable-line dot-notation
+    : null
+
+exports.hp = Buffer
+__webpack_unused_export__ = SlowBuffer
+exports.IS = 50
+
+var K_MAX_LENGTH = 0x7fffffff
+__webpack_unused_export__ = K_MAX_LENGTH
+
+/**
+ * If `Buffer.TYPED_ARRAY_SUPPORT`:
+ *   === true    Use Uint8Array implementation (fastest)
+ *   === false   Print warning and recommend using `buffer` v4.x which has an Object
+ *               implementation (most compatible, even IE6)
+ *
+ * Browsers that support typed arrays are IE 10+, Firefox 4+, Chrome 7+, Safari 5.1+,
+ * Opera 11.6+, iOS 4.2+.
+ *
+ * We report that the browser does not support typed arrays if the are not subclassable
+ * using __proto__. Firefox 4-29 lacks support for adding new properties to `Uint8Array`
+ * (See: https://bugzilla.mozilla.org/show_bug.cgi?id=695438). IE 10 lacks support
+ * for __proto__ and has a buggy typed array implementation.
+ */
+Buffer.TYPED_ARRAY_SUPPORT = typedArraySupport()
+
+if (!Buffer.TYPED_ARRAY_SUPPORT && typeof console !== 'undefined' &&
+    typeof console.error === 'function') {
+  console.error(
+    'This browser lacks typed array (Uint8Array) support which is required by ' +
+    '`buffer` v5.x. Use `buffer` v4.x if you require old browser support.'
+  )
+}
+
+function typedArraySupport () {
+  // Can typed array instances can be augmented?
+  try {
+    var arr = new Uint8Array(1)
+    var proto = { foo: function () { return 42 } }
+    Object.setPrototypeOf(proto, Uint8Array.prototype)
+    Object.setPrototypeOf(arr, proto)
+    return arr.foo() === 42
+  } catch (e) {
+    return false
+  }
+}
+
+Object.defineProperty(Buffer.prototype, 'parent', {
+  enumerable: true,
+  get: function () {
+    if (!Buffer.isBuffer(this)) return undefined
+    return this.buffer
+  }
+})
+
+Object.defineProperty(Buffer.prototype, 'offset', {
+  enumerable: true,
+  get: function () {
+    if (!Buffer.isBuffer(this)) return undefined
+    return this.byteOffset
+  }
+})
+
+function createBuffer (length) {
+  if (length > K_MAX_LENGTH) {
+    throw new RangeError('The value "' + length + '" is invalid for option "size"')
+  }
+  // Return an augmented `Uint8Array` instance
+  var buf = new Uint8Array(length)
+  Object.setPrototypeOf(buf, Buffer.prototype)
+  return buf
+}
+
+/**
+ * The Buffer constructor returns instances of `Uint8Array` that have their
+ * prototype changed to `Buffer.prototype`. Furthermore, `Buffer` is a subclass of
+ * `Uint8Array`, so the returned instances will have all the node `Buffer` methods
+ * and the `Uint8Array` methods. Square bracket notation works as expected -- it
+ * returns a single octet.
+ *
+ * The `Uint8Array` prototype remains unmodified.
+ */
+
+function Buffer (arg, encodingOrOffset, length) {
+  // Common case.
+  if (typeof arg === 'number') {
+    if (typeof encodingOrOffset === 'string') {
+      throw new TypeError(
+        'The "string" argument must be of type string. Received type number'
+      )
+    }
+    return allocUnsafe(arg)
+  }
+  return from(arg, encodingOrOffset, length)
+}
+
+Buffer.poolSize = 8192 // not used by this implementation
+
+function from (value, encodingOrOffset, length) {
+  if (typeof value === 'string') {
+    return fromString(value, encodingOrOffset)
+  }
+
+  if (ArrayBuffer.isView(value)) {
+    return fromArrayView(value)
+  }
+
+  if (value == null) {
+    throw new TypeError(
+      'The first argument must be one of type string, Buffer, ArrayBuffer, Array, ' +
+      'or Array-like Object. Received type ' + (typeof value)
+    )
+  }
+
+  if (isInstance(value, ArrayBuffer) ||
+      (value && isInstance(value.buffer, ArrayBuffer))) {
+    return fromArrayBuffer(value, encodingOrOffset, length)
+  }
+
+  if (typeof SharedArrayBuffer !== 'undefined' &&
+      (isInstance(value, SharedArrayBuffer) ||
+      (value && isInstance(value.buffer, SharedArrayBuffer)))) {
+    return fromArrayBuffer(value, encodingOrOffset, length)
+  }
+
+  if (typeof value === 'number') {
+    throw new TypeError(
+      'The "value" argument must not be of type number. Received type number'
+    )
+  }
+
+  var valueOf = value.valueOf && value.valueOf()
+  if (valueOf != null && valueOf !== value) {
+    return Buffer.from(valueOf, encodingOrOffset, length)
+  }
+
+  var b = fromObject(value)
+  if (b) return b
+
+  if (typeof Symbol !== 'undefined' && Symbol.toPrimitive != null &&
+      typeof value[Symbol.toPrimitive] === 'function') {
+    return Buffer.from(
+      value[Symbol.toPrimitive]('string'), encodingOrOffset, length
+    )
+  }
+
+  throw new TypeError(
+    'The first argument must be one of type string, Buffer, ArrayBuffer, Array, ' +
+    'or Array-like Object. Received type ' + (typeof value)
+  )
+}
+
+/**
+ * Functionally equivalent to Buffer(arg, encoding) but throws a TypeError
+ * if value is a number.
+ * Buffer.from(str[, encoding])
+ * Buffer.from(array)
+ * Buffer.from(buffer)
+ * Buffer.from(arrayBuffer[, byteOffset[, length]])
+ **/
+Buffer.from = function (value, encodingOrOffset, length) {
+  return from(value, encodingOrOffset, length)
+}
+
+// Note: Change prototype *after* Buffer.from is defined to workaround Chrome bug:
+// https://github.com/feross/buffer/pull/148
+Object.setPrototypeOf(Buffer.prototype, Uint8Array.prototype)
+Object.setPrototypeOf(Buffer, Uint8Array)
+
+function assertSize (size) {
+  if (typeof size !== 'number') {
+    throw new TypeError('"size" argument must be of type number')
+  } else if (size < 0) {
+    throw new RangeError('The value "' + size + '" is invalid for option "size"')
+  }
+}
+
+function alloc (size, fill, encoding) {
+  assertSize(size)
+  if (size <= 0) {
+    return createBuffer(size)
+  }
+  if (fill !== undefined) {
+    // Only pay attention to encoding if it's a string. This
+    // prevents accidentally sending in a number that would
+    // be interpreted as a start offset.
+    return typeof encoding === 'string'
+      ? createBuffer(size).fill(fill, encoding)
+      : createBuffer(size).fill(fill)
+  }
+  return createBuffer(size)
+}
+
+/**
+ * Creates a new filled Buffer instance.
+ * alloc(size[, fill[, encoding]])
+ **/
+Buffer.alloc = function (size, fill, encoding) {
+  return alloc(size, fill, encoding)
+}
+
+function allocUnsafe (size) {
+  assertSize(size)
+  return createBuffer(size < 0 ? 0 : checked(size) | 0)
+}
+
+/**
+ * Equivalent to Buffer(num), by default creates a non-zero-filled Buffer instance.
+ * */
+Buffer.allocUnsafe = function (size) {
+  return allocUnsafe(size)
+}
+/**
+ * Equivalent to SlowBuffer(num), by default creates a non-zero-filled Buffer instance.
+ */
+Buffer.allocUnsafeSlow = function (size) {
+  return allocUnsafe(size)
+}
+
+function fromString (string, encoding) {
+  if (typeof encoding !== 'string' || encoding === '') {
+    encoding = 'utf8'
+  }
+
+  if (!Buffer.isEncoding(encoding)) {
+    throw new TypeError('Unknown encoding: ' + encoding)
+  }
+
+  var length = byteLength(string, encoding) | 0
+  var buf = createBuffer(length)
+
+  var actual = buf.write(string, encoding)
+
+  if (actual !== length) {
+    // Writing a hex string, for example, that contains invalid characters will
+    // cause everything after the first invalid character to be ignored. (e.g.
+    // 'abxxcd' will be treated as 'ab')
+    buf = buf.slice(0, actual)
+  }
+
+  return buf
+}
+
+function fromArrayLike (array) {
+  var length = array.length < 0 ? 0 : checked(array.length) | 0
+  var buf = createBuffer(length)
+  for (var i = 0; i < length; i += 1) {
+    buf[i] = array[i] & 255
+  }
+  return buf
+}
+
+function fromArrayView (arrayView) {
+  if (isInstance(arrayView, Uint8Array)) {
+    var copy = new Uint8Array(arrayView)
+    return fromArrayBuffer(copy.buffer, copy.byteOffset, copy.byteLength)
+  }
+  return fromArrayLike(arrayView)
+}
+
+function fromArrayBuffer (array, byteOffset, length) {
+  if (byteOffset < 0 || array.byteLength < byteOffset) {
+    throw new RangeError('"offset" is outside of buffer bounds')
+  }
+
+  if (array.byteLength < byteOffset + (length || 0)) {
+    throw new RangeError('"length" is outside of buffer bounds')
+  }
+
+  var buf
+  if (byteOffset === undefined && length === undefined) {
+    buf = new Uint8Array(array)
+  } else if (length === undefined) {
+    buf = new Uint8Array(array, byteOffset)
+  } else {
+    buf = new Uint8Array(array, byteOffset, length)
+  }
+
+  // Return an augmented `Uint8Array` instance
+  Object.setPrototypeOf(buf, Buffer.prototype)
+
+  return buf
+}
+
+function fromObject (obj) {
+  if (Buffer.isBuffer(obj)) {
+    var len = checked(obj.length) | 0
+    var buf = createBuffer(len)
+
+    if (buf.length === 0) {
+      return buf
+    }
+
+    obj.copy(buf, 0, 0, len)
+    return buf
+  }
+
+  if (obj.length !== undefined) {
+    if (typeof obj.length !== 'number' || numberIsNaN(obj.length)) {
+      return createBuffer(0)
+    }
+    return fromArrayLike(obj)
+  }
+
+  if (obj.type === 'Buffer' && Array.isArray(obj.data)) {
+    return fromArrayLike(obj.data)
+  }
+}
+
+function checked (length) {
+  // Note: cannot use `length < K_MAX_LENGTH` here because that fails when
+  // length is NaN (which is otherwise coerced to zero.)
+  if (length >= K_MAX_LENGTH) {
+    throw new RangeError('Attempt to allocate Buffer larger than maximum ' +
+                         'size: 0x' + K_MAX_LENGTH.toString(16) + ' bytes')
+  }
+  return length | 0
+}
+
+function SlowBuffer (length) {
+  if (+length != length) { // eslint-disable-line eqeqeq
+    length = 0
+  }
+  return Buffer.alloc(+length)
+}
+
+Buffer.isBuffer = function isBuffer (b) {
+  return b != null && b._isBuffer === true &&
+    b !== Buffer.prototype // so Buffer.isBuffer(Buffer.prototype) will be false
+}
+
+Buffer.compare = function compare (a, b) {
+  if (isInstance(a, Uint8Array)) a = Buffer.from(a, a.offset, a.byteLength)
+  if (isInstance(b, Uint8Array)) b = Buffer.from(b, b.offset, b.byteLength)
+  if (!Buffer.isBuffer(a) || !Buffer.isBuffer(b)) {
+    throw new TypeError(
+      'The "buf1", "buf2" arguments must be one of type Buffer or Uint8Array'
+    )
+  }
+
+  if (a === b) return 0
+
+  var x = a.length
+  var y = b.length
+
+  for (var i = 0, len = Math.min(x, y); i < len; ++i) {
+    if (a[i] !== b[i]) {
+      x = a[i]
+      y = b[i]
+      break
+    }
+  }
+
+  if (x < y) return -1
+  if (y < x) return 1
+  return 0
+}
+
+Buffer.isEncoding = function isEncoding (encoding) {
+  switch (String(encoding).toLowerCase()) {
+    case 'hex':
+    case 'utf8':
+    case 'utf-8':
+    case 'ascii':
+    case 'latin1':
+    case 'binary':
+    case 'base64':
+    case 'ucs2':
+    case 'ucs-2':
+    case 'utf16le':
+    case 'utf-16le':
+      return true
+    default:
+      return false
+  }
+}
+
+Buffer.concat = function concat (list, length) {
+  if (!Array.isArray(list)) {
+    throw new TypeError('"list" argument must be an Array of Buffers')
+  }
+
+  if (list.length === 0) {
+    return Buffer.alloc(0)
+  }
+
+  var i
+  if (length === undefined) {
+    length = 0
+    for (i = 0; i < list.length; ++i) {
+      length += list[i].length
+    }
+  }
+
+  var buffer = Buffer.allocUnsafe(length)
+  var pos = 0
+  for (i = 0; i < list.length; ++i) {
+    var buf = list[i]
+    if (isInstance(buf, Uint8Array)) {
+      if (pos + buf.length > buffer.length) {
+        Buffer.from(buf).copy(buffer, pos)
+      } else {
+        Uint8Array.prototype.set.call(
+          buffer,
+          buf,
+          pos
+        )
+      }
+    } else if (!Buffer.isBuffer(buf)) {
+      throw new TypeError('"list" argument must be an Array of Buffers')
+    } else {
+      buf.copy(buffer, pos)
+    }
+    pos += buf.length
+  }
+  return buffer
+}
+
+function byteLength (string, encoding) {
+  if (Buffer.isBuffer(string)) {
+    return string.length
+  }
+  if (ArrayBuffer.isView(string) || isInstance(string, ArrayBuffer)) {
+    return string.byteLength
+  }
+  if (typeof string !== 'string') {
+    throw new TypeError(
+      'The "string" argument must be one of type string, Buffer, or ArrayBuffer. ' +
+      'Received type ' + typeof string
+    )
+  }
+
+  var len = string.length
+  var mustMatch = (arguments.length > 2 && arguments[2] === true)
+  if (!mustMatch && len === 0) return 0
+
+  // Use a for loop to avoid recursion
+  var loweredCase = false
+  for (;;) {
+    switch (encoding) {
+      case 'ascii':
+      case 'latin1':
+      case 'binary':
+        return len
+      case 'utf8':
+      case 'utf-8':
+        return utf8ToBytes(string).length
+      case 'ucs2':
+      case 'ucs-2':
+      case 'utf16le':
+      case 'utf-16le':
+        return len * 2
+      case 'hex':
+        return len >>> 1
+      case 'base64':
+        return base64ToBytes(string).length
+      default:
+        if (loweredCase) {
+          return mustMatch ? -1 : utf8ToBytes(string).length // assume utf8
+        }
+        encoding = ('' + encoding).toLowerCase()
+        loweredCase = true
+    }
+  }
+}
+Buffer.byteLength = byteLength
+
+function slowToString (encoding, start, end) {
+  var loweredCase = false
+
+  // No need to verify that "this.length <= MAX_UINT32" since it's a read-only
+  // property of a typed array.
+
+  // This behaves neither like String nor Uint8Array in that we set start/end
+  // to their upper/lower bounds if the value passed is out of range.
+  // undefined is handled specially as per ECMA-262 6th Edition,
+  // Section 13.3.3.7 Runtime Semantics: KeyedBindingInitialization.
+  if (start === undefined || start < 0) {
+    start = 0
+  }
+  // Return early if start > this.length. Done here to prevent potential uint32
+  // coercion fail below.
+  if (start > this.length) {
+    return ''
+  }
+
+  if (end === undefined || end > this.length) {
+    end = this.length
+  }
+
+  if (end <= 0) {
+    return ''
+  }
+
+  // Force coercion to uint32. This will also coerce falsey/NaN values to 0.
+  end >>>= 0
+  start >>>= 0
+
+  if (end <= start) {
+    return ''
+  }
+
+  if (!encoding) encoding = 'utf8'
+
+  while (true) {
+    switch (encoding) {
+      case 'hex':
+        return hexSlice(this, start, end)
+
+      case 'utf8':
+      case 'utf-8':
+        return utf8Slice(this, start, end)
+
+      case 'ascii':
+        return asciiSlice(this, start, end)
+
+      case 'latin1':
+      case 'binary':
+        return latin1Slice(this, start, end)
+
+      case 'base64':
+        return base64Slice(this, start, end)
+
+      case 'ucs2':
+      case 'ucs-2':
+      case 'utf16le':
+      case 'utf-16le':
+        return utf16leSlice(this, start, end)
+
+      default:
+        if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+        encoding = (encoding + '').toLowerCase()
+        loweredCase = true
+    }
+  }
+}
+
+// This property is used by `Buffer.isBuffer` (and the `is-buffer` npm package)
+// to detect a Buffer instance. It's not possible to use `instanceof Buffer`
+// reliably in a browserify context because there could be multiple different
+// copies of the 'buffer' package in use. This method works even for Buffer
+// instances that were created from another copy of the `buffer` package.
+// See: https://github.com/feross/buffer/issues/154
+Buffer.prototype._isBuffer = true
+
+function swap (b, n, m) {
+  var i = b[n]
+  b[n] = b[m]
+  b[m] = i
+}
+
+Buffer.prototype.swap16 = function swap16 () {
+  var len = this.length
+  if (len % 2 !== 0) {
+    throw new RangeError('Buffer size must be a multiple of 16-bits')
+  }
+  for (var i = 0; i < len; i += 2) {
+    swap(this, i, i + 1)
+  }
+  return this
+}
+
+Buffer.prototype.swap32 = function swap32 () {
+  var len = this.length
+  if (len % 4 !== 0) {
+    throw new RangeError('Buffer size must be a multiple of 32-bits')
+  }
+  for (var i = 0; i < len; i += 4) {
+    swap(this, i, i + 3)
+    swap(this, i + 1, i + 2)
+  }
+  return this
+}
+
+Buffer.prototype.swap64 = function swap64 () {
+  var len = this.length
+  if (len % 8 !== 0) {
+    throw new RangeError('Buffer size must be a multiple of 64-bits')
+  }
+  for (var i = 0; i < len; i += 8) {
+    swap(this, i, i + 7)
+    swap(this, i + 1, i + 6)
+    swap(this, i + 2, i + 5)
+    swap(this, i + 3, i + 4)
+  }
+  return this
+}
+
+Buffer.prototype.toString = function toString () {
+  var length = this.length
+  if (length === 0) return ''
+  if (arguments.length === 0) return utf8Slice(this, 0, length)
+  return slowToString.apply(this, arguments)
+}
+
+Buffer.prototype.toLocaleString = Buffer.prototype.toString
+
+Buffer.prototype.equals = function equals (b) {
+  if (!Buffer.isBuffer(b)) throw new TypeError('Argument must be a Buffer')
+  if (this === b) return true
+  return Buffer.compare(this, b) === 0
+}
+
+Buffer.prototype.inspect = function inspect () {
+  var str = ''
+  var max = exports.IS
+  str = this.toString('hex', 0, max).replace(/(.{2})/g, '$1 ').trim()
+  if (this.length > max) str += ' ... '
+  return '<Buffer ' + str + '>'
+}
+if (customInspectSymbol) {
+  Buffer.prototype[customInspectSymbol] = Buffer.prototype.inspect
+}
+
+Buffer.prototype.compare = function compare (target, start, end, thisStart, thisEnd) {
+  if (isInstance(target, Uint8Array)) {
+    target = Buffer.from(target, target.offset, target.byteLength)
+  }
+  if (!Buffer.isBuffer(target)) {
+    throw new TypeError(
+      'The "target" argument must be one of type Buffer or Uint8Array. ' +
+      'Received type ' + (typeof target)
+    )
+  }
+
+  if (start === undefined) {
+    start = 0
+  }
+  if (end === undefined) {
+    end = target ? target.length : 0
+  }
+  if (thisStart === undefined) {
+    thisStart = 0
+  }
+  if (thisEnd === undefined) {
+    thisEnd = this.length
+  }
+
+  if (start < 0 || end > target.length || thisStart < 0 || thisEnd > this.length) {
+    throw new RangeError('out of range index')
+  }
+
+  if (thisStart >= thisEnd && start >= end) {
+    return 0
+  }
+  if (thisStart >= thisEnd) {
+    return -1
+  }
+  if (start >= end) {
+    return 1
+  }
+
+  start >>>= 0
+  end >>>= 0
+  thisStart >>>= 0
+  thisEnd >>>= 0
+
+  if (this === target) return 0
+
+  var x = thisEnd - thisStart
+  var y = end - start
+  var len = Math.min(x, y)
+
+  var thisCopy = this.slice(thisStart, thisEnd)
+  var targetCopy = target.slice(start, end)
+
+  for (var i = 0; i < len; ++i) {
+    if (thisCopy[i] !== targetCopy[i]) {
+      x = thisCopy[i]
+      y = targetCopy[i]
+      break
+    }
+  }
+
+  if (x < y) return -1
+  if (y < x) return 1
+  return 0
+}
+
+// Finds either the first index of `val` in `buffer` at offset >= `byteOffset`,
+// OR the last index of `val` in `buffer` at offset <= `byteOffset`.
+//
+// Arguments:
+// - buffer - a Buffer to search
+// - val - a string, Buffer, or number
+// - byteOffset - an index into `buffer`; will be clamped to an int32
+// - encoding - an optional encoding, relevant is val is a string
+// - dir - true for indexOf, false for lastIndexOf
+function bidirectionalIndexOf (buffer, val, byteOffset, encoding, dir) {
+  // Empty buffer means no match
+  if (buffer.length === 0) return -1
+
+  // Normalize byteOffset
+  if (typeof byteOffset === 'string') {
+    encoding = byteOffset
+    byteOffset = 0
+  } else if (byteOffset > 0x7fffffff) {
+    byteOffset = 0x7fffffff
+  } else if (byteOffset < -0x80000000) {
+    byteOffset = -0x80000000
+  }
+  byteOffset = +byteOffset // Coerce to Number.
+  if (numberIsNaN(byteOffset)) {
+    // byteOffset: it it's undefined, null, NaN, "foo", etc, search whole buffer
+    byteOffset = dir ? 0 : (buffer.length - 1)
+  }
+
+  // Normalize byteOffset: negative offsets start from the end of the buffer
+  if (byteOffset < 0) byteOffset = buffer.length + byteOffset
+  if (byteOffset >= buffer.length) {
+    if (dir) return -1
+    else byteOffset = buffer.length - 1
+  } else if (byteOffset < 0) {
+    if (dir) byteOffset = 0
+    else return -1
+  }
+
+  // Normalize val
+  if (typeof val === 'string') {
+    val = Buffer.from(val, encoding)
+  }
+
+  // Finally, search either indexOf (if dir is true) or lastIndexOf
+  if (Buffer.isBuffer(val)) {
+    // Special case: looking for empty string/buffer always fails
+    if (val.length === 0) {
+      return -1
+    }
+    return arrayIndexOf(buffer, val, byteOffset, encoding, dir)
+  } else if (typeof val === 'number') {
+    val = val & 0xFF // Search for a byte value [0-255]
+    if (typeof Uint8Array.prototype.indexOf === 'function') {
+      if (dir) {
+        return Uint8Array.prototype.indexOf.call(buffer, val, byteOffset)
+      } else {
+        return Uint8Array.prototype.lastIndexOf.call(buffer, val, byteOffset)
+      }
+    }
+    return arrayIndexOf(buffer, [val], byteOffset, encoding, dir)
+  }
+
+  throw new TypeError('val must be string, number or Buffer')
+}
+
+function arrayIndexOf (arr, val, byteOffset, encoding, dir) {
+  var indexSize = 1
+  var arrLength = arr.length
+  var valLength = val.length
+
+  if (encoding !== undefined) {
+    encoding = String(encoding).toLowerCase()
+    if (encoding === 'ucs2' || encoding === 'ucs-2' ||
+        encoding === 'utf16le' || encoding === 'utf-16le') {
+      if (arr.length < 2 || val.length < 2) {
+        return -1
+      }
+      indexSize = 2
+      arrLength /= 2
+      valLength /= 2
+      byteOffset /= 2
+    }
+  }
+
+  function read (buf, i) {
+    if (indexSize === 1) {
+      return buf[i]
+    } else {
+      return buf.readUInt16BE(i * indexSize)
+    }
+  }
+
+  var i
+  if (dir) {
+    var foundIndex = -1
+    for (i = byteOffset; i < arrLength; i++) {
+      if (read(arr, i) === read(val, foundIndex === -1 ? 0 : i - foundIndex)) {
+        if (foundIndex === -1) foundIndex = i
+        if (i - foundIndex + 1 === valLength) return foundIndex * indexSize
+      } else {
+        if (foundIndex !== -1) i -= i - foundIndex
+        foundIndex = -1
+      }
+    }
+  } else {
+    if (byteOffset + valLength > arrLength) byteOffset = arrLength - valLength
+    for (i = byteOffset; i >= 0; i--) {
+      var found = true
+      for (var j = 0; j < valLength; j++) {
+        if (read(arr, i + j) !== read(val, j)) {
+          found = false
+          break
+        }
+      }
+      if (found) return i
+    }
+  }
+
+  return -1
+}
+
+Buffer.prototype.includes = function includes (val, byteOffset, encoding) {
+  return this.indexOf(val, byteOffset, encoding) !== -1
+}
+
+Buffer.prototype.indexOf = function indexOf (val, byteOffset, encoding) {
+  return bidirectionalIndexOf(this, val, byteOffset, encoding, true)
+}
+
+Buffer.prototype.lastIndexOf = function lastIndexOf (val, byteOffset, encoding) {
+  return bidirectionalIndexOf(this, val, byteOffset, encoding, false)
+}
+
+function hexWrite (buf, string, offset, length) {
+  offset = Number(offset) || 0
+  var remaining = buf.length - offset
+  if (!length) {
+    length = remaining
+  } else {
+    length = Number(length)
+    if (length > remaining) {
+      length = remaining
+    }
+  }
+
+  var strLen = string.length
+
+  if (length > strLen / 2) {
+    length = strLen / 2
+  }
+  for (var i = 0; i < length; ++i) {
+    var parsed = parseInt(string.substr(i * 2, 2), 16)
+    if (numberIsNaN(parsed)) return i
+    buf[offset + i] = parsed
+  }
+  return i
+}
+
+function utf8Write (buf, string, offset, length) {
+  return blitBuffer(utf8ToBytes(string, buf.length - offset), buf, offset, length)
+}
+
+function asciiWrite (buf, string, offset, length) {
+  return blitBuffer(asciiToBytes(string), buf, offset, length)
+}
+
+function base64Write (buf, string, offset, length) {
+  return blitBuffer(base64ToBytes(string), buf, offset, length)
+}
+
+function ucs2Write (buf, string, offset, length) {
+  return blitBuffer(utf16leToBytes(string, buf.length - offset), buf, offset, length)
+}
+
+Buffer.prototype.write = function write (string, offset, length, encoding) {
+  // Buffer#write(string)
+  if (offset === undefined) {
+    encoding = 'utf8'
+    length = this.length
+    offset = 0
+  // Buffer#write(string, encoding)
+  } else if (length === undefined && typeof offset === 'string') {
+    encoding = offset
+    length = this.length
+    offset = 0
+  // Buffer#write(string, offset[, length][, encoding])
+  } else if (isFinite(offset)) {
+    offset = offset >>> 0
+    if (isFinite(length)) {
+      length = length >>> 0
+      if (encoding === undefined) encoding = 'utf8'
+    } else {
+      encoding = length
+      length = undefined
+    }
+  } else {
+    throw new Error(
+      'Buffer.write(string, encoding, offset[, length]) is no longer supported'
+    )
+  }
+
+  var remaining = this.length - offset
+  if (length === undefined || length > remaining) length = remaining
+
+  if ((string.length > 0 && (length < 0 || offset < 0)) || offset > this.length) {
+    throw new RangeError('Attempt to write outside buffer bounds')
+  }
+
+  if (!encoding) encoding = 'utf8'
+
+  var loweredCase = false
+  for (;;) {
+    switch (encoding) {
+      case 'hex':
+        return hexWrite(this, string, offset, length)
+
+      case 'utf8':
+      case 'utf-8':
+        return utf8Write(this, string, offset, length)
+
+      case 'ascii':
+      case 'latin1':
+      case 'binary':
+        return asciiWrite(this, string, offset, length)
+
+      case 'base64':
+        // Warning: maxLength not taken into account in base64Write
+        return base64Write(this, string, offset, length)
+
+      case 'ucs2':
+      case 'ucs-2':
+      case 'utf16le':
+      case 'utf-16le':
+        return ucs2Write(this, string, offset, length)
+
+      default:
+        if (loweredCase) throw new TypeError('Unknown encoding: ' + encoding)
+        encoding = ('' + encoding).toLowerCase()
+        loweredCase = true
+    }
+  }
+}
+
+Buffer.prototype.toJSON = function toJSON () {
+  return {
+    type: 'Buffer',
+    data: Array.prototype.slice.call(this._arr || this, 0)
+  }
+}
+
+function base64Slice (buf, start, end) {
+  if (start === 0 && end === buf.length) {
+    return base64.fromByteArray(buf)
+  } else {
+    return base64.fromByteArray(buf.slice(start, end))
+  }
+}
+
+function utf8Slice (buf, start, end) {
+  end = Math.min(buf.length, end)
+  var res = []
+
+  var i = start
+  while (i < end) {
+    var firstByte = buf[i]
+    var codePoint = null
+    var bytesPerSequence = (firstByte > 0xEF)
+      ? 4
+      : (firstByte > 0xDF)
+          ? 3
+          : (firstByte > 0xBF)
+              ? 2
+              : 1
+
+    if (i + bytesPerSequence <= end) {
+      var secondByte, thirdByte, fourthByte, tempCodePoint
+
+      switch (bytesPerSequence) {
+        case 1:
+          if (firstByte < 0x80) {
+            codePoint = firstByte
+          }
+          break
+        case 2:
+          secondByte = buf[i + 1]
+          if ((secondByte & 0xC0) === 0x80) {
+            tempCodePoint = (firstByte & 0x1F) << 0x6 | (secondByte & 0x3F)
+            if (tempCodePoint > 0x7F) {
+              codePoint = tempCodePoint
+            }
+          }
+          break
+        case 3:
+          secondByte = buf[i + 1]
+          thirdByte = buf[i + 2]
+          if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80) {
+            tempCodePoint = (firstByte & 0xF) << 0xC | (secondByte & 0x3F) << 0x6 | (thirdByte & 0x3F)
+            if (tempCodePoint > 0x7FF && (tempCodePoint < 0xD800 || tempCodePoint > 0xDFFF)) {
+              codePoint = tempCodePoint
+            }
+          }
+          break
+        case 4:
+          secondByte = buf[i + 1]
+          thirdByte = buf[i + 2]
+          fourthByte = buf[i + 3]
+          if ((secondByte & 0xC0) === 0x80 && (thirdByte & 0xC0) === 0x80 && (fourthByte & 0xC0) === 0x80) {
+            tempCodePoint = (firstByte & 0xF) << 0x12 | (secondByte & 0x3F) << 0xC | (thirdByte & 0x3F) << 0x6 | (fourthByte & 0x3F)
+            if (tempCodePoint > 0xFFFF && tempCodePoint < 0x110000) {
+              codePoint = tempCodePoint
+            }
+          }
+      }
+    }
+
+    if (codePoint === null) {
+      // we did not generate a valid codePoint so insert a
+      // replacement char (U+FFFD) and advance only 1 byte
+      codePoint = 0xFFFD
+      bytesPerSequence = 1
+    } else if (codePoint > 0xFFFF) {
+      // encode to utf16 (surrogate pair dance)
+      codePoint -= 0x10000
+      res.push(codePoint >>> 10 & 0x3FF | 0xD800)
+      codePoint = 0xDC00 | codePoint & 0x3FF
+    }
+
+    res.push(codePoint)
+    i += bytesPerSequence
+  }
+
+  return decodeCodePointsArray(res)
+}
+
+// Based on http://stackoverflow.com/a/22747272/680742, the browser with
+// the lowest limit is Chrome, with 0x10000 args.
+// We go 1 magnitude less, for safety
+var MAX_ARGUMENTS_LENGTH = 0x1000
+
+function decodeCodePointsArray (codePoints) {
+  var len = codePoints.length
+  if (len <= MAX_ARGUMENTS_LENGTH) {
+    return String.fromCharCode.apply(String, codePoints) // avoid extra slice()
+  }
+
+  // Decode in chunks to avoid "call stack size exceeded".
+  var res = ''
+  var i = 0
+  while (i < len) {
+    res += String.fromCharCode.apply(
+      String,
+      codePoints.slice(i, i += MAX_ARGUMENTS_LENGTH)
+    )
+  }
+  return res
+}
+
+function asciiSlice (buf, start, end) {
+  var ret = ''
+  end = Math.min(buf.length, end)
+
+  for (var i = start; i < end; ++i) {
+    ret += String.fromCharCode(buf[i] & 0x7F)
+  }
+  return ret
+}
+
+function latin1Slice (buf, start, end) {
+  var ret = ''
+  end = Math.min(buf.length, end)
+
+  for (var i = start; i < end; ++i) {
+    ret += String.fromCharCode(buf[i])
+  }
+  return ret
+}
+
+function hexSlice (buf, start, end) {
+  var len = buf.length
+
+  if (!start || start < 0) start = 0
+  if (!end || end < 0 || end > len) end = len
+
+  var out = ''
+  for (var i = start; i < end; ++i) {
+    out += hexSliceLookupTable[buf[i]]
+  }
+  return out
+}
+
+function utf16leSlice (buf, start, end) {
+  var bytes = buf.slice(start, end)
+  var res = ''
+  // If bytes.length is odd, the last 8 bits must be ignored (same as node.js)
+  for (var i = 0; i < bytes.length - 1; i += 2) {
+    res += String.fromCharCode(bytes[i] + (bytes[i + 1] * 256))
+  }
+  return res
+}
+
+Buffer.prototype.slice = function slice (start, end) {
+  var len = this.length
+  start = ~~start
+  end = end === undefined ? len : ~~end
+
+  if (start < 0) {
+    start += len
+    if (start < 0) start = 0
+  } else if (start > len) {
+    start = len
+  }
+
+  if (end < 0) {
+    end += len
+    if (end < 0) end = 0
+  } else if (end > len) {
+    end = len
+  }
+
+  if (end < start) end = start
+
+  var newBuf = this.subarray(start, end)
+  // Return an augmented `Uint8Array` instance
+  Object.setPrototypeOf(newBuf, Buffer.prototype)
+
+  return newBuf
+}
+
+/*
+ * Need to make sure that buffer isn't trying to write out of bounds.
+ */
+function checkOffset (offset, ext, length) {
+  if ((offset % 1) !== 0 || offset < 0) throw new RangeError('offset is not uint')
+  if (offset + ext > length) throw new RangeError('Trying to access beyond buffer length')
+}
+
+Buffer.prototype.readUintLE =
+Buffer.prototype.readUIntLE = function readUIntLE (offset, byteLength, noAssert) {
+  offset = offset >>> 0
+  byteLength = byteLength >>> 0
+  if (!noAssert) checkOffset(offset, byteLength, this.length)
+
+  var val = this[offset]
+  var mul = 1
+  var i = 0
+  while (++i < byteLength && (mul *= 0x100)) {
+    val += this[offset + i] * mul
+  }
+
+  return val
+}
+
+Buffer.prototype.readUintBE =
+Buffer.prototype.readUIntBE = function readUIntBE (offset, byteLength, noAssert) {
+  offset = offset >>> 0
+  byteLength = byteLength >>> 0
+  if (!noAssert) {
+    checkOffset(offset, byteLength, this.length)
+  }
+
+  var val = this[offset + --byteLength]
+  var mul = 1
+  while (byteLength > 0 && (mul *= 0x100)) {
+    val += this[offset + --byteLength] * mul
+  }
+
+  return val
+}
+
+Buffer.prototype.readUint8 =
+Buffer.prototype.readUInt8 = function readUInt8 (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 1, this.length)
+  return this[offset]
+}
+
+Buffer.prototype.readUint16LE =
+Buffer.prototype.readUInt16LE = function readUInt16LE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 2, this.length)
+  return this[offset] | (this[offset + 1] << 8)
+}
+
+Buffer.prototype.readUint16BE =
+Buffer.prototype.readUInt16BE = function readUInt16BE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 2, this.length)
+  return (this[offset] << 8) | this[offset + 1]
+}
+
+Buffer.prototype.readUint32LE =
+Buffer.prototype.readUInt32LE = function readUInt32LE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 4, this.length)
+
+  return ((this[offset]) |
+      (this[offset + 1] << 8) |
+      (this[offset + 2] << 16)) +
+      (this[offset + 3] * 0x1000000)
+}
+
+Buffer.prototype.readUint32BE =
+Buffer.prototype.readUInt32BE = function readUInt32BE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 4, this.length)
+
+  return (this[offset] * 0x1000000) +
+    ((this[offset + 1] << 16) |
+    (this[offset + 2] << 8) |
+    this[offset + 3])
+}
+
+Buffer.prototype.readIntLE = function readIntLE (offset, byteLength, noAssert) {
+  offset = offset >>> 0
+  byteLength = byteLength >>> 0
+  if (!noAssert) checkOffset(offset, byteLength, this.length)
+
+  var val = this[offset]
+  var mul = 1
+  var i = 0
+  while (++i < byteLength && (mul *= 0x100)) {
+    val += this[offset + i] * mul
+  }
+  mul *= 0x80
+
+  if (val >= mul) val -= Math.pow(2, 8 * byteLength)
+
+  return val
+}
+
+Buffer.prototype.readIntBE = function readIntBE (offset, byteLength, noAssert) {
+  offset = offset >>> 0
+  byteLength = byteLength >>> 0
+  if (!noAssert) checkOffset(offset, byteLength, this.length)
+
+  var i = byteLength
+  var mul = 1
+  var val = this[offset + --i]
+  while (i > 0 && (mul *= 0x100)) {
+    val += this[offset + --i] * mul
+  }
+  mul *= 0x80
+
+  if (val >= mul) val -= Math.pow(2, 8 * byteLength)
+
+  return val
+}
+
+Buffer.prototype.readInt8 = function readInt8 (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 1, this.length)
+  if (!(this[offset] & 0x80)) return (this[offset])
+  return ((0xff - this[offset] + 1) * -1)
+}
+
+Buffer.prototype.readInt16LE = function readInt16LE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 2, this.length)
+  var val = this[offset] | (this[offset + 1] << 8)
+  return (val & 0x8000) ? val | 0xFFFF0000 : val
+}
+
+Buffer.prototype.readInt16BE = function readInt16BE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 2, this.length)
+  var val = this[offset + 1] | (this[offset] << 8)
+  return (val & 0x8000) ? val | 0xFFFF0000 : val
+}
+
+Buffer.prototype.readInt32LE = function readInt32LE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 4, this.length)
+
+  return (this[offset]) |
+    (this[offset + 1] << 8) |
+    (this[offset + 2] << 16) |
+    (this[offset + 3] << 24)
+}
+
+Buffer.prototype.readInt32BE = function readInt32BE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 4, this.length)
+
+  return (this[offset] << 24) |
+    (this[offset + 1] << 16) |
+    (this[offset + 2] << 8) |
+    (this[offset + 3])
+}
+
+Buffer.prototype.readFloatLE = function readFloatLE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 4, this.length)
+  return ieee754.read(this, offset, true, 23, 4)
+}
+
+Buffer.prototype.readFloatBE = function readFloatBE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 4, this.length)
+  return ieee754.read(this, offset, false, 23, 4)
+}
+
+Buffer.prototype.readDoubleLE = function readDoubleLE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 8, this.length)
+  return ieee754.read(this, offset, true, 52, 8)
+}
+
+Buffer.prototype.readDoubleBE = function readDoubleBE (offset, noAssert) {
+  offset = offset >>> 0
+  if (!noAssert) checkOffset(offset, 8, this.length)
+  return ieee754.read(this, offset, false, 52, 8)
+}
+
+function checkInt (buf, value, offset, ext, max, min) {
+  if (!Buffer.isBuffer(buf)) throw new TypeError('"buffer" argument must be a Buffer instance')
+  if (value > max || value < min) throw new RangeError('"value" argument is out of bounds')
+  if (offset + ext > buf.length) throw new RangeError('Index out of range')
+}
+
+Buffer.prototype.writeUintLE =
+Buffer.prototype.writeUIntLE = function writeUIntLE (value, offset, byteLength, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  byteLength = byteLength >>> 0
+  if (!noAssert) {
+    var maxBytes = Math.pow(2, 8 * byteLength) - 1
+    checkInt(this, value, offset, byteLength, maxBytes, 0)
+  }
+
+  var mul = 1
+  var i = 0
+  this[offset] = value & 0xFF
+  while (++i < byteLength && (mul *= 0x100)) {
+    this[offset + i] = (value / mul) & 0xFF
+  }
+
+  return offset + byteLength
+}
+
+Buffer.prototype.writeUintBE =
+Buffer.prototype.writeUIntBE = function writeUIntBE (value, offset, byteLength, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  byteLength = byteLength >>> 0
+  if (!noAssert) {
+    var maxBytes = Math.pow(2, 8 * byteLength) - 1
+    checkInt(this, value, offset, byteLength, maxBytes, 0)
+  }
+
+  var i = byteLength - 1
+  var mul = 1
+  this[offset + i] = value & 0xFF
+  while (--i >= 0 && (mul *= 0x100)) {
+    this[offset + i] = (value / mul) & 0xFF
+  }
+
+  return offset + byteLength
+}
+
+Buffer.prototype.writeUint8 =
+Buffer.prototype.writeUInt8 = function writeUInt8 (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 1, 0xff, 0)
+  this[offset] = (value & 0xff)
+  return offset + 1
+}
+
+Buffer.prototype.writeUint16LE =
+Buffer.prototype.writeUInt16LE = function writeUInt16LE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0)
+  this[offset] = (value & 0xff)
+  this[offset + 1] = (value >>> 8)
+  return offset + 2
+}
+
+Buffer.prototype.writeUint16BE =
+Buffer.prototype.writeUInt16BE = function writeUInt16BE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 2, 0xffff, 0)
+  this[offset] = (value >>> 8)
+  this[offset + 1] = (value & 0xff)
+  return offset + 2
+}
+
+Buffer.prototype.writeUint32LE =
+Buffer.prototype.writeUInt32LE = function writeUInt32LE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0)
+  this[offset + 3] = (value >>> 24)
+  this[offset + 2] = (value >>> 16)
+  this[offset + 1] = (value >>> 8)
+  this[offset] = (value & 0xff)
+  return offset + 4
+}
+
+Buffer.prototype.writeUint32BE =
+Buffer.prototype.writeUInt32BE = function writeUInt32BE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 4, 0xffffffff, 0)
+  this[offset] = (value >>> 24)
+  this[offset + 1] = (value >>> 16)
+  this[offset + 2] = (value >>> 8)
+  this[offset + 3] = (value & 0xff)
+  return offset + 4
+}
+
+Buffer.prototype.writeIntLE = function writeIntLE (value, offset, byteLength, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) {
+    var limit = Math.pow(2, (8 * byteLength) - 1)
+
+    checkInt(this, value, offset, byteLength, limit - 1, -limit)
+  }
+
+  var i = 0
+  var mul = 1
+  var sub = 0
+  this[offset] = value & 0xFF
+  while (++i < byteLength && (mul *= 0x100)) {
+    if (value < 0 && sub === 0 && this[offset + i - 1] !== 0) {
+      sub = 1
+    }
+    this[offset + i] = ((value / mul) >> 0) - sub & 0xFF
+  }
+
+  return offset + byteLength
+}
+
+Buffer.prototype.writeIntBE = function writeIntBE (value, offset, byteLength, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) {
+    var limit = Math.pow(2, (8 * byteLength) - 1)
+
+    checkInt(this, value, offset, byteLength, limit - 1, -limit)
+  }
+
+  var i = byteLength - 1
+  var mul = 1
+  var sub = 0
+  this[offset + i] = value & 0xFF
+  while (--i >= 0 && (mul *= 0x100)) {
+    if (value < 0 && sub === 0 && this[offset + i + 1] !== 0) {
+      sub = 1
+    }
+    this[offset + i] = ((value / mul) >> 0) - sub & 0xFF
+  }
+
+  return offset + byteLength
+}
+
+Buffer.prototype.writeInt8 = function writeInt8 (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 1, 0x7f, -0x80)
+  if (value < 0) value = 0xff + value + 1
+  this[offset] = (value & 0xff)
+  return offset + 1
+}
+
+Buffer.prototype.writeInt16LE = function writeInt16LE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -0x8000)
+  this[offset] = (value & 0xff)
+  this[offset + 1] = (value >>> 8)
+  return offset + 2
+}
+
+Buffer.prototype.writeInt16BE = function writeInt16BE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 2, 0x7fff, -0x8000)
+  this[offset] = (value >>> 8)
+  this[offset + 1] = (value & 0xff)
+  return offset + 2
+}
+
+Buffer.prototype.writeInt32LE = function writeInt32LE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000)
+  this[offset] = (value & 0xff)
+  this[offset + 1] = (value >>> 8)
+  this[offset + 2] = (value >>> 16)
+  this[offset + 3] = (value >>> 24)
+  return offset + 4
+}
+
+Buffer.prototype.writeInt32BE = function writeInt32BE (value, offset, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) checkInt(this, value, offset, 4, 0x7fffffff, -0x80000000)
+  if (value < 0) value = 0xffffffff + value + 1
+  this[offset] = (value >>> 24)
+  this[offset + 1] = (value >>> 16)
+  this[offset + 2] = (value >>> 8)
+  this[offset + 3] = (value & 0xff)
+  return offset + 4
+}
+
+function checkIEEE754 (buf, value, offset, ext, max, min) {
+  if (offset + ext > buf.length) throw new RangeError('Index out of range')
+  if (offset < 0) throw new RangeError('Index out of range')
+}
+
+function writeFloat (buf, value, offset, littleEndian, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) {
+    checkIEEE754(buf, value, offset, 4, 3.4028234663852886e+38, -3.4028234663852886e+38)
+  }
+  ieee754.write(buf, value, offset, littleEndian, 23, 4)
+  return offset + 4
+}
+
+Buffer.prototype.writeFloatLE = function writeFloatLE (value, offset, noAssert) {
+  return writeFloat(this, value, offset, true, noAssert)
+}
+
+Buffer.prototype.writeFloatBE = function writeFloatBE (value, offset, noAssert) {
+  return writeFloat(this, value, offset, false, noAssert)
+}
+
+function writeDouble (buf, value, offset, littleEndian, noAssert) {
+  value = +value
+  offset = offset >>> 0
+  if (!noAssert) {
+    checkIEEE754(buf, value, offset, 8, 1.7976931348623157E+308, -1.7976931348623157E+308)
+  }
+  ieee754.write(buf, value, offset, littleEndian, 52, 8)
+  return offset + 8
+}
+
+Buffer.prototype.writeDoubleLE = function writeDoubleLE (value, offset, noAssert) {
+  return writeDouble(this, value, offset, true, noAssert)
+}
+
+Buffer.prototype.writeDoubleBE = function writeDoubleBE (value, offset, noAssert) {
+  return writeDouble(this, value, offset, false, noAssert)
+}
+
+// copy(targetBuffer, targetStart=0, sourceStart=0, sourceEnd=buffer.length)
+Buffer.prototype.copy = function copy (target, targetStart, start, end) {
+  if (!Buffer.isBuffer(target)) throw new TypeError('argument should be a Buffer')
+  if (!start) start = 0
+  if (!end && end !== 0) end = this.length
+  if (targetStart >= target.length) targetStart = target.length
+  if (!targetStart) targetStart = 0
+  if (end > 0 && end < start) end = start
+
+  // Copy 0 bytes; we're done
+  if (end === start) return 0
+  if (target.length === 0 || this.length === 0) return 0
+
+  // Fatal error conditions
+  if (targetStart < 0) {
+    throw new RangeError('targetStart out of bounds')
+  }
+  if (start < 0 || start >= this.length) throw new RangeError('Index out of range')
+  if (end < 0) throw new RangeError('sourceEnd out of bounds')
+
+  // Are we oob?
+  if (end > this.length) end = this.length
+  if (target.length - targetStart < end - start) {
+    end = target.length - targetStart + start
+  }
+
+  var len = end - start
+
+  if (this === target && typeof Uint8Array.prototype.copyWithin === 'function') {
+    // Use built-in when available, missing from IE11
+    this.copyWithin(targetStart, start, end)
+  } else {
+    Uint8Array.prototype.set.call(
+      target,
+      this.subarray(start, end),
+      targetStart
+    )
+  }
+
+  return len
+}
+
+// Usage:
+//    buffer.fill(number[, offset[, end]])
+//    buffer.fill(buffer[, offset[, end]])
+//    buffer.fill(string[, offset[, end]][, encoding])
+Buffer.prototype.fill = function fill (val, start, end, encoding) {
+  // Handle string cases:
+  if (typeof val === 'string') {
+    if (typeof start === 'string') {
+      encoding = start
+      start = 0
+      end = this.length
+    } else if (typeof end === 'string') {
+      encoding = end
+      end = this.length
+    }
+    if (encoding !== undefined && typeof encoding !== 'string') {
+      throw new TypeError('encoding must be a string')
+    }
+    if (typeof encoding === 'string' && !Buffer.isEncoding(encoding)) {
+      throw new TypeError('Unknown encoding: ' + encoding)
+    }
+    if (val.length === 1) {
+      var code = val.charCodeAt(0)
+      if ((encoding === 'utf8' && code < 128) ||
+          encoding === 'latin1') {
+        // Fast path: If `val` fits into a single byte, use that numeric value.
+        val = code
+      }
+    }
+  } else if (typeof val === 'number') {
+    val = val & 255
+  } else if (typeof val === 'boolean') {
+    val = Number(val)
+  }
+
+  // Invalid ranges are not set to a default, so can range check early.
+  if (start < 0 || this.length < start || this.length < end) {
+    throw new RangeError('Out of range index')
+  }
+
+  if (end <= start) {
+    return this
+  }
+
+  start = start >>> 0
+  end = end === undefined ? this.length : end >>> 0
+
+  if (!val) val = 0
+
+  var i
+  if (typeof val === 'number') {
+    for (i = start; i < end; ++i) {
+      this[i] = val
+    }
+  } else {
+    var bytes = Buffer.isBuffer(val)
+      ? val
+      : Buffer.from(val, encoding)
+    var len = bytes.length
+    if (len === 0) {
+      throw new TypeError('The value "' + val +
+        '" is invalid for argument "value"')
+    }
+    for (i = 0; i < end - start; ++i) {
+      this[i + start] = bytes[i % len]
+    }
+  }
+
+  return this
+}
+
+// HELPER FUNCTIONS
+// ================
+
+var INVALID_BASE64_RE = /[^+/0-9A-Za-z-_]/g
+
+function base64clean (str) {
+  // Node takes equal signs as end of the Base64 encoding
+  str = str.split('=')[0]
+  // Node strips out invalid characters like \n and \t from the string, base64-js does not
+  str = str.trim().replace(INVALID_BASE64_RE, '')
+  // Node converts strings with length < 2 to ''
+  if (str.length < 2) return ''
+  // Node allows for non-padded base64 strings (missing trailing ===), base64-js does not
+  while (str.length % 4 !== 0) {
+    str = str + '='
+  }
+  return str
+}
+
+function utf8ToBytes (string, units) {
+  units = units || Infinity
+  var codePoint
+  var length = string.length
+  var leadSurrogate = null
+  var bytes = []
+
+  for (var i = 0; i < length; ++i) {
+    codePoint = string.charCodeAt(i)
+
+    // is surrogate component
+    if (codePoint > 0xD7FF && codePoint < 0xE000) {
+      // last char was a lead
+      if (!leadSurrogate) {
+        // no lead yet
+        if (codePoint > 0xDBFF) {
+          // unexpected trail
+          if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD)
+          continue
+        } else if (i + 1 === length) {
+          // unpaired lead
+          if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD)
+          continue
+        }
+
+        // valid lead
+        leadSurrogate = codePoint
+
+        continue
+      }
+
+      // 2 leads in a row
+      if (codePoint < 0xDC00) {
+        if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD)
+        leadSurrogate = codePoint
+        continue
+      }
+
+      // valid surrogate pair
+      codePoint = (leadSurrogate - 0xD800 << 10 | codePoint - 0xDC00) + 0x10000
+    } else if (leadSurrogate) {
+      // valid bmp char, but last char was a lead
+      if ((units -= 3) > -1) bytes.push(0xEF, 0xBF, 0xBD)
+    }
+
+    leadSurrogate = null
+
+    // encode utf8
+    if (codePoint < 0x80) {
+      if ((units -= 1) < 0) break
+      bytes.push(codePoint)
+    } else if (codePoint < 0x800) {
+      if ((units -= 2) < 0) break
+      bytes.push(
+        codePoint >> 0x6 | 0xC0,
+        codePoint & 0x3F | 0x80
+      )
+    } else if (codePoint < 0x10000) {
+      if ((units -= 3) < 0) break
+      bytes.push(
+        codePoint >> 0xC | 0xE0,
+        codePoint >> 0x6 & 0x3F | 0x80,
+        codePoint & 0x3F | 0x80
+      )
+    } else if (codePoint < 0x110000) {
+      if ((units -= 4) < 0) break
+      bytes.push(
+        codePoint >> 0x12 | 0xF0,
+        codePoint >> 0xC & 0x3F | 0x80,
+        codePoint >> 0x6 & 0x3F | 0x80,
+        codePoint & 0x3F | 0x80
+      )
+    } else {
+      throw new Error('Invalid code point')
+    }
+  }
+
+  return bytes
+}
+
+function asciiToBytes (str) {
+  var byteArray = []
+  for (var i = 0; i < str.length; ++i) {
+    // Node's code seems to be doing this and not & 0x7F..
+    byteArray.push(str.charCodeAt(i) & 0xFF)
+  }
+  return byteArray
+}
+
+function utf16leToBytes (str, units) {
+  var c, hi, lo
+  var byteArray = []
+  for (var i = 0; i < str.length; ++i) {
+    if ((units -= 2) < 0) break
+
+    c = str.charCodeAt(i)
+    hi = c >> 8
+    lo = c % 256
+    byteArray.push(lo)
+    byteArray.push(hi)
+  }
+
+  return byteArray
+}
+
+function base64ToBytes (str) {
+  return base64.toByteArray(base64clean(str))
+}
+
+function blitBuffer (src, dst, offset, length) {
+  for (var i = 0; i < length; ++i) {
+    if ((i + offset >= dst.length) || (i >= src.length)) break
+    dst[i + offset] = src[i]
+  }
+  return i
+}
+
+// ArrayBuffer or Uint8Array objects from other contexts (i.e. iframes) do not pass
+// the `instanceof` check but they should be treated as of that type.
+// See: https://github.com/feross/buffer/issues/166
+function isInstance (obj, type) {
+  return obj instanceof type ||
+    (obj != null && obj.constructor != null && obj.constructor.name != null &&
+      obj.constructor.name === type.name)
+}
+function numberIsNaN (obj) {
+  // For IE11 support
+  return obj !== obj // eslint-disable-line no-self-compare
+}
+
+// Create lookup table for `toString('hex')`
+// See: https://github.com/feross/buffer/issues/219
+var hexSliceLookupTable = (function () {
+  var alphabet = '0123456789abcdef'
+  var table = new Array(256)
+  for (var i = 0; i < 16; ++i) {
+    var i16 = i * 16
+    for (var j = 0; j < 16; ++j) {
+      table[i16 + j] = alphabet[i] + alphabet[j]
+    }
+  }
+  return table
+})()
+
+
+/***/ },
+
+/***/ 2538
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -8375,10 +8414,10 @@ function cdt2d(points, edges, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2272:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2272
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -8498,10 +8537,10 @@ function delaunayRefine(points, triangulation) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5023:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5023
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -8686,10 +8725,10 @@ function classifyFaces(triangulation, target, infinity) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8902:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8902
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -8881,10 +8920,10 @@ function monotoneTriangulate(points, edges) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5542:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5542
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -8993,10 +9032,10 @@ function createTriangulation(numVerts, edges) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2419:
-/***/ (function(module) {
+/***/ 2419
+(module) {
 
 "use strict";
 
@@ -9018,10 +9057,10 @@ function orientation(s) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3628:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3628
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -9093,10 +9132,10 @@ function circumcenter(points) {
 circumcenter.barycenetric = barycentricCircumcenter
 module.exports = circumcenter
 
-/***/ }),
+/***/ },
 
-/***/ 6037:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6037
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = circumradius
 
@@ -9114,10 +9153,10 @@ function circumradius(points) {
   return Math.sqrt(avgDist / points.length)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 332:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 332
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -9503,10 +9542,10 @@ function cleanPSLG (points, edges, colors) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3637:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3637
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -9553,10 +9592,10 @@ function solveIntersection (a, b, c, d) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3642:
-/***/ (function(module) {
+/***/ 3642
+(module) {
 
 module.exports={
 	"jet":[{"index":0,"rgb":[0,0,131]},{"index":0.125,"rgb":[0,60,170]},{"index":0.375,"rgb":[5,255,255]},{"index":0.625,"rgb":[255,255,0]},{"index":0.875,"rgb":[250,0,0]},{"index":1,"rgb":[128,0,0]}],
@@ -9649,10 +9688,10 @@ module.exports={
 };
 
 
-/***/ }),
+/***/ },
 
-/***/ 6729:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6729
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 /*
@@ -9800,10 +9839,10 @@ function rgbaStr (rgba) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3140:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3140
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -9892,10 +9931,10 @@ function compareAngle(a, b, c, d) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8572:
-/***/ (function(module) {
+/***/ 8572
+(module) {
 
 "use strict";
 
@@ -9906,10 +9945,10 @@ module.exports = function signum(x) {
   return 0.0
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8507:
-/***/ (function(module) {
+/***/ 8507
+(module) {
 
 module.exports = compareCells
 
@@ -9967,10 +10006,10 @@ function compareCells(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3788:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3788
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -9985,10 +10024,10 @@ function compareOrientedCells(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7352:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7352
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -10017,10 +10056,10 @@ function convexHull(points) {
   return convexHullnd(points, d)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5721:
-/***/ (function(module) {
+/***/ 5721
+(module) {
 
 "use strict";
 
@@ -10047,10 +10086,10 @@ function convexHull1d(points) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4750:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4750
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -10076,10 +10115,10 @@ function convexHull2D(points) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2690:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2690
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -10143,10 +10182,10 @@ function convexHullnD(points, d) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4769:
-/***/ (function(module) {
+/***/ 4769
+(module) {
 
 "use strict";
 
@@ -10189,10 +10228,10 @@ function cubicHermite(p0, v0, p1, v1, t, f) {
 module.exports = cubicHermite
 module.exports.derivative = dcubicHermite
 
-/***/ }),
+/***/ },
 
-/***/ 7642:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7642
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -10355,10 +10394,10 @@ function triangulate(points, includePointAtInfinity) {
   return hull
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2361:
-/***/ (function(module) {
+/***/ 2361
+(module) {
 
 var hasTypedArrays = false
 if(typeof Float64Array !== "undefined") {
@@ -10462,10 +10501,10 @@ module.exports.denormalized = function(n) {
   return !(hi & 0x7ff00000)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1338:
-/***/ (function(module) {
+/***/ 1338
+(module) {
 
 "use strict";
 
@@ -10518,10 +10557,10 @@ function dupe(count, value) {
 
 module.exports = dupe
 
-/***/ }),
+/***/ },
 
-/***/ 3134:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3134
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -10558,10 +10597,10 @@ function edgeToAdjacency(edges, numVertices) {
   return adj
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5033:
-/***/ (function(module) {
+/***/ 5033
+(module) {
 
 "use strict";
 
@@ -10581,10 +10620,10 @@ function extractPlanes(M, zNear, zFar) {
   ]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 9215:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9215
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -10880,10 +10919,10 @@ function createFilteredVector(initState, initVelocity, initTime) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3840:
-/***/ (function(module) {
+/***/ 3840
+(module) {
 
 "use strict";
 
@@ -11174,18 +11213,21 @@ proto.forEach = function rbTreeForEach(visit, lo, hi) {
   switch(arguments.length) {
     case 1:
       return doVisitFull(visit, this.root)
-    break
+    // removed by dead control flow
+
 
     case 2:
       return doVisitHalf(lo, this._compare, visit, this.root)
-    break
+    // removed by dead control flow
+
 
     case 3:
       if(this._compare(lo, hi) >= 0) {
         return
       }
       return doVisit(lo, hi, this._compare, visit, this.root)
-    break
+    // removed by dead control flow
+
   }
 }
 
@@ -11883,10 +11925,10 @@ function createRBTree(compare) {
   return new RedBlackTree(compare || defaultCompare, null)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3837:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3837
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -12563,10 +12605,10 @@ function createAxes(gl, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5304:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5304
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -12682,10 +12724,10 @@ function createBackgroundCube(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6429:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6429
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -12930,10 +12972,10 @@ function getCubeEdges(model, view, projection, bounds, ortho) {
   return CUBE_RESULT
 }
 
-/***/ }),
+/***/ },
 
-/***/ 501:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 501
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -13146,10 +13188,10 @@ function createLines(gl, bounds, ticks) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1879:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 1879
+(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
 
@@ -13183,10 +13225,10 @@ exports.bg = function(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4935:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4935
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -13427,10 +13469,10 @@ function createTextSprites(
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6444:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 6444
+(__unused_webpack_module, exports) {
 
 "use strict";
 
@@ -13514,10 +13556,10 @@ function ticksEqual(ticksA, ticksB) {
   return true
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5445:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5445
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -13664,10 +13706,10 @@ i_loop:
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2762:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2762
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -13824,10 +13866,10 @@ function createBuffer(gl, data, type, usage) {
 module.exports = createBuffer
 
 
-/***/ }),
+/***/ },
 
-/***/ 6405:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6405
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -13971,10 +14013,10 @@ module.exports.createConeMesh = function(gl, params) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9060:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9060
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -14552,10 +14594,10 @@ function createVectorMesh(gl, params, opts) {
 module.exports = createVectorMesh
 
 
-/***/ }),
+/***/ },
 
-/***/ 614:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 614
+(__unused_webpack_module, exports, __webpack_require__) {
 
 var glslify       = __webpack_require__(3236)
 
@@ -14585,10 +14627,10 @@ exports.pickShader = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 737:
-/***/ (function(module) {
+/***/ 737
+(module) {
 
 module.exports = {
   0: 'NONE',
@@ -14890,10 +14932,10 @@ module.exports = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5171:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5171
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var gl10 = __webpack_require__(737)
 
@@ -14902,10 +14944,10 @@ module.exports = function lookupConstant (number) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9165:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9165
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -15159,10 +15201,10 @@ function createErrorBars(options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3436:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3436
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -15182,10 +15224,10 @@ module.exports = function(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2260:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2260
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -15655,10 +15697,10 @@ function createFBO(gl, width, height, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2992:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2992
+(module, __unused_webpack_exports, __webpack_require__) {
 
 
 var sprintf = (__webpack_require__(3387).sprintf);
@@ -15715,386 +15757,10 @@ function formatCompilerError(errLog, src, type) {
 
 
 
-/***/ }),
+/***/ },
 
-/***/ 2510:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = createHeatmap2D
-
-var bsearch = __webpack_require__(2478)
-var iota = __webpack_require__(7762)
-var pool = __webpack_require__(1888)
-var createShader = __webpack_require__(9405)
-var createBuffer = __webpack_require__(2762)
-
-var shaders = __webpack_require__(6768)
-
-function GLHeatmap2D (
-  plot,
-  shader,
-  pickShader,
-  positionBuffer,
-  weightBuffer,
-  colorBuffer,
-  idBuffer) {
-  this.plot = plot
-  this.shader = shader
-  this.pickShader = pickShader
-  this.positionBuffer = positionBuffer
-  this.weightBuffer = weightBuffer
-  this.colorBuffer = colorBuffer
-  this.idBuffer = idBuffer
-  this.xData = []
-  this.yData = []
-  this.shape = [0, 0]
-  this.bounds = [Infinity, Infinity, -Infinity, -Infinity]
-  this.pickOffset = 0
-}
-
-var proto = GLHeatmap2D.prototype
-
-var WEIGHTS = [
-  0, 0,
-  1, 0,
-  0, 1,
-  1, 0,
-  1, 1,
-  0, 1
-]
-
-proto.draw = (function () {
-  var MATRIX = [
-    1, 0, 0,
-    0, 1, 0,
-    0, 0, 1
-  ]
-
-  return function () {
-    var plot = this.plot
-    var shader = this.shader
-    var bounds = this.bounds
-    var numVertices = this.numVertices
-
-    if (numVertices <= 0) {
-      return
-    }
-
-    var gl = plot.gl
-    var dataBox = plot.dataBox
-
-    var boundX = bounds[2] - bounds[0]
-    var boundY = bounds[3] - bounds[1]
-    var dataX = dataBox[2] - dataBox[0]
-    var dataY = dataBox[3] - dataBox[1]
-
-    MATRIX[0] = 2.0 * boundX / dataX
-    MATRIX[4] = 2.0 * boundY / dataY
-    MATRIX[6] = 2.0 * (bounds[0] - dataBox[0]) / dataX - 1.0
-    MATRIX[7] = 2.0 * (bounds[1] - dataBox[1]) / dataY - 1.0
-
-    shader.bind()
-
-    var uniforms = shader.uniforms
-    uniforms.viewTransform = MATRIX
-
-    uniforms.shape = this.shape
-
-    var attributes = shader.attributes
-    this.positionBuffer.bind()
-    attributes.position.pointer()
-
-    this.weightBuffer.bind()
-    attributes.weight.pointer(gl.UNSIGNED_BYTE, false)
-
-    this.colorBuffer.bind()
-    attributes.color.pointer(gl.UNSIGNED_BYTE, true)
-
-    gl.drawArrays(gl.TRIANGLES, 0, numVertices)
-  }
-})()
-
-proto.drawPick = (function () {
-  var MATRIX = [
-    1, 0, 0,
-    0, 1, 0,
-    0, 0, 1
-  ]
-
-  var PICK_VECTOR = [0, 0, 0, 0]
-
-  return function (pickOffset) {
-    var plot = this.plot
-    var shader = this.pickShader
-    var bounds = this.bounds
-    var numVertices = this.numVertices
-
-    if (numVertices <= 0) {
-      return
-    }
-
-    var gl = plot.gl
-    var dataBox = plot.dataBox
-
-    var boundX = bounds[2] - bounds[0]
-    var boundY = bounds[3] - bounds[1]
-    var dataX = dataBox[2] - dataBox[0]
-    var dataY = dataBox[3] - dataBox[1]
-
-    MATRIX[0] = 2.0 * boundX / dataX
-    MATRIX[4] = 2.0 * boundY / dataY
-    MATRIX[6] = 2.0 * (bounds[0] - dataBox[0]) / dataX - 1.0
-    MATRIX[7] = 2.0 * (bounds[1] - dataBox[1]) / dataY - 1.0
-
-    for (var i = 0; i < 4; ++i) {
-      PICK_VECTOR[i] = (pickOffset >> (i * 8)) & 0xff
-    }
-
-    this.pickOffset = pickOffset
-
-    shader.bind()
-
-    var uniforms = shader.uniforms
-    uniforms.viewTransform = MATRIX
-    uniforms.pickOffset = PICK_VECTOR
-    uniforms.shape = this.shape
-
-    var attributes = shader.attributes
-    this.positionBuffer.bind()
-    attributes.position.pointer()
-
-    this.weightBuffer.bind()
-    attributes.weight.pointer(gl.UNSIGNED_BYTE, false)
-
-    this.idBuffer.bind()
-    attributes.pickId.pointer(gl.UNSIGNED_BYTE, false)
-
-    gl.drawArrays(gl.TRIANGLES, 0, numVertices)
-
-    return pickOffset + this.shape[0] * this.shape[1]
-  }
-})()
-
-proto.pick = function (x, y, value) {
-  var pickOffset = this.pickOffset
-  var pointCount = this.shape[0] * this.shape[1]
-  if (value < pickOffset || value >= pickOffset + pointCount) {
-    return null
-  }
-  var pointId = value - pickOffset
-  var xData = this.xData
-  var yData = this.yData
-  return {
-    object: this,
-    pointId: pointId,
-    dataCoord: [
-      xData[pointId % this.shape[0]],
-      yData[(pointId / this.shape[0]) | 0]]
-  }
-}
-
-proto.update = function (options) {
-  options = options || {}
-
-  var shape = options.shape || [0, 0]
-
-  var x = options.x || iota(shape[0])
-  var y = options.y || iota(shape[1])
-  var z = options.z || new Float32Array(shape[0] * shape[1])
-
-  var isSmooth = options.zsmooth !== false
-
-  this.xData = x
-  this.yData = y
-
-  var colorLevels = options.colorLevels || [0]
-  var colorValues = options.colorValues || [0, 0, 0, 1]
-  var colorCount = colorLevels.length
-
-  var bounds = this.bounds
-  var lox, loy, hix, hiy
-  if (isSmooth) {
-    lox = bounds[0] = x[0]
-    loy = bounds[1] = y[0]
-    hix = bounds[2] = x[x.length - 1]
-    hiy = bounds[3] = y[y.length - 1]
-  } else {
-    // To get squares to centre on data values
-    lox = bounds[0] = x[0] + (x[1] - x[0]) / 2 // starting x value
-    loy = bounds[1] = y[0] + (y[1] - y[0]) / 2 // starting y value
-
-    // Bounds needs to add half a square on each end
-    hix = bounds[2] = x[x.length - 1] + (x[x.length - 1] - x[x.length - 2]) / 2
-    hiy = bounds[3] = y[y.length - 1] + (y[y.length - 1] - y[y.length - 2]) / 2
-
-    // N.B. Resolution = 1 / range
-  }
-  var xs = 1.0 / (hix - lox)
-  var ys = 1.0 / (hiy - loy)
-
-  var numX = shape[0]
-  var numY = shape[1]
-
-  this.shape = [numX, numY]
-
-  var numVerts = (
-    isSmooth ? (numX - 1) * (numY - 1) : numX * numY
-  ) * (WEIGHTS.length >>> 1)
-
-  this.numVertices = numVerts
-
-  var colors = pool.mallocUint8(numVerts * 4)
-  var positions = pool.mallocFloat32(numVerts * 2)
-  var weights   = pool.mallocUint8 (numVerts * 2)
-  var ids = pool.mallocUint32(numVerts)
-
-  var ptr = 0
-
-  var ni = isSmooth ? numX - 1 : numX
-  var nj = isSmooth ? numY - 1 : numY
-
-  for (var j = 0; j < nj; ++j) {
-    var yc0, yc1
-
-    if (isSmooth) {
-      yc0 =  ys * (y[j] - loy)
-      yc1 =  ys * (y[j + 1] - loy)
-    } else {
-      yc0 = j < numY - 1 ? ys * (y[j] - (y[j + 1] - y[j])/2 - loy) : ys * (y[j] - (y[j] - y[j - 1])/2 - loy)
-      yc1 = j < numY - 1 ? ys * (y[j] + (y[j + 1] - y[j])/2 - loy) : ys * (y[j] + (y[j] - y[j - 1])/2 - loy)
-    }
-
-    for (var i = 0; i < ni; ++i) {
-      var xc0, xc1
-
-      if (isSmooth) {
-        xc0 = xs * (x[i] - lox)
-        xc1 = xs * (x[i + 1] - lox)
-      } else {
-        xc0 = i < numX - 1 ? xs * (x[i] - (x[i + 1] - x[i])/2 - lox) : xs * (x[i] - (x[i] - x[i - 1])/2 - lox)
-        xc1 = i < numX - 1 ? xs * (x[i] + (x[i + 1] - x[i])/2 - lox) : xs * (x[i] + (x[i] - x[i - 1])/2 - lox)
-      }
-
-      for (var dd = 0; dd < WEIGHTS.length; dd += 2) {
-        var dx = WEIGHTS[dd]
-        var dy = WEIGHTS[dd + 1]
-        var offset = isSmooth ? (j + dy) * numX + (i + dx) : j * numX + i
-        var zc = z[offset]
-        var colorIdx = bsearch.le(colorLevels, zc)
-        var r, g, b, a
-        if (colorIdx < 0) {
-          r = colorValues[0]
-          g = colorValues[1]
-          b = colorValues[2]
-          a = colorValues[3]
-        } else if (colorIdx === colorCount - 1) {
-          r = colorValues[4 * colorCount - 4]
-          g = colorValues[4 * colorCount - 3]
-          b = colorValues[4 * colorCount - 2]
-          a = colorValues[4 * colorCount - 1]
-        } else {
-          var t = (zc - colorLevels[colorIdx]) /
-            (colorLevels[colorIdx + 1] - colorLevels[colorIdx])
-          var ti = 1.0 - t
-          var i0 = 4 * colorIdx
-          var i1 = 4 * (colorIdx + 1)
-          r = ti * colorValues[i0] + t * colorValues[i1]
-          g = ti * colorValues[i0 + 1] + t * colorValues[i1 + 1]
-          b = ti * colorValues[i0 + 2] + t * colorValues[i1 + 2]
-          a = ti * colorValues[i0 + 3] + t * colorValues[i1 + 3]
-        }
-
-        colors[4 * ptr] = 255 * r
-        colors[4 * ptr + 1] = 255 * g
-        colors[4 * ptr + 2] = 255 * b
-        colors[4 * ptr + 3] = 255 * a
-
-        positions[2*ptr] = xc0*.5 + xc1*.5;
-        positions[2*ptr+1] = yc0*.5 + yc1*.5;
-
-        weights[2*ptr] = dx;
-        weights[2*ptr+1] = dy;
-
-        ids[ptr] = j * numX + i
-
-        ptr += 1
-      }
-    }
-  }
-
-  this.positionBuffer.update(positions)
-  this.weightBuffer.update(weights)
-  this.colorBuffer.update(colors)
-  this.idBuffer.update(ids)
-
-  pool.free(positions)
-  pool.free(colors)
-  pool.free(weights)
-  pool.free(ids)
-}
-
-proto.dispose = function () {
-  this.shader.dispose()
-  this.pickShader.dispose()
-  this.positionBuffer.dispose()
-  this.weightBuffer.dispose()
-  this.colorBuffer.dispose()
-  this.idBuffer.dispose()
-  this.plot.removeObject(this)
-}
-
-function createHeatmap2D (plot, options) {
-  var gl = plot.gl
-
-  var shader = createShader(gl, shaders.vertex, shaders.fragment)
-  var pickShader = createShader(gl, shaders.pickVertex, shaders.pickFragment)
-
-  var positionBuffer = createBuffer(gl)
-  var weightBuffer   = createBuffer(gl)
-  var colorBuffer = createBuffer(gl)
-  var idBuffer = createBuffer(gl)
-
-  var heatmap = new GLHeatmap2D(
-    plot,
-    shader,
-    pickShader,
-    positionBuffer,
-    weightBuffer,
-    colorBuffer,
-    idBuffer)
-
-  heatmap.update(options)
-  plot.addObject(heatmap)
-
-  return heatmap
-}
-
-
-/***/ }),
-
-/***/ 6768:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-var glslify = __webpack_require__(3236)
-
-module.exports = {
-  fragment:     glslify(["precision lowp float;\n#define GLSLIFY 1\nvarying vec4 fragColor;\nvoid main() {\n  gl_FragColor = vec4(fragColor.rgb * fragColor.a, fragColor.a);\n}\n"]),
-  vertex:       glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 position;\nattribute vec4 color;\nattribute vec2 weight;\n\nuniform vec2 shape;\nuniform mat3 viewTransform;\n\nvarying vec4 fragColor;\n\nvoid main() {\n  vec3 vPosition = viewTransform * vec3( position + (weight-.5)/(shape-1.) , 1.0);\n  fragColor = color;\n  gl_Position = vec4(vPosition.xy, 0, vPosition.z);\n}\n"]),
-  pickFragment: glslify(["precision mediump float;\n#define GLSLIFY 1\n\nvarying vec4 fragId;\nvarying vec2 vWeight;\n\nuniform vec2 shape;\nuniform vec4 pickOffset;\n\nvoid main() {\n  vec2 d = step(.5, vWeight);\n  vec4 id = fragId + pickOffset;\n  id.x += d.x + d.y*shape.x;\n\n  id.y += floor(id.x / 256.0);\n  id.x -= floor(id.x / 256.0) * 256.0;\n\n  id.z += floor(id.y / 256.0);\n  id.y -= floor(id.y / 256.0) * 256.0;\n\n  id.w += floor(id.z / 256.0);\n  id.z -= floor(id.z / 256.0) * 256.0;\n\n  gl_FragColor = id/255.;\n}\n"]),
-  pickVertex:   glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 position;\nattribute vec4 pickId;\nattribute vec2 weight;\n\nuniform vec2 shape;\nuniform mat3 viewTransform;\n\nvarying vec4 fragId;\nvarying vec2 vWeight;\n\nvoid main() {\n  vWeight = weight;\n\n  fragId = pickId;\n\n  vec3 vPosition = viewTransform * vec3( position + (weight-.5)/(shape-1.) , 1.0);\n  gl_Position = vec4(vPosition.xy, 0, vPosition.z);\n}\n"])
-}
-
-
-/***/ }),
-
-/***/ 7319:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 7319
+(__unused_webpack_module, exports, __webpack_require__) {
 
 var glslify       = __webpack_require__(3236)
 var createShader  = __webpack_require__(9405)
@@ -16120,10 +15786,10 @@ exports.createPickShader = function(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5714:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5714
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -16527,10 +16193,10 @@ function createLinePlot (options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1903:
-/***/ (function(module) {
+/***/ 1903
+(module) {
 
 module.exports = clone;
 
@@ -16561,10 +16227,10 @@ function clone(a) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 6864:
-/***/ (function(module) {
+/***/ 6864
+(module) {
 
 module.exports = create;
 
@@ -16594,10 +16260,10 @@ function create() {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 9921:
-/***/ (function(module) {
+/***/ 9921
+(module) {
 
 module.exports = determinant;
 
@@ -16630,10 +16296,10 @@ function determinant(a) {
     return b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 7399:
-/***/ (function(module) {
+/***/ 7399
+(module) {
 
 module.exports = fromQuat;
 
@@ -16683,10 +16349,10 @@ function fromQuat(out, q) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 6743:
-/***/ (function(module) {
+/***/ 6743
+(module) {
 
 module.exports = fromRotationTranslation;
 
@@ -16742,10 +16408,10 @@ function fromRotationTranslation(out, q, v) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 7894:
-/***/ (function(module) {
+/***/ 7894
+(module) {
 
 module.exports = identity;
 
@@ -16775,10 +16441,10 @@ function identity(out) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 7608:
-/***/ (function(module) {
+/***/ 7608
+(module) {
 
 module.exports = invert;
 
@@ -16836,10 +16502,10 @@ function invert(out, a) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 6582:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6582
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var identity = __webpack_require__(7894);
 
@@ -16932,10 +16598,10 @@ function lookAt(out, eye, center, up) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 6760:
-/***/ (function(module) {
+/***/ 6760
+(module) {
 
 module.exports = multiply;
 
@@ -16980,10 +16646,10 @@ function multiply(out, a, b) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 4040:
-/***/ (function(module) {
+/***/ 4040
+(module) {
 
 module.exports = ortho;
 
@@ -17022,10 +16688,10 @@ function ortho(out, left, right, bottom, top, near, far) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 4772:
-/***/ (function(module) {
+/***/ 4772
+(module) {
 
 module.exports = perspective;
 
@@ -17061,10 +16727,10 @@ function perspective(out, fovy, aspect, near, far) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 6079:
-/***/ (function(module) {
+/***/ 6079
+(module) {
 
 module.exports = rotate;
 
@@ -17131,10 +16797,10 @@ function rotate(out, a, rad, axis) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 5567:
-/***/ (function(module) {
+/***/ 5567
+(module) {
 
 module.exports = rotateX;
 
@@ -17181,10 +16847,10 @@ function rotateX(out, a, rad) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 2408:
-/***/ (function(module) {
+/***/ 2408
+(module) {
 
 module.exports = rotateY;
 
@@ -17231,10 +16897,10 @@ function rotateY(out, a, rad) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 7089:
-/***/ (function(module) {
+/***/ 7089
+(module) {
 
 module.exports = rotateZ;
 
@@ -17281,10 +16947,10 @@ function rotateZ(out, a, rad) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 2504:
-/***/ (function(module) {
+/***/ 2504
+(module) {
 
 module.exports = scale;
 
@@ -17318,10 +16984,10 @@ function scale(out, a, v) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 7656:
-/***/ (function(module) {
+/***/ 7656
+(module) {
 
 module.exports = translate;
 
@@ -17362,10 +17028,10 @@ function translate(out, a, v) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 5665:
-/***/ (function(module) {
+/***/ 5665
+(module) {
 
 module.exports = transpose;
 
@@ -17417,10 +17083,10 @@ function transpose(out, a) {
     return out;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 7626:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7626
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -17521,10 +17187,10 @@ function closestPointToPickLocation(simplex, pixelCoord, model, view, projection
   return [closestIndex, interpolate(simplex, weights), weights]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 840:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 840
+(__unused_webpack_module, exports, __webpack_require__) {
 
 var glslify       = __webpack_require__(3236)
 
@@ -17595,10 +17261,10 @@ exports.contourShader = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7201:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7201
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -18712,1324 +18378,10 @@ function createSimplicialMesh(gl, params) {
 module.exports = createSimplicialMesh
 
 
-/***/ }),
+/***/ },
 
-/***/ 8120:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = createBoxes
-
-var createBuffer = __webpack_require__(2762)
-var createShader = __webpack_require__(9405)
-
-var shaders = __webpack_require__(3603)
-
-function Boxes(plot, vbo, shader) {
-  this.plot   = plot
-  this.vbo    = vbo
-  this.shader = shader
-}
-
-var proto = Boxes.prototype
-
-proto.bind = function() {
-  var shader = this.shader
-  this.vbo.bind()
-  this.shader.bind()
-  shader.attributes.coord.pointer()
-  shader.uniforms.screenBox = this.plot.screenBox
-}
-
-proto.drawBox = (function() {
-  var lo = [0,0]
-  var hi = [0,0]
-  return function(loX, loY, hiX, hiY, color) {
-    var plot       = this.plot
-    var shader     = this.shader
-    var gl         = plot.gl
-
-    lo[0] = loX
-    lo[1] = loY
-    hi[0] = hiX
-    hi[1] = hiY
-
-    shader.uniforms.lo     = lo
-    shader.uniforms.hi     = hi
-    shader.uniforms.color  = color
-
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-  }
-}())
-
-proto.dispose = function() {
-  this.vbo.dispose()
-  this.shader.dispose()
-}
-
-function createBoxes(plot) {
-  var gl  = plot.gl
-  var vbo = createBuffer(gl, [
-    0,0,
-    0,1,
-    1,0,
-    1,1])
-  var shader  = createShader(gl, shaders.boxVert, shaders.lineFrag)
-  return new Boxes(plot, vbo, shader)
-}
-
-
-/***/ }),
-
-/***/ 1913:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = createGrid
-
-var createBuffer  = __webpack_require__(2762)
-var createShader  = __webpack_require__(9405)
-var bsearch       = __webpack_require__(2478)
-var shaders       = __webpack_require__(3603)
-
-function Grid(plot, vbo, shader, tickShader) {
-  this.plot   = plot
-  this.vbo    = vbo
-  this.shader = shader
-  this.tickShader = tickShader
-  this.ticks  = [[], []]
-}
-
-function compareTickNum(a, b) {
-  return a - b
-}
-
-var proto = Grid.prototype
-
-proto.draw = (function() {
-
-  var DATA_SHIFT = [0,0]
-  var DATA_SCALE = [0,0]
-  var DATA_AXIS  = [0,0]
-
-  return function() {
-    var plot       = this.plot
-    var vbo        = this.vbo
-    var shader     = this.shader
-    var ticks      = this.ticks
-    var gl         = plot.gl
-    var bounds     = plot._tickBounds
-    var dataBox    = plot.dataBox
-    var viewPixels = plot.viewBox
-    var lineWidth  = plot.gridLineWidth
-    var gridColor  = plot.gridLineColor
-    var gridEnable = plot.gridLineEnable
-    var pixelRatio = plot.pixelRatio
-
-    for(var i=0; i<2; ++i) {
-      var lo = bounds[i]
-      var hi = bounds[i+2]
-      var boundScale = hi - lo
-      var dataCenter  = 0.5 * (dataBox[i+2] + dataBox[i])
-      var dataWidth   = dataBox[i+2] - dataBox[i]
-      DATA_SCALE[i] = 2.0 * boundScale / dataWidth
-      DATA_SHIFT[i] = 2.0 * (lo - dataCenter) / dataWidth
-    }
-
-    shader.bind()
-    vbo.bind()
-    shader.attributes.dataCoord.pointer()
-    shader.uniforms.dataShift = DATA_SHIFT
-    shader.uniforms.dataScale = DATA_SCALE
-
-    var offset = 0
-    for(var i=0; i<2; ++i) {
-      DATA_AXIS[0] = DATA_AXIS[1] = 0
-      DATA_AXIS[i] = 1
-      shader.uniforms.dataAxis  = DATA_AXIS
-      shader.uniforms.lineWidth = lineWidth[i] / (viewPixels[i+2] - viewPixels[i]) * pixelRatio
-      shader.uniforms.color     = gridColor[i]
-
-      var size = ticks[i].length * 6
-      if(gridEnable[i] && size) {
-        gl.drawArrays(gl.TRIANGLES, offset, size)
-      }
-      offset += size
-    }
-  }
-})()
-
-proto.drawTickMarks = (function() {
-  var DATA_SHIFT = [0,0]
-  var DATA_SCALE = [0,0]
-  var X_AXIS     = [1,0]
-  var Y_AXIS     = [0,1]
-  var SCR_OFFSET = [0,0]
-  var TICK_SCALE = [0,0]
-
-  return function() {
-    var plot       = this.plot
-    var vbo        = this.vbo
-    var shader     = this.tickShader
-    var ticks      = this.ticks
-    var gl         = plot.gl
-    var bounds     = plot._tickBounds
-    var dataBox    = plot.dataBox
-    var viewBox    = plot.viewBox
-    var pixelRatio = plot.pixelRatio
-    var screenBox  = plot.screenBox
-
-    var screenWidth  = screenBox[2] - screenBox[0]
-    var screenHeight = screenBox[3] - screenBox[1]
-    var viewWidth    = viewBox[2]   - viewBox[0]
-    var viewHeight   = viewBox[3]   - viewBox[1]
-
-    for(var i=0; i<2; ++i) {
-      var lo = bounds[i]
-      var hi = bounds[i+2]
-      var boundScale = hi - lo
-      var dataCenter  = 0.5 * (dataBox[i+2] + dataBox[i])
-      var dataWidth   = (dataBox[i+2] - dataBox[i])
-      DATA_SCALE[i] = 2.0 * boundScale / dataWidth
-      DATA_SHIFT[i] = 2.0 * (lo - dataCenter) / dataWidth
-    }
-
-    DATA_SCALE[0] *= viewWidth / screenWidth
-    DATA_SHIFT[0] *= viewWidth / screenWidth
-
-    DATA_SCALE[1] *= viewHeight / screenHeight
-    DATA_SHIFT[1] *= viewHeight / screenHeight
-
-    shader.bind()
-    vbo.bind()
-
-    shader.attributes.dataCoord.pointer()
-
-    var uniforms = shader.uniforms
-    uniforms.dataShift = DATA_SHIFT
-    uniforms.dataScale = DATA_SCALE
-
-    var tickMarkLength = plot.tickMarkLength
-    var tickMarkWidth  = plot.tickMarkWidth
-    var tickMarkColor  = plot.tickMarkColor
-
-    var xTicksOffset = 0
-    var yTicksOffset = ticks[0].length * 6
-
-    var xStart = Math.min(bsearch.ge(ticks[0], (dataBox[0] - bounds[0]) / (bounds[2] - bounds[0]), compareTickNum), ticks[0].length)
-    var xEnd   = Math.min(bsearch.gt(ticks[0], (dataBox[2] - bounds[0]) / (bounds[2] - bounds[0]), compareTickNum), ticks[0].length)
-    var xOffset = xTicksOffset + 6 * xStart
-    var xCount  = 6 * Math.max(0, xEnd - xStart)
-
-    var yStart = Math.min(bsearch.ge(ticks[1], (dataBox[1] - bounds[1]) / (bounds[3] - bounds[1]), compareTickNum), ticks[1].length)
-    var yEnd   = Math.min(bsearch.gt(ticks[1], (dataBox[3] - bounds[1]) / (bounds[3] - bounds[1]), compareTickNum), ticks[1].length)
-    var yOffset = yTicksOffset + 6 * yStart
-    var yCount  = 6 * Math.max(0, yEnd - yStart)
-
-    SCR_OFFSET[0]         = 2.0 * (viewBox[0] - tickMarkLength[1]) / screenWidth - 1.0
-    SCR_OFFSET[1]         = (viewBox[3] + viewBox[1]) / screenHeight - 1.0
-    TICK_SCALE[0]         = tickMarkLength[1] * pixelRatio / screenWidth
-    TICK_SCALE[1]         = tickMarkWidth[1]  * pixelRatio / screenHeight
-
-    if(yCount) {
-      uniforms.color        = tickMarkColor[1]
-      uniforms.tickScale    = TICK_SCALE
-      uniforms.dataAxis     = Y_AXIS
-      uniforms.screenOffset = SCR_OFFSET
-      gl.drawArrays(gl.TRIANGLES, yOffset, yCount)
-    }
-
-    SCR_OFFSET[0]         = (viewBox[2] + viewBox[0]) / screenWidth - 1.0
-    SCR_OFFSET[1]         = 2.0 * (viewBox[1] - tickMarkLength[0]) / screenHeight - 1.0
-    TICK_SCALE[0]         = tickMarkWidth[0]  * pixelRatio / screenWidth
-    TICK_SCALE[1]         = tickMarkLength[0] * pixelRatio / screenHeight
-
-    if(xCount) {
-      uniforms.color        = tickMarkColor[0]
-      uniforms.tickScale    = TICK_SCALE
-      uniforms.dataAxis     = X_AXIS
-      uniforms.screenOffset = SCR_OFFSET
-      gl.drawArrays(gl.TRIANGLES, xOffset, xCount)
-    }
-
-    SCR_OFFSET[0]         = 2.0 * (viewBox[2] + tickMarkLength[3]) / screenWidth - 1.0
-    SCR_OFFSET[1]         = (viewBox[3] + viewBox[1]) / screenHeight - 1.0
-    TICK_SCALE[0]         = tickMarkLength[3] * pixelRatio / screenWidth
-    TICK_SCALE[1]         = tickMarkWidth[3]  * pixelRatio / screenHeight
-
-    if(yCount) {
-      uniforms.color        = tickMarkColor[3]
-      uniforms.tickScale    = TICK_SCALE
-      uniforms.dataAxis     = Y_AXIS
-      uniforms.screenOffset = SCR_OFFSET
-      gl.drawArrays(gl.TRIANGLES, yOffset, yCount)
-    }
-
-    SCR_OFFSET[0]         = (viewBox[2] + viewBox[0]) / screenWidth - 1.0
-    SCR_OFFSET[1]         = 2.0 * (viewBox[3] + tickMarkLength[2]) / screenHeight - 1.0
-    TICK_SCALE[0]         = tickMarkWidth[2]  * pixelRatio / screenWidth
-    TICK_SCALE[1]         = tickMarkLength[2] * pixelRatio / screenHeight
-
-    if(xCount) {
-      uniforms.color        = tickMarkColor[2]
-      uniforms.tickScale    = TICK_SCALE
-      uniforms.dataAxis     = X_AXIS
-      uniforms.screenOffset = SCR_OFFSET
-      gl.drawArrays(gl.TRIANGLES, xOffset, xCount)
-    }
-  }
-})()
-
-proto.update = (function() {
-  var OFFSET_X = [1,  1, -1, -1,  1, -1]
-  var OFFSET_Y = [1, -1,  1,  1, -1, -1]
-
-  return function(options) {
-    var ticks  = options.ticks
-    var bounds = options.bounds
-    var data   = new Float32Array(6 * 3 * (ticks[0].length + ticks[1].length))
-
-    var zeroLineEnable = this.plot.zeroLineEnable
-
-    var ptr    = 0
-    var gridTicks = [[], []]
-    for(var dim=0; dim<2; ++dim) {
-      var localTicks = gridTicks[dim]
-      var axisTicks = ticks[dim]
-      var lo = bounds[dim]
-      var hi = bounds[dim+2]
-      for(var i=0; i<axisTicks.length; ++i) {
-        var x = (axisTicks[i].x - lo) / (hi - lo)
-        localTicks.push(x)
-        for(var j=0; j<6; ++j) {
-          data[ptr++] = x
-          data[ptr++] = OFFSET_X[j]
-          data[ptr++] = OFFSET_Y[j]
-        }
-      }
-    }
-
-    this.ticks = gridTicks
-    this.vbo.update(data)
-  }
-})()
-
-proto.dispose = function() {
-  this.vbo.dispose()
-  this.shader.dispose()
-  this.tickShader.dispose()
-}
-
-function createGrid(plot) {
-  var gl     = plot.gl
-  var vbo    = createBuffer(gl)
-  var shader = createShader(gl, shaders.gridVert, shaders.gridFrag)
-  var tickShader = createShader(gl, shaders.tickVert, shaders.gridFrag)
-  var grid   = new Grid(plot, vbo, shader, tickShader)
-  return grid
-}
-
-
-/***/ }),
-
-/***/ 4747:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = createLines
-
-var createBuffer = __webpack_require__(2762)
-var createShader = __webpack_require__(9405)
-
-var shaders = __webpack_require__(3603)
-
-function Lines(plot, vbo, shader) {
-  this.plot   = plot
-  this.vbo    = vbo
-  this.shader = shader
-}
-
-var proto = Lines.prototype
-
-proto.bind = function() {
-  var shader = this.shader
-  this.vbo.bind()
-  this.shader.bind()
-  shader.attributes.coord.pointer()
-  shader.uniforms.screenBox = this.plot.screenBox
-}
-
-proto.drawLine = (function() {
-  var start = [0,0]
-  var end   = [0,0]
-  return function(startX, startY, endX, endY, width, color) {
-    var plot       = this.plot
-    var shader     = this.shader
-    var gl         = plot.gl
-
-    start[0] = startX
-    start[1] = startY
-    end[0]   = endX
-    end[1]   = endY
-
-    shader.uniforms.start  = start
-    shader.uniforms.end    = end
-    shader.uniforms.width  = width * plot.pixelRatio
-    shader.uniforms.color  = color
-
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
-  }
-}())
-
-proto.dispose = function() {
-  this.vbo.dispose()
-  this.shader.dispose()
-}
-
-function createLines(plot) {
-  var gl  = plot.gl
-  var vbo = createBuffer(gl, [
-    -1,-1,
-    -1,1,
-    1,-1,
-    1,1])
-  var shader  = createShader(gl, shaders.lineVert, shaders.lineFrag)
-  var lines   = new Lines(plot, vbo, shader)
-  return lines
-}
-
-
-/***/ }),
-
-/***/ 3603:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-var glslify = __webpack_require__(3236)
-
-var FRAGMENT = glslify(["precision lowp float;\n#define GLSLIFY 1\nuniform vec4 color;\nvoid main() {\n  gl_FragColor = vec4(color.xyz * color.w, color.w);\n}\n"])
-
-module.exports = {
-  lineVert: glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 coord;\n\nuniform vec4 screenBox;\nuniform vec2 start, end;\nuniform float width;\n\nvec2 perp(vec2 v) {\n  return vec2(v.y, -v.x);\n}\n\nvec2 screen(vec2 v) {\n  return 2.0 * (v - screenBox.xy) / (screenBox.zw - screenBox.xy) - 1.0;\n}\n\nvoid main() {\n  vec2 delta = normalize(perp(start - end));\n  vec2 offset = mix(start, end, 0.5 * (coord.y+1.0));\n  gl_Position = vec4(screen(offset + 0.5 * width * delta * coord.x), 0, 1);\n}\n"]),
-  lineFrag: FRAGMENT,
-  textVert: glslify(["#define GLSLIFY 1\nattribute vec3 textCoordinate;\n\nuniform vec2 dataScale, dataShift, dataAxis, screenOffset, textScale;\nuniform float angle;\n\nvoid main() {\n  float dataOffset  = textCoordinate.z;\n  vec2 glyphOffset  = textCoordinate.xy;\n  mat2 glyphMatrix = mat2(cos(angle), sin(angle), -sin(angle), cos(angle));\n  vec2 screenCoordinate = dataAxis * (dataScale * dataOffset + dataShift) +\n    glyphMatrix * glyphOffset * textScale + screenOffset;\n  gl_Position = vec4(screenCoordinate, 0, 1);\n}\n"]),
-  textFrag: FRAGMENT,
-  gridVert: glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec3 dataCoord;\n\nuniform vec2 dataAxis, dataShift, dataScale;\nuniform float lineWidth;\n\nvoid main() {\n  vec2 pos = dataAxis * (dataScale * dataCoord.x + dataShift);\n  pos += 10.0 * dataCoord.y * vec2(dataAxis.y, -dataAxis.x) + dataCoord.z * lineWidth;\n  gl_Position = vec4(pos, 0, 1);\n}\n"]),
-  gridFrag: FRAGMENT,
-  boxVert:  glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 coord;\n\nuniform vec4 screenBox;\nuniform vec2 lo, hi;\n\nvec2 screen(vec2 v) {\n  return 2.0 * (v - screenBox.xy) / (screenBox.zw - screenBox.xy) - 1.0;\n}\n\nvoid main() {\n  gl_Position = vec4(screen(mix(lo, hi, coord)), 0, 1);\n}\n"]),
-  tickVert: glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec3 dataCoord;\n\nuniform vec2 dataAxis, dataShift, dataScale, screenOffset, tickScale;\n\nvoid main() {\n  vec2 pos = dataAxis * (dataScale * dataCoord.x + dataShift);\n  gl_Position = vec4(pos + tickScale*dataCoord.yz + screenOffset, 0, 1);\n}\n"])
-}
-
-
-/***/ }),
-
-/***/ 2142:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = createTextElements
-
-var createBuffer = __webpack_require__(2762)
-var createShader = __webpack_require__(9405)
-var getText      = __webpack_require__(529)
-var bsearch      = __webpack_require__(2478)
-var shaders      = __webpack_require__(3603)
-
-function TextElements(plot, vbo, shader) {
-  this.plot         = plot
-  this.vbo          = vbo
-  this.shader       = shader
-  this.tickOffset   = [[],[]]
-  this.tickX        = [[],[]]
-  this.labelOffset  = [0,0]
-  this.labelCount   = [0,0]
-}
-
-var proto = TextElements.prototype
-
-proto.drawTicks = (function() {
-  var DATA_AXIS = [0,0]
-  var SCREEN_OFFSET = [0,0]
-  var ZERO_2 = [0,0]
-
-  return function(axis) {
-    var plot        = this.plot
-    var shader      = this.shader
-    var tickX       = this.tickX[axis]
-    var tickOffset  = this.tickOffset[axis]
-    var gl          = plot.gl
-    var viewBox     = plot.viewBox
-    var dataBox     = plot.dataBox
-    var screenBox   = plot.screenBox
-    var pixelRatio  = plot.pixelRatio
-    var tickEnable  = plot.tickEnable
-    var tickPad     = plot.tickPad
-    var textColor   = plot.tickColor
-    var textAngle   = plot.tickAngle
-    // todo check if this should be used (now unused)
-    // var tickLength  = plot.tickMarkLength
-
-    var labelEnable = plot.labelEnable
-    var labelPad    = plot.labelPad
-    var labelColor  = plot.labelColor
-    var labelAngle  = plot.labelAngle
-    var labelOffset = this.labelOffset[axis]
-    var labelCount  = this.labelCount[axis]
-
-    var start = bsearch.lt(tickX, dataBox[axis])
-    var end   = bsearch.le(tickX, dataBox[axis+2])
-
-    DATA_AXIS[0]    = DATA_AXIS[1] = 0
-    DATA_AXIS[axis] = 1
-
-    SCREEN_OFFSET[axis] = (viewBox[2+axis] + viewBox[axis]) / (screenBox[2+axis] - screenBox[axis]) - 1.0
-
-    var screenScale = 2.0 / screenBox[2+(axis^1)] - screenBox[axis^1]
-
-    SCREEN_OFFSET[axis^1] = screenScale * viewBox[axis^1] - 1.0
-    if(tickEnable[axis]) {
-      SCREEN_OFFSET[axis^1] -= screenScale * pixelRatio * tickPad[axis]
-      if(start < end && tickOffset[end] > tickOffset[start]) {
-        shader.uniforms.dataAxis     = DATA_AXIS
-        shader.uniforms.screenOffset = SCREEN_OFFSET
-        shader.uniforms.color        = textColor[axis]
-        shader.uniforms.angle        = textAngle[axis]
-        gl.drawArrays(
-          gl.TRIANGLES,
-          tickOffset[start],
-          tickOffset[end] - tickOffset[start])
-      }
-    }
-    if(labelEnable[axis] && labelCount) {
-      SCREEN_OFFSET[axis^1] -= screenScale * pixelRatio * labelPad[axis]
-      shader.uniforms.dataAxis     = ZERO_2
-      shader.uniforms.screenOffset = SCREEN_OFFSET
-      shader.uniforms.color        = labelColor[axis]
-      shader.uniforms.angle        = labelAngle[axis]
-      gl.drawArrays(
-        gl.TRIANGLES,
-        labelOffset,
-        labelCount)
-    }
-
-    SCREEN_OFFSET[axis^1] = screenScale * viewBox[2+(axis^1)] - 1.0
-    if(tickEnable[axis+2]) {
-      SCREEN_OFFSET[axis^1] += screenScale * pixelRatio * tickPad[axis+2]
-      if(start < end && tickOffset[end] > tickOffset[start]) {
-        shader.uniforms.dataAxis     = DATA_AXIS
-        shader.uniforms.screenOffset = SCREEN_OFFSET
-        shader.uniforms.color        = textColor[axis+2]
-        shader.uniforms.angle        = textAngle[axis+2]
-        gl.drawArrays(
-          gl.TRIANGLES,
-          tickOffset[start],
-          tickOffset[end] - tickOffset[start])
-      }
-    }
-    if(labelEnable[axis+2] && labelCount) {
-      SCREEN_OFFSET[axis^1] += screenScale * pixelRatio * labelPad[axis+2]
-      shader.uniforms.dataAxis     = ZERO_2
-      shader.uniforms.screenOffset = SCREEN_OFFSET
-      shader.uniforms.color        = labelColor[axis+2]
-      shader.uniforms.angle        = labelAngle[axis+2]
-      gl.drawArrays(
-        gl.TRIANGLES,
-        labelOffset,
-        labelCount)
-    }
-
-  }
-})()
-
-proto.drawTitle = (function() {
-  var DATA_AXIS = [0,0]
-  var SCREEN_OFFSET = [0,0]
-
-  return function() {
-    var plot        = this.plot
-    var shader      = this.shader
-    var gl          = plot.gl
-    var screenBox   = plot.screenBox
-    var titleCenter = plot.titleCenter
-    var titleAngle  = plot.titleAngle
-    var titleColor  = plot.titleColor
-    var pixelRatio  = plot.pixelRatio
-
-    if(!this.titleCount) {
-      return
-    }
-
-    for(var i=0; i<2; ++i) {
-      SCREEN_OFFSET[i] = 2.0 * (titleCenter[i]*pixelRatio - screenBox[i]) /
-        (screenBox[2+i] - screenBox[i]) - 1
-    }
-
-    shader.bind()
-    shader.uniforms.dataAxis      = DATA_AXIS
-    shader.uniforms.screenOffset  = SCREEN_OFFSET
-    shader.uniforms.angle         = titleAngle
-    shader.uniforms.color         = titleColor
-
-    gl.drawArrays(gl.TRIANGLES, this.titleOffset, this.titleCount)
-  }
-})()
-
-proto.bind = (function() {
-  var DATA_SHIFT = [0,0]
-  var DATA_SCALE = [0,0]
-  var TEXT_SCALE = [0,0]
-
-  return function() {
-    var plot      = this.plot
-    var shader    = this.shader
-    var bounds    = plot._tickBounds
-    var dataBox   = plot.dataBox
-    var screenBox = plot.screenBox
-    var viewBox   = plot.viewBox
-
-    shader.bind()
-
-    //Set up coordinate scaling uniforms
-    for(var i=0; i<2; ++i) {
-
-      var lo = bounds[i]
-      var hi = bounds[i+2]
-      var boundScale = hi - lo
-      var dataCenter  = 0.5 * (dataBox[i+2] + dataBox[i])
-      var dataWidth   = (dataBox[i+2] - dataBox[i])
-
-      var viewLo = viewBox[i]
-      var viewHi = viewBox[i+2]
-      var viewScale = viewHi - viewLo
-      var screenLo = screenBox[i]
-      var screenHi = screenBox[i+2]
-      var screenScale = screenHi - screenLo
-
-      DATA_SCALE[i] = 2.0 * boundScale / dataWidth * viewScale / screenScale
-      DATA_SHIFT[i] = 2.0 * (lo - dataCenter) / dataWidth * viewScale / screenScale
-    }
-
-    TEXT_SCALE[1] = 2.0 * plot.pixelRatio / (screenBox[3] - screenBox[1])
-    TEXT_SCALE[0] = TEXT_SCALE[1] * (screenBox[3] - screenBox[1]) / (screenBox[2] - screenBox[0])
-
-    shader.uniforms.dataScale = DATA_SCALE
-    shader.uniforms.dataShift = DATA_SHIFT
-    shader.uniforms.textScale = TEXT_SCALE
-
-    //Set attributes
-    this.vbo.bind()
-    shader.attributes.textCoordinate.pointer()
-  }
-})()
-
-proto.update = function(options) {
-  var vertices  = []
-  var axesTicks = options.ticks
-  var bounds    = options.bounds
-  var i, j, k, data, scale, dimension
-
-  for(dimension=0; dimension<2; ++dimension) {
-    var offsets = [Math.floor(vertices.length/3)], tickX = [-Infinity]
-
-    //Copy vertices over to buffer
-    var ticks = axesTicks[dimension]
-    for(i=0; i<ticks.length; ++i) {
-      var tick  = ticks[i]
-      var x     = tick.x
-      var text  = tick.text
-      var font  = tick.font || 'sans-serif'
-      var fontStyle = tick.fontStyle || 'normal'
-      var fontWeight = tick.fontWeight || 'normal'
-      var fontVariant = tick.fontVariant || 'normal'
-      scale = (tick.fontSize || 12)
-
-      var coordScale = 1.0 / (bounds[dimension+2] - bounds[dimension])
-      var coordShift = bounds[dimension]
-
-      var rows = text.split('\n')
-      for(var r = 0; r < rows.length; r++) {
-        data = getText(font, rows[r], {
-          fontStyle: fontStyle,
-          fontWeight: fontWeight,
-          fontVariant: fontVariant
-        }).data
-        for (j = 0; j < data.length; j += 2) {
-          vertices.push(
-              data[j] * scale,
-              -data[j + 1] * scale - r * scale * 1.2,
-              (x - coordShift) * coordScale)
-        }
-      }
-
-      offsets.push(Math.floor(vertices.length/3))
-      tickX.push(x)
-    }
-
-    this.tickOffset[dimension] = offsets
-    this.tickX[dimension] = tickX
-  }
-
-  //Add labels
-  for(dimension=0; dimension<2; ++dimension) {
-    this.labelOffset[dimension] = Math.floor(vertices.length/3)
-
-    data  = getText(options.labelFont[dimension], options.labels[dimension], {
-      fontStyle: options.labelFontStyle[dimension],
-      fontWeight: options.labelFontWeight[dimension],
-      fontVariant: options.labelFontVariant[dimension],
-      textAlign: 'center'
-    }).data
-
-    scale = options.labelSize[dimension]
-    for(i=0; i<data.length; i+=2) {
-      vertices.push(data[i]*scale, -data[i+1]*scale, 0)
-    }
-
-    this.labelCount[dimension] =
-      Math.floor(vertices.length/3) - this.labelOffset[dimension]
-  }
-
-  //Add title
-  this.titleOffset = Math.floor(vertices.length/3)
-  data = getText(options.titleFont, options.title, {
-    fontStyle: options.titleFontStyle,
-    fontWeight: options.titleFontWeight,
-    fontVariant: options.titleFontVariant,
-  }).data
-  scale = options.titleSize
-  for(i=0; i<data.length; i+=2) {
-    vertices.push(data[i]*scale, -data[i+1]*scale, 0)
-  }
-  this.titleCount = Math.floor(vertices.length/3) - this.titleOffset
-
-  //Upload new vertices
-  this.vbo.update(vertices)
-}
-
-proto.dispose = function() {
-  this.vbo.dispose()
-  this.shader.dispose()
-}
-
-function createTextElements(plot) {
-  var gl = plot.gl
-  var vbo = createBuffer(gl)
-  var shader = createShader(gl, shaders.textVert, shaders.textFrag)
-  var text = new TextElements(plot, vbo, shader)
-  return text
-}
-
-
-/***/ }),
-
-/***/ 1850:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = createGLPlot2D
-
-var createPick = __webpack_require__(3589)
-
-var createGrid = __webpack_require__(1913)
-var createText = __webpack_require__(2142)
-var createLine = __webpack_require__(4747)
-var createBox  = __webpack_require__(8120)
-
-function GLPlot2D(gl, pickBuffer) {
-  this.gl               = gl
-  this.pickBuffer       = pickBuffer
-
-  this.screenBox        = [0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight]
-  this.viewBox          = [0, 0, 0, 0]
-  this.dataBox          = [-10, -10, 10, 10]
-
-  this.gridLineEnable   = [true,true]
-  this.gridLineWidth    = [1,1]
-  this.gridLineColor    = [[0,0,0,1],
-                           [0,0,0,1]]
-
-  this.pixelRatio       = 1
-
-  this.tickMarkLength   = [0,0,0,0]
-  this.tickMarkWidth    = [0,0,0,0]
-  this.tickMarkColor    = [[0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1]]
-
-  this.tickPad          = [15,15,15,15]
-  this.tickAngle        = [0,0,0,0]
-  this.tickEnable       = [true,true,true,true]
-  this.tickColor        = [[0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1]]
-
-  this.labelPad         = [15,15,15,15]
-  this.labelAngle       = [0,Math.PI/2,0,3.0*Math.PI/2]
-  this.labelEnable      = [true,true,true,true]
-  this.labelColor       = [[0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1]]
-
-  this.titleCenter      = [0,0]
-  this.titleEnable      = true
-  this.titleAngle       = 0
-  this.titleColor       = [0,0,0,1]
-
-  this.borderColor      = [0,0,0,0]
-  this.backgroundColor  = [0,0,0,0]
-
-  this.zeroLineEnable   = [true, true]
-  this.zeroLineWidth    = [4, 4]
-  this.zeroLineColor    = [[0, 0, 0, 1],[0, 0, 0, 1]]
-
-  this.borderLineEnable = [true,true,true,true]
-  this.borderLineWidth  = [2,2,2,2]
-  this.borderLineColor  = [[0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1]]
-
-  //Drawing parameters
-  this.grid             = null
-  this.text             = null
-  this.line             = null
-  this.box              = null
-  this.objects          = []
-  this.overlays         = []
-
-  this._tickBounds      = [Infinity, Infinity, -Infinity, -Infinity]
-
-  this.static = false
-
-  this.dirty        = false
-  this.pickDirty    = false
-  this.pickDelay    = 120
-  this.pickRadius   = 10
-  this._pickTimeout = null
-  this._drawPick    = this.drawPick.bind(this)
-
-  this._depthCounter = 0
-}
-
-var proto = GLPlot2D.prototype
-
-proto.setDirty = function() {
-  this.dirty = this.pickDirty = true
-}
-
-proto.setOverlayDirty = function() {
-  this.dirty = true
-}
-
-proto.nextDepthValue = function() {
-  return (this._depthCounter++) / 65536.0
-}
-
-function lerp(a, b, t) {
-  var s = 0.5 * (t + 1.0)
-  return Math.floor((1.0-s)*a + s*b)|0
-}
-
-proto.draw = (function() {
-var TICK_MARK_BOX = [0,0,0,0]
-return function() {
-  var gl         = this.gl
-  var screenBox  = this.screenBox
-  var viewPixels = this.viewBox
-  var dataBox    = this.dataBox
-  var pixelRatio = this.pixelRatio
-  var grid       = this.grid
-  var line       = this.line
-  var text       = this.text
-  var objects    = this.objects
-
-  this._depthCounter = 0
-
-  if(this.pickDirty) {
-    if(this._pickTimeout) {
-      clearTimeout(this._pickTimeout)
-    }
-    this.pickDirty = false
-    this._pickTimeout = setTimeout(this._drawPick, this.pickDelay)
-  }
-
-  if(!this.dirty) {
-    return
-  }
-  this.dirty = false
-
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-
-  //Turn on scissor
-  gl.enable(gl.SCISSOR_TEST)
-
-  //Turn off depth buffer
-  gl.disable(gl.DEPTH_TEST)
-  gl.depthFunc(gl.LESS)
-  gl.depthMask(false)
-
-  //Configure premultiplied alpha blending
-  gl.enable(gl.BLEND)
-  gl.blendEquation(gl.FUNC_ADD, gl.FUNC_ADD);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-  //Draw border
-  if (this.borderColor) {
-    gl.scissor(
-      screenBox[0],
-      screenBox[1],
-      screenBox[2]-screenBox[0],
-      screenBox[3]-screenBox[1])
-    var borderColor = this.borderColor
-    gl.clearColor(
-      borderColor[0]*borderColor[3],
-      borderColor[1]*borderColor[3],
-      borderColor[2]*borderColor[3],
-      borderColor[3])
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
-  }
-
-  //Draw center pane
-  gl.scissor(
-    viewPixels[0],
-    viewPixels[1],
-    viewPixels[2]-viewPixels[0],
-    viewPixels[3]-viewPixels[1])
-  gl.viewport(
-    viewPixels[0],
-    viewPixels[1],
-    viewPixels[2]-viewPixels[0],
-    viewPixels[3]-viewPixels[1])
-  var backgroundColor = this.backgroundColor
-  gl.clearColor(
-    backgroundColor[0]*backgroundColor[3],
-    backgroundColor[1]*backgroundColor[3],
-    backgroundColor[2]*backgroundColor[3],
-    backgroundColor[3])
-  gl.clear(gl.COLOR_BUFFER_BIT)
-
-  //Draw grid
-  grid.draw()
-
-  //Draw zero lines separately
-  var zeroLineEnable = this.zeroLineEnable
-  var zeroLineColor  = this.zeroLineColor
-  var zeroLineWidth  = this.zeroLineWidth
-  if(zeroLineEnable[0] || zeroLineEnable[1]) {
-    line.bind()
-    for(var i=0; i<2; ++i) {
-      if(!zeroLineEnable[i] ||
-        !(dataBox[i] <= 0 && dataBox[i+2] >= 0)) {
-        continue
-      }
-
-      var zeroIntercept = screenBox[i] -
-        dataBox[i] * (screenBox[i+2] - screenBox[i]) / (dataBox[i+2] - dataBox[i])
-
-      if(i === 0) {
-        line.drawLine(
-          zeroIntercept, screenBox[1], zeroIntercept, screenBox[3],
-          zeroLineWidth[i],
-          zeroLineColor[i])
-      } else {
-        line.drawLine(
-          screenBox[0], zeroIntercept, screenBox[2], zeroIntercept,
-          zeroLineWidth[i],
-          zeroLineColor[i])
-      }
-    }
-  }
-
-  //Draw traces
-  for(var i=0; i<objects.length; ++i) {
-    objects[i].draw()
-  }
-
-  //Return viewport to default
-  gl.viewport(
-    screenBox[0],
-    screenBox[1],
-    screenBox[2]-screenBox[0],
-    screenBox[3]-screenBox[1])
-  gl.scissor(
-    screenBox[0],
-    screenBox[1],
-    screenBox[2]-screenBox[0],
-    screenBox[3]-screenBox[1])
-
-  //Draw tick marks
-  this.grid.drawTickMarks()
-
-  //Draw line elements
-  line.bind()
-
-  //Draw border lines
-  var borderLineEnable = this.borderLineEnable
-  var borderLineWidth  = this.borderLineWidth
-  var borderLineColor  = this.borderLineColor
-  if(borderLineEnable[1]) {
-    line.drawLine(
-      viewPixels[0], viewPixels[1] - 0.5*borderLineWidth[1]*pixelRatio,
-      viewPixels[0], viewPixels[3] + 0.5*borderLineWidth[3]*pixelRatio,
-      borderLineWidth[1], borderLineColor[1])
-  }
-  if(borderLineEnable[0]) {
-    line.drawLine(
-      viewPixels[0] - 0.5*borderLineWidth[0]*pixelRatio, viewPixels[1],
-      viewPixels[2] + 0.5*borderLineWidth[2]*pixelRatio, viewPixels[1],
-      borderLineWidth[0], borderLineColor[0])
-  }
-  if(borderLineEnable[3]) {
-    line.drawLine(
-      viewPixels[2], viewPixels[1] - 0.5*borderLineWidth[1]*pixelRatio,
-      viewPixels[2], viewPixels[3] + 0.5*borderLineWidth[3]*pixelRatio,
-      borderLineWidth[3], borderLineColor[3])
-  }
-  if(borderLineEnable[2]) {
-    line.drawLine(
-      viewPixels[0] - 0.5*borderLineWidth[0]*pixelRatio, viewPixels[3],
-      viewPixels[2] + 0.5*borderLineWidth[2]*pixelRatio, viewPixels[3],
-      borderLineWidth[2], borderLineColor[2])
-  }
-
-  //Draw text elements
-  text.bind()
-  for(var i=0; i<2; ++i) {
-    text.drawTicks(i)
-  }
-  if(this.titleEnable) {
-    text.drawTitle()
-  }
-
-  //Draw other overlay elements (select boxes, etc.)
-  var overlays = this.overlays
-  for(var i=0; i<overlays.length; ++i) {
-    overlays[i].draw()
-  }
-
-  //Turn off scissor test
-  gl.disable(gl.SCISSOR_TEST)
-  gl.disable(gl.BLEND)
-  gl.depthMask(true)
-}
-})()
-
-proto.drawPick = (function() {
-
-return function() {
-  if (this.static) return;
-
-  var pickBuffer = this.pickBuffer
-  var gl = this.gl
-
-  this._pickTimeout = null
-  pickBuffer.begin()
-
-  var pickOffset = 1
-  var objects = this.objects
-  for(var i=0; i<objects.length; ++i) {
-    pickOffset = objects[i].drawPick(pickOffset)
-  }
-
-  pickBuffer.end()
-}
-})()
-
-proto.pick = (function() {
-return function(x, y) {
-  if (this.static) return;
-
-  var pixelRatio     = this.pixelRatio
-  var pickPixelRatio = this.pickPixelRatio
-  var viewBox        = this.viewBox
-
-  var scrX = Math.round((x - viewBox[0] / pixelRatio) * pickPixelRatio)|0
-  var scrY = Math.round((y - viewBox[1] / pixelRatio) * pickPixelRatio)|0
-
-  var pickResult = this.pickBuffer.query(scrX, scrY, this.pickRadius)
-  if(!pickResult) {
-    return null
-  }
-
-  var pickValue = pickResult.id +
-    (pickResult.value[0]<<8)  +
-    (pickResult.value[1]<<16) +
-    (pickResult.value[2]<<24)
-
-  var objects = this.objects
-  for(var i=0; i<objects.length; ++i) {
-    var result = objects[i].pick(scrX, scrY, pickValue)
-    if(result) {
-      return result
-    }
-  }
-
-  return null
-}
-})()
-
-function deepClone(array) {
-  var result = array.slice()
-  for(var i=0; i<result.length; ++i) {
-    result[i] = result[i].slice()
-  }
-  return result
-}
-
-function compareTicks(a, b) {
-  return a.x - b.x
-}
-
-proto.setScreenBox = function(nbox) {
-  var screenBox = this.screenBox
-  var pixelRatio = this.pixelRatio
-
-  screenBox[0] = Math.round(nbox[0] * pixelRatio) | 0
-  screenBox[1] = Math.round(nbox[1] * pixelRatio) | 0
-  screenBox[2] = Math.round(nbox[2] * pixelRatio) | 0
-  screenBox[3] = Math.round(nbox[3] * pixelRatio) | 0
-
-  this.setDirty()
-}
-
-proto.setDataBox = function(nbox) {
-  var dataBox = this.dataBox
-
-  var different =
-    dataBox[0] !== nbox[0] ||
-    dataBox[1] !== nbox[1] ||
-    dataBox[2] !== nbox[2] ||
-    dataBox[3] !== nbox[3]
-
-  if(different) {
-    dataBox[0] = nbox[0]
-    dataBox[1] = nbox[1]
-    dataBox[2] = nbox[2]
-    dataBox[3] = nbox[3]
-
-    this.setDirty()
-  }
-}
-
-proto.setViewBox = function(nbox) {
-  var pixelRatio = this.pixelRatio
-  var viewBox = this.viewBox
-
-  viewBox[0] = Math.round(nbox[0] * pixelRatio)|0
-  viewBox[1] = Math.round(nbox[1] * pixelRatio)|0
-  viewBox[2] = Math.round(nbox[2] * pixelRatio)|0
-  viewBox[3] = Math.round(nbox[3] * pixelRatio)|0
-
-  var pickPixelRatio = this.pickPixelRatio
-  this.pickBuffer.shape = [
-    Math.round((nbox[2] - nbox[0]) * pickPixelRatio)|0,
-    Math.round((nbox[3] - nbox[1]) * pickPixelRatio)|0 ]
-
-  this.setDirty()
-}
-
-proto.update = function(options) {
-  options = options || {}
-
-  var gl = this.gl
-
-  this.pixelRatio      = options.pixelRatio || 1
-
-  var pixelRatio       = this.pixelRatio
-  this.pickPixelRatio  = Math.max(pixelRatio, 1)
-
-  this.setScreenBox(options.screenBox ||
-    [0, 0, gl.drawingBufferWidth/pixelRatio, gl.drawingBufferHeight/pixelRatio])
-
-  var screenBox = this.screenBox
-  this.setViewBox(options.viewBox ||
-    [0.125*(this.screenBox[2]-this.screenBox[0])/pixelRatio,
-     0.125*(this.screenBox[3]-this.screenBox[1])/pixelRatio,
-     0.875*(this.screenBox[2]-this.screenBox[0])/pixelRatio,
-     0.875*(this.screenBox[3]-this.screenBox[1])/pixelRatio])
-
-  var viewBox = this.viewBox
-  var aspectRatio = (viewBox[2] - viewBox[0]) / (viewBox[3] - viewBox[1])
-  this.setDataBox(options.dataBox || [-10, -10/aspectRatio, 10, 10/aspectRatio])
-
-  this.borderColor     = options.borderColor !== false ? (options.borderColor || [0,0,0,0]).slice() : false
-  this.backgroundColor = (options.backgroundColor || [0,0,0,0]).slice()
-
-  this.gridLineEnable  = (options.gridLineEnable || [true,true]).slice()
-  this.gridLineWidth   = (options.gridLineWidth || [1,1]).slice()
-  this.gridLineColor   = deepClone(options.gridLineColor ||
-    [[0.5,0.5,0.5,1],[0.5,0.5,0.5,1]])
-
-  this.zeroLineEnable   = (options.zeroLineEnable || [true, true]).slice()
-  this.zeroLineWidth    = (options.zeroLineWidth || [4, 4]).slice()
-  this.zeroLineColor    = deepClone(options.zeroLineColor ||
-    [[0, 0, 0, 1],[0, 0, 0, 1]])
-
-  this.tickMarkLength   = (options.tickMarkLength || [0,0,0,0]).slice()
-  this.tickMarkWidth    = (options.tickMarkWidth || [0,0,0,0]).slice()
-  this.tickMarkColor    = deepClone(options.tickMarkColor ||
-    [[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,0,0,1]])
-
-  this.titleCenter      = (options.titleCenter || [
-    0.5*(viewBox[0]+viewBox[2])/pixelRatio,(viewBox[3]+120)/pixelRatio]).slice()
-  this.titleEnable      = !('titleEnable' in options) || !!options.titleEnable
-  this.titleAngle       = options.titleAngle || 0
-  this.titleColor       = (options.titleColor || [0,0,0,1]).slice()
-
-  this.labelPad         = (options.labelPad || [15,15,15,15]).slice()
-  this.labelAngle       = (options.labelAngle ||
-    [0,Math.PI/2,0,3.0*Math.PI/2]).slice()
-  this.labelEnable      = (options.labelEnable || [true,true,true,true]).slice()
-  this.labelColor       = deepClone(options.labelColor ||
-    [[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,0,0,1]])
-
-  this.tickPad         = (options.tickPad || [15,15,15,15]).slice()
-  this.tickAngle       = (options.tickAngle || [0,0,0,0]).slice()
-  this.tickEnable      = (options.tickEnable || [true,true,true,true]).slice()
-  this.tickColor       = deepClone(options.tickColor ||
-    [[0,0,0,1],[0,0,0,1],[0,0,0,1],[0,0,0,1]])
-
-  this.borderLineEnable = (options.borderLineEnable ||
-                            [true,true,true,true]).slice()
-  this.borderLineWidth  = (options.borderLineWidth || [2,2,2,2]).slice()
-  this.borderLineColor  = deepClone(options.borderLineColor ||
-                          [[0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1],
-                           [0,0,0,1]])
-
-  var ticks = options.ticks || [ [], [] ]
-
-  //Compute bounds on ticks
-  var bounds = this._tickBounds
-  bounds[0] = bounds[1] =  Infinity
-  bounds[2] = bounds[3] = -Infinity
-  for(var i=0; i<2; ++i) {
-    var axisTicks = ticks[i].slice(0)
-    if(axisTicks.length === 0) {
-      continue
-    }
-    axisTicks.sort(compareTicks)
-    bounds[i]   = Math.min(bounds[i], axisTicks[0].x)
-    bounds[i+2] = Math.max(bounds[i+2], axisTicks[axisTicks.length-1].x)
-  }
-
-  //Update grid
-  this.grid.update({
-    bounds: bounds,
-    ticks:  ticks
-  })
-
-  //Update text
-  this.text.update({
-    bounds:     bounds,
-    ticks:      ticks,
-    labels:     options.labels    || ['x', 'y'],
-    labelSize:  options.labelSize || [12,12],
-    labelFont:  options.labelFont || ['sans-serif', 'sans-serif'],
-    labelFontStyle: options.labelFontStyle || ['normal', 'normal'],
-    labelFontWeight: options.labelFontWeight || ['normal', 'normal'],
-    labelFontVariant: options.labelFontVariant || ['normal', 'normal'],
-
-    title:      options.title     || '',
-    titleSize:  options.titleSize || 18,
-    titleFont:  options.titleFont || 'sans-serif',
-    titleFontStyle: options.titleFontStyle || 'normal',
-    titleFontWeight: options.titleFontWeight || 'normal',
-    titleFontVariant: options.titleFontVariant || 'normal'
-  })
-
-  this.static = !!options.static;
-
-  this.setDirty()
-}
-
-proto.dispose = function() {
-  this.box.dispose()
-  this.grid.dispose()
-  this.text.dispose()
-  this.line.dispose()
-  for(var i=this.objects.length-1; i>=0; --i) {
-    this.objects[i].dispose()
-  }
-  this.objects.length = 0
-  for(var i=this.overlays.length-1; i>=0; --i) {
-    this.overlays[i].dispose()
-  }
-  this.overlays.length = 0
-
-  this.gl = null
-}
-
-proto.addObject = function(object) {
-  if(this.objects.indexOf(object) < 0) {
-    this.objects.push(object)
-    this.setDirty()
-  }
-}
-
-proto.removeObject = function(object) {
-  var objects = this.objects
-  for(var i=0; i<objects.length; ++i) {
-    if(objects[i] === object) {
-      objects.splice(i,1)
-      this.setDirty()
-      break
-    }
-  }
-}
-
-proto.addOverlay = function(object) {
-  if(this.overlays.indexOf(object) < 0) {
-    this.overlays.push(object)
-    this.setOverlayDirty()
-  }
-}
-
-proto.removeOverlay = function(object) {
-  var objects = this.overlays
-  for(var i=0; i<objects.length; ++i) {
-    if(objects[i] === object) {
-      objects.splice(i,1)
-      this.setOverlayDirty()
-      break
-    }
-  }
-}
-
-function createGLPlot2D(options) {
-  var gl = options.gl
-  var pickBuffer = createPick(gl, [
-    gl.drawingBufferWidth, gl.drawingBufferHeight])
-  var plot = new GLPlot2D(gl, pickBuffer)
-  plot.grid = createGrid(plot)
-  plot.text = createText(plot)
-  plot.line = createLine(plot)
-  plot.box  = createBox(plot)
-  plot.update(options)
-  return plot
-}
-
-
-/***/ }),
-
-/***/ 4437:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4437
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -20313,10 +18665,10 @@ function createCamera(element, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 799:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 799
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var glslify      = __webpack_require__(3236)
 var createShader = __webpack_require__(9405)
@@ -20329,10 +18681,10 @@ module.exports = function(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4100:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4100
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -20348,7 +18700,7 @@ var mouseChange  = __webpack_require__(351)
 var perspective  = __webpack_require__(4772)
 var ortho        = __webpack_require__(4040)
 var createShader = __webpack_require__(799)
-var isMobile = __webpack_require__(9216)({ tablet: true, featureDetect: true })
+var isMobile = __webpack_require__(2431)({ tablet: true, featureDetect: true })
 
 module.exports = {
   createScene: createScene,
@@ -21190,249 +19542,10 @@ function calcCameraParams(scene, isOrtho) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6640:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
-
-var glslify = __webpack_require__(3236)
-
-exports.pointVertex       = glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 position;\n\nuniform mat3 matrix;\nuniform float pointSize;\nuniform float pointCloud;\n\nhighp float rand(vec2 co) {\n  highp float a = 12.9898;\n  highp float b = 78.233;\n  highp float c = 43758.5453;\n  highp float d = dot(co.xy, vec2(a, b));\n  highp float e = mod(d, 3.14);\n  return fract(sin(e) * c);\n}\n\nvoid main() {\n  vec3 hgPosition = matrix * vec3(position, 1);\n  gl_Position  = vec4(hgPosition.xy, 0, hgPosition.z);\n    // if we don't jitter the point size a bit, overall point cloud\n    // saturation 'jumps' on zooming, which is disturbing and confusing\n  gl_PointSize = pointSize * ((19.5 + rand(position)) / 20.0);\n  if(pointCloud != 0.0) { // pointCloud is truthy\n    // get the same square surface as circle would be\n    gl_PointSize *= 0.886;\n  }\n}"])
-exports.pointFragment     = glslify(["precision mediump float;\n#define GLSLIFY 1\n\nuniform vec4 color, borderColor;\nuniform float centerFraction;\nuniform float pointCloud;\n\nvoid main() {\n  float radius;\n  vec4 baseColor;\n  if(pointCloud != 0.0) { // pointCloud is truthy\n    if(centerFraction == 1.0) {\n      gl_FragColor = color;\n    } else {\n      gl_FragColor = mix(borderColor, color, centerFraction);\n    }\n  } else {\n    radius = length(2.0 * gl_PointCoord.xy - 1.0);\n    if(radius > 1.0) {\n      discard;\n    }\n    baseColor = mix(borderColor, color, step(radius, centerFraction));\n    gl_FragColor = vec4(baseColor.rgb * baseColor.a, baseColor.a);\n  }\n}\n"])
-exports.pickVertex        = glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 position;\nattribute vec4 pickId;\n\nuniform mat3 matrix;\nuniform float pointSize;\nuniform vec4 pickOffset;\n\nvarying vec4 fragId;\n\nvoid main() {\n  vec3 hgPosition = matrix * vec3(position, 1);\n  gl_Position  = vec4(hgPosition.xy, 0, hgPosition.z);\n  gl_PointSize = pointSize;\n\n  vec4 id = pickId + pickOffset;\n  id.y += floor(id.x / 256.0);\n  id.x -= floor(id.x / 256.0) * 256.0;\n\n  id.z += floor(id.y / 256.0);\n  id.y -= floor(id.y / 256.0) * 256.0;\n\n  id.w += floor(id.z / 256.0);\n  id.z -= floor(id.z / 256.0) * 256.0;\n\n  fragId = id;\n}\n"])
-exports.pickFragment      = glslify(["precision mediump float;\n#define GLSLIFY 1\n\nvarying vec4 fragId;\n\nvoid main() {\n  float radius = length(2.0 * gl_PointCoord.xy - 1.0);\n  if(radius > 1.0) {\n    discard;\n  }\n  gl_FragColor = fragId / 255.0;\n}\n"])
-
-
-/***/ }),
-
-/***/ 4696:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-var createShader = __webpack_require__(9405)
-var createBuffer = __webpack_require__(2762)
-
-var pool = __webpack_require__(1888)
-
-var SHADERS = __webpack_require__(6640)
-
-module.exports = createPointcloud2D
-
-function Pointcloud2D(plot, offsetBuffer, pickBuffer, shader, pickShader) {
-  this.plot           = plot
-  this.offsetBuffer   = offsetBuffer
-  this.pickBuffer     = pickBuffer
-  this.shader         = shader
-  this.pickShader     = pickShader
-  this.sizeMin        = 0.5
-  this.sizeMinCap     = 2
-  this.sizeMax        = 20
-  this.areaRatio      = 1.0
-  this.pointCount     = 0
-  this.color          = [1, 0, 0, 1]
-  this.borderColor    = [0, 0, 0, 1]
-  this.blend          = false
-  this.pickOffset     = 0
-  this.points         = null
-}
-
-var proto = Pointcloud2D.prototype
-
-proto.dispose = function() {
-  this.shader.dispose()
-  this.pickShader.dispose()
-  this.offsetBuffer.dispose()
-  this.pickBuffer.dispose()
-  this.plot.removeObject(this)
-}
-
-proto.update = function(options) {
-
-  var i
-
-  options = options || {}
-
-  function dflt(opt, value) {
-    if(opt in options) {
-      return options[opt]
-    }
-    return value
-  }
-
-  this.sizeMin      = dflt('sizeMin', 0.5)
-  // this.sizeMinCap      = dflt('sizeMinCap', 2)
-  this.sizeMax      = dflt('sizeMax', 20)
-  this.color        = dflt('color', [1, 0, 0, 1]).slice()
-  this.areaRatio    = dflt('areaRatio', 1)
-  this.borderColor  = dflt('borderColor', [0, 0, 0, 1]).slice()
-  this.blend        = dflt('blend', false)
-
-  //Update point data
-
-  // Attempt straight-through processing (STP) to avoid allocation and copy
-  // TODO eventually abstract out STP logic, maybe into `pool` or a layer above
-  var pointCount = options.positions.length >>> 1
-  var dataStraightThrough = options.positions instanceof Float32Array
-  var idStraightThrough = options.idToIndex instanceof Int32Array && options.idToIndex.length >= pointCount // permit larger to help reuse
-
-  var data          = options.positions
-  var packed        = dataStraightThrough ? data : pool.mallocFloat32(data.length)
-  var packedId      = idStraightThrough ? options.idToIndex : pool.mallocInt32(pointCount)
-
-  if(!dataStraightThrough) {
-    packed.set(data)
-  }
-
-  if(!idStraightThrough) {
-    packed.set(data)
-    for(i = 0; i < pointCount; i++) {
-      packedId[i] = i
-    }
-  }
-
-  this.points       = data
-
-  this.offsetBuffer.update(packed)
-  this.pickBuffer.update(packedId)
-
-  if(!dataStraightThrough) {
-    pool.free(packed)
-  }
-
-  if(!idStraightThrough) {
-    pool.free(packedId)
-  }
-
-  this.pointCount = pointCount
-  this.pickOffset = 0
-}
-
-function count(points, dataBox) {
-  var visiblePointCountEstimate = 0
-  var length = points.length >>> 1
-  var i
-  for(i = 0; i < length; i++) {
-    var x = points[i * 2]
-    var y = points[i * 2 + 1]
-    if(x >= dataBox[0] && x <= dataBox[2] && y >= dataBox[1] && y <= dataBox[3])
-      visiblePointCountEstimate++
-  }
-  return visiblePointCountEstimate
-}
-
-proto.unifiedDraw = (function() {
-  var MATRIX = [1, 0, 0,
-                0, 1, 0,
-                0, 0, 1]
-  var PICK_VEC4 = [0, 0, 0, 0]
-return function(pickOffset) {
-  var pick = pickOffset !== void(0)
-
-  var shader        = pick ? this.pickShader : this.shader
-  var gl            = this.plot.gl
-  var dataBox       = this.plot.dataBox
-
-  if(this.pointCount === 0) {
-    return pickOffset
-  }
-
-  var dataX   = dataBox[2] - dataBox[0]
-  var dataY   = dataBox[3] - dataBox[1]
-
-  var visiblePointCountEstimate = count(this.points, dataBox)
-  var basicPointSize =  this.plot.pickPixelRatio * Math.max(Math.min(this.sizeMinCap, this.sizeMin), Math.min(this.sizeMax, this.sizeMax / Math.pow(visiblePointCountEstimate, 0.33333)))
-
-  MATRIX[0] = 2.0 / dataX
-  MATRIX[4] = 2.0 / dataY
-  MATRIX[6] = -2.0 * dataBox[0] / dataX - 1.0
-  MATRIX[7] = -2.0 * dataBox[1] / dataY - 1.0
-
-  this.offsetBuffer.bind()
-
-  shader.bind()
-  shader.attributes.position.pointer()
-  shader.uniforms.matrix      = MATRIX
-  shader.uniforms.color       = this.color
-  shader.uniforms.borderColor = this.borderColor
-  shader.uniforms.pointCloud = basicPointSize < 5
-  shader.uniforms.pointSize = basicPointSize
-  shader.uniforms.centerFraction = Math.min(1, Math.max(0, Math.sqrt(1 - this.areaRatio)))
-
-  if(pick) {
-
-    PICK_VEC4[0] = ( pickOffset        & 0xff)
-    PICK_VEC4[1] = ((pickOffset >> 8)  & 0xff)
-    PICK_VEC4[2] = ((pickOffset >> 16) & 0xff)
-    PICK_VEC4[3] = ((pickOffset >> 24) & 0xff)
-
-    this.pickBuffer.bind()
-    shader.attributes.pickId.pointer(gl.UNSIGNED_BYTE)
-    shader.uniforms.pickOffset = PICK_VEC4
-    this.pickOffset = pickOffset
-  }
-
-  // Worth switching these off, but we can't make assumptions about other
-  // renderers, so let's restore it after each draw
-  var blend = gl.getParameter(gl.BLEND)
-  var dither = gl.getParameter(gl.DITHER)
-
-  if(blend && !this.blend)
-    gl.disable(gl.BLEND)
-  if(dither)
-    gl.disable(gl.DITHER)
-
-  gl.drawArrays(gl.POINTS, 0, this.pointCount)
-
-  if(blend && !this.blend)
-    gl.enable(gl.BLEND)
-  if(dither)
-    gl.enable(gl.DITHER)
-
-  return pickOffset + this.pointCount
-}
-})()
-
-proto.draw = proto.unifiedDraw
-proto.drawPick = proto.unifiedDraw
-
-proto.pick = function(x, y, value) {
-  var pickOffset = this.pickOffset
-  var pointCount = this.pointCount
-  if(value < pickOffset || value >= pickOffset + pointCount) {
-    return null
-  }
-  var pointId = value - pickOffset
-  var points = this.points
-  return {
-    object: this,
-    pointId: pointId,
-    dataCoord: [points[2 * pointId], points[2 * pointId + 1] ]
-  }
-}
-
-function createPointcloud2D(plot, options) {
-  var gl = plot.gl
-  var buffer = createBuffer(gl)
-  var pickBuffer = createBuffer(gl)
-  var shader = createShader(gl, SHADERS.pointVertex, SHADERS.pointFragment)
-  var pickShader = createShader(gl, SHADERS.pickVertex, SHADERS.pickFragment)
-
-  var result = new Pointcloud2D(plot, buffer, pickBuffer, shader, pickShader)
-  result.update(options)
-
-  //Register with plot
-  plot.addObject(result)
-
-  return result
-}
-
-
-/***/ }),
-
-/***/ 783:
-/***/ (function(module) {
+/***/ 783
+(module) {
 
 module.exports = slerp
 
@@ -21487,10 +19600,10 @@ function slerp (out, a, b, t) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5964:
-/***/ (function(module) {
+/***/ 5964
+(module) {
 
 "use strict";
 
@@ -21500,10 +19613,10 @@ module.exports = function(a){
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9366:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9366
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -21585,10 +19698,10 @@ function getGlyph(symbol, font, pixelRatio) {
   return fontCache[symbol] = [triSymbol, lineSymbol, bounds]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1283:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 1283
+(__unused_webpack_module, exports, __webpack_require__) {
 
 var createShaderWrapper = __webpack_require__(9405)
 var glslify = __webpack_require__(3236)
@@ -21667,10 +19780,10 @@ exports.createPickProject = function(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8418:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8418
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -22588,156 +20701,10 @@ function createPointCloud(options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4298:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var glslify = __webpack_require__(3236)
-
-exports.boxVertex = glslify(["precision mediump float;\n#define GLSLIFY 1\n\nattribute vec2 vertex;\n\nuniform vec2 cornerA, cornerB;\n\nvoid main() {\n  gl_Position = vec4(mix(cornerA, cornerB, vertex), 0, 1);\n}\n"])
-exports.boxFragment = glslify(["precision mediump float;\n#define GLSLIFY 1\n\nuniform vec4 color;\n\nvoid main() {\n  gl_FragColor = color;\n}\n"])
-
-
-/***/ }),
-
-/***/ 3161:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-var createShader = __webpack_require__(9405)
-var createBuffer = __webpack_require__(2762)
-
-var SHADERS = __webpack_require__(4298)
-
-module.exports = createSelectBox
-
-function SelectBox(plot, boxBuffer, boxShader) {
-  this.plot = plot
-  this.boxBuffer = boxBuffer
-  this.boxShader = boxShader
-
-  this.enabled = true
-
-  this.selectBox = [Infinity,Infinity,-Infinity,-Infinity]
-
-  this.borderColor = [0,0,0,1]
-  this.innerFill   = false
-  this.innerColor  = [0,0,0,0.25]
-  this.outerFill   = true
-  this.outerColor  = [0,0,0,0.5]
-  this.borderWidth = 10
-}
-
-var proto = SelectBox.prototype
-
-proto.draw = function() {
-  if(!this.enabled) {
-    return
-  }
-
-  var plot         = this.plot
-  var selectBox    = this.selectBox
-  var lineWidth    = this.borderWidth
-
-  var innerFill    = this.innerFill
-  var innerColor   = this.innerColor
-  var outerFill    = this.outerFill
-  var outerColor   = this.outerColor
-  var borderColor  = this.borderColor
-
-  var boxes        = plot.box
-  var screenBox    = plot.screenBox
-  var dataBox      = plot.dataBox
-  var viewBox      = plot.viewBox
-  var pixelRatio   = plot.pixelRatio
-
-  //Map select box into pixel coordinates
-  var loX = (selectBox[0]-dataBox[0])*(viewBox[2]-viewBox[0])/(dataBox[2]-dataBox[0])+viewBox[0]
-  var loY = (selectBox[1]-dataBox[1])*(viewBox[3]-viewBox[1])/(dataBox[3]-dataBox[1])+viewBox[1]
-  var hiX = (selectBox[2]-dataBox[0])*(viewBox[2]-viewBox[0])/(dataBox[2]-dataBox[0])+viewBox[0]
-  var hiY = (selectBox[3]-dataBox[1])*(viewBox[3]-viewBox[1])/(dataBox[3]-dataBox[1])+viewBox[1]
-
-  loX = Math.max(loX, viewBox[0])
-  loY = Math.max(loY, viewBox[1])
-  hiX = Math.min(hiX, viewBox[2])
-  hiY = Math.min(hiY, viewBox[3])
-
-  if(hiX < loX || hiY < loY) {
-    return
-  }
-
-  boxes.bind()
-
-  //Draw box
-  var screenWidth  = screenBox[2] - screenBox[0]
-  var screenHeight = screenBox[3] - screenBox[1]
-
-  if(this.outerFill) {
-    boxes.drawBox(0, 0, screenWidth, loY, outerColor)
-    boxes.drawBox(0, loY, loX, hiY, outerColor)
-    boxes.drawBox(0, hiY, screenWidth, screenHeight, outerColor)
-    boxes.drawBox(hiX, loY, screenWidth, hiY, outerColor)
-  }
-
-  if(this.innerFill) {
-    boxes.drawBox(loX, loY, hiX, hiY, innerColor)
-  }
-
-  //Draw border
-  if(lineWidth > 0) {
-
-    //Draw border
-    var w = lineWidth * pixelRatio
-    boxes.drawBox(loX-w, loY-w, hiX+w, loY+w, borderColor)
-    boxes.drawBox(loX-w, hiY-w, hiX+w, hiY+w, borderColor)
-    boxes.drawBox(loX-w, loY-w, loX+w, hiY+w, borderColor)
-    boxes.drawBox(hiX-w, loY-w, hiX+w, hiY+w, borderColor)
-  }
-}
-
-proto.update = function(options) {
-  options = options || {}
-
-  this.innerFill    = !!options.innerFill
-  this.outerFill    = !!options.outerFill
-  this.innerColor   = (options.innerColor   || [0,0,0,0.5]).slice()
-  this.outerColor   = (options.outerColor   || [0,0,0,0.5]).slice()
-  this.borderColor  = (options.borderColor || [0,0,0,1]).slice()
-  this.borderWidth  = options.borderWidth || 0
-  this.selectBox    = (options.selectBox || this.selectBox).slice()
-}
-
-proto.dispose = function() {
-  this.boxBuffer.dispose()
-  this.boxShader.dispose()
-  this.plot.removeOverlay(this)
-}
-
-function createSelectBox(plot, options) {
-  var gl = plot.gl
-  var buffer = createBuffer(gl, [
-    0, 0,
-    0, 1,
-    1, 0,
-    1, 1 ])
-  var shader = createShader(gl, SHADERS.boxVertex, SHADERS.boxFragment)
-  var selectBox = new SelectBox(plot, buffer, shader)
-  selectBox.update(options)
-  plot.addOverlay(selectBox)
-  return selectBox
-}
-
-
-/***/ }),
-
-/***/ 3589:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3589
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -22925,10 +20892,10 @@ function createSelectBuffer(gl, shape) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9405:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9405
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -23197,10 +21164,10 @@ function createShader(
 module.exports = createShader
 
 
-/***/ }),
+/***/ },
 
-/***/ 8866:
-/***/ (function(module) {
+/***/ 8866
+(module) {
 
 function GLError (rawError, shortMessage, longMessage) {
     this.shortMessage = shortMessage || ''
@@ -23217,10 +21184,10 @@ GLError.prototype.constructor = GLError
 module.exports = GLError
 
 
-/***/ }),
+/***/ },
 
-/***/ 8731:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8731
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -23508,10 +21475,10 @@ function createAttributeWrapper(
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3327:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3327
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -23725,10 +21692,10 @@ function createUniformWrapper(gl, wrapper, uniforms, locations) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 216:
-/***/ (function(module) {
+/***/ 216
+(module) {
 
 "use strict";
 
@@ -23789,10 +21756,10 @@ function makeReflectTypes(uniforms, useIndex) {
   return obj
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2145:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 2145
+(__unused_webpack_module, exports) {
 
 "use strict";
 
@@ -23875,10 +21842,10 @@ function runtimeAttributes(gl, program) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5091:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 5091
+(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
 
@@ -24019,104 +21986,10 @@ function createProgram(gl, vref, fref, attribs, locations) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4098:
-/***/ (function(module) {
-
-"use strict";
-
-
-module.exports = createSpikes2D
-
-function GLSpikes2D(plot) {
-  this.plot = plot
-  this.enable = [true, true, false, false]
-  this.width  = [1, 1, 1, 1]
-  this.color  = [[0,0,0,1],
-                 [0,0,0,1],
-                 [0,0,0,1],
-                 [0,0,0,1]]
-  this.center = [Infinity, Infinity]
-}
-
-var proto = GLSpikes2D.prototype
-
-proto.update = function(options) {
-  options = options || {}
-  this.enable = (options.enable || [true,true,false,false]).slice()
-  this.width  = (options.width || [1,1,1,1]).slice()
-  this.color  = (options.color || [
-                  [0,0,0,1],
-                  [0,0,0,1],
-                  [0,0,0,1],
-                  [0,0,0,1]]).map(function(x) { return x.slice() })
-  this.center = (options.center || [Infinity,Infinity]).slice()
-  this.plot.setOverlayDirty()
-}
-
-proto.draw = function() {
-  var spikeEnable = this.enable
-  var spikeWidth  = this.width
-  var spikeColor  = this.color
-  var spikeCenter = this.center
-  var plot        = this.plot
-  var line        = plot.line
-
-  var dataBox     = plot.dataBox
-  var viewPixels  = plot.viewBox
-
-  line.bind()
-
-  if(dataBox[0] <= spikeCenter[0] && spikeCenter[0] <= dataBox[2] &&
-     dataBox[1] <= spikeCenter[1] && spikeCenter[1] <= dataBox[3]) {
-
-    var centerX = viewPixels[0] + (spikeCenter[0] - dataBox[0]) / (dataBox[2] - dataBox[0]) * (viewPixels[2] - viewPixels[0])
-    var centerY = viewPixels[1] + (spikeCenter[1] - dataBox[1]) / (dataBox[3] - dataBox[1]) * (viewPixels[3] - viewPixels[1])
-
-    if(spikeEnable[0]) {
-     line.drawLine(
-       centerX, centerY,
-       viewPixels[0], centerY,
-       spikeWidth[0], spikeColor[0])
-    }
-    if(spikeEnable[1]) {
-     line.drawLine(
-       centerX, centerY,
-       centerX, viewPixels[1],
-       spikeWidth[1], spikeColor[1])
-    }
-    if(spikeEnable[2]) {
-      line.drawLine(
-        centerX, centerY,
-        viewPixels[2], centerY,
-        spikeWidth[2], spikeColor[2])
-    }
-    if(spikeEnable[3]) {
-      line.drawLine(
-        centerX, centerY,
-        centerX, viewPixels[3],
-        spikeWidth[3], spikeColor[3])
-    }
-  }
-}
-
-proto.dispose = function() {
-  this.plot.removeOverlay(this)
-}
-
-function createSpikes2D(plot, options) {
-  var spikes = new GLSpikes2D(plot)
-  spikes.update(options)
-  plot.addOverlay(spikes)
-  return spikes
-}
-
-
-/***/ }),
-
-/***/ 1493:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1493
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -24136,10 +22009,10 @@ module.exports = function(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4449:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4449
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -24338,10 +22211,10 @@ function createSpikes(gl, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6740:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 6740
+(__unused_webpack_module, exports, __webpack_require__) {
 
 var glslify       = __webpack_require__(3236)
 
@@ -24371,10 +22244,10 @@ exports.pickShader = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7815:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7815
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -24937,10 +22810,10 @@ module.exports.createTubeMesh = function(gl, params) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 990:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 990
+(__unused_webpack_module, exports, __webpack_require__) {
 
 var createShader = __webpack_require__(9405)
 var glslify = __webpack_require__(3236)
@@ -24992,10 +22865,10 @@ exports.createPickContourShader = function (gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9499:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9499
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -26380,10 +24253,10 @@ function createSurfacePlot (params) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7766:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7766
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -26949,10 +24822,10 @@ function createTexture2D(gl) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1433:
-/***/ (function(module) {
+/***/ 1433
+(module) {
 
 "use strict";
 
@@ -27010,10 +24883,10 @@ function doBind(gl, elements, attributes) {
 
 module.exports = doBind
 
-/***/ }),
+/***/ },
 
-/***/ 870:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 870
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -27056,10 +24929,10 @@ function createVAOEmulated(gl) {
 
 module.exports = createVAOEmulated
 
-/***/ }),
+/***/ },
 
-/***/ 7518:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7518
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -27150,10 +25023,10 @@ function createVAONative(gl, ext) {
 
 module.exports = createVAONative
 
-/***/ }),
+/***/ },
 
-/***/ 8116:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8116
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -27185,10 +25058,10 @@ function createVAO(gl, attributes, elements, elementsType) {
 module.exports = createVAO
 
 
-/***/ }),
+/***/ },
 
-/***/ 5632:
-/***/ (function(module) {
+/***/ 5632
+(module) {
 
 module.exports = add;
 
@@ -27207,10 +25080,10 @@ function add(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8192:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8192
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = angle
 
@@ -27241,10 +25114,10 @@ function angle(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9226:
-/***/ (function(module) {
+/***/ 9226
+(module) {
 
 module.exports = ceil
 
@@ -27263,10 +25136,10 @@ function ceil(out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3126:
-/***/ (function(module) {
+/***/ 3126
+(module) {
 
 module.exports = clone;
 
@@ -27284,10 +25157,10 @@ function clone(a) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3990:
-/***/ (function(module) {
+/***/ 3990
+(module) {
 
 module.exports = copy;
 
@@ -27305,10 +25178,10 @@ function copy(out, a) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1091:
-/***/ (function(module) {
+/***/ 1091
+(module) {
 
 module.exports = create;
 
@@ -27325,10 +25198,10 @@ function create() {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5911:
-/***/ (function(module) {
+/***/ 5911
+(module) {
 
 module.exports = cross;
 
@@ -27350,18 +25223,18 @@ function cross(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5455:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5455
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(7056)
 
 
-/***/ }),
+/***/ },
 
-/***/ 7056:
-/***/ (function(module) {
+/***/ 7056
+(module) {
 
 module.exports = distance;
 
@@ -27379,18 +25252,18 @@ function distance(a, b) {
     return Math.sqrt(x*x + y*y + z*z)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4008:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4008
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(6690)
 
 
-/***/ }),
+/***/ },
 
-/***/ 6690:
-/***/ (function(module) {
+/***/ 6690
+(module) {
 
 module.exports = divide;
 
@@ -27409,10 +25282,10 @@ function divide(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 244:
-/***/ (function(module) {
+/***/ 244
+(module) {
 
 module.exports = dot;
 
@@ -27427,18 +25300,18 @@ function dot(a, b) {
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2613:
-/***/ (function(module) {
+/***/ 2613
+(module) {
 
 module.exports = 0.000001
 
 
-/***/ }),
+/***/ },
 
-/***/ 9922:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9922
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = equals
 
@@ -27464,10 +25337,10 @@ function equals(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9265:
-/***/ (function(module) {
+/***/ 9265
+(module) {
 
 module.exports = exactEquals
 
@@ -27483,10 +25356,10 @@ function exactEquals(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2681:
-/***/ (function(module) {
+/***/ 2681
+(module) {
 
 module.exports = floor
 
@@ -27505,10 +25378,10 @@ function floor(out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5137:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5137
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = forEach;
 
@@ -27555,10 +25428,10 @@ function forEach(a, stride, offset, count, fn, arg) {
         return a
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2825:
-/***/ (function(module) {
+/***/ 2825
+(module) {
 
 module.exports = fromValues;
 
@@ -27578,10 +25451,10 @@ function fromValues(x, y, z) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2931:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2931
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = {
   EPSILON: __webpack_require__(2613)
@@ -27632,10 +25505,10 @@ module.exports = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 811:
-/***/ (function(module) {
+/***/ 811
+(module) {
 
 module.exports = inverse;
 
@@ -27653,18 +25526,18 @@ function inverse(out, a) {
   return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 868:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 868
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(1387)
 
 
-/***/ }),
+/***/ },
 
-/***/ 1387:
-/***/ (function(module) {
+/***/ 1387
+(module) {
 
 module.exports = length;
 
@@ -27681,10 +25554,10 @@ function length(a) {
     return Math.sqrt(x*x + y*y + z*z)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 6658:
-/***/ (function(module) {
+/***/ 6658
+(module) {
 
 module.exports = lerp;
 
@@ -27707,10 +25580,10 @@ function lerp(out, a, b, t) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7417:
-/***/ (function(module) {
+/***/ 7417
+(module) {
 
 module.exports = max;
 
@@ -27729,10 +25602,10 @@ function max(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8107:
-/***/ (function(module) {
+/***/ 8107
+(module) {
 
 module.exports = min;
 
@@ -27751,18 +25624,18 @@ function min(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4505:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4505
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(5847)
 
 
-/***/ }),
+/***/ },
 
-/***/ 5847:
-/***/ (function(module) {
+/***/ 5847
+(module) {
 
 module.exports = multiply;
 
@@ -27781,10 +25654,10 @@ function multiply(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5093:
-/***/ (function(module) {
+/***/ 5093
+(module) {
 
 module.exports = negate;
 
@@ -27802,10 +25675,10 @@ function negate(out, a) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3536:
-/***/ (function(module) {
+/***/ 3536
+(module) {
 
 module.exports = normalize;
 
@@ -27831,10 +25704,10 @@ function normalize(out, a) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7636:
-/***/ (function(module) {
+/***/ 7636
+(module) {
 
 module.exports = random;
 
@@ -27858,10 +25731,10 @@ function random(out, scale) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 6894:
-/***/ (function(module) {
+/***/ 6894
+(module) {
 
 module.exports = rotateX;
 
@@ -27893,10 +25766,10 @@ function rotateX(out, a, b, c){
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 109:
-/***/ (function(module) {
+/***/ 109
+(module) {
 
 module.exports = rotateY;
 
@@ -27928,10 +25801,10 @@ function rotateY(out, a, b, c){
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8692:
-/***/ (function(module) {
+/***/ 8692
+(module) {
 
 module.exports = rotateZ;
 
@@ -27963,10 +25836,10 @@ function rotateZ(out, a, b, c){
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2447:
-/***/ (function(module) {
+/***/ 2447
+(module) {
 
 module.exports = round
 
@@ -27985,10 +25858,10 @@ function round(out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6621:
-/***/ (function(module) {
+/***/ 6621
+(module) {
 
 module.exports = scale;
 
@@ -28007,10 +25880,10 @@ function scale(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8489:
-/***/ (function(module) {
+/***/ 8489
+(module) {
 
 module.exports = scaleAndAdd;
 
@@ -28030,10 +25903,10 @@ function scaleAndAdd(out, a, b, scale) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1463:
-/***/ (function(module) {
+/***/ 1463
+(module) {
 
 module.exports = set;
 
@@ -28053,26 +25926,26 @@ function set(out, x, y, z) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 6141:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6141
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(2953)
 
 
-/***/ }),
+/***/ },
 
-/***/ 5486:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5486
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(3066)
 
 
-/***/ }),
+/***/ },
 
-/***/ 2953:
-/***/ (function(module) {
+/***/ 2953
+(module) {
 
 module.exports = squaredDistance;
 
@@ -28090,10 +25963,10 @@ function squaredDistance(a, b) {
     return x*x + y*y + z*z
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3066:
-/***/ (function(module) {
+/***/ 3066
+(module) {
 
 module.exports = squaredLength;
 
@@ -28110,18 +25983,18 @@ function squaredLength(a) {
     return x*x + y*y + z*z
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2229:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2229
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(6843)
 
 
-/***/ }),
+/***/ },
 
-/***/ 6843:
-/***/ (function(module) {
+/***/ 6843
+(module) {
 
 module.exports = subtract;
 
@@ -28140,10 +26013,10 @@ function subtract(out, a, b) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 492:
-/***/ (function(module) {
+/***/ 492
+(module) {
 
 module.exports = transformMat3;
 
@@ -28163,10 +26036,10 @@ function transformMat3(out, a, m) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5673:
-/***/ (function(module) {
+/***/ 5673
+(module) {
 
 module.exports = transformMat4;
 
@@ -28189,44 +26062,54 @@ function transformMat4(out, a, m) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 264:
-/***/ (function(module) {
+/***/ 264
+(module) {
 
 module.exports = transformQuat;
 
 /**
  * Transforms the vec3 with a quat
  *
+ * Note: the quaternion must be a unit quaternion (|q| = 1) in
+ * order for this operation to be valid.
+ *
  * @param {vec3} out the receiving vector
  * @param {vec3} a the vector to transform
- * @param {quat} q quaternion to transform with
+ * @param {quat} q unit quaternion to transform with
  * @returns {vec3} out
  */
 function transformQuat(out, a, q) {
-    // benchmarks: http://jsperf.com/quaternion-transform-vec3-implementations
+    // Fast Vector Rotation using Quaternions by Robert Eisele
+    // https://raw.org/proof/vector-rotation-using-quaternions/
 
     var x = a[0], y = a[1], z = a[2],
-        qx = q[0], qy = q[1], qz = q[2], qw = q[3],
+        qx = q[0], qy = q[1], qz = q[2], qw = q[3]
 
-        // calculate quat * vec
-        ix = qw * x + qy * z - qz * y,
-        iy = qw * y + qz * x - qx * z,
-        iz = qw * z + qx * y - qy * x,
-        iw = -qx * x - qy * y - qz * z
+    // t = q x v
+    var tx = qy * z - qz * y
+    var ty = qz * x - qx * z
+    var tz = qx * y - qy * x
 
-    // calculate result * inverse quat
-    out[0] = ix * qw + iw * -qx + iy * -qz - iz * -qy
-    out[1] = iy * qw + iw * -qy + iz * -qx - ix * -qz
-    out[2] = iz * qw + iw * -qz + ix * -qy - iy * -qx
+    // t = 2t
+    tx *= 2
+    ty *= 2
+    tz *= 2
+
+    // v + w t + q x t
+    out[0] = x + qw * tx + qy * tz - qz * ty
+    out[1] = y + qw * ty + qz * tx - qx * tz
+    out[2] = z + qw * tz + qx * ty - qy * tx
+
     return out
 }
 
-/***/ }),
 
-/***/ 4361:
-/***/ (function(module) {
+/***/ },
+
+/***/ 4361
+(module) {
 
 module.exports = add
 
@@ -28247,10 +26130,10 @@ function add (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2335:
-/***/ (function(module) {
+/***/ 2335
+(module) {
 
 module.exports = clone
 
@@ -28270,10 +26153,10 @@ function clone (a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2933:
-/***/ (function(module) {
+/***/ 2933
+(module) {
 
 module.exports = copy
 
@@ -28293,10 +26176,10 @@ function copy (out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7536:
-/***/ (function(module) {
+/***/ 7536
+(module) {
 
 module.exports = create
 
@@ -28315,10 +26198,10 @@ function create () {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4691:
-/***/ (function(module) {
+/***/ 4691
+(module) {
 
 module.exports = distance
 
@@ -28338,10 +26221,10 @@ function distance (a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1373:
-/***/ (function(module) {
+/***/ 1373
+(module) {
 
 module.exports = divide
 
@@ -28362,10 +26245,10 @@ function divide (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3750:
-/***/ (function(module) {
+/***/ 3750
+(module) {
 
 module.exports = dot
 
@@ -28381,10 +26264,10 @@ function dot (a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3390:
-/***/ (function(module) {
+/***/ 3390
+(module) {
 
 module.exports = fromValues
 
@@ -28407,10 +26290,10 @@ function fromValues (x, y, z, w) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9970:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9970
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = {
   create: __webpack_require__(7536),
@@ -28441,10 +26324,10 @@ module.exports = {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4494:
-/***/ (function(module) {
+/***/ 4494
+(module) {
 
 module.exports = inverse
 
@@ -28464,10 +26347,10 @@ function inverse (out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6808:
-/***/ (function(module) {
+/***/ 6808
+(module) {
 
 module.exports = length
 
@@ -28486,10 +26369,10 @@ function length (a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2573:
-/***/ (function(module) {
+/***/ 2573
+(module) {
 
 module.exports = lerp
 
@@ -28515,10 +26398,10 @@ function lerp (out, a, b, t) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 160:
-/***/ (function(module) {
+/***/ 160
+(module) {
 
 module.exports = max
 
@@ -28539,10 +26422,10 @@ function max (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2334:
-/***/ (function(module) {
+/***/ 2334
+(module) {
 
 module.exports = min
 
@@ -28563,10 +26446,10 @@ function min (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3576:
-/***/ (function(module) {
+/***/ 3576
+(module) {
 
 module.exports = multiply
 
@@ -28587,10 +26470,10 @@ function multiply (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1498:
-/***/ (function(module) {
+/***/ 1498
+(module) {
 
 module.exports = negate
 
@@ -28610,10 +26493,10 @@ function negate (out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5177:
-/***/ (function(module) {
+/***/ 5177
+(module) {
 
 module.exports = normalize
 
@@ -28641,10 +26524,10 @@ function normalize (out, a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9131:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9131
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var vecNormalize = __webpack_require__(5177)
 var vecScale = __webpack_require__(9288)
@@ -28672,10 +26555,10 @@ function random (out, scale) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 9288:
-/***/ (function(module) {
+/***/ 9288
+(module) {
 
 module.exports = scale
 
@@ -28696,10 +26579,10 @@ function scale (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4844:
-/***/ (function(module) {
+/***/ 4844
+(module) {
 
 module.exports = scaleAndAdd
 
@@ -28721,10 +26604,10 @@ function scaleAndAdd (out, a, b, scale) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4578:
-/***/ (function(module) {
+/***/ 4578
+(module) {
 
 module.exports = set
 
@@ -28747,10 +26630,10 @@ function set (out, x, y, z, w) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7960:
-/***/ (function(module) {
+/***/ 7960
+(module) {
 
 module.exports = squaredDistance
 
@@ -28770,10 +26653,10 @@ function squaredDistance (a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 483:
-/***/ (function(module) {
+/***/ 483
+(module) {
 
 module.exports = squaredLength
 
@@ -28792,10 +26675,10 @@ function squaredLength (a) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6860:
-/***/ (function(module) {
+/***/ 6860
+(module) {
 
 module.exports = subtract
 
@@ -28816,10 +26699,10 @@ function subtract (out, a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5352:
-/***/ (function(module) {
+/***/ 5352
+(module) {
 
 module.exports = transformMat4
 
@@ -28841,10 +26724,10 @@ function transformMat4 (out, a, m) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4041:
-/***/ (function(module) {
+/***/ 4041
+(module) {
 
 module.exports = transformQuat
 
@@ -28875,10 +26758,10 @@ function transformQuat (out, a, q) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1848:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1848
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var tokenize = __webpack_require__(4905)
 var atob     = __webpack_require__(6468)
@@ -28905,10 +26788,10 @@ function getName(src) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5874:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5874
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = tokenize
 
@@ -29287,10 +27170,10 @@ function tokenize(opt) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3508:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3508
+(module, __unused_webpack_exports, __webpack_require__) {
 
 // 300es builtins/reserved words that were previously valid in v100
 var v100 = __webpack_require__(6852)
@@ -29363,10 +27246,10 @@ module.exports = v100.concat([
 ])
 
 
-/***/ }),
+/***/ },
 
-/***/ 6852:
-/***/ (function(module) {
+/***/ 6852
+(module) {
 
 module.exports = [
   // Keep this list sorted
@@ -29520,10 +27403,10 @@ module.exports = [
 ]
 
 
-/***/ }),
+/***/ },
 
-/***/ 7932:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7932
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var v100 = __webpack_require__(620)
 
@@ -29614,10 +27497,10 @@ module.exports = v100.slice().concat([
 ])
 
 
-/***/ }),
+/***/ },
 
-/***/ 620:
-/***/ (function(module) {
+/***/ 620
+(module) {
 
 module.exports = [
   // current
@@ -29715,10 +27598,10 @@ module.exports = [
 ]
 
 
-/***/ }),
+/***/ },
 
-/***/ 7827:
-/***/ (function(module) {
+/***/ 7827
+(module) {
 
 module.exports = [
     '<<='
@@ -29769,10 +27652,10 @@ module.exports = [
 ]
 
 
-/***/ }),
+/***/ },
 
-/***/ 4905:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4905
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var tokenize = __webpack_require__(5874)
 
@@ -29789,10 +27672,10 @@ function tokenizeString(str, opt) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3236:
-/***/ (function(module) {
+/***/ 3236
+(module) {
 
 module.exports = function(strings) {
   if (typeof strings === 'string') strings = [strings]
@@ -29806,10 +27689,10 @@ module.exports = function(strings) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7520:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7520
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -29838,10 +27721,10 @@ function detect() {
 module.exports = isBrowser && detect()
 
 
-/***/ }),
+/***/ },
 
-/***/ 3778:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 3778
+(__unused_webpack_module, exports) {
 
 /*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
 exports.read = function (buffer, offset, isLE, mLen, nBytes) {
@@ -29930,10 +27813,10 @@ exports.write = function (buffer, value, offset, isLE, mLen, nBytes) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8954:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8954
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -30376,10 +28259,10 @@ function incrementalConvexHull(points, randomSearch) {
   return triangles.boundary()
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3352:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3352
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -30749,35 +28632,17 @@ function createWrapper(intervals) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7762:
-/***/ (function(module) {
-
-"use strict";
-
-
-function iota(n) {
-  var result = new Array(n)
-  for(var i=0; i<n; ++i) {
-    result[i] = i
-  }
-  return result
-}
-
-module.exports = iota
-
-/***/ }),
-
-/***/ 9507:
-/***/ (function(module) {
+/***/ 9507
+(module) {
 
 module.exports = true;
 
-/***/ }),
+/***/ },
 
-/***/ 7163:
-/***/ (function(module) {
+/***/ 7163
+(module) {
 
 /*!
  * Determine if an object is a Buffer
@@ -30802,10 +28667,56 @@ function isSlowBuffer (obj) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5219:
-/***/ (function(module) {
+/***/ 2431
+(module) {
+
+"use strict";
+
+
+module.exports = isMobile
+module.exports.isMobile = isMobile
+module.exports["default"] = isMobile
+
+const mobileRE = /(android|bb\d+|meego).+mobile|armv7l|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|redmi|series[46]0|samsungbrowser.*mobile|symbian|treo|up\.(browser|link)|vodafone|wap|windows (ce|phone)|xda|xiino/i
+const notMobileRE = /CrOS/
+
+const tabletRE = /android|ipad|playbook|silk/i
+
+function isMobile (opts) {
+  if (!opts) opts = {}
+  let ua = opts.ua
+  if (!ua && typeof navigator !== 'undefined') ua = navigator.userAgent
+  if (ua && ua.headers && typeof ua.headers['user-agent'] === 'string') {
+    ua = ua.headers['user-agent']
+  }
+  if (typeof ua !== 'string') return false
+
+  let result =
+    (mobileRE.test(ua) && !notMobileRE.test(ua)) ||
+    (!!opts.tablet && tabletRE.test(ua))
+
+  if (
+    !result &&
+    opts.tablet &&
+    opts.featureDetect &&
+    navigator &&
+    navigator.maxTouchPoints > 1 &&
+    ua.indexOf('Macintosh') !== -1 &&
+    ua.indexOf('Safari') !== -1
+  ) {
+    result = true
+  }
+
+  return result
+}
+
+
+/***/ },
+
+/***/ 5219
+(module) {
 
 "use strict";
 
@@ -30845,20 +28756,20 @@ module.exports = function(str){
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 395:
-/***/ (function(module) {
+/***/ 395
+(module) {
 
 function lerp(v0, v1, t) {
     return v0*(1-t)+v1*t
 }
 module.exports = lerp
 
-/***/ }),
+/***/ },
 
-/***/ 2652:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2652
+(module, __unused_webpack_exports, __webpack_require__) {
 
 /*jshint unused:true*/
 /*
@@ -31040,10 +28951,10 @@ function combine(out, a, b, scale1, scale2) {
     out[2] = a[2] * scale1 + b[2] * scale2
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4335:
-/***/ (function(module) {
+/***/ 4335
+(module) {
 
 module.exports = function normalize(out, mat) {
     var m44 = mat[15]
@@ -31056,10 +28967,10 @@ module.exports = function normalize(out, mat) {
     return true
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7442:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7442
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var lerp = __webpack_require__(6658)
 
@@ -31114,10 +29025,10 @@ function vec4() {
     return [0,0,0,1]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7182:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7182
+(module, __unused_webpack_exports, __webpack_require__) {
 
 /*
 Input:  translation ; a 3 component vector
@@ -31180,10 +29091,10 @@ module.exports = function recomposeMat4(matrix, translation, scale, skew, perspe
     return matrix
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4192:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1811
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -31386,10 +29297,10 @@ function createMatrixCameraController(options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3090:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3090
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -31474,10 +29385,10 @@ function monotoneConvexHull2D(points) {
   return result
 }
 
-/***/ }),
+/***/ },
 
-/***/ 351:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 351
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -31687,10 +29598,10 @@ function mouseListen (element, callback) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 24:
-/***/ (function(module) {
+/***/ 24
+(module) {
 
 var rootPosition = { left: 0, top: 0 }
 
@@ -31719,10 +29630,10 @@ function getBoundingClientOffset (element) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 4687:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 4687
+(__unused_webpack_module, exports) {
 
 "use strict";
 
@@ -31787,15 +29698,82 @@ function mouseRelativeY(ev) {
 exports.y = mouseRelativeY
 
 
-/***/ }),
+/***/ },
 
-/***/ 8512:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2288
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
 
-var toPX = __webpack_require__(665)
+var parseUnit = __webpack_require__(3202)
+
+module.exports = toPX
+
+var PIXELS_PER_INCH = 96
+
+function getPropertyInPX(element, prop) {
+  var parts = parseUnit(getComputedStyle(element).getPropertyValue(prop))
+  return parts[0] * toPX(parts[1], element)
+}
+
+//This brutal hack is needed
+function getSizeBrutal(unit, element) {
+  var testDIV = document.createElement('div')
+  testDIV.style['font-size'] = '128' + unit
+  element.appendChild(testDIV)
+  var size = getPropertyInPX(testDIV, 'font-size') / 128
+  element.removeChild(testDIV)
+  return size
+}
+
+function toPX(str, element) {
+  element = element || document.body
+  str = (str || 'px').trim().toLowerCase()
+  if(element === window || element === document) {
+    element = document.body 
+  }
+  switch(str) {
+    case '%':  //Ambiguous, not sure if we should use width or height
+      return element.clientHeight / 100.0
+    case 'ch':
+    case 'ex':
+      return getSizeBrutal(str, element)
+    case 'em':
+      return getPropertyInPX(element, 'font-size')
+    case 'rem':
+      return getPropertyInPX(document.body, 'font-size')
+    case 'vw':
+      return window.innerWidth/100
+    case 'vh':
+      return window.innerHeight/100
+    case 'vmin':
+      return Math.min(window.innerWidth, window.innerHeight) / 100
+    case 'vmax':
+      return Math.max(window.innerWidth, window.innerHeight) / 100
+    case 'in':
+      return PIXELS_PER_INCH
+    case 'cm':
+      return PIXELS_PER_INCH / 2.54
+    case 'mm':
+      return PIXELS_PER_INCH / 25.4
+    case 'pt':
+      return PIXELS_PER_INCH / 72
+    case 'pc':
+      return PIXELS_PER_INCH / 6
+  }
+  return 1
+}
+
+/***/ },
+
+/***/ 8512
+(module, __unused_webpack_exports, __webpack_require__) {
+
+"use strict";
+
+
+var toPX = __webpack_require__(2288)
 
 module.exports = mouseWheelListen
 
@@ -31835,10 +29813,10 @@ function mouseWheelListen(element, callback, noScroll) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 2640:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2640
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -32223,10 +30201,10 @@ function createSurfaceExtractor(args) {
     typesig)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 6199:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 6199
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -32329,12 +30307,12 @@ function cwiseCompiler(user_args) {
 var TEMPLATE_CACHE  = {}
 var GRADIENT_CACHE  = {}
 
-var EmptyProc = {
+var EmptyProc = (/* unused pure expression or super */ null && ({
   body: "",
   args: [],
   thisVars: [],
   localVars: []
-}
+}))
 
 var centralDiff = cwiseCompiler({
   funcName: 'cdiff'
@@ -32498,10 +30476,10 @@ module.exports = function gradient(out, inp, bc) {
   return cached(out, inp)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4317:
-/***/ (function(module) {
+/***/ 4317
+(module) {
 
 "use strict";
 
@@ -32615,10 +30593,10 @@ module.exports.d2 = interp2d
 module.exports.d3 = interp3d
 
 
-/***/ }),
+/***/ },
 
-/***/ 5298:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 5298
+(__unused_webpack_module, exports) {
 
 "use strict";
 
@@ -33013,10 +30991,10 @@ exports.assign = makeOp({
   funcName: "assign" })
 
 
-/***/ }),
+/***/ },
 
-/***/ 9994:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9994
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -33042,10 +31020,10 @@ module.exports = function convert(arr, result) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8277:
-/***/ (function(module) {
+/***/ 8277
+(module) {
 
 "use strict";
 
@@ -33137,10 +31115,10 @@ module.exports = compileCwise({
 });
 
 
-/***/ }),
+/***/ },
 
-/***/ 7640:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7640
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -33896,10 +31874,10 @@ function compileSort(order, dtype) {
 
 module.exports = compileSort
 
-/***/ }),
+/***/ },
 
-/***/ 446:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 446
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -33922,10 +31900,10 @@ function sort(array) {
 
 module.exports = sort
 
-/***/ }),
+/***/ },
 
-/***/ 9618:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9618
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var isBuffer = __webpack_require__(7163)
 
@@ -34928,10 +32906,10 @@ function wrappedNDArrayCtor(data, shape, stride, offset) {
 module.exports = wrappedNDArrayCtor
 
 
-/***/ }),
+/***/ },
 
-/***/ 1278:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1278
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -34977,10 +32955,10 @@ function nextafter(x, y) {
   return doubleBits.pack(lo, hi)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8406:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 8406
+(__unused_webpack_module, exports) {
 
 var DEFAULT_NORMALS_EPSILON = 1e-6;
 var DEFAULT_FACE_EPSILON = 1e-6;
@@ -35107,10 +33085,10 @@ exports.faceNormals = function(faces, positions, specifiedEpsilon) {
 
 
 
-/***/ }),
+/***/ },
 
-/***/ 4081:
-/***/ (function(module) {
+/***/ 4081
+(module) {
 
 "use strict";
 
@@ -35155,10 +33133,10 @@ function quatFromFrame(
   return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 9977:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9977
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -35555,10 +33533,10 @@ function createOrbitController(options) {
   return result
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1371:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1371
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 /*!
@@ -35577,10 +33555,10 @@ module.exports = function padLeft(str, num, ch) {
   return repeat(ch, num) + str;
 };
 
-/***/ }),
+/***/ },
 
-/***/ 3202:
-/***/ (function(module) {
+/***/ 3202
+(module) {
 
 module.exports = function parseUnit(str, out) {
     if (!out)
@@ -35593,10 +33571,10 @@ module.exports = function parseUnit(str, out) {
     return out
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3088:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3088
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -35730,10 +33708,10 @@ function planarDual(cells, positions) {
   return cycles
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5609:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5609
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -35792,10 +33770,10 @@ function trimLeaves(edges, positions) {
   return [ nedges, npositions ]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2095:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2095
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36003,10 +33981,10 @@ function planarGraphToPolyline(edges, positions) {
   return result
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5085:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5085
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = preprocessPolygon
 
@@ -36160,10 +34138,10 @@ function preprocessPolygon(loops) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 9346:
-/***/ (function(module) {
+/***/ 9346
+(module) {
 
 "use strict";
 //Optimized version for triangle closest point
@@ -36364,17 +34342,17 @@ function closestPoint2d(V0, V1, V2, point, result) {
 module.exports = closestPoint2d;
 
 
-/***/ }),
+/***/ },
 
-/***/ 8648:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8648
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = __webpack_require__(783)
 
-/***/ }),
+/***/ },
 
-/***/ 2653:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2653
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36393,10 +34371,10 @@ function add (a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5838:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5838
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36414,10 +34392,10 @@ function float2rat(v) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8987:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 8987
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36438,10 +34416,10 @@ function muls(a, x) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 544:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 544
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36460,10 +34438,10 @@ function sub(a, b) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 5771:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5771
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36499,10 +34477,10 @@ function reduceCellComplex(cells) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3233:
-/***/ (function(module) {
+/***/ 3233
+(module) {
 
 "use strict";
 /*!
@@ -36577,10 +34555,10 @@ function repeat(str, num) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3025:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3025
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports =
   __webpack_require__.g.performance &&
@@ -36591,10 +34569,10 @@ module.exports =
   }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7004:
-/***/ (function(module) {
+/***/ 7004
+(module) {
 
 "use strict";
 
@@ -36632,10 +34610,10 @@ function compressExpansion(e) {
   return e
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2962:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2962
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36720,10 +34698,10 @@ function generateDispatch() {
 
 generateDispatch()
 
-/***/ }),
+/***/ },
 
-/***/ 1944:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1944
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36741,10 +34719,10 @@ function robustDotProduct(a, b) {
   return r
 }
 
-/***/ }),
+/***/ },
 
-/***/ 2646:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 2646
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -36951,10 +34929,10 @@ function generateInSphereTest() {
 
 generateInSphereTest()
 
-/***/ }),
+/***/ },
 
-/***/ 727:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 727
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37047,10 +35025,10 @@ function generateDispatch() {
 
 generateDispatch()
 
-/***/ }),
+/***/ },
 
-/***/ 3250:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3250
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37210,10 +35188,10 @@ function generateOrientationProc() {
 
 generateOrientationProc()
 
-/***/ }),
+/***/ },
 
-/***/ 5382:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5382
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37246,10 +35224,10 @@ function robustProduct(a, b) {
   return r
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3012:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3012
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37303,10 +35281,10 @@ function scaleLinearExpansion(e, scale) {
   return g
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1125:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1125
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37357,10 +35335,10 @@ function segmentsIntersect(a0, a1, b0, b1) {
   return true
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8545:
-/***/ (function(module) {
+/***/ 8545
+(module) {
 
 "use strict";
 
@@ -37520,10 +35498,10 @@ function robustSubtract(e, f) {
   return g
 }
 
-/***/ }),
+/***/ },
 
-/***/ 8210:
-/***/ (function(module) {
+/***/ 8210
+(module) {
 
 "use strict";
 
@@ -37683,10 +35661,10 @@ function linearExpansionSum(e, f) {
   return g
 }
 
-/***/ }),
+/***/ },
 
-/***/ 9127:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 9127
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37701,10 +35679,10 @@ function boundary(cells) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7765:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7765
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -37870,10 +35848,10 @@ function extractContour(cells, values, level, d) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1570:
-/***/ (function(module) {
+/***/ 1570
+(module) {
 
 "use strict";
 
@@ -38177,10 +36155,10 @@ function getPolygonizer(d) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 6803:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 6803
+(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
 var __webpack_unused_export__;
@@ -38528,10 +36506,10 @@ function connectedComponents(cells, vertex_count) {
 __webpack_unused_export__ = connectedComponents
 
 
-/***/ }),
+/***/ },
 
-/***/ 3105:
-/***/ (function(__unused_webpack_module, exports) {
+/***/ 3105
+(__unused_webpack_module, exports) {
 
 "use strict";
 /**
@@ -38740,10 +36718,10 @@ exports.nextCombination = function(v) {
 
 
 
-/***/ }),
+/***/ },
 
-/***/ 2014:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 2014
+(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
  "use restrict";
@@ -39090,10 +37068,10 @@ function connectedComponents(cells, vertex_count) {
 exports.connectedComponents = connectedComponents
 
 
-/***/ }),
+/***/ },
 
-/***/ 4623:
-/***/ (function(module) {
+/***/ 4623
+(module) {
 
 "use strict";
  "use restrict";
@@ -39153,10 +37131,10 @@ UnionFind.prototype.link = function(x, y) {
 
 
 
-/***/ }),
+/***/ },
 
-/***/ 5878:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5878
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -39431,10 +37409,10 @@ function simplifyPolygon(cells, positions, minArea) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1303:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 1303
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -39533,10 +37511,10 @@ function orderSegments(b, a) {
   return ar[0] - br[0]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 4209:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4209
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -39770,10 +37748,10 @@ function createSlabDecomposition(segments) {
   return new SlabDecomposition(slabs, lines, horizontal)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5202:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 5202
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -39868,10 +37846,10 @@ function negative(points, plane) {
   return neg
 }
 
-/***/ }),
+/***/ },
 
-/***/ 3387:
-/***/ (function(module, exports, __webpack_require__) {
+/***/ 3387
+(module, exports, __webpack_require__) {
 
 var __WEBPACK_AMD_DEFINE_RESULT__;/* global window, exports, define */
 
@@ -40107,10 +38085,10 @@ var __WEBPACK_AMD_DEFINE_RESULT__;/* global window, exports, define */
 }(); // eslint-disable-line
 
 
-/***/ }),
+/***/ },
 
-/***/ 3711:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 3711
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -40241,193 +38219,10 @@ function surfaceNets(array,level) {
   return proc(array,level)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 529:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-module.exports = textGet
-
-var vectorizeText = __webpack_require__(4359)
-
-var globals = window || process.global || {}
-var __TEXT_CACHE  = globals.__TEXT_CACHE || {}
-globals.__TEXT_CACHE = {}
-
-function unwrap(mesh) {
-  var cells     = mesh.cells
-  var positions = mesh.positions
-  var data      = new Float32Array(cells.length * 6)
-  var ptr       = 0
-  var shapeX    = 0
-  for(var i=0; i<cells.length; ++i) {
-    var tri = cells[i]
-    for(var j=0; j<3; ++j) {
-      var point = positions[tri[j]]
-      data[ptr++] = point[0]
-      data[ptr++] = point[1] + 1.4
-      shapeX      = Math.max(point[0], shapeX)
-    }
-  }
-  return {
-    data:  data,
-    shape: shapeX
-  }
-}
-
-function textGet(font, text, opts) {
-  var opts = opts || {}
-
-  var fontStyle = opts.fontStyle || 'normal'
-  var fontWeight = opts.fontWeight || 'normal'
-  var fontVariant = opts.fontVariant || 'normal'
-
-  var fontKey = [
-    fontStyle,
-    fontWeight,
-    fontVariant,
-    font
-  ].join('_')
-
-  var fontcache = __TEXT_CACHE[fontKey]
-  if(!fontcache) {
-    fontcache = __TEXT_CACHE[fontKey] = {
-      ' ': {
-        data:   new Float32Array(0),
-        shape: 0.2
-      }
-    }
-  }
-  var mesh = fontcache[text]
-  if(!mesh) {
-    if(text.length <= 1 || !/\d/.test(text)) {
-      mesh = fontcache[text] = unwrap(vectorizeText(text, {
-        triangles:     true,
-        font:          font,
-        fontStyle:     fontStyle,
-        fontWeight:    fontWeight,
-        fontVariant:   fontVariant,
-        textAlign:     opts.textAlign || 'left',
-        textBaseline:  'alphabetic',
-        styletags: {
-            breaklines: true,
-                 bolds: true,
-               italics: true,
-            subscripts: true,
-          superscripts: true
-        }
-      }))
-    } else {
-      var parts = text.split(/(\d|\s)/)
-      var buffer = new Array(parts.length)
-      var bufferSize = 0
-      var shapeX = 0
-      for(var i=0; i<parts.length; ++i) {
-        buffer[i] = textGet(font, parts[i])
-        bufferSize += buffer[i].data.length
-        shapeX += buffer[i].shape
-        if(i>0) {
-          shapeX += 0.02
-        }
-      }
-
-      var data = new Float32Array(bufferSize)
-      var ptr     = 0
-      var xOffset = -0.5 * shapeX
-      for(var i=0; i<buffer.length; ++i) {
-        var bdata = buffer[i].data
-        for(var j=0; j<bdata.length; j+=2) {
-          data[ptr++] = bdata[j] + xOffset
-          data[ptr++] = bdata[j+1]
-        }
-        xOffset += buffer[i].shape + 0.02
-      }
-
-      mesh = fontcache[text] = {
-        data:  data,
-        shape: shapeX
-      }
-    }
-  }
-
-   return mesh
-}
-
-
-/***/ }),
-
-/***/ 665:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
-
-"use strict";
-
-
-var parseUnit = __webpack_require__(3202)
-
-module.exports = toPX
-
-var PIXELS_PER_INCH = 96
-
-function getPropertyInPX(element, prop) {
-  var parts = parseUnit(getComputedStyle(element).getPropertyValue(prop))
-  return parts[0] * toPX(parts[1], element)
-}
-
-//This brutal hack is needed
-function getSizeBrutal(unit, element) {
-  var testDIV = document.createElement('div')
-  testDIV.style['font-size'] = '128' + unit
-  element.appendChild(testDIV)
-  var size = getPropertyInPX(testDIV, 'font-size') / 128
-  element.removeChild(testDIV)
-  return size
-}
-
-function toPX(str, element) {
-  element = element || document.body
-  str = (str || 'px').trim().toLowerCase()
-  if(element === window || element === document) {
-    element = document.body 
-  }
-  switch(str) {
-    case '%':  //Ambiguous, not sure if we should use width or height
-      return element.clientHeight / 100.0
-    case 'ch':
-    case 'ex':
-      return getSizeBrutal(str, element)
-    case 'em':
-      return getPropertyInPX(element, 'font-size')
-    case 'rem':
-      return getPropertyInPX(document.body, 'font-size')
-    case 'vw':
-      return window.innerWidth/100
-    case 'vh':
-      return window.innerHeight/100
-    case 'vmin':
-      return Math.min(window.innerWidth, window.innerHeight) / 100
-    case 'vmax':
-      return Math.max(window.innerWidth, window.innerHeight) / 100
-    case 'in':
-      return PIXELS_PER_INCH
-    case 'cm':
-      return PIXELS_PER_INCH / 2.54
-    case 'mm':
-      return PIXELS_PER_INCH / 25.4
-    case 'pt':
-      return PIXELS_PER_INCH / 72
-    case 'pc':
-      return PIXELS_PER_INCH / 6
-  }
-  return 1
-}
-
-/***/ }),
-
-/***/ 7261:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7261
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -41003,10 +38798,10 @@ function createTurntableController(options) {
     phi)
 }
 
-/***/ }),
+/***/ },
 
-/***/ 5250:
-/***/ (function(module) {
+/***/ 5250
+(module) {
 
 "use strict";
 
@@ -41043,10 +38838,10 @@ function twoProduct(a, b, result) {
   return [ y, x ]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 9362:
-/***/ (function(module) {
+/***/ 9362
+(module) {
 
 "use strict";
 
@@ -41067,17 +38862,17 @@ function fastTwoSum(a, b, result) {
 	return [ar+br, x]
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1888:
-/***/ (function(__unused_webpack_module, exports, __webpack_require__) {
+/***/ 1888
+(__unused_webpack_module, exports, __webpack_require__) {
 
 "use strict";
 
 
 var bits = __webpack_require__(8828)
 var dup = __webpack_require__(1338)
-var Buffer = (__webpack_require__(4793)/* .Buffer */ .hp)
+var Buffer = (__webpack_require__(5500)/* .Buffer */ .hp)
 
 //Legacy pool support
 if(!__webpack_require__.g.__TYPEDARRAY_POOL) {
@@ -41326,10 +39121,10 @@ exports.clearCache = function clearCache() {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1755:
-/***/ (function(module) {
+/***/ 1755
+(module) {
 
 "use strict";
  "use restrict";
@@ -41395,10 +39190,10 @@ proto.link = function(x, y) {
   }
 }
 
-/***/ }),
+/***/ },
 
-/***/ 1682:
-/***/ (function(module) {
+/***/ 1682
+(module) {
 
 "use strict";
 
@@ -41460,10 +39255,10 @@ function unique(list, compare, sorted) {
 module.exports = unique
 
 
-/***/ }),
+/***/ },
 
-/***/ 4359:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 4359
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -41493,10 +39288,10 @@ function createText(str, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 7718:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 7718
+(module, __unused_webpack_exports, __webpack_require__) {
 
 module.exports = vectorizeText
 module.exports.processPixels = processPixels
@@ -41953,10 +39748,10 @@ function vectorizeText(str, canvas, context, options) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 1538:
-/***/ (function(module) {
+/***/ 1538
+(module) {
 
 // Copyright (C) 2011 Google Inc.
 //
@@ -42645,10 +40440,10 @@ function vectorizeText(str, canvas, context, options) {
 })();
 
 
-/***/ }),
+/***/ },
 
-/***/ 236:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 236
+(module, __unused_webpack_exports, __webpack_require__) {
 
 var hiddenStore = __webpack_require__(8284);
 
@@ -42671,10 +40466,10 @@ function createStore() {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 8284:
-/***/ (function(module) {
+/***/ 8284
+(module) {
 
 module.exports = hiddenStore;
 
@@ -42694,10 +40489,10 @@ function hiddenStore(obj, key) {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 606:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 606
+(module, __unused_webpack_exports, __webpack_require__) {
 
 // Original - @Gozola.
 // https://gist.github.com/Gozala/1269991
@@ -42730,10 +40525,10 @@ function weakMap() {
 }
 
 
-/***/ }),
+/***/ },
 
-/***/ 3349:
-/***/ (function(module) {
+/***/ 3349
+(module) {
 
 "use strict";
 
@@ -42799,10 +40594,10 @@ module.exports = compileCwise({
 })
 
 
-/***/ }),
+/***/ },
 
-/***/ 781:
-/***/ (function(module, __unused_webpack_exports, __webpack_require__) {
+/***/ 781
+(module, __unused_webpack_exports, __webpack_require__) {
 
 "use strict";
 
@@ -42818,14 +40613,14 @@ function findZeroCrossings(array, level) {
   return cross
 }
 
-/***/ }),
+/***/ },
 
-/***/ 7790:
-/***/ (function() {
+/***/ 7790
+() {
 
 /* (ignored) */
 
-/***/ })
+/***/ }
 
 /******/ 	});
 /************************************************************************/
@@ -42858,32 +40653,28 @@ function findZeroCrossings(array, level) {
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/global */
-/******/ 	!function() {
-/******/ 		__webpack_require__.g = (function() {
-/******/ 			if (typeof globalThis === 'object') return globalThis;
-/******/ 			try {
-/******/ 				return this || new Function('return this')();
-/******/ 			} catch (e) {
-/******/ 				if (typeof window === 'object') return window;
-/******/ 			}
-/******/ 		})();
-/******/ 	}();
+/******/ 	__webpack_require__.g = (function() {
+/******/ 		if (typeof globalThis === 'object') return globalThis;
+/******/ 		try {
+/******/ 			return this || new Function('return this')();
+/******/ 		} catch (e) {
+/******/ 			if (typeof window === 'object') return window;
+/******/ 		}
+/******/ 	})();
 /******/ 	
 /******/ 	/* webpack/runtime/node module decorator */
-/******/ 	!function() {
-/******/ 		__webpack_require__.nmd = function(module) {
-/******/ 			module.paths = [];
-/******/ 			if (!module.children) module.children = [];
-/******/ 			return module;
-/******/ 		};
-/******/ 	}();
+/******/ 	__webpack_require__.nmd = (module) => {
+/******/ 		module.paths = [];
+/******/ 		if (!module.children) module.children = [];
+/******/ 		return module;
+/******/ 	};
 /******/ 	
 /************************************************************************/
 /******/ 	
 /******/ 	// startup
 /******/ 	// Load entry module and return exports
-/******/ 	// This entry module is referenced by other modules so it can't be inlined
-/******/ 	var __webpack_exports__ = __webpack_require__(1964);
+/******/ 	// This entry module used 'module' so it can't be inlined
+/******/ 	let __webpack_exports__ = __webpack_require__(3065);
 /******/ 	module.exports = __webpack_exports__;
 /******/ 	
 /******/ })()

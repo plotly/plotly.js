@@ -132,10 +132,19 @@ exports.toSVG = function(gd) {
 exports.cleanId = function cleanId(id) {
     if(!id.match(/^scene[0-9]*$/)) return;
 
-    var sceneNum = id.substr(5);
+    var sceneNum = id.slice(5);
     if(sceneNum === '1') sceneNum = '';
 
     return SCENE + sceneNum;
+};
+
+exports.updateCursor = function(gd) {
+    var fullLayout = gd._fullLayout;
+    var subplotIds = fullLayout._subplots[GL3D];
+
+    for(var i = 0; i < subplotIds.length; i++) {
+        fullLayout[subplotIds[i]]._scene.updateCursor();
+    }
 };
 
 exports.updateFx = function(gd) {

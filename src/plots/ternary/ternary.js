@@ -1,14 +1,16 @@
 'use strict';
 
 var d3 = require('@plotly/d3');
-var tinycolor = require('tinycolor2');
 
 var Registry = require('../../registry');
 var Lib = require('../../lib');
+var clearGlCanvases = require('../../lib/clear_gl_canvases');
+var redrawReglTraces = require('../../plot_api/subroutines').redrawReglTraces;
 var strTranslate = Lib.strTranslate;
 var _ = Lib._;
 var Color = require('../../components/color');
 var Drawing = require('../../components/drawing');
+var svgTextUtils = require('../../lib/svg_text_utils');
 var setConvert = require('../cartesian/set_convert');
 var extendFlat = require('../../lib/extend').extendFlat;
 var Plots = require('../plots');
@@ -57,12 +59,17 @@ proto.plot = function(ternaryCalcData, fullLayout) {
     var graphSize = fullLayout._size;
 
     _this._hasClipOnAxisFalse = false;
+    _this._hasRegl = false;
+
     for(var i = 0; i < ternaryCalcData.length; i++) {
         var trace = ternaryCalcData[i][0].trace;
 
         if(trace.cliponaxis === false) {
             _this._hasClipOnAxisFalse = true;
-            break;
+        }
+
+        if(trace.visible === true && Registry.traceIs(trace, 'regl')) {
+             _this._hasRegl = true;
         }
     }
 
@@ -101,12 +108,19 @@ proto.makeFramework = function(fullLayout) {
 proto.updateFx = function(fullLayout) {
     fullLayout._ternarylayer
         .selectAll('g.toplevel')
-        .style('cursor', fullLayout.dragmode === 'pan' ? 'move' : 'crosshair');
+        .style('cursor', dragHelpers.dragCursor(fullLayout.dragmode));
 };
 
 proto.updateLayers = function(ternaryLayout) {
     var _this = this;
     var layers = _this.layers;
+
+    // restore promoted axes before reordering the ternary SVG layers
+    if(_this.topPlotContainer) {
+        _this.topPlotContainer.selectAll('g.toplevel').each(function() {
+            _this.plotContainer.node().appendChild(this);
+        });
+    }
 
     // inside that container, we have one container for the data, and
     // one each for the three axes around it.
@@ -167,9 +181,163 @@ proto.updateLayers = function(ternaryLayout) {
         });
 
     toplevel.order();
+
+    // move 'above traces' axes to the top SVG so they remain above regl traces
+    if(_this._hasRegl) {
+        if(!_this.topPlotContainer) {
+            _this.topPlotContainer = _this.graphDiv._fullLayout._toppaper
+                .insert('g', '.indicatorlayer')
+                .classed(_this.id + '-axis-above', true)
+                .style('pointer-events', 'none');
+        }
+
+        var topNode = _this.topPlotContainer.node();
+
+        ['a', 'b', 'c'].forEach(function(letter) {
+            if(ternaryLayout[letter + 'axis'].layer === 'above traces') {
+                topNode.appendChild(layers[letter + 'axis'].node());
+                topNode.appendChild(layers[letter + 'line'].node());
+            }
+        });
+    }
 };
 
 var whRatio = Math.sqrt(4 / 3);
+
+proto.drawSpikelines = function (hoverPoint, spikePoint, cursorXVal, cursorYVal) {
+    const fullLayout = this.graphDiv._fullLayout;
+    const axes = [this.aaxis, this.baxis, this.caxis];
+
+    if(!axes.some((axis) => axis.showspikes)) return;
+
+    const span = this.sum - axes[0].min - axes[1].min - axes[2].min;
+
+    const contrastColor = Color.combine(fullLayout[this.id].bgcolor, fullLayout.paper_bgcolor);
+
+    let layer;
+
+    for(let i = 0; i < axes.length; i++) {
+        const axis = axes[i];
+        if(!axis.showspikes) continue;
+
+        const snap = axis.spikesnap;
+
+        // 'hovered data' uses the current hover point
+        // 'data' and 'cursor' use the closest point within spikedistance
+        // 'data' draws at that point, while 'cursor' draws at the cursor position
+        const selectedPoint = snap === 'hovered data' ? hoverPoint : spikePoint || hoverPoint;
+
+        if(!selectedPoint) continue;
+
+        const snapToCursor = snap === 'cursor';
+
+        if(snapToCursor && (!Number.isFinite(cursorXVal) || !Number.isFinite(cursorYVal))) {
+            continue;
+        }
+
+        const calcPoint = selectedPoint.cd[selectedPoint.index];
+
+        // ternary plots use synthetic x/y axes (x = c - b, y = a), see src/traces/scatterternary/calc.js
+        // cursor positions are expressed in these coordinates,
+        // so we need to convert them to a/b/c for the ternary geometry below
+        const a = snapToCursor ? cursorYVal : calcPoint.a;
+        const b = snapToCursor ? (this.sum - cursorYVal - cursorXVal) / 2 : calcPoint.b;
+        const c = snapToCursor ? (this.sum - cursorYVal + cursorXVal) / 2 : calcPoint.c;
+
+        if(!this.xaxis.isPtWithinRange({a, b, c})) continue;
+
+        if(!layer) {
+            layer = fullLayout._hoverlayer
+                .insert('g', ':first-child')
+                .attr('class', 'ternary-spikes')
+                .attr('transform', strTranslate(this.x0, this.y0))
+                .style('pointer-events', 'none');
+        }
+
+        // normalize to the visible ternary range so the spike
+        // geometry also works when plot is zoomed, and constrain fraction at [0, 1] boundaries
+        const fa = Lib.constrain((a - axes[0].min) / span, 0, 1);
+        const fb = Lib.constrain((b - axes[1].min) / span, 0, 1);
+        const fc = Lib.constrain((c - axes[2].min) / span, 0, 1);
+
+        const x = this.w * (fc + fa / 2);
+        const y = this.h * (1 - fa);
+
+        // intersections of the line with the target axis and the opposite triangle edge
+        const [axisX, axisY, acrossX, acrossY] = [
+            [this.w * fa / 2, y, this.w * (1 - fa / 2), y], // aaxis
+            [this.w * (1 - fb), this.h, this.w * (1 - fb) / 2, this.h * fb], // baxis
+            [this.w * (1 + fc) / 2, this.h * fc, this.w * fc, this.h] // caxis
+        ][i];
+
+        const pointColor = selectedPoint.color || axis.color;
+        const dfltColor = Color.wcagContrast(pointColor, contrastColor) < 1.5
+                ? Color.contrast(contrastColor)
+                : pointColor;
+        const color = axis.spikecolor || dfltColor;
+        const thickness = axis.spikethickness;
+        const mode = axis.spikemode;
+
+        if(mode.indexOf('toaxis') !== -1 || mode.indexOf('across') !== -1) {
+            const across = mode.indexOf('across') !== -1;
+            layer.append('line').attr({
+                class: 'spikeline',
+                x1: across ? acrossX : x,
+                y1: across ? acrossY : y,
+                x2: axisX,
+                y2: axisY,
+                'stroke-width': thickness,
+                'stroke-dasharray': Drawing.dashStyle(axis.spikedash, thickness)
+            }).call(Color.stroke, color);
+        }
+
+        if(mode.indexOf('marker') !== -1) {
+            layer.append('circle').attr({
+                class: 'spikeline',
+                cx: axisX,
+                cy: axisY,
+                r: thickness
+            }).call(Color.fill, color);
+        }
+
+        // draw the axis value label (similar to commonlabel for Cartesian) at the spike intersection
+        // note that strictly speaking, spikelines feature shouldn't include this label,
+        // in Carteisan, the label behavior is controlled by hovermode
+        // but in ternary plot, the current hovermode options are not fit and it is very intuitive
+        // that we want the labels to show together with spikelines
+        const label = layer.append('g')
+            .attr('class', 'ternary-spikelabel')
+            .attr('transform', strTranslate(axisX, axisY));
+
+        const text = label.append('text')
+            .attr('text-anchor', 'middle')
+            .call(Drawing.font, axis.tickfont || fullLayout.font)
+            .text(Axes.tickText(axis, [a, b, c][i], true).text)
+            .call(svgTextUtils.convertToTspans, this.graphDiv);
+
+        const box = Drawing.bBox(text.node());
+        const width = box.width + 6;
+        const height = box.height + 4;
+        const arrow = Math.min(6, height / 2, width / 2);
+        const left = i === 0 ? -arrow - width : i === 1 ? -width / 2 : 0;
+        const top = i === 0 ? -height / 2 : i === 1 ? arrow : -height;
+
+        let outline;
+        if(i === 0) {
+            outline = `M0,0L${-arrow},${-arrow}V${top}H${left}v${height}H${-arrow}V${arrow}Z`;
+        } else if(i === 1) {
+            outline = `M0,0L${arrow},${arrow}H${width / 2}v${height}H${left}V${arrow}H${-arrow}Z`;
+        } else {
+            outline = `M0,0V${top}h${width}V0Z`;
+        }
+
+        label.insert('path', 'text').attr('d', outline).call(Color.fill, color);
+        text.call(svgTextUtils.positionText,
+            left + width / 2 - box.left - box.width / 2,
+            top + height / 2 - box.top - box.height / 2);
+        text.call(Color.fill, Color.contrast(color));
+    }
+};
 
 proto.adjustLayout = function(ternaryLayout, graphSize) {
     var _this = this;
@@ -356,7 +524,7 @@ proto.adjustLayout = function(ternaryLayout, graphSize) {
 proto.drawAxes = function(doTitles) {
     var _this = this;
     var gd = _this.graphDiv;
-    var titlesuffix = _this.id.substr(7) + 'title';
+    var titlesuffix = _this.id.slice(7) + 'title';
     var layers = _this.layers;
     var aaxis = _this.aaxis;
     var baxis = _this.baxis;
@@ -375,7 +543,7 @@ proto.drawAxes = function(doTitles) {
 
         layers['a-title'] = Titles.draw(gd, 'a' + titlesuffix, {
             propContainer: aaxis,
-            propName: _this.id + '.aaxis.title',
+            propName: _this.id + '.aaxis.title.text',
             placeholder: _(gd, 'Click to enter Component A title'),
             attributes: {
                 x: _this.x0 + _this.w / 2,
@@ -385,7 +553,7 @@ proto.drawAxes = function(doTitles) {
         });
         layers['b-title'] = Titles.draw(gd, 'b' + titlesuffix, {
             propContainer: baxis,
-            propName: _this.id + '.baxis.title',
+            propName: _this.id + '.baxis.title.text',
             placeholder: _(gd, 'Click to enter Component B title'),
             attributes: {
                 x: _this.x0 - bpad,
@@ -395,7 +563,7 @@ proto.drawAxes = function(doTitles) {
         });
         layers['c-title'] = Titles.draw(gd, 'c' + titlesuffix, {
             propContainer: caxis,
-            propName: _this.id + '.caxis.title',
+            propName: _this.id + '.caxis.title.text',
             placeholder: _(gd, 'Click to enter Component C title'),
             attributes: {
                 x: _this.x0 + _this.w + bpad,
@@ -593,7 +761,7 @@ proto.initInteractions = function() {
         };
         mins = mins0;
         span0 = _this.aaxis.range[1] - mins0.a;
-        lum = tinycolor(_this.graphDiv._fullLayout[_this.id].bgcolor).getLuminance();
+        lum = Color.luminosity(_this.graphDiv._fullLayout[_this.id].bgcolor);
         path0 = 'M0,' + _this.h + 'L' + (_this.w / 2) + ', 0L' + _this.w + ',' + _this.h + 'Z';
         dimmed = false;
 
@@ -678,7 +846,7 @@ proto.initInteractions = function() {
         Registry.call('_guiRelayout', gd, makeUpdate(mins));
 
         if(SHOWZOOMOUTTIP && gd.data && gd._context.showTips) {
-            Lib.notifier(_(gd, 'Double-click to zoom back out'), 'long');
+            Lib.notifier(_(gd, 'Double-click to zoom back out'), 'long', gd);
             SHOWZOOMOUTTIP = false;
         }
     }
@@ -738,6 +906,20 @@ proto.initInteractions = function() {
         _this.caxis.range = [_this.sum - mins.a - mins.b, mins.c];
 
         _this.drawAxes(false);
+
+        if (_this._scene) {
+            // update the projected cartesian range (x = c - b, y = a) and redraw regl traces while panning
+            _this._scene.update({
+                range: [
+                    mins.a + 2 * mins.c - _this.sum,
+                    mins.a,
+                    _this.sum - mins.a - 2 * mins.b,
+                    _this.sum - mins.b - mins.c
+                ]
+            });
+            clearGlCanvases(gd);
+            redrawReglTraces(gd);
+        }
 
         if(_this._hasClipOnAxisFalse) {
             _this.plotContainer

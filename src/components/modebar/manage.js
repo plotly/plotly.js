@@ -107,9 +107,7 @@ function getButtonGroups(gd) {
     var hasGeo = fullLayout._has('geo');
     var hasPie = fullLayout._has('pie');
     var hasFunnelarea = fullLayout._has('funnelarea');
-    var hasGL2D = fullLayout._has('gl2d');
     var hasTernary = fullLayout._has('ternary');
-    var hasMapbox = fullLayout._has('mapbox');
     var hasMap = fullLayout._has('map');
     var hasPolar = fullLayout._has('polar');
     var hasSmith = fullLayout._has('smith');
@@ -144,18 +142,14 @@ function getButtonGroups(gd) {
         groups.push(out);
     }
 
-    // buttons common to all plot types
-    var commonGroup = ['toImage'];
-    if(context.showEditInChartStudio) commonGroup.push('editInChartStudio');
-    else if(context.showSendToCloud) commonGroup.push('sendDataToCloud');
-    addGroup(commonGroup);
+    var addDownloadJson = false;
 
     var zoomGroup = [];
     var hoverGroup = [];
     var resetGroup = [];
     var dragModeGroup = [];
 
-    if((hasCartesian || hasGL2D || hasPie || hasFunnelarea || hasTernary) + hasGeo + hasGL3D + hasMapbox + hasMap + hasPolar + hasSmith > 1) {
+    if((hasCartesian || hasPie || hasFunnelarea || hasTernary) + hasGeo + hasGL3D + hasMap + hasPolar + hasSmith > 1) {
         // graphs with more than one plot types get 'union buttons'
         // which reset the view or toggle hover labels across all subplots.
         hoverGroup = ['toggleHover'];
@@ -167,16 +161,10 @@ function getButtonGroups(gd) {
     } else if(hasGL3D) {
         hoverGroup = ['hoverClosest3d'];
         resetGroup = ['resetCameraDefault3d', 'resetCameraLastSave3d'];
-    } else if(hasMapbox) {
-        zoomGroup = ['zoomInMapbox', 'zoomOutMapbox'];
-        hoverGroup = ['toggleHover'];
-        resetGroup = ['resetViewMapbox'];
     } else if(hasMap) {
         zoomGroup = ['zoomInMap', 'zoomOutMap'];
         hoverGroup = ['toggleHover'];
         resetGroup = ['resetViewMap'];
-    } else if(hasGL2D) {
-        hoverGroup = ['hoverClosestGl2d'];
     } else if(hasPie) {
         hoverGroup = ['hoverClosestPie'];
     } else if(hasSankey) {
@@ -196,16 +184,16 @@ function getButtonGroups(gd) {
         hoverGroup = [];
     }
 
-    if((hasCartesian || hasGL2D) && !allAxesFixed) {
+    if(hasCartesian && !allAxesFixed) {
         zoomGroup = ['zoomIn2d', 'zoomOut2d', 'autoScale2d'];
         if(resetGroup[0] !== 'resetViews') resetGroup = ['resetScale2d'];
     }
 
     if(hasGL3D) {
         dragModeGroup = ['zoom3d', 'pan3d', 'orbitRotation', 'tableRotation'];
-    } else if(((hasCartesian || hasGL2D) && !allAxesFixed) || hasTernary) {
+    } else if((hasCartesian && !allAxesFixed) || hasTernary) {
         dragModeGroup = ['zoom2d', 'pan2d'];
-    } else if(hasMapbox || hasMap || hasGeo) {
+    } else if(hasMap || hasGeo) {
         dragModeGroup = ['pan2d'];
     } else if(hasPolar) {
         dragModeGroup = ['zoom2d'];
@@ -233,7 +221,7 @@ function getButtonGroups(gd) {
                 if(DRAW_MODES.indexOf(b) !== -1) {
                     // accept pre-defined drag modes i.e. shape drawing features as string
                     if(
-                        fullLayout._has('mapbox') || fullLayout._has('map') || // draw shapes in paper coordinate (could be improved in future to support data coordinate, when there is no pitch)
+                        fullLayout._has('map') || // draw shapes in paper coordinate (could be improved in future to support data coordinate, when there is no pitch)
                         fullLayout._has('cartesian') // draw shapes in data coordinate
                     ) {
                         dragModeGroup.push(b);
@@ -248,20 +236,26 @@ function getButtonGroups(gd) {
                     enableHover('hoverClosestCartesian');
                     enableHover('hoverClosestGeo');
                     enableHover('hoverClosest3d');
-                    enableHover('hoverClosestGl2d');
                     enableHover('hoverClosestPie');
                 } else if(b === 'v1hovermode') {
                     enableHover('hoverClosestCartesian');
                     enableHover('hoverCompareCartesian');
                     enableHover('hoverClosestGeo');
                     enableHover('hoverClosest3d');
-                    enableHover('hoverClosestGl2d');
                     enableHover('hoverClosestPie');
+                } else if(b === 'downloadjson') {
+                    addDownloadJson = true;
                 }
             } else newList.push(b);
         }
         buttonsToAdd = newList;
     }
+
+    // buttons common to all plot types
+    var commonGroup = ['toImage'];
+    if(addDownloadJson) commonGroup.push('downloadJson');
+    if(context.showSendToCloud) commonGroup.push('sendChartToCloud');
+    addGroup(commonGroup);
 
     addGroup(dragModeGroup);
     addGroup(zoomGroup.concat(resetGroup));
@@ -274,7 +268,8 @@ function areAllAxesFixed(fullLayout) {
     var axList = axisIds.list({_fullLayout: fullLayout}, null, true);
 
     for(var i = 0; i < axList.length; i++) {
-        if(!axList[i].fixedrange) {
+        var disabled = axList[i].modebardisable;
+        if(!axList[i].fixedrange && disabled !== 'autoscale+zoominout' && disabled !== 'zoominout+autoscale') {
             return false;
         }
     }
@@ -294,7 +289,7 @@ function isSelectable(fullData) {
 
         if(!trace._module || !trace._module.selectPoints) continue;
 
-        if(Registry.traceIs(trace, 'scatter-like')) {
+        if(Registry.traceIs(trace, 'scatter-like') && trace.type !== 'quiver') {
             if(scatterSubTypes.hasMarkers(trace) || scatterSubTypes.hasText(trace)) {
                 selectable = true;
             }

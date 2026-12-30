@@ -1,22 +1,49 @@
-Thanks for your interest in plotly.js!
+<!--
+Thanks for your contribution to plotly.js. Read CONTRIBUTING.md before you open a pull request: https://github.com/plotly/plotly.js/blob/main/CONTRIBUTING.md
 
-### Translations:
+Text inside these comment markers does not show in the pull request. You can leave it in place.
+-->
 
-- Please @ mention a few other speakers of this language who can help review your translations.
-- If you've omitted any keys from [dist/translation_keys.txt](https://github.com/plotly/plotly.js/blob/master/dist/translation-keys.txt) - which means they will fall back on the US English text - just make a short comment about why in the PR description: the English text works fine in your language, or you would like someone else to help translating those, or whatever the reason.
-- You should only update files in `lib/locales/`, not those in `dist/`
+## Description
 
-### Features, Bug fixes, and others:
+<!-- State what the change does and why. For a bug fix, state why the fix is correct. -->
 
-Before opening a pull request, developer should:
-1. make sure they are not on the `master` branch of their fork as using `master` for a pull request would make it difficult to fetch `upstream` changes.
-2. fetch latest changes from `upstream/master` into your fork i.e. `origin/master` then pull `origin/master` from you local `master`.
-3. then `git rebase master` their local dev branch off the latest `master` which should be sync with `upstream/master` at this time.
-4. make sure to **not** `git add` the `dist/` folder (the `dist/` is updated only on version bumps).
-5. make sure to commit changes to the `package-lock.json` file (if any new dependency required).
-6. provide a title and write an overview of what the PR attempts to do with a link to the issue they are trying to address.
-7. select the _Allow edits from maintainers_ option (see this [article](https://help.github.com/articles/allowing-changes-to-a-pull-request-branch-created-from-a-fork/) for more details).
+<!-- Put the number of the linked issue after "Closes #". A pull request that does not link a `ready-for-pr` issue this way will be closed. -->
 
-After opening a pull request, developer:
- - should create a new small markdown log file using the PR number e.g. `1010_fix.md` or `1010_add.md` inside `draftlogs` folder as described in this [README](https://github.com/plotly/plotly.js/blob/master/draftlogs/README.md), commit it and push.
- - should **not** force push (i.e. `git push -f`) to remote branches associated with opened pull requests. Force pushes make it hard for maintainers to keep track of updates. Therefore, if required, please fetch `upstream/master` and "merge" with master instead of "rebase".
+Closes #
+
+## Changes
+
+<!-- Provide a brief list of the changes in this pull request. -->
+
+## Screenshots/Videos
+
+<!-- For a visual change, add screenshots or a video of the plot before and after the change. Otherwise, delete this section. -->
+
+## Testing
+
+<!-- Provide steps to test the change. Also describe the new/updated CI tests that cover the change. -->
+
+## Notes
+
+<!-- Add anything else that a reviewer must know. Otherwise, delete this section. -->
+
+## Checklist
+
+- [ ] The linked issue has the `ready-for-pr` label, and it has no assignee or lists me as an assignee
+- [ ] I opened the pull request from a branch other than `main` in my fork
+- [ ] I selected "Allow edits from maintainers"
+- [ ] I did not edit files in `dist/`
+- [ ] I committed `package-lock.json` only for a dependency change
+- [ ] I added a file to `draftlogs/` as [draftlogs/README.md](https://github.com/plotly/plotly.js/blob/main/draftlogs/README.md) describes, or I will add one after the pull request opens
+
+<!--
+For a translation:
+- Edit only the files in `lib/locales/`, not the files in `dist/`
+- Ask a few other speakers of the language to review the translation
+- If you leave out keys from `dist/translation-keys.txt`, state the reason. Those keys use the US English text.
+
+After you open the pull request:
+- Do not force push. To get the latest changes from `main`, merge `main` into your branch.
+- After a maintainer review, respond with a comment or a review. A push or a reaction alone does not count as a response.
+-->

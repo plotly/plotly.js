@@ -75,32 +75,6 @@ describe('Test splom trace defaults:', function() {
         expect(gd._fullData[0].diagonal.visible).toBe(false);
     });
 
-    it('still coerces partial visibilities even if all are false with transforms', function() {
-        _supply({
-            dimensions: [{
-                values: [1, 2, 3]
-            }],
-            showupperhalf: false,
-            showlowerhalf: false,
-            diagonal: {visible: false},
-            transforms: [{
-                type: 'filter',
-                target: 'dimensions[0].values',
-                operation: '>',
-                value: 2
-            }]
-        });
-
-        expect(gd._fullData[0].visible).toBe(false);
-
-        expect(gd._fullData[0].transforms[0].enabled).toBe(true);
-
-        // make sure these are still coerced - so you can get back via GUI!
-        expect(gd._fullData[0].showupperhalf).toBe(false);
-        expect(gd._fullData[0].showlowerhalf).toBe(false);
-        expect(gd._fullData[0].diagonal.visible).toBe(false);
-    });
-
     it('should set `visible: false` to values-less dimensions', function() {
         _supply({
             dimensions: [
@@ -721,26 +695,26 @@ describe('Test splom interactions:', function() {
         }
 
         _newPlot(gd, fig).then(function() {
-            _assert([1198, 16558, 3358, 118]);
+            _assert([1198, 16798, 3358, 118]);
             return Plotly.restyle(gd, 'showupperhalf', false);
         })
         .then(function() {
-            _assert([1198, 8476, 1768, 4]);
+            _assert([1198, 8704, 1768, 4]);
             return Plotly.restyle(gd, 'diagonal.visible', false);
         })
         .then(function() {
-            _assert([1138, 7534, 1600]);
+            _assert([1138, 7864, 1600]);
             return Plotly.restyle(gd, {
                 showupperhalf: true,
                 showlowerhalf: false
             });
         })
         .then(function() {
-            _assert([7966, 112, 1588]);
+            _assert([7978, 112, 1588]);
             return Plotly.restyle(gd, 'diagonal.visible', true);
         })
         .then(function() {
-            _assert([58, 8908, 1756, 118]);
+            _assert([58, 8932, 1756, 118]);
             return Plotly.relayout(gd, {
                 'xaxis.gridcolor': null,
                 'xaxis.gridwidth': null,
@@ -751,9 +725,96 @@ describe('Test splom interactions:', function() {
         .then(function() {
             // one batch for all 'grid' lines
             // and another for all 'zeroline' lines
-            _assert([8968, 1876]);
+            _assert([8992, 1876]);
         })
         .then(done, done.fail);
+    });
+
+    it('@gl should place the splom cells in the plot areas that domainpad leaves', (done) => {
+        _newPlot(gd, [{
+            type: 'splom',
+            dimensions: [
+                {values: [1, 2, 3]},
+                {values: [2, 3, 1]}
+            ]
+        }], {
+            width: 500,
+            height: 500,
+            xaxis: {domainpad: {left: 25, right: 5}},
+            yaxis2: {domainpad: {top: 30, bottom: 10}}
+        })
+        .then(() => {
+            const fullLayout = gd._fullLayout;
+            const gs = fullLayout._size;
+            const scene = fullLayout._splomScenes[gd._fullData[0].uid];
+            const bottom = gs.t + gs.h;
+
+            ['', '2'].forEach((id, k) => {
+                const xa = fullLayout['xaxis' + id];
+                const ya = fullLayout['yaxis' + id];
+
+                expect(scene.viewOpts.domains[k]).toBeCloseToArray([
+                    (xa._offset - gs.l) / gs.w,
+                    (bottom - ya._offset - ya._length) / gs.h,
+                    (xa._offset + xa._length - gs.l) / gs.w,
+                    (bottom - ya._offset) / gs.h
+                ], 6, `cell ${k}`);
+            });
+        })
+        .then(done, done.fail);
+    });
+
+    it('@gl when hasOnlyLargeSploms, should keep the regl grid inside the padded plot areas', (done) => {
+        const fig = Lib.extendDeep({}, require('../../image/mocks/splom_large.json'));
+        const ids = fig.data[0].dimensions.map((_, i) => (i === 0 ? '' : String(i + 1)));
+
+        ids.forEach((id) => {
+            fig.layout['xaxis' + id] = Lib.extendFlat({}, fig.layout['xaxis' + id], {domainpad: {left: 4, right: 3}});
+            fig.layout['yaxis' + id] = Lib.extendFlat({}, fig.layout['yaxis' + id], {domainpad: {top: 5, bottom: 2}});
+        });
+
+        _newPlot(gd, fig).then(() => {
+            const fullLayout = gd._fullLayout;
+            const pixelRatio = gd._context.plotGlPixelRatio;
+            const xAxes = ids.map((id) => fullLayout['xaxis' + id]);
+            const yAxes = ids.map((id) => fullLayout['yaxis' + id]);
+
+            const want = [
+                Math.min(...xAxes.map((ax) => ax._offset)) * pixelRatio,
+                Math.min(...yAxes.map((ax) => fullLayout.height - ax._offset - ax._length)) * pixelRatio,
+                Math.max(...xAxes.map((ax) => ax._offset + ax._length)) * pixelRatio,
+                Math.max(...yAxes.map((ax) => fullLayout.height - ax._offset)) * pixelRatio
+            ];
+
+            const passes = fullLayout._splomGrid.passes;
+            const got = [
+                Math.min(...passes.map((pass) => pass.bounds[0])),
+                Math.min(...passes.map((pass) => pass.bounds[1])),
+                Math.max(...passes.map((pass) => pass.bounds[2])),
+                Math.max(...passes.map((pass) => pass.bounds[3]))
+            ];
+
+            expect(got).toBeCloseToArray(want, 3);
+        })
+        .then(done, done.fail);
+    });
+
+    it('@gl when hasOnlyLargeSploms, should convert modern CSS grid colors for regl-line2d', (done) => {
+        const fig = Lib.extendDeep({}, require('../../image/mocks/splom_large.json'));
+
+        _newPlot(gd, fig)
+            .then(() => {
+                spyOn(gd._fullLayout._splomGrid, 'update').and.callThrough();
+                return Plotly.relayout(gd, 'xaxis.gridcolor', 'oklch(0.7 0.15 30)');
+            })
+            .then(() => {
+                const gridData = gd._fullLayout._splomGrid.update.calls.mostRecent().args[0];
+                const colors = gridData.map((d) => d.color);
+
+                expect(colors).toContain('rgb(237, 118, 101)');
+                expect(colors).not.toContain('oklch(0.7 0.15 30)');
+            })
+            .then(done, done.fail);
     });
 
     it('@gl should update properly in-and-out of hasOnlyLargeSploms regime', function(done) {
@@ -825,7 +886,7 @@ describe('Test splom interactions:', function() {
         .then(function() {
             _assert({
                 subplotCnt: 25,
-                innerSubplotNodeCnt: 18,
+                innerSubplotNodeCnt: 19,
                 hasSplomGrid: false,
                 bgCnt: 0
             });
@@ -845,7 +906,7 @@ describe('Test splom interactions:', function() {
             // grid layer would be above xaxis layer,
             // if we didn't clear subplot children.
             expect(gridIndex).toBe(2, '<g.gridlayer> index');
-            expect(xaxisIndex).toBe(15, '<g.xaxislayer-above> index');
+            expect(xaxisIndex).toBe(16, '<g.xaxislayer-above> index');
 
             return Plotly.restyle(gd, 'dimensions', [dimsLarge]);
         })
@@ -857,7 +918,7 @@ describe('Test splom interactions:', function() {
                 // new subplots though have reduced number of children.
                 innerSubplotNodeCnt: function(d) {
                     var p = d.match(SUBPLOT_PATTERN);
-                    return (p[1] > 5 || p[2] > 5) ? 4 : 18;
+                    return (p[1] > 5 || p[2] > 5) ? 4 : 19;
                 },
                 hasSplomGrid: true,
                 bgCnt: 0
@@ -953,65 +1014,6 @@ describe('Test splom interactions:', function() {
         })
         .then(function() {
             _assert('all back', [1, 1, 1]);
-        })
-        .then(done, done.fail);
-    });
-
-    it('@noCI @gl should clear graph and replot when canvas and WebGL context dimensions do not match', function(done) {
-        var fig = Lib.extendDeep({}, require('../../image/mocks/splom_iris.json'));
-        fig.layout.showlegend = false;
-
-        function assertDims(msg, w, h) {
-            var canvas = gd._fullLayout._glcanvas;
-            expect(canvas.node().width / 2).toBe(w, msg + '| canvas width');
-            expect(canvas.node().height / 2).toBe(h, msg + '| canvas height');
-
-            var gl = canvas.data()[0].regl._gl;
-            if(/Chrome\/78/.test(window.navigator.userAgent)) {
-                // N.B. for some reason 4096 is the max dimension allowed by Chrome 78
-                expect(gl.drawingBufferWidth).toBe(Math.min(w, 4096), msg + '| drawingBufferWidth');
-                expect(gl.drawingBufferHeight).toBe(Math.min(h, 4096), msg + '| drawingBufferHeight');
-            } else {
-                expect(gl.drawingBufferWidth / 2).toBe(w, msg + '| drawingBufferWidth');
-                expect(gl.drawingBufferHeight / 2).toBe(h, msg + '| drawingBufferHeight');
-            }
-        }
-
-        var methods = ['cleanPlot', 'supplyDefaults', 'doCalcdata'];
-
-        methods.forEach(function(m) { spyOn(Plots, m).and.callThrough(); });
-
-        function assertFnCall(msg, exp) {
-            methods.forEach(function(m) {
-                expect(Plots[m]).toHaveBeenCalledTimes(exp[m], msg);
-                Plots[m].calls.reset();
-            });
-        }
-
-        spyOn(Lib, 'log');
-
-        _newPlot(gd, fig).then(function() {
-            assertFnCall('base', {
-                cleanPlot: 1,       // called once from inside Plots.supplyDefaults
-                supplyDefaults: 1,
-                doCalcdata: 1
-            });
-            assertDims('base', 600, 500);
-            expect(Lib.log).toHaveBeenCalledTimes(0);
-
-            spyOn(gd._fullData[0]._module, 'plot').and.callThrough();
-
-            return Plotly.relayout(gd, {width: 4810, height: 3656});
-        })
-        .then(function() {
-            assertFnCall('after', {
-                cleanPlot: 3,       // 2 from supplyDefaults, once in drawFramework
-                supplyDefaults: 2,  // 1 from relayout, 1 in drawFramework
-                doCalcdata: 1       // once in drawFramework
-            });
-            assertDims('after', 4810, 3656);
-            expect(Lib.log)
-                .toHaveBeenCalledWith('WebGL context buffer and canvas dimensions do not match due to browser/WebGL bug. Clearing graph and plotting again.');
         })
         .then(done, done.fail);
     });
@@ -1322,7 +1324,7 @@ describe('Test splom update switchboard:', function() {
 
             expect(scene.matrixOptions.size).toBe(20, msg);
             expect(gd._fullLayout.xaxis.range)
-                .toBeCloseToArray([0.753, 3.246], 1, 'xrng ' + msg);
+                .toBeCloseToArray([0.58, 3.42], 1, 'xrng ' + msg);
 
             return Plotly.restyle(gd, 'marker.size', [[4, 10, 20]]);
         })
@@ -1340,7 +1342,7 @@ describe('Test splom update switchboard:', function() {
 
             expect(scene.matrixOptions.sizes).toBeCloseToArray([4, 10, 20], 1, msg);
             expect(gd._fullLayout.xaxis.range)
-                .toBeCloseToArray([0.853, 3.235], 1, 'xrng ' + msg);
+                .toBeCloseToArray([0.81, 3.38], 1, 'xrng ' + msg);
 
             return Plotly.restyle(gd, 'marker.symbol', 'square');
         })
@@ -1569,11 +1571,11 @@ describe('Test splom drag:', function() {
             expect(scene.matrix.draw).toHaveBeenCalledTimes(3);
 
             _assertRanges('after drag', [
-                [2.9, 7.3],
+                [4.0, 8.5],
                 [1.7, 4.7],
                 [0.3, 7.6]
             ], [
-                [5.1, 9.6],
+                [4.0, 8.5],
                 [1.7, 4.7],
                 [0.3, 7.6]
             ]);

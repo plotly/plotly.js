@@ -143,7 +143,7 @@ function worldCalFmt(fmt, x, calendar) {
             // format the cDate according to the translated directive
             else replacementPart = cDate.formatDate(directiveObj[modifier]);
 
-            fmt = fmt.substr(0, i) + replacementPart + fmt.substr(i + directiveLen);
+            fmt = fmt.slice(0, i) + replacementPart + fmt.slice(i + directiveLen);
             i += replacementPart.length;
         }
     }
@@ -231,21 +231,6 @@ module.exports = {
             },
             polar: {
                 radialaxis: {calendar: axisAttrs}
-            }
-        },
-        transforms: {
-            filter: {
-                valuecalendar: makeAttrs([
-                    'WARNING: All transforms are deprecated and may be removed from the API in next major version.',
-                    'Sets the calendar system to use for `value`, if it is a date.'
-                ].join(' ')),
-                targetcalendar: makeAttrs([
-                    'WARNING: All transforms are deprecated and may be removed from the API in next major version.',
-                    'Sets the calendar system to use for `target`, if it is an',
-                    'array of dates. If `target` is a string (eg *x*) we use the',
-                    'corresponding trace attribute (eg `xcalendar`) if it exists,',
-                    'even if `targetcalendar` is provided.'
-                ].join(' '))
             }
         }
     },

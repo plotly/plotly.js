@@ -6,6 +6,7 @@ var formatLocale = require('d3-format').formatLocale;
 var isNumeric = require('fast-isnumeric');
 var b64encode = require('base64-arraybuffer');
 
+var version = require('../version').version;
 var Registry = require('../registry');
 var PlotSchema = require('../plot_api/plot_schema');
 var Template = require('../plot_api/plot_template');
@@ -15,6 +16,7 @@ var BADNUM = require('../constants/numerical').BADNUM;
 
 var axisIDs = require('./cartesian/axis_ids');
 var clearOutline = require('../components/shapes/handle_outline').clearOutline;
+var modifierKeys = require('../components/dragelement/modifier_keys');
 var scatterAttrs = require('../traces/scatter/layout_attributes');
 
 var animationAttrs = require('./animation_attributes');
@@ -34,8 +36,6 @@ plots.attributes = require('./attributes');
 plots.attributes.type.values = plots.allTypes;
 plots.fontAttrs = require('./font_attributes');
 plots.layoutAttributes = require('./layout_attributes');
-
-var transformsRegistry = plots.transformsRegistry;
 
 var commandModule = require('./command');
 plots.executeAPICommand = commandModule.executeAPICommand;
@@ -115,124 +115,46 @@ plots.previousPromises = function(gd) {
     }
 };
 
-/**
- * Adds the 'Edit chart' link.
- * Note that now _doPlot calls this so it can regenerate whenever it replots
- *
- * Add source links to your graph inside the 'showSources' config argument.
- */
-plots.addLinks = function(gd) {
-    // Do not do anything if showLink and showSources are not set to true in config
-    if(!gd._context.showLink && !gd._context.showSources) return;
-
-    var fullLayout = gd._fullLayout;
-
-    var linkContainer = Lib.ensureSingle(fullLayout._paper, 'text', 'js-plot-link-container', function(s) {
-        s.style({
-            'font-family': '"Open Sans", Arial, sans-serif',
-            'font-size': '12px',
-            fill: Color.defaultLine,
-            'pointer-events': 'all'
-        })
-        .each(function() {
-            var links = d3.select(this);
-            links.append('tspan').classed('js-link-to-tool', true);
-            links.append('tspan').classed('js-link-spacer', true);
-            links.append('tspan').classed('js-sourcelinks', true);
-        });
-    });
-
-    // The text node inside svg
-    var text = linkContainer.node();
-    var attrs = {y: fullLayout._paper.attr('height') - 9};
-
-    // If text's width is bigger than the layout
-    // Check that text is a child node or document.body
-    // because otherwise IE/Edge might throw an exception
-    // when calling getComputedTextLength().
-    // Apparently offsetParent is null for invisibles.
-    if(document.body.contains(text) && text.getComputedTextLength() >= (fullLayout.width - 20)) {
-        // Align the text at the left
-        attrs['text-anchor'] = 'start';
-        attrs.x = 5;
-    } else {
-        // Align the text at the right
-        attrs['text-anchor'] = 'end';
-        attrs.x = fullLayout._paper.attr('width') - 7;
-    }
-
-    linkContainer.attr(attrs);
-
-    var toolspan = linkContainer.select('.js-link-to-tool');
-    var spacespan = linkContainer.select('.js-link-spacer');
-    var sourcespan = linkContainer.select('.js-sourcelinks');
-
-    if(gd._context.showSources) gd._context.showSources(gd);
-
-    // 'view in plotly' link for embedded plots
-    if(gd._context.showLink) positionPlayWithData(gd, toolspan);
-
-    // separator if we have both sources and tool link
-    spacespan.text((toolspan.text() && sourcespan.text()) ? ' - ' : '');
-};
-
-// note that now this function is only adding the brand in
-// iframes and 3rd-party apps
-function positionPlayWithData(gd, container) {
-    container.text('');
-    var link = container.append('a')
-        .attr({
-            'xlink:xlink:href': '#',
-            class: 'link--impt link--embedview',
-            'font-weight': 'bold'
-        })
-        .text(gd._context.linkText + ' ' + String.fromCharCode(187));
-
-    if(gd._context.sendData) {
-        link.on('click', function() {
-            plots.sendDataToCloud(gd);
-        });
-    } else {
-        var path = window.location.pathname.split('/');
-        var query = window.location.search;
-        link.attr({
-            'xlink:xlink:show': 'new',
-            'xlink:xlink:href': '/' + path[2].split('.')[0] + '/' + path[1] + query
-        });
-    }
-}
-
-plots.sendDataToCloud = function(gd) {
-    var baseUrl = (window.PLOTLYENV || {}).BASE_URL || gd._context.plotlyServerURL;
-    if(!baseUrl) return;
-
+plots.sendDataToCloud = function(gd, serverURL) {
     gd.emit('plotly_beforeexport');
 
-    var hiddenformDiv = d3.select(gd)
-        .append('div')
-        .attr('id', 'hiddenform')
-        .style('display', 'none');
+    const serverURLOrigin = new URL(serverURL).origin;
 
-    var hiddenform = hiddenformDiv
-        .append('form')
-        .attr({
-            action: baseUrl + '/external',
-            method: 'post',
-            target: '_blank'
-        });
+    // Build the request body: the chart JSON plus the plotly.js version used to
+    // generate it, so Cloud can host the chart with a compatible plotly.js version.
+    var chart = plots.graphJson(gd, false, 'object');
+    chart.version = version;
 
-    var hiddenformInput = hiddenform
-        .append('input')
-        .attr({
-            type: 'text',
-            name: 'data'
-        });
+    // Open the Cloud login page in a new tab. We keep a reference so we can post
+    // the chart back to it once Cloud reports that authentication succeeded.
+    // Pass the current page's origin as a query string so Cloud knows where to
+    // send the CHART_AUTH_SUCCESS message back to.
+    var uploadUrl = new URL(serverURL);
+    uploadUrl.searchParams.set('origin', window.location.origin);
+    var cloudWindow = window.open(uploadUrl.href, '_blank');
+    if(!cloudWindow) {
+        console.error('Unable to open Plotly Cloud (the popup may have been blocked)');
+        gd.emit('plotly_exportfail');
+        return;
+    }
 
-    hiddenformInput.node().value = plots.graphJson(gd, false, 'keepdata');
-    hiddenform.node().submit();
-    hiddenformDiv.remove();
+    var handleMessage = function(event) {
+        // Only trust messages coming from the Cloud origin.
+        if(event.origin !== serverURLOrigin) return;
 
-    gd.emit('plotly_afterexport');
+        if(event.data && event.data.type === 'CHART_AUTH_SUCCESS') {
+            cloudWindow.postMessage({
+                type: 'chart',
+                chart: chart
+            }, serverURLOrigin);
+
+            window.removeEventListener('message', handleMessage);
+            gd.emit('plotly_afterexport');
+        }
+    };
+
+    window.addEventListener('message', handleMessage);
+
     return false;
 };
 
@@ -252,9 +174,7 @@ var extraFormatKeys = [
  * @param {object} opts
  * @param {boolean} opts.skipUpdateCalc: normally if the existing gd.calcdata looks
  *   compatible with the new gd._fullData we finish by linking the new _fullData traces
- *   to the old gd.calcdata, so it's correctly set if we're not going to recalc. But also,
- *   if there are calcTransforms on the trace, we first remap data arrays from the old full
- *   trace into the new one. Use skipUpdateCalc to defer this (needed by Plotly.react)
+ *   to the old gd.calcdata, so it's correctly set if we're not going to recalc.
  *
  * gd.data, gd.layout:
  *   are precisely what the user specified (except as modified by cleanData/cleanLayout),
@@ -273,9 +193,6 @@ var extraFormatKeys = [
  *
  * gd._fullLayout._basePlotModules
  *   is a list of all the plot modules required to draw the plot.
- *
- * gd._fullLayout._transformModules
- *   is a list of all the transform modules invoked.
  *
  */
 plots.supplyDefaults = function(gd, opts) {
@@ -325,9 +242,6 @@ plots.supplyDefaults = function(gd, opts) {
     newFullLayout._traceWord = _(gd, 'trace');
 
     var formatObj = getFormatObj(gd, d3FormatKeys);
-
-    // stash the token from context so mapbox subplots can use it as default
-    newFullLayout._mapboxAccessToken = context.mapboxAccessToken;
 
     // first fill in what we can of layout without looking at data
     // because fullData needs a few things from layout
@@ -397,7 +311,6 @@ plots.supplyDefaults = function(gd, opts) {
     newFullLayout._traceUids = getTraceUids(oldFullData, newData);
 
     // then do the data
-    newFullLayout._globalTransforms = (gd._context || {}).globalTransforms;
     plots.supplyDataDefaults(newData, newFullData, newLayout, newFullLayout);
 
     // redo grid size defaults with info about splom x/y axes,
@@ -461,12 +374,10 @@ plots.supplyDefaults = function(gd, opts) {
     // clean subplots and other artifacts from previous plot calls
     plots.cleanPlot(newFullData, newFullLayout, oldFullData, oldFullLayout);
 
-    var hadGL2D = !!(oldFullLayout._has && oldFullLayout._has('gl2d'));
-    var hasGL2D = !!(newFullLayout._has && newFullLayout._has('gl2d'));
     var hadCartesian = !!(oldFullLayout._has && oldFullLayout._has('cartesian'));
     var hasCartesian = !!(newFullLayout._has && newFullLayout._has('cartesian'));
-    var hadBgLayer = hadCartesian || hadGL2D;
-    var hasBgLayer = hasCartesian || hasGL2D;
+    var hadBgLayer = hadCartesian;
+    var hasBgLayer = hasCartesian;
     if(hadBgLayer && !hasBgLayer) {
         // remove bgLayer
         oldFullLayout._bgLayer.remove();
@@ -506,7 +417,7 @@ plots.supplyDefaults = function(gd, opts) {
     var uid;
     for(uid in tracePreGUI) uids[uid] = 'old';
     for(i = 0; i < newFullData.length; i++) {
-        uid = newFullData[i]._fullInput.uid;
+        uid = newFullData[i].uid;
         if(!uids[uid]) tracePreGUI[uid] = {};
         uids[uid] = 'new';
     }
@@ -531,17 +442,6 @@ plots.supplyDefaultsUpdateCalc = function(oldCalcdata, newFullData) {
         var newTrace = newFullData[i];
         var cd0 = (oldCalcdata[i] || [])[0];
         if(cd0 && cd0.trace) {
-            var oldTrace = cd0.trace;
-            if(oldTrace._hasCalcTransform) {
-                var arrayAttrs = oldTrace._arrayAttrs;
-                var j, astr, oldArrayVal;
-
-                for(j = 0; j < arrayAttrs.length; j++) {
-                    astr = arrayAttrs[j];
-                    oldArrayVal = Lib.nestedProperty(oldTrace, astr).get().slice();
-                    Lib.nestedProperty(newTrace, astr).set(oldArrayVal);
-                }
-            }
             cd0.trace = newTrace;
         }
     }
@@ -555,14 +455,8 @@ plots.supplyDefaultsUpdateCalc = function(oldCalcdata, newFullData) {
  */
 function getTraceUids(oldFullData, newData) {
     var len = newData.length;
-    var oldFullInput = [];
-    var i, prevFullInput;
-    for(i = 0; i < oldFullData.length; i++) {
-        var thisFullInput = oldFullData[i]._fullInput;
-        if(thisFullInput !== prevFullInput) oldFullInput.push(thisFullInput);
-        prevFullInput = thisFullInput;
-    }
-    var oldLen = oldFullInput.length;
+    var i;
+    var oldLen = oldFullData.length;
     var out = new Array(len);
     var seenUids = {};
 
@@ -583,7 +477,7 @@ function getTraceUids(oldFullData, newData) {
         if(typeof newUid === 'number') newUid = String(newUid);
 
         if(tryUid(newUid, i)) continue;
-        if(i < oldLen && tryUid(oldFullInput[i].uid, i)) continue;
+        if(i < oldLen && tryUid(oldFullData[i].uid, i)) continue;
         setUid(Lib.randstr(seenUids), i);
     }
 
@@ -855,7 +749,7 @@ plots.linkSubplots = function(newFullData, newFullLayout, oldFullData, oldFullLa
         _fullLayout: newFullLayout
     };
 
-    var ids = newSubplotList.cartesian.concat(newSubplotList.gl2d || []);
+    var ids = newSubplotList.cartesian || [];
 
     for(i = 0; i < ids.length; i++) {
         var id = ids[i];
@@ -947,7 +841,6 @@ plots.linkSubplots = function(newFullData, newFullLayout, oldFullData, oldFullLa
         // find "full" domain span of counter axes,
         // this loop can be costly, so only compute it when required
         if(ax._counterAxes.length && (
-            (ax.spikemode && ax.spikemode.indexOf('across') !== -1) ||
             (ax.automargin && ax.mirror && ax.anchor !== 'free') ||
             Registry.getComponentMethod('rangeslider', 'isVisible')(ax)
         )) {
@@ -1002,51 +895,6 @@ function findMainSubplot(ax, fullLayout) {
     return mainSubplotID || nextBestMainSubplotID;
 }
 
-// This function clears any trace attributes with valType: color and
-// no set dflt filed in the plot schema. This is needed because groupby (which
-// is the only transform for which this currently applies) supplies parent
-// trace defaults, then expanded trace defaults. The result is that `null`
-// colors are default-supplied and inherited as a color instead of a null.
-// The result is that expanded trace default colors have no effect, with
-// the final result that groups are indistinguishable. This function clears
-// those colors so that individual groupby groups get unique colors.
-plots.clearExpandedTraceDefaultColors = function(trace) {
-    var colorAttrs, path, i;
-
-    // This uses weird closure state in order to satisfy the linter rule
-    // that we can't create functions in a loop.
-    function locateColorAttrs(attr, attrName, attrs, level) {
-        path[level] = attrName;
-        path.length = level + 1;
-        if(attr.valType === 'color' && attr.dflt === undefined) {
-            colorAttrs.push(path.join('.'));
-        }
-    }
-
-    path = [];
-
-    // Get the cached colorAttrs:
-    colorAttrs = trace._module._colorAttrs;
-
-    // Or else compute and cache the colorAttrs on the module:
-    if(!colorAttrs) {
-        trace._module._colorAttrs = colorAttrs = [];
-        PlotSchema.crawl(
-            trace._module.attributes,
-            locateColorAttrs
-        );
-    }
-
-    for(i = 0; i < colorAttrs.length; i++) {
-        var origprop = Lib.nestedProperty(trace, '_input.' + colorAttrs[i]);
-
-        if(!origprop.get()) {
-            Lib.nestedProperty(trace, colorAttrs[i]).set(null);
-        }
-    }
-};
-
-
 plots.supplyDataDefaults = function(dataIn, dataOut, layout, fullLayout) {
     var modules = fullLayout._modules;
     var visibleModules = fullLayout._visibleModules;
@@ -1055,8 +903,6 @@ plots.supplyDataDefaults = function(dataIn, dataOut, layout, fullLayout) {
     var colorCnt = 0;
 
     var i, fullTrace, trace;
-
-    fullLayout._transformModules = [];
 
     function pushModule(fullTrace) {
         dataOut.push(fullTrace);
@@ -1095,59 +941,8 @@ plots.supplyDataDefaults = function(dataIn, dataOut, layout, fullLayout) {
 
         fullTrace.index = i;
         fullTrace._input = trace;
-        fullTrace._expandedIndex = cnt;
 
-        if(fullTrace.transforms && fullTrace.transforms.length) {
-            var sdInvisible = trace.visible !== false && fullTrace.visible === false;
-
-            var expandedTraces = applyTransforms(fullTrace, dataOut, layout, fullLayout);
-
-            for(var j = 0; j < expandedTraces.length; j++) {
-                var expandedTrace = expandedTraces[j];
-
-                // No further templating during transforms.
-                var fullExpandedTrace = {
-                    _template: fullTrace._template,
-                    type: fullTrace.type,
-                    // set uid using parent uid and expanded index
-                    // to promote consistency between update calls
-                    uid: fullTrace.uid + j
-                };
-
-                // If the first supplyDefaults created `visible: false`,
-                // clear it before running supplyDefaults a second time,
-                // because sometimes there are items we still want to coerce
-                // inside trace modules before determining that the trace is
-                // again `visible: false`, for example partial visibilities
-                // in `splom` traces.
-                if(sdInvisible && expandedTrace.visible === false) {
-                    delete expandedTrace.visible;
-                }
-
-                plots.supplyTraceDefaults(expandedTrace, fullExpandedTrace, cnt, fullLayout, i);
-
-                // relink private (i.e. underscore) keys expanded trace to full expanded trace so
-                // that transform supply-default methods can set _ keys for future use.
-                relinkPrivateKeys(fullExpandedTrace, expandedTrace);
-
-                // add info about parent data trace
-                fullExpandedTrace.index = i;
-                fullExpandedTrace._input = trace;
-                fullExpandedTrace._fullInput = fullTrace;
-
-                // add info about the expanded data
-                fullExpandedTrace._expandedIndex = cnt;
-                fullExpandedTrace._expandedInput = expandedTrace;
-
-                pushModule(fullExpandedTrace);
-            }
-        } else {
-            // add identify refs for consistency with transformed traces
-            fullTrace._fullInput = fullTrace;
-            fullTrace._expandedInput = fullTrace;
-
-            pushModule(fullTrace);
-        }
+        pushModule(fullTrace);
 
         if(Registry.traceIs(fullTrace, 'carpetAxis')) {
             carpetIndex[fullTrace.carpet] = fullTrace;
@@ -1283,28 +1078,20 @@ plots.supplyTraceDefaults = function(traceIn, traceOut, colorIndex, layout, trac
             var subplots = layout._subplots;
             var subplotId = '';
 
-            if(
-                visible ||
-                basePlotModule.name !== 'gl2d' // for now just drop empty gl2d subplots
-                // TODO - currently if we draw an empty gl2d subplot, it draws
-                // nothing then gets stuck and you can't get it back without newPlot
-                // sort this out in the regl refactor?
-            ) {
-                if(Array.isArray(subplotAttr)) {
-                    for(i = 0; i < subplotAttr.length; i++) {
-                        var attri = subplotAttr[i];
-                        var vali = Lib.coerce(traceIn, traceOut, subplotAttrs, attri);
+            if(Array.isArray(subplotAttr)) {
+                for(i = 0; i < subplotAttr.length; i++) {
+                    var attri = subplotAttr[i];
+                    var vali = Lib.coerce(traceIn, traceOut, subplotAttrs, attri);
 
-                        if(subplots[attri]) Lib.pushUnique(subplots[attri], vali);
-                        subplotId += vali;
-                    }
-                } else {
-                    subplotId = Lib.coerce(traceIn, traceOut, subplotAttrs, subplotAttr);
+                    if(subplots[attri]) Lib.pushUnique(subplots[attri], vali);
+                    subplotId += vali;
                 }
+            } else {
+                subplotId = Lib.coerce(traceIn, traceOut, subplotAttrs, subplotAttr);
+            }
 
-                if(subplots[basePlotModule.name]) {
-                    Lib.pushUnique(subplots[basePlotModule.name], subplotId);
-                }
+            if(subplots[basePlotModule.name]) {
+                Lib.pushUnique(subplots[basePlotModule.name], subplotId);
             }
         }
     }
@@ -1319,13 +1106,17 @@ plots.supplyTraceDefaults = function(traceIn, traceOut, colorIndex, layout, trac
                 _module.attributes.showlegend ? _module.attributes : plots.attributes,
                 'showlegend'
             );
-
-            coerce('legend');
+            Lib.coerce(traceIn, traceOut,
+                _module.attributes.legend ? _module.attributes : plots.attributes,
+                'legend'
+            );
             coerce('legendwidth');
             coerce('legendgroup');
             coerce('legendgrouptitle.text');
-            coerce('legendrank');
-
+            Lib.coerce(traceIn, traceOut,
+                _module.attributes.legend ? _module.attributes : plots.attributes,
+                'legendrank'
+            );
             traceOut._dfltShowLegend = true;
         } else {
             traceOut._dfltShowLegend = false;
@@ -1360,105 +1151,10 @@ plots.supplyTraceDefaults = function(traceIn, traceOut, colorIndex, layout, trac
                 traceOut.selectedpoints = Array.from(selectedpoints);
             }
         }
-
-        plots.supplyTransformDefaults(traceIn, traceOut, layout);
     }
 
     return traceOut;
 };
-
-/**
- * hasMakesDataTransform: does this trace have a transform that makes its own
- * data, either by grabbing it from somewhere else or by creating it from input
- * parameters? If so, we should still keep going with supplyDefaults
- * even if the trace is invisible, which may just be because it has no data yet.
- */
-function hasMakesDataTransform(trace) {
-    var transforms = trace.transforms;
-    if(Array.isArray(transforms) && transforms.length) {
-        for(var i = 0; i < transforms.length; i++) {
-            var ti = transforms[i];
-            var _module = ti._module || transformsRegistry[ti.type];
-            if(_module && _module.makesData) return true;
-        }
-    }
-    return false;
-}
-
-plots.hasMakesDataTransform = hasMakesDataTransform;
-
-plots.supplyTransformDefaults = function(traceIn, traceOut, layout) {
-    // For now we only allow transforms on 1D traces, ie those that specify a _length.
-    // If we were to implement 2D transforms, we'd need to have each transform
-    // describe its own applicability and disable itself when it doesn't apply.
-    // Also allow transforms that make their own data, but not in globalTransforms
-    if(!(traceOut._length || hasMakesDataTransform(traceIn))) return;
-
-    var globalTransforms = layout._globalTransforms || [];
-    var transformModules = layout._transformModules || [];
-
-    if(!Array.isArray(traceIn.transforms) && globalTransforms.length === 0) return;
-
-    var containerIn = traceIn.transforms || [];
-    var transformList = globalTransforms.concat(containerIn);
-    var containerOut = traceOut.transforms = [];
-
-    for(var i = 0; i < transformList.length; i++) {
-        var transformIn = transformList[i];
-        var type = transformIn.type;
-        var _module = transformsRegistry[type];
-        var transformOut;
-
-        /*
-         * Supply defaults may run twice. First pass runs all supply defaults steps
-         * and adds the _module to any output transforms.
-         * If transforms exist another pass is run so that any generated traces also
-         * go through supply defaults. This has the effect of rerunning
-         * supplyTransformDefaults. If the transform does not have a `transform`
-         * function it could not have generated any new traces and the second stage
-         * is unnecessary. We detect this case with the following variables.
-         */
-        var isFirstStage = !(transformIn._module && transformIn._module === _module);
-        var doLaterStages = _module && typeof _module.transform === 'function';
-
-        if(!_module) Lib.warn('Unrecognized transform type ' + type + '.');
-
-        if(_module && _module.supplyDefaults && (isFirstStage || doLaterStages)) {
-            transformOut = _module.supplyDefaults(transformIn, traceOut, layout, traceIn);
-            transformOut.type = type;
-            transformOut._module = _module;
-
-            Lib.pushUnique(transformModules, _module);
-        } else {
-            transformOut = Lib.extendFlat({}, transformIn);
-        }
-
-        containerOut.push(transformOut);
-    }
-};
-
-function applyTransforms(fullTrace, fullData, layout, fullLayout) {
-    var container = fullTrace.transforms;
-    var dataOut = [fullTrace];
-
-    for(var i = 0; i < container.length; i++) {
-        var transform = container[i];
-        var _module = transformsRegistry[transform.type];
-
-        if(_module && _module.transform) {
-            dataOut = _module.transform(dataOut, {
-                transform: transform,
-                fullTrace: fullTrace,
-                fullData: fullData,
-                layout: layout,
-                fullLayout: fullLayout,
-                transformIndex: i
-            });
-        }
-    }
-
-    return dataOut;
-}
 
 plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
     function coerce(attr, dflt) {
@@ -1561,7 +1257,6 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
     coerce('paper_bgcolor');
 
     coerce('separators', formatObj.decimal + formatObj.thousands);
-    coerce('hidesources');
 
     coerce('colorway');
 
@@ -1610,7 +1305,7 @@ plots.supplyLayoutGlobalDefaults = function(layoutIn, layoutOut, formatObj) {
 function getComputedSize(attr) {
     return (
         (typeof attr === 'string') &&
-        (attr.substr(attr.length - 2) === 'px') &&
+        (attr.slice(-2) === 'px') &&
         parseFloat(attr)
     );
 }
@@ -1732,16 +1427,6 @@ plots.supplyLayoutModuleDefaults = function(layoutIn, layoutOut, fullData, trans
         }
     }
 
-    // transform module layout defaults
-    var transformModules = layoutOut._transformModules;
-    for(i = 0; i < transformModules.length; i++) {
-        _module = transformModules[i];
-
-        if(_module.supplyLayoutDefaults) {
-            _module.supplyLayoutDefaults(layoutIn, layoutOut, fullData, transitionData);
-        }
-    }
-
     for(component in componentsRegistry) {
         _module = componentsRegistry[component];
 
@@ -1784,6 +1469,11 @@ plots.purge = function(gd) {
 
     // remove responsive handler
     Lib.clearResponsive(gd);
+
+    modifierKeys.untrack(gd);
+
+    // Cancel the pending redraw for web fonts
+    delete gd._fontLoadToken;
 
     // data and layout
     delete gd.data;
@@ -2207,7 +1897,7 @@ plots.didMarginChange = function(margin0, margin1) {
 /**
  * JSONify the graph data and layout
  *
- * This function needs to recurse because some src can be inside
+ * This function needs to recurse because some objects can be inside
  * sub-objects.
  *
  * It also strips out functions and private (starts with _) elements.
@@ -2215,19 +1905,13 @@ plots.didMarginChange = function(margin0, margin1) {
  * get saved.
  *
  * @param gd The graphDiv
- * @param {Boolean} dataonly If true, don't return layout.
- * @param {'keepref'|'keepdata'|'keepall'} [mode='keepref'] Filter what's kept
- *      keepref: remove data for which there's a src present
- *          eg if there's xsrc present (and xsrc is well-formed,
- *          ie has : and some chars before it), strip out x
- *      keepdata: remove all src tags, don't remove the data itself
- *      keepall: keep data and src
- * @param {String} output If you specify 'object', the result will not be stringified
- * @param {Boolean} useDefaults If truthy, use _fullLayout and _fullData
- * @param {Boolean} includeConfig If truthy, include _context
+ * @param {Boolean} [dataonly=false] If true, don't return layout.
+ * @param {String} [output='json'] If set to 'object', return result as a JS Object, otherwise return as a JSON string
+ * @param {Boolean} [useDefaults=false] If truthy, use _fullLayout and _fullData (after supplyDefaults step)
+ * @param {Boolean} [includeConfig=false] If truthy, include _context
  * @returns {Object|String}
  */
-plots.graphJson = function(gd, dataonly, mode, output, useDefaults, includeConfig) {
+plots.graphJson = function(gd, dataonly = false, output = 'json', useDefaults = false, includeConfig = false) {
     // if the defaults aren't supplied yet, we need to do that...
     if((useDefaults && dataonly && !gd._fullData) ||
             (useDefaults && !dataonly && !gd._fullLayout)) {
@@ -2244,7 +1928,6 @@ plots.graphJson = function(gd, dataonly, mode, output, useDefaults, includeConfi
         }
         if(Lib.isPlainObject(d)) {
             var o = {};
-            var src;
             Object.keys(d).sort().forEach(function(v) {
                 // remove private elements and functions
                 // _ is for private, [ is a mistake ie [object Object]
@@ -2254,31 +1937,6 @@ plots.graphJson = function(gd, dataonly, mode, output, useDefaults, includeConfi
                 if(typeof d[v] === 'function') {
                     if(keepFunction) o[v] = '_function';
                     return;
-                }
-
-                // look for src/data matches and remove the appropriate one
-                if(mode === 'keepdata') {
-                    // keepdata: remove all ...src tags
-                    if(v.substr(v.length - 3) === 'src') {
-                        return;
-                    }
-                } else if(mode === 'keepstream') {
-                    // keep sourced data if it's being streamed.
-                    // similar to keepref, but if the 'stream' object exists
-                    // in a trace, we will keep the data array.
-                    src = d[v + 'src'];
-                    if(typeof src === 'string' && src.indexOf(':') > 0) {
-                        if(!Lib.isPlainObject(d.stream)) {
-                            return;
-                        }
-                    }
-                } else if(mode !== 'keepall') {
-                    // keepref: remove sourced data but only
-                    // if the source tag is well-formed
-                    src = d[v + 'src'];
-                    if(typeof src === 'string' && src.indexOf(':') > 0) {
-                        return;
-                    }
                 }
 
                 // OK, we're including this... recurse into it
@@ -2519,7 +2177,7 @@ plots.recomputeFrameHash = function(gd) {
  *
  * This exists so that we can extendDeepNoArrays and avoid stepping into data
  * arrays without knowledge of the plot schema, but so that we may also manually
- * recurse into known container arrays, such as transforms.
+ * recurse into known container arrays.
  *
  * See extendTrace and extendLayout below for usage.
  */
@@ -2579,14 +2237,14 @@ plots.extendObjectWithContainers = function(dest, src, containerPaths) {
     return dest;
 };
 
-plots.dataArrayContainers = ['transforms', 'dimensions'];
+plots.dataArrayContainers = ['dimensions'];
 plots.layoutArrayContainers = Registry.layoutArrayContainers;
 
 /*
  * Extend a trace definition. This method:
  *
  *  1. directly transfers any array references
- *  2. manually recurses into container arrays like transforms
+ *  2. manually recurses into container arrays like dimensions
  *
  * The result is the original object reference with the new contents merged in.
  */
@@ -3022,7 +2680,7 @@ plots.doCalcdata = function(gd, traces) {
     var fullData = gd._fullData;
     var fullLayout = gd._fullLayout;
 
-    var trace, _module, i, j;
+    var trace, _module, i;
 
     // XXX: Is this correct? Needs a closer look so that *some* traces can be recomputed without
     // *all* needing doCalcdata:
@@ -3086,39 +2744,6 @@ plots.doCalcdata = function(gd, traces) {
         }
     }
 
-    var hasCalcTransform = false;
-
-    function transformCalci(i) {
-        trace = fullData[i];
-        _module = trace._module;
-
-        if(trace.visible === true && trace.transforms) {
-            // we need one round of trace module calc before
-            // the calc transform to 'fill in' the categories list
-            // used for example in the data-to-coordinate method
-            if(_module && _module.calc) {
-                var cdi = _module.calc(gd, trace);
-
-                // must clear scene 'batches', so that 2nd
-                // _module.calc call starts from scratch
-                if(cdi[0] && cdi[0].t && cdi[0].t._scene) {
-                    delete cdi[0].t._scene.dirty;
-                }
-            }
-
-            for(j = 0; j < trace.transforms.length; j++) {
-                var transform = trace.transforms[j];
-
-                _module = transformsRegistry[transform.type];
-                if(_module && _module.calcTransform) {
-                    trace._hasCalcTransform = true;
-                    hasCalcTransform = true;
-                    _module.calcTransform(gd, trace, transform);
-                }
-            }
-        }
-    }
-
     function calci(i, isContainer) {
         trace = fullData[i];
         _module = trace._module;
@@ -3128,19 +2753,6 @@ plots.doCalcdata = function(gd, traces) {
         var cd = [];
 
         if(trace.visible === true && trace._length !== 0) {
-            // clear existing ref in case it got relinked
-            delete trace._indexToPoints;
-            // keep ref of index-to-points map object of the *last* enabled transform,
-            // this index-to-points map object is required to determine the calcdata indices
-            // that correspond to input indices (e.g. from 'selectedpoints')
-            var transforms = trace.transforms || [];
-            for(j = transforms.length - 1; j >= 0; j--) {
-                if(transforms[j].enabled) {
-                    trace._indexToPoints = transforms[j]._indexToPoints;
-                    break;
-                }
-            }
-
             if(_module && _module.calc) {
                 cd = _module.calc(gd, trace);
             }
@@ -3165,15 +2777,7 @@ plots.doCalcdata = function(gd, traces) {
 
     setupAxisCategories(axList, fullData, fullLayout);
 
-    // 'transform' loop - must calc container traces first
-    // so that if their dependent traces can get transform properly
-    for(i = 0; i < fullData.length; i++) calci(i, true);
-    for(i = 0; i < fullData.length; i++) transformCalci(i);
-
-    // clear stuff that should recomputed in 'regular' loop
-    if(hasCalcTransform) setupAxisCategories(axList, fullData, fullLayout);
-
-    // 'regular' loop - make sure container traces (eg carpet) calc before
+    // make sure container traces (eg carpet) calc before
     // contained traces (eg contourcarpet)
     for(i = 0; i < fullData.length; i++) calci(i, true);
     for(i = 0; i < fullData.length; i++) calci(i, false);
@@ -3337,6 +2941,9 @@ function sortAxisCategoriesByValue(axList, gd) {
                         // For all other 2d cartesian traces
                         catIndex = cdi.p;
                         if(catIndex === undefined) catIndex = cdi[axLetter];
+
+                        // Skip points whose position is not a valid category
+                        if (isNaN(catIndex) || catIndex < 0) continue;
 
                         value = cdi.s;
                         if(value === undefined) value = cdi.v;

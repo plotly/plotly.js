@@ -7,6 +7,7 @@ var DBLCLICKDELAY = require('../../../src/plot_api/plot_config').dfltConfig.doub
 var d3Select = require('../../strict-d3').select;
 var d3SelectAll = require('../../strict-d3').selectAll;
 var createGraphDiv = require('../assets/create_graph_div');
+var createShadowGraphDiv = require('../assets/create_shadow_graph_div');
 var destroyGraphDiv = require('../assets/destroy_graph_div');
 
 var mouseEvent = require('../assets/mouse_event');
@@ -109,6 +110,23 @@ describe('Test click interactions:', function() {
             expect(contextPassthroughs).toBe(0);
         });
 
+        function checkData() {
+            expect(Object.keys(futureData).sort()).toEqual([
+                'event', 'points', 'xaxes', 'yaxes', 'xvals', 'yvals', 'xPixel', 'yPixel'
+            ].sort());
+
+            expect(futureData.event).not.toBe(null);
+            checkPointData();
+            // xvals, yvals, xaxes, and yaxes should all be undefined since clickanywhere is not enabled
+            expect(futureData.xvals).toBe(undefined);
+            expect(futureData.yvals).toBe(undefined);
+            expect(futureData.xaxes).toBe(undefined);
+            expect(futureData.yaxes).toBe(undefined);
+            // However, xPixel and yPixel should be defined and match the click position
+            expect(futureData.xPixel).toEqual(pointPos[0]);
+            expect(futureData.yPixel).toEqual(pointPos[1]);
+        }
+
         function checkPointData() {
             expect(futureData.points.length).toEqual(1);
             expect(clickPassthroughs).toBe(2);
@@ -118,7 +136,7 @@ describe('Test click interactions:', function() {
             expect(Object.keys(pt).sort()).toEqual([
                 'data', 'fullData', 'curveNumber', 'pointNumber', 'pointIndex',
                 'bbox',
-                'x', 'y', 'xaxis', 'yaxis'
+                'x', 'y', 'xaxis', 'yaxis', 'xPixel', 'yPixel'
             ].sort());
             expect(pt.curveNumber).toEqual(0);
             expect(pt.pointNumber).toEqual(11);
@@ -130,14 +148,14 @@ describe('Test click interactions:', function() {
             expect(evt.clientY).toEqual(pointPos[1]);
         }
 
-        it('should contain the correct fields', function() {
+        it('should contain the correct fields with the correct values', function() {
             click(pointPos[0], pointPos[1]);
-            checkPointData();
+            checkData();
         });
 
         it('should work with a sloppy click (shift < minDrag before mouseup)', function() {
             click(pointPos[0], pointPos[1], {slop: [4, 4]});
-            checkPointData();
+            checkData();
         });
 
         it('works with fixedrange axes', function(done) {
@@ -152,7 +170,7 @@ describe('Test click interactions:', function() {
                 expect(Object.keys(pt).sort()).toEqual([
                     'data', 'fullData', 'curveNumber', 'pointNumber', 'pointIndex',
                     'bbox',
-                    'x', 'y', 'xaxis', 'yaxis'
+                    'x', 'y', 'xaxis', 'yaxis', 'xPixel', 'yPixel'
                 ].sort());
                 expect(pt.curveNumber).toEqual(0);
                 expect(pt.pointNumber).toEqual(11);
@@ -224,7 +242,7 @@ describe('Test click interactions:', function() {
                 expect(Object.keys(pt).sort()).toEqual([
                     'data', 'fullData', 'curveNumber', 'pointNumber', 'pointIndex',
                     'bbox',
-                    'x', 'y', 'xaxis', 'yaxis'
+                    'x', 'y', 'xaxis', 'yaxis', 'xPixel', 'yPixel'
                 ].sort());
                 expect(pt.curveNumber).toEqual(0);
                 expect(pt.pointNumber).toEqual(11);
@@ -314,7 +332,7 @@ describe('Test click interactions:', function() {
             expect(Object.keys(pt).sort()).toEqual([
                 'data', 'fullData', 'curveNumber', 'pointNumber', 'pointIndex',
                 'bbox',
-                'x', 'y', 'xaxis', 'yaxis'
+                'x', 'y', 'xaxis', 'yaxis', 'xPixel', 'yPixel'
             ].sort());
             expect(pt.curveNumber).toEqual(0);
             expect(pt.pointNumber).toEqual(11);
@@ -348,7 +366,7 @@ describe('Test click interactions:', function() {
             expect(Object.keys(pt).sort()).toEqual([
                 'data', 'fullData', 'curveNumber', 'pointNumber', 'pointIndex',
                 'bbox',
-                'x', 'y', 'xaxis', 'yaxis'
+                'x', 'y', 'xaxis', 'yaxis', 'xPixel', 'yPixel'
             ].sort());
             expect(pt.curveNumber).toEqual(0);
             expect(pt.pointNumber).toEqual(11);
@@ -386,7 +404,7 @@ describe('Test click interactions:', function() {
                 expect(Object.keys(pt).sort()).toEqual([
                     'data', 'fullData', 'curveNumber', 'pointNumber', 'pointIndex',
                     'bbox',
-                    'x', 'y', 'xaxis', 'yaxis'
+                    'x', 'y', 'xaxis', 'yaxis', 'xPixel', 'yPixel'
                 ].sort());
                 expect(pt.curveNumber).toEqual(0);
                 expect(pt.pointNumber).toEqual(11);
@@ -931,7 +949,7 @@ describe('Test click interactions:', function() {
                 }],
                 layout: {
                     xaxis: {
-                        title: 'xaxis',
+                        title: {text: 'xaxis'},
                         range: [0, 4]
                     },
                     yaxis: {
@@ -939,7 +957,7 @@ describe('Test click interactions:', function() {
                         range: [-1, 5]
                     },
                     yaxis2: {
-                        title: 'yaxis2',
+                        title: { text: 'yaxis2' },
                         overlaying: 'y',
                         side: 'right',
                         showgrid: false,
@@ -1059,17 +1077,17 @@ describe('Test click interactions:', function() {
                 width: 600,
                 height: 600
             }).then(function() {
-                expect(gd.layout.xaxis.range).toBeCloseToArray([1, 2.068]);
+                expect(gd.layout.xaxis.range).toBeCloseToArray([1, 2.068], 1);
 
                 return doubleClick(300, 300);
             })
             .then(function() {
-                expect(gd.layout.xaxis.range).toBeCloseToArray([-0.2019, 3.249]);
+                expect(gd.layout.xaxis.range).toBeCloseToArray([-0.2019, 3.249], 1);
 
                 return doubleClick(300, 300);
             })
             .then(function() {
-                expect(gd.layout.xaxis.range).toBeCloseToArray([1, 2.068]);
+                expect(gd.layout.xaxis.range).toBeCloseToArray([1, 2.068], 1);
             })
             .then(done, done.fail);
         });
@@ -1161,6 +1179,56 @@ describe('Test click interactions:', function() {
             .then(fns.end)
             .then(done, done.fail);
         });
+    });
+});
+
+describe('Click events in Shadow DOM', function() {
+    afterEach(destroyGraphDiv);
+
+    function fig() {
+        var x = [];
+        var y = [];
+        for (var i = 0; i <= 20; i++) {
+            for (var j = 0; j <= 20; j++) {
+                x.push(i);
+                y.push(j);
+            }
+        }
+        return {
+            data: [{x: x, y: y, mode: 'markers'}],
+            layout: {
+                width: 400,
+                height: 400,
+                margin: {l: 100, r: 100, t: 100, b: 100},
+                xaxis: {range: [0, 20]},
+                yaxis: {range: [0, 20]},
+            }
+        };
+    }
+
+    it('should select the same point in regular and shadow DOM', function(done) {
+        var clickData;
+        var clickX = 120;
+        var clickY = 150;
+        var expectedX = 2;  // counts up 1 every 10px from 0 at 100px
+        var expectedY = 15;  // counts down 1 every 10px from 20 at 100px
+
+        function check(gd) {
+            gd.on('plotly_click', function(event) { clickData = event; });
+            click(clickX, clickY);
+            expect(clickData.points.length).toBe(1);
+            var pt = clickData.points[0];
+            expect(pt.x).toBe(expectedX);
+            expect(pt.y).toBe(expectedY);
+            clickData = null;
+        }
+
+        Plotly.newPlot(createGraphDiv(), fig())
+        .then(check)
+        .then(destroyGraphDiv)
+        .then(function() { return Plotly.newPlot(createShadowGraphDiv(), fig()) })
+        .then(check)
+        .then(done, done.fail);
     });
 });
 

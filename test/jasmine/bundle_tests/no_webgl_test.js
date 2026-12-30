@@ -19,7 +19,7 @@ describe('Plotly w/o WebGL support:', function() {
     function checkNoWebGLMsg(visible) {
         var msg = gd.querySelector('div.no-webgl > p');
         if(visible) {
-            expect(msg.innerHTML.substr(0, 22)).toBe('WebGL is not supported');
+            expect(msg.innerHTML.slice(0, 22)).toBe('WebGL is not supported');
         } else {
             expect(msg).toBe(null);
         }
@@ -27,18 +27,6 @@ describe('Plotly w/o WebGL support:', function() {
 
     it('gl3d subplots', function(done) {
         Plotly.react(gd, require('../../image/mocks/gl3d_autocolorscale.json'))
-        .then(function() {
-            checkNoWebGLMsg(true);
-            return Plotly.react(gd, require('../../image/mocks/10.json'));
-        })
-        .then(function() {
-            checkNoWebGLMsg(false);
-        })
-        .then(done, done.fail);
-    });
-
-    it('gl2d subplots', function(done) {
-        Plotly.react(gd, require('../../image/mocks/gl2d_pointcloud-basic.json'))
         .then(function() {
             checkNoWebGLMsg(true);
             return Plotly.react(gd, require('../../image/mocks/10.json'));

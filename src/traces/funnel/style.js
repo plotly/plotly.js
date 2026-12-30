@@ -26,7 +26,7 @@ function style(gd, cd, sel) {
                 d3.select(this)
                     .call(Color.fill, di.mc || cont.color)
                     .call(Color.stroke, di.mlc || cont.line.color)
-                    .call(Drawing.dashLine, cont.line.dash, di.mlw || cont.line.width)
+                    .call(Drawing.dashLine, di.mld || cont.line.dash, di.mlw || cont.line.width)
                     .style('opacity', trace.selectedpoints && !di.selected ? DESELECTDIM : 1);
             }
         });

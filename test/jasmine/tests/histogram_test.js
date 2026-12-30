@@ -94,6 +94,19 @@ describe('Test histogram', function() {
             expect(traceOut.visible).toBe(false);
         });
 
+        it('should coerce histogram2dcontour contours.type to levels', function() {
+            [undefined, 'constraint'].forEach((type) => {
+                traceIn = {
+                    x: [1, 2, 1, 2],
+                    y: [1, 1, 2, 2],
+                    contours: {type}
+                };
+                traceOut = {};
+                supplyDefaults2DC(traceIn, traceOut, '', {_dfltTitle: {colorbar: 'cb'}});
+                expect(traceOut.contours.type).toBe('levels', `input ${type}`);
+            });
+        });
+
         it('should set orientation to v by default', function() {
             traceIn = {
                 x: [1, 2, 2]
@@ -1332,6 +1345,75 @@ describe('Test histogram', function() {
                 _assertBinCenters([hidden, [10], hidden, hidden]);
                 // legendonly traces still flip us back to gapped
                 expect(gd._fullLayout.bargap).toBe(0.2);
+            })
+            .then(done, done.fail);
+        });
+
+        it('should correctly recalculate autobin size for single-value overlays on Plotly.react', function(done) {
+            var initialData = [
+                {x: ['1457'], type: 'histogram'},
+                {x: ['820'], type: 'histogram'},
+                {x: ['720'], type: 'histogram'}
+            ];
+
+            var layout = {
+                barmode: 'overlay'
+            };
+
+            Plotly.newPlot(gd, initialData, layout)
+            .then(function() {
+                // minDiff = 820 - 720 = 100
+                expect(gd._fullData[0].xbins.size).toBe(100);
+                expect(gd._fullData[1].xbins.size).toBe(100);
+                expect(gd._fullData[2].xbins.size).toBe(100);
+
+                // Use a new trace data object
+                var newData = [
+                    {x: ['1400'], type: 'histogram'},
+                    {x: ['800'], type: 'histogram'},
+                    {x: ['600'], type: 'histogram'}
+                ];
+
+                return Plotly.react(gd, newData, layout);
+            })
+            .then(function() {
+                // minDiff = 800 - 600 = 200.
+                expect(gd._fullData[0].xbins.size).toBe(200);
+                expect(gd._fullData[1].xbins.size).toBe(200);
+                expect(gd._fullData[2].xbins.size).toBe(200);
+            })
+            .then(done, done.fail);
+        });
+
+        it('should preserve user-specified xbins.size for single-value overlays on Plotly.react', function(done) {
+            var initialData = [
+                {x: ['1457'], type: 'histogram', xbins: {size: 50}},
+                {x: ['820'], type: 'histogram', xbins: {size: 50}},
+                {x: ['720'], type: 'histogram', xbins: {size: 50}}
+            ];
+
+            var layout = {
+                barmode: 'overlay'
+            };
+
+            Plotly.newPlot(gd, initialData, layout)
+            .then(function() {
+                expect(gd._fullData[0].xbins.size).toBe(50);
+                expect(gd._fullData[1].xbins.size).toBe(50);
+                expect(gd._fullData[2].xbins.size).toBe(50);
+
+                var newData = [
+                    {x: ['1400'], type: 'histogram', xbins: {size: 50}},
+                    {x: ['800'], type: 'histogram', xbins: {size: 50}},
+                    {x: ['600'], type: 'histogram', xbins: {size: 50}}
+                ];
+
+                return Plotly.react(gd, newData, layout);
+            })
+            .then(function() {
+                expect(gd._fullData[0].xbins.size).toBe(50);
+                expect(gd._fullData[1].xbins.size).toBe(50);
+                expect(gd._fullData[2].xbins.size).toBe(50);
             })
             .then(done, done.fail);
         });

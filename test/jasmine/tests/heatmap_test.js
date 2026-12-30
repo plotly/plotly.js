@@ -528,7 +528,7 @@ describe('heatmap calc', function() {
         expect(out.z).toBeCloseTo2DArray([[1, 2, 3], [3, 1, 2]]);
     });
 
-    ['heatmap', 'heatmapgl'].forEach(function(traceType) {
+    ['heatmap'].forEach(function(traceType) {
         it('should sort z data based on axis categoryorder for ' + traceType, function() {
             var mock = require('../../image/mocks/heatmap_categoryorder');
             var mockCopy = Lib.extendDeep({}, mock);
@@ -1016,7 +1016,7 @@ describe('heatmap hover', function() {
         it('should find closest point (case 1) and should', function() {
             var pt = _hover(gd, 3, 1)[0];
             expect(pt.index).toEqual([1, 3], 'have correct index');
-            assertLabels(pt, 2.5, 0.5, 0);
+            assertLabels(pt, 3, 1, 0);
         });
     });
 

@@ -97,4 +97,45 @@ describe('errorbar plotting', function() {
         })
         .then(done, done.fail);
     });
+
+    it('draws errorbars on date axes in milliseconds and skips percent and sqrt', (done) => {
+        const hour = 3600000;
+        const x0 = Date.UTC(2025, 10, 5);
+        const x1 = Date.UTC(2025, 10, 6);
+
+        Plotly.newPlot(gd, [{
+            x: ['2025-11-05', '2025-11-06'],
+            y: [1, 2],
+            error_x: {type: 'data', array: [hour, 2 * hour]}
+        }])
+        .then(() => {
+            countBars(2, 0);
+            checkCalcdata(gd.calcdata[0], [
+                {xs: x0 - hour, xh: x0 + hour},
+                {xs: x1 - 2 * hour, xh: x1 + 2 * hour}
+            ]);
+
+            return Plotly.restyle(gd, {'error_x.type': 'percent'});
+        })
+        .then(() => {
+            countBars(0, 0);
+            checkCalcdata(gd.calcdata[0], []);
+
+            return Plotly.restyle(gd, {'error_x.type': 'sqrt'});
+        })
+        .then(() => {
+            countBars(0, 0);
+            checkCalcdata(gd.calcdata[0], []);
+
+            return Plotly.restyle(gd, {'error_x.type': 'constant', 'error_x.value': hour});
+        })
+        .then(() => {
+            countBars(2, 0);
+            checkCalcdata(gd.calcdata[0], [
+                {xs: x0 - hour, xh: x0 + hour},
+                {xs: x1 - hour, xh: x1 + hour}
+            ]);
+        })
+        .then(done, done.fail);
+    });
 });

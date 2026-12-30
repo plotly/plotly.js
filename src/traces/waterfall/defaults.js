@@ -8,7 +8,7 @@ var handleXYDefaults = require('../scatter/xy_defaults');
 var handlePeriodDefaults = require('../scatter/period_defaults');
 var attributes = require('./attributes');
 var Color = require('../../components/color');
-var delta = require('../../constants/delta.js');
+var delta = require('../../constants/delta');
 
 var INCREASING_COLOR = delta.INCREASING.COLOR;
 var DECREASING_COLOR = delta.DECREASING.COLOR;
@@ -18,6 +18,7 @@ function handleDirection(coerce, direction, defaultColor) {
     coerce(direction + '.marker.color', defaultColor);
     coerce(direction + '.marker.line.color', Color.defaultLine);
     coerce(direction + '.marker.line.width');
+    coerce(direction + '.marker.line.dash');
 }
 
 function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
@@ -26,7 +27,7 @@ function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
     }
 
     var len = handleXYDefaults(traceIn, traceOut, layout, coerce);
-    if(!len) {
+    if (!len) {
         traceOut.visible = false;
         return;
     }
@@ -37,7 +38,7 @@ function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
 
     coerce('measure');
 
-    coerce('orientation', (traceOut.x && !traceOut.y) ? 'h' : 'v');
+    coerce('orientation', traceOut.x && !traceOut.y ? 'h' : 'v');
     coerce('base');
     coerce('offset');
     coerce('width');
@@ -46,6 +47,7 @@ function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
 
     coerce('hovertext');
     coerce('hovertemplate');
+    coerce('hovertemplatefallback');
 
     var textposition = coerce('textposition');
     handleText(traceIn, traceOut, layout, coerce, textposition, {
@@ -57,10 +59,10 @@ function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
         moduleHasInsideanchor: true
     });
 
-
-    if(traceOut.textposition !== 'none') {
+    if (traceOut.textposition !== 'none') {
         coerce('texttemplate');
-        if(!traceOut.texttemplate) coerce('textinfo');
+        coerce('texttemplatefallback');
+        if (!traceOut.texttemplate) coerce('textinfo');
     }
 
     handleDirection(coerce, 'increasing', INCREASING_COLOR);
@@ -68,10 +70,10 @@ function supplyDefaults(traceIn, traceOut, defaultColor, layout) {
     handleDirection(coerce, 'totals', TOTALS_COLOR);
 
     var connectorVisible = coerce('connector.visible');
-    if(connectorVisible) {
+    if (connectorVisible) {
         coerce('connector.mode');
         var connectorLineWidth = coerce('connector.line.width');
-        if(connectorLineWidth) {
+        if (connectorLineWidth) {
             coerce('connector.line.color');
             coerce('connector.line.dash');
         }
@@ -85,13 +87,12 @@ function crossTraceDefaults(fullData, fullLayout) {
     function coerce(attr) {
         return Lib.coerce(traceOut._input, traceOut, attributes, attr);
     }
-
-    if(fullLayout.waterfallmode === 'group') {
-        for(var i = 0; i < fullData.length; i++) {
+    if (fullLayout.waterfallmode === 'group') {
+        for (var i = 0; i < fullData.length; i++) {
             traceOut = fullData[i];
             traceIn = traceOut._input;
 
-            handleGroupingDefaults(traceIn, traceOut, fullLayout, coerce);
+            handleGroupingDefaults(traceIn, traceOut, fullLayout, coerce, fullLayout.waterfallmode);
         }
     }
 }

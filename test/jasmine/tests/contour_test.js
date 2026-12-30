@@ -115,6 +115,49 @@ describe('contour defaults', function() {
         expect(traceOut.xcalendar).toBe('coptic');
         expect(traceOut.ycalendar).toBe('ethiopian');
     });
+
+    it('should coerce constraint interval values to two numbers', function() {
+        var specs = [
+            {
+                value: [],
+                expected: [0, 1]
+            },
+            {
+                value: [5],
+                expected: [5, 6]
+            },
+            {
+                value: ['10.5', '20.25', '30.75'],
+                expected: [10.5, 20.25]
+            },
+            {
+                value: [1.25, 2.75],
+                expected: [1.25, 2.75]
+            },
+            {
+                value: new Float64Array([1.5, 2.5, 3.5]),
+                expected: [1.5, 2.5]
+            }
+        ];
+    
+        specs.forEach(function(spec) {
+            traceIn = {
+                type: 'contour',
+                z: [[0, 1], [2, 3]],
+                contours: {
+                    type: 'constraint',
+                    operation: '[]',
+                    value: spec.value
+                }
+            };
+    
+            traceOut = {};
+    
+            supplyDefaults(traceIn, traceOut, defaultColor, layout);
+    
+            expect(traceOut.contours.value).toEqual(spec.expected);
+        });
+    });
 });
 
 describe('contour makeColorMap', function() {
@@ -647,6 +690,50 @@ describe('contour plotting and editing', function() {
         })
         .then(function() {
             expect(getIndices()).toEqual([0, 1]);
+        })
+        .then(done, done.fail);
+    });
+
+    ['avg', 'min', 'max'].forEach((histfunc) => {
+        it('colors negative histogram2dcontour ' + histfunc + ' bins', (done) => {
+            Plotly.newPlot(gd, [{
+                type: 'histogram2dcontour',
+                x: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4],
+                y: [1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 2, 2, 2, 2],
+                z: [-10, -50, -100, -150, -10, -50, -100, -150,
+                    -20, -60, -110, -160, -20, -60, -110, -160],
+                histfunc: histfunc,
+                contours: {coloring: 'fill'}
+            }])
+            .then(() => {
+                expect(gd._fullData[0].contours.type).toBe('levels');
+                const fills = d3SelectAll('.contourfill path');
+                expect(fills.size()).toBeGreaterThan(0);
+                fills.each((d) => {
+                    expect(d.prefixBoundary).toBe(true, `${histfunc} level ${d.level}`);
+                });
+            })
+            .then(done, done.fail);
+        });
+    });
+
+    it('draws histogram2dcontour constraint input as levels', (done) => {
+        Plotly.newPlot(gd, [{
+            type: 'histogram2dcontour',
+            x: [1, 2, 3, 4, 1, 2, 3, 4],
+            y: [1, 1, 1, 1, 2, 2, 2, 2],
+            z: [-10, -50, -100, -150, -10, -50, -100, -150],
+            histfunc: 'avg',
+            contours: {type: 'constraint', operation: '<', value: -50, coloring: 'fill'}
+        }])
+        .then(() => {
+            expect(gd._fullData[0].contours.type).toBe('levels');
+            expect(gd._fullData[0].contours._operation).toBeUndefined();
+            const fills = d3SelectAll('.contourfill path');
+            expect(fills.size()).toBeGreaterThan(0);
+            fills.each((d) => {
+                expect(d.prefixBoundary).toBe(true, `level ${d.level}`);
+            });
         })
         .then(done, done.fail);
     });
