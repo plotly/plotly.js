@@ -1837,6 +1837,31 @@ describe('Plotly.react and uirevision attributes', function() {
         _run(fig, editTrace, checkState([attrs(true)]), checkState([attrs()])).then(done);
     }, 5 * jasmine.DEFAULT_TIMEOUT_INTERVAL);
 
+    it('preserves editable: true legend group title via trace.uirevision', (done) => {
+        function fig(mainRev, traceRev) {
+            return {
+                data: [
+                    { y: [1, 2], legendgroup: 'g', legendgrouptitle: { text: 'Group' }, uirevision: traceRev },
+                    { y: [2, 1], legendgroup: 'g', uirevision: traceRev }
+                ],
+                layout: { uirevision: mainRev },
+                config: { edits: { legendText: true } }
+            };
+        }
+
+        function editTitle() {
+            return Registry.call('_guiRestyle', gd, { 'legendgrouptitle.text': 'edited' }, [0, 1]);
+        }
+
+        const checkInitial = checkState([
+            { 'legendgrouptitle.text': 'Group' },
+            { 'legendgrouptitle.text': [undefined, ''] }
+        ]);
+        const checkEdited = checkState([{ 'legendgrouptitle.text': 'edited' }, { 'legendgrouptitle.text': 'edited' }]);
+
+        _run(fig, editTitle, checkInitial, checkEdited).then(done);
+    });
+
     it('preserves editable: true axis titles using the axis uirevisions', function(done) {
         function fig(mainRev, axRev) {
             return {
