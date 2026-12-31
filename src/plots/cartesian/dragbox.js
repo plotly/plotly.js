@@ -1077,6 +1077,8 @@ function getEndText(ax, end) {
     } else if(ax.type === 'log') {
         dig = Math.ceil(Math.max(0, -Math.log(diff) / Math.LN10)) + 3;
         return numberFormat('.' + dig + 'g')(Math.pow(10, initialVal));
+    } else if(ax.type === 'arcsinh') {
+        return numberFormat('.4g')(initialVal);
     } else { // linear numeric (or category... but just show numbers here)
         dig = Math.floor(Math.log(Math.abs(initialVal)) / Math.LN10) -
             Math.floor(Math.log(diff) / Math.LN10) + 4;

@@ -26,7 +26,7 @@ module.exports = function calc(gd) {
 
 function calcOneAxis(calcTrace, trace, axis, coord) {
     var opts = trace['error_' + coord] || {};
-    const isVisible = opts.visible && ['linear', 'log', 'date'].includes(axis.type);
+    const isVisible = opts.visible && ['linear', 'log', 'arcsinh', 'date'].includes(axis.type);
     var vals = [];
 
     if(!isVisible) return;

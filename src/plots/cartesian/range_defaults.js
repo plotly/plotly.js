@@ -54,7 +54,7 @@ module.exports = function handleRangeDefaults(containerIn, containerOut, coerce,
 
     if(autorange) {
         handleAutorangeOptionsDefaults(coerce, autorange, range);
-        if(axType === 'linear' || axType === '-') coerce('rangemode');
+        if(['linear', 'arcsinh', '-'].includes(axType)) coerce('rangemode');
     }
 
     containerOut.cleanRange();

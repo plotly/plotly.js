@@ -14,7 +14,7 @@ var ONEWEEK = constants.ONEWEEK;
  * @param {string} axType: the axis type
  */
 exports.dtick = function(dtick, axType) {
-    var isLog = axType === 'log';
+    var isLog = axType === 'log' || axType === 'arcsinh';
     var isDate = axType === 'date';
     var isCat = axType === 'category';
     var dtickDflt = isDate ? ONEDAY : 1;

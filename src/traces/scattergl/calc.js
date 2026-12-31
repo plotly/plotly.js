@@ -61,20 +61,23 @@ module.exports = function calc(gd, trace) {
         _ids[i] = i;
     }
 
-    if(xa.type === 'log') {
+    const xIsNonlinear = xa.type === 'log' || xa.type === 'arcsinh';
+    const yIsNonlinear = ya.type === 'log' || ya.type === 'arcsinh';
+
+    if(xIsNonlinear) {
         for(i = 0; i < len2; i += 2) {
             positions[i] = xa.c2l(positions[i]);
         }
     }
-    if(ya.type === 'log') {
+    if(yIsNonlinear) {
         for(i = 1; i < len2; i += 2) {
             positions[i] = ya.c2l(positions[i]);
         }
     }
 
-    // we don't build a tree for log axes since it takes long to convert log2px
+    // we don't build a tree for log and arcsinh axes since it takes long to convert log2px
     // and it is also
-    if(hasTooManyPoints && (xa.type !== 'log' && ya.type !== 'log')) {
+    if(hasTooManyPoints && !xIsNonlinear && !yIsNonlinear) {
         // FIXME: delegate this to webworker
         stash.tree = cluster(positions);
     } else {

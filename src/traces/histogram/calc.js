@@ -370,9 +370,13 @@ function calcAllAutoBins(gd, trace, pa, mainData, _overlayEdgeCase) {
     var traceInputBins = trace._input[binAttr] || {};
     var traceBinOptsCalc = Lib.extendFlat({}, binOpts);
     var mainStart = binOpts.start;
-    var startIn = pa.r2l(traceInputBins.start);
+    // Bins are uniform in data values, which on arcsinh axes are not linearized values
+    const isArcsinh = pa.type === 'arcsinh';
+    const rangeToBin = isArcsinh ? pa.r2c : pa.r2l;
+    const binToRange = isArcsinh ? pa.c2r : pa.l2r;
+    var startIn = rangeToBin(traceInputBins.start);
     var hasStart = startIn !== undefined;
-    if((binOpts.startFound || hasStart) && startIn !== pa.r2l(mainStart)) {
+    if((binOpts.startFound || hasStart) && startIn !== rangeToBin(mainStart)) {
         // We have an explicit start to reconcile across traces
         // if this trace has an explicit start, shift it down to a bin edge
         // if another trace had an explicit start, shift it down to a
@@ -383,31 +387,31 @@ function calcAllAutoBins(gd, trace, pa, mainData, _overlayEdgeCase) {
 
         var dummyAx = {
             type: (pa.type === 'category' || pa.type === 'multicategory') ? 'linear' : pa.type,
-            r2l: pa.r2l,
+            r2l: rangeToBin,
             dtick: binOpts.size,
             tick0: mainStart,
             calendar: calendar,
-            range: ([traceStart, Axes.tickIncrement(traceStart, binOpts.size, false, calendar)]).map(pa.l2r)
+            range: ([traceStart, Axes.tickIncrement(traceStart, binOpts.size, false, calendar)]).map(binToRange)
         };
         var newStart = Axes.tickFirst(dummyAx);
-        if(newStart > pa.r2l(traceStart)) {
+        if(newStart > rangeToBin(traceStart)) {
             newStart = Axes.tickIncrement(newStart, binOpts.size, true, calendar);
         }
-        traceBinOptsCalc.start = pa.l2r(newStart);
+        traceBinOptsCalc.start = binToRange(newStart);
         if(!hasStart) Lib.nestedProperty(trace, binAttr + '.start').set(traceBinOptsCalc.start);
     }
 
     var mainEnd = binOpts.end;
-    var endIn = pa.r2l(traceInputBins.end);
+    var endIn = rangeToBin(traceInputBins.end);
     var hasEnd = endIn !== undefined;
-    if((binOpts.endFound || hasEnd) && endIn !== pa.r2l(mainEnd)) {
+    if((binOpts.endFound || hasEnd) && endIn !== rangeToBin(mainEnd)) {
         // Reconciling an explicit end is easier, as it doesn't need to
         // match bin edges
         var traceEnd = hasEnd ?
             endIn :
             Lib.aggNums(Math.max, null, pos0);
 
-        traceBinOptsCalc.end = pa.l2r(traceEnd);
+        traceBinOptsCalc.end = binToRange(traceEnd);
         if(!hasEnd) Lib.nestedProperty(trace, binAttr + '.start').set(traceBinOptsCalc.end);
     }
 

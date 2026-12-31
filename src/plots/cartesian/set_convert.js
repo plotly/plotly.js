@@ -55,14 +55,13 @@ function padFactor(wanted, bandLength) {
  *
  *  d: data, in whatever form it's provided
  *  c: calcdata: turned into numbers, but not linearized
- *  l: linearized - same as c except for log axes (and other nonlinear
- *      mappings later?) this is used when we need to know if it's
+ *  l: linearized - same as c except for log and arcsinh axes. This is used when we need to know if it's
  *      *possible* to show some data on this axis, without caring about
  *      the current range
  *  p: pixel value - mapped to the screen with current size and zoom
  *  r: ranges, tick0, and annotation positions match one of the above
  *     but are handled differently for different types:
- *     - linear and date: data format (d)
+ *     - linear, arcsinh and date: data format (d)
  *     - category: calcdata format (c), and will stay that way because
  *       the data format has no continuous mapping
  *     - log: linearized (l) format
@@ -91,6 +90,16 @@ module.exports = function setConvert(ax, fullLayout) {
             var r1 = ax.range[1];
             return 0.5 * (r0 + r1 - 2 * LOG_CLIP * Math.abs(r0 - r1));
         } else return BADNUM;
+    }
+
+    // Dividing by LN10 makes one linearized unit close to one decade far from zero, like on log axes
+    function toArcsinh(v) {
+        const c = ensureNumber(v);
+        return c === BADNUM ? BADNUM : Math.asinh(c / ax.linearthreshold) / Math.LN10;
+    }
+
+    function fromArcsinh(v) {
+        return ax.linearthreshold * Math.sinh(v * Math.LN10);
     }
 
     /*
@@ -256,14 +265,19 @@ module.exports = function setConvert(ax, fullLayout) {
     }
 
     // conversions among c/l/p are fairly simple - do them together for all axis types
-    ax.c2l = (ax.type === 'log') ? toLog : ensureNumber;
-    ax.l2c = (ax.type === 'log') ? fromLog : ensureNumber;
+    const isArcsinh = ax.type === 'arcsinh';
+    ax.c2l = (ax.type === 'log') ? toLog : isArcsinh ? toArcsinh : ensureNumber;
+    ax.l2c = (ax.type === 'log') ? fromLog : isArcsinh ? fromArcsinh : ensureNumber;
 
     ax.l2p = l2p;
     ax.p2l = p2l;
 
     ax.c2p = (ax.type === 'log') ? function(v, clip) { return l2p(toLog(v, clip)); } : l2p;
     ax.p2c = (ax.type === 'log') ? function(px) { return fromLog(p2l(px)); } : p2l;
+    if(isArcsinh) {
+        ax.c2p = (v) => l2p(toArcsinh(v));
+        ax.p2c = (px) => fromArcsinh(p2l(px));
+    }
 
     /*
      * now type-specific conversions for **ALL** other combinations
@@ -295,6 +309,18 @@ module.exports = function setConvert(ax, fullLayout) {
 
         ax.r2p = function(v) { return ax.l2p(cleanNumber(v)); };
         ax.p2r = p2l;
+
+        ax.cleanPos = ensureNumber;
+    } else if(isArcsinh) {
+        // d, c and r are data vals, only l is transformed (but d and r need cleaning)
+        ax.d2r = ax.r2d = ax.d2c = ax.r2c = cleanNumber;
+        ax.c2d = ax.c2r = ensureNumber;
+
+        ax.d2l = ax.r2l = (v) => toArcsinh(cleanNumber(v));
+        ax.l2d = ax.l2r = fromArcsinh;
+
+        ax.d2p = ax.r2p = (v) => l2p(ax.r2l(v));
+        ax.p2d = ax.p2r = ax.p2c;
 
         ax.cleanPos = ensureNumber;
     } else if(ax.type === 'date') {
@@ -894,7 +920,7 @@ module.exports = function setConvert(ax, fullLayout) {
             arrayIn = trace[axLetter];
             len = trace._length || Lib.minRowLength(arrayIn);
 
-            if(Lib.isTypedArray(arrayIn) && (axType === 'linear' || axType === 'log')) {
+            if(Lib.isTypedArray(arrayIn) && ['linear', 'log', 'arcsinh'].includes(axType)) {
                 if(len === arrayIn.length) {
                     return arrayIn;
                 } else if(arrayIn.subarray) {

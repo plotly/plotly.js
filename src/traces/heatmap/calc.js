@@ -108,6 +108,8 @@ module.exports = function calc(gd, trace) {
         if(zsmooth === 'fast') {
             noZsmooth('log axis found');
         }
+    } else if(xa.type === 'arcsinh' || ya.type === 'arcsinh') {
+        if(zsmooth === 'fast') noZsmooth('arcsinh axis found');
     } else if(!scaleIsLinear(x)) {
         if(zsmooth === 'fast') noZsmooth('x scale is not linear');
     } else if(!scaleIsLinear(y)) {

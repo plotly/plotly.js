@@ -283,7 +283,7 @@ function getStackOpts(trace, fullLayout, xa, ya) {
     // Allow stacking only on numeric axes
     // calc is a little late to be figuring this out, but during supplyDefaults
     // we don't know the axis type yet
-    if(stackAx.type === 'linear' || stackAx.type === 'log') return stackOpts;
+    if(['linear', 'log', 'arcsinh'].includes(stackAx.type)) return stackOpts;
 }
 
 module.exports = {

@@ -71,7 +71,7 @@ module.exports = function handleTickLabelDefaults(containerIn, containerOut, coe
             }
         }
 
-        if(!options.noMinorloglabels && axType === 'log') {
+        if(!options.noMinorloglabels && (axType === 'log' || axType === 'arcsinh')) {
             coerce('minorloglabels');
         }
     }
