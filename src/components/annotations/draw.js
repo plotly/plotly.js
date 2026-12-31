@@ -123,9 +123,8 @@ function drawRaw(gd, options, index, subplotId, xa, ya) {
     var getUpdateObj = editHelpers.getUpdateObj;
 
     // remove the existing annotation if there is one
-    fullLayout._infolayer
-        .selectAll('.' + className + '[data-index="' + index + '"]')
-        .remove();
+    const annotationSelector = `.${className}[data-index="${index}"]`;
+    fullLayout._infolayer.selectAll(annotationSelector).remove();
 
     var annClipID = 'clip' + fullLayout._uid + '_ann' + index;
 
@@ -753,5 +752,31 @@ function drawRaw(gd, options, index, subplotId, xa, ya) {
 
                 Registry.call('_guiRelayout', gd, getUpdateObj());
             });
+
+        const startEdit = annTextGroupInner.on('click');
+        annTextGroupInner.on('click', null).on('click.annotationEdit', () => {
+            if(gd.contains(annTextGroupInner.node())) {
+                startEdit();
+                return;
+            }
+
+            // The previous editor can redraw the plot before the click arrives.
+            const currentLayout = gd._fullLayout;
+            if(!currentLayout) return;
+            const current = Lib.nestedProperty(currentLayout, containerStr).get()?.[index];
+            if(!current) return;
+
+            // A plot event can replace the input before the new defaults reach the SVG.
+            const liveInput = Lib.nestedProperty(gd.layout, containerStr).get()?.[index];
+            if(options._input._templateitemname) {
+                if(liveInput || !current._input?._templateitemname || current._template !== options._template) return;
+            } else if(liveInput !== options._input || current._input !== options._input) return;
+
+            const currentGroup = currentLayout._infolayer
+                .select(`${annotationSelector} .annotation-text-g > g`);
+            if(currentGroup.empty() || !gd.contains(currentGroup.node())) return;
+            const startCurrentEdit = currentGroup.on('click.annotationEdit');
+            if(startCurrentEdit) startCurrentEdit();
+        });
     } else annText.call(textLayout);
 }
