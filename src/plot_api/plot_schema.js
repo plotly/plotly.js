@@ -27,6 +27,8 @@ exports.IS_SUBPLOT_OBJ = IS_SUBPLOT_OBJ;
 exports.IS_LINKED_TO_ARRAY = IS_LINKED_TO_ARRAY;
 exports.DEPRECATED = DEPRECATED;
 exports.UNDERSCORE_ATTRS = UNDERSCORE_ATTRS;
+exports.getTraceAttributes = getTraceAttributes;
+exports.getLayoutAttributes = getLayoutAttributes;
 
 /** Outputs the full plotly.js plot schema
  *

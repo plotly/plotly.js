@@ -34,7 +34,6 @@ module.exports = function validate(data, layout) {
     if(data === undefined) data = [];
     if(layout === undefined) layout = {};
 
-    var schema = PlotSchema.get();
     var errorList = [];
     var gd = {_context: Lib.extendFlat({}, dfltConfig)};
 
@@ -68,6 +67,7 @@ module.exports = function validate(data, layout) {
 
     var dataOut = gd._fullData;
     var len = dataIn.length;
+    var traceSchemas = {};
 
     for(var i = 0; i < len; i++) {
         var traceIn = dataIn[i];
@@ -80,14 +80,17 @@ module.exports = function validate(data, layout) {
 
         var traceOut = dataOut[i];
         var traceType = traceOut.type;
-        var traceSchema = schema.traces[traceType].attributes;
-
-        // PlotSchema does something fancy with trace 'type', reset it here
-        // to make the trace schema compatible with Lib.validate.
-        traceSchema.type = {
-            valType: 'enumerated',
-            values: [traceType]
-        };
+        var fullTraceSchema = traceSchemas[traceType];
+        if(!fullTraceSchema) {
+            fullTraceSchema = traceSchemas[traceType] = PlotSchema.getTraceAttributes(traceType);
+            // PlotSchema does something fancy with trace 'type', reset it here
+            // to make the trace schema compatible with Lib.validate.
+            fullTraceSchema.attributes.type = {
+                valType: 'enumerated',
+                values: [traceType]
+            };
+        }
+        var traceSchema = fullTraceSchema.attributes;
 
         if(traceOut.visible === false && traceIn.visible !== false) {
             errorList.push(format('invisible', base));
@@ -97,7 +100,7 @@ module.exports = function validate(data, layout) {
     }
 
     var layoutOut = gd._fullLayout;
-    var layoutSchema = fillLayoutSchema(schema, dataOut);
+    var layoutSchema = fillLayoutSchema(traceSchemas, dataOut);
 
     crawl(layoutIn, layoutOut, layoutSchema, errorList, 'layout');
 
@@ -228,12 +231,14 @@ function crawl(objIn, objOut, schema, list, base, path) {
 }
 
 // the 'full' layout schema depends on the traces types presents
-function fillLayoutSchema(schema, dataOut) {
-    var layoutSchema = schema.layout.layoutAttributes;
+function fillLayoutSchema(traceSchemas, dataOut) {
+    var layoutSchema = PlotSchema.getLayoutAttributes().layoutAttributes;
 
     for(var i = 0; i < dataOut.length; i++) {
         var traceOut = dataOut[i];
-        var traceSchema = schema.traces[traceOut.type];
+        var traceType = traceOut.type;
+        var traceSchema = traceSchemas[traceType] ||
+            (traceSchemas[traceType] = PlotSchema.getTraceAttributes(traceType));
         var traceLayoutAttr = traceSchema.layoutAttributes;
 
         if(traceLayoutAttr) {
