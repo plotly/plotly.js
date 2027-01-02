@@ -35,7 +35,7 @@ export type TransitionEasing = 'linear' | 'quad' | 'cubic' | 'sin' | 'exp' | 'ci
 
 export type ToImageFormat = 'png' | 'jpeg' | 'webp' | 'svg' | 'full-json';
 
-export type TraceType = 'bar' | 'barpolar' | 'box' | 'candlestick' | 'carpet' | 'choropleth' | 'choroplethmap' | 'cone' | 'contour' | 'contourcarpet' | 'densitymap' | 'funnel' | 'funnelarea' | 'heatmap' | 'histogram' | 'histogram2d' | 'histogram2dcontour' | 'icicle' | 'image' | 'indicator' | 'isosurface' | 'mesh3d' | 'ohlc' | 'parcats' | 'parcoords' | 'pie' | 'quiver' | 'sankey' | 'scatter' | 'scatter3d' | 'scattercarpet' | 'scattergeo' | 'scattergl' | 'scattermap' | 'scatterpolar' | 'scatterpolargl' | 'scattersmith' | 'scatterternary' | 'scatterternarygl' | 'splom' | 'streamtube' | 'sunburst' | 'surface' | 'table' | 'treemap' | 'violin' | 'volume' | 'waterfall';
+export type TraceType = 'bar' | 'bar3d' | 'barpolar' | 'box' | 'candlestick' | 'carpet' | 'choropleth' | 'choroplethmap' | 'cone' | 'contour' | 'contourcarpet' | 'densitymap' | 'funnel' | 'funnelarea' | 'heatmap' | 'histogram' | 'histogram2d' | 'histogram2dcontour' | 'icicle' | 'image' | 'indicator' | 'isosurface' | 'mesh3d' | 'ohlc' | 'parcats' | 'parcoords' | 'pie' | 'quiver' | 'sankey' | 'scatter' | 'scatter3d' | 'scattercarpet' | 'scattergeo' | 'scattergl' | 'scattermap' | 'scatterpolar' | 'scatterpolargl' | 'scattersmith' | 'scatterternary' | 'scatterternarygl' | 'splom' | 'streamtube' | 'sunburst' | 'surface' | 'table' | 'treemap' | 'violin' | 'volume' | 'waterfall';
 
 /** @deprecated Renamed to TraceType. */
 export type PlotType = TraceType;
@@ -552,7 +552,7 @@ export namespace _internal {
         diffuse?: number;
         /**
          * Epsilon for face normals calculation avoids math issues arising from degenerate geometry.
-         * @default 0.000001
+         * @default 0
          * Range: [0, 1]
          */
         facenormalsepsilon?: number;
@@ -1072,6 +1072,208 @@ export interface BarData {
      * @default 0
      */
     zorder?: number;
+}
+
+export interface Bar3dData {
+    /**
+     * Determines whether the colorscale is a default palette (`autocolorscale: true`) or the palette determined by `colorscale`. In case `colorscale` is unspecified or `autocolorscale` is true, the default palette will be chosen according to whether numbers in the `color` array are all positive, all negative or mixed.
+     * @default true
+     */
+    autocolorscale?: boolean;
+    /** Sets the Z coordinates (i.e. the base) of bars on Z axis. */
+    base?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Determines whether or not the color domain is computed with respect to the input data (here `value`) or the bounds set in `cmin` and `cmax` Defaults to `false` when `cmin` and `cmax` are set by the user.
+     * @default true
+     */
+    cauto?: boolean;
+    /**
+     * Sets the upper bound of the color domain. Value should have the same units as `value` and if set, `cmin` must be set as well.
+     * Setting this also sets: cauto = false
+     */
+    cmax?: number;
+    /** Sets the mid-point of the color domain by scaling `cmin` and/or `cmax` to be equidistant to this point. Value should have the same units as `value`. Has no effect when `cauto` is `false`. */
+    cmid?: number;
+    /**
+     * Sets the lower bound of the color domain. Value should have the same units as `value` and if set, `cmax` must be set as well.
+     * Setting this also sets: cauto = false
+     */
+    cmin?: number;
+    /** Sets a reference to a shared color axis. References to these shared color axes are *coloraxis*, *coloraxis2*, *coloraxis3*, etc. Settings for these shared color axes are set in the layout, under `layout.coloraxis`, `layout.coloraxis2`, etc. Note that multiple color scales can be linked to the same color axis. */
+    coloraxis?: string;
+    colorbar?: ColorBar;
+    /**
+     * Sets the colorscale. The colorscale must be an array containing arrays mapping a normalized value to an rgb, rgba, hex, hsl, hsla, hwb, or named color string. At minimum, a mapping for the lowest (0) and highest (1) values are required. For example, `[[0, 'rgb(0,0,255)'], [1, 'rgb(255,0,0)']]`. To control the bounds of the colorscale in color space, use `cmin` and `cmax`. Alternatively, `colorscale` may be a palette name string of the following list: Blackbody,Bluered,Blues,Cividis,Earth,Electric,Greens,Greys,Hot,Jet,Picnic,Portland,Rainbow,RdBu,Reds,Viridis,YlGnBu,YlOrRd.
+     * Setting this also sets: autocolorscale = false
+     */
+    colorscale?: ColorScale;
+    contour?: {
+        /**
+         * Sets the color of the contour lines.
+         * @default '#444'
+         */
+        color?: Color;
+        /**
+         * Sets whether or not dynamic contours are shown on hover
+         * @default false
+         */
+        show?: boolean;
+        /**
+         * Sets the width of the contour lines.
+         * @default 2
+         * Range: [1, 16]
+         */
+        width?: number;
+    };
+    /** Assigns extra data each datum. This may be useful when listening to hover, click and selection events. Note that, *scatter* traces also appends customdata items in the markers DOM elements */
+    customdata?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Determines whether or not normal smoothing is applied to the meshes, creating meshes with an angular, low-poly look via flat reflections.
+     * @default true
+     */
+    flatshading?: boolean;
+    /**
+     * Determines what trace information appears on hover. If `none` or `skip` are set, no information is displayed upon hovering. But, if `none` is set, click and hover events are still fired.
+     * @default 'all'
+     */
+    hoverinfo?: 'x' | 'y' | 'z' | 'text' | 'name' | 'all' | 'none' | 'skip' | (string & {}) | ('x' | 'y' | 'z' | 'text' | 'name' | 'all' | 'none' | 'skip' | (string & {}))[];
+    hoverlabel?: HoverLabel;
+    /** Template string used for rendering the information that appear on hover box. Note that this will override `hoverinfo`. Variables are inserted using %{variable}, for example "y: %{y}" as well as %{xother}, {%_xother}, {%_xother_}, {%xother_}. When showing info for several points, *xother* will be added to those with different x positions from the first point. An underscore before or after *(x|y)other* will add a space on that side, only when this field is shown. Numbers are formatted using d3-format's syntax %{variable:d3-format}, for example "Price: %{y:$.2f}". https://github.com/d3/d3-format/tree/v1.4.5#d3-format for details on the formatting syntax. Dates are formatted using d3-time-format's syntax %{variable|d3-time-format}, for example "Day: %{2019-01-01|%A}". https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format for details on the date formatting syntax. Variables that can't be found will be replaced with the specifier. For example, a template of "data: %{x}, %{y}" will result in a value of "data: 1, %{y}" if x is 1 and y is missing. Variables with an undefined value will be replaced with the fallback value. The variables available in `hovertemplate` are the ones emitted as event data described at this link https://plotly.com/javascript/plotlyjs-events/#event-data. Additionally, all attributes that can be specified per-point (the ones that are `arrayOk: true`) are available.  Anything contained in tag `<extra>` is displayed in the secondary box, for example `<extra>%{fullData.name}</extra>`. To hide the secondary box completely, use an empty tag `<extra></extra>`. */
+    hovertemplate?: string | string[];
+    /** Same as `text`. */
+    hovertext?: string | string[];
+    /** Assigns id labels to each datum. These ids for object constancy of data points during animation. Should be an array of strings, not numbers or any other type. */
+    ids?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Sets the reference to a legend to show this trace in. References to these legends are *legend*, *legend2*, *legend3*, etc. Settings for these legends are set in the layout, under `layout.legend`, `layout.legend2`, etc.
+     * @default 'legend'
+     */
+    legend?: string;
+    /** Sets the legend group for this trace. Traces and shapes part of the same legend group hide/show at the same time when toggling legend items. */
+    legendgroup?: string;
+    legendgrouptitle?: LegendGroupTitle;
+    /**
+     * Sets the legend rank for this trace. Items and groups with smaller ranks are presented on top/left side while with *reversed* `legend.traceorder` they are on bottom/right side. The default legendrank is 1000, so that you can use ranks less than 1000 to place certain items before all unranked items, and ranks greater than 1000 to go after all unranked items. When having unranked or equal rank items shapes would be displayed after traces i.e. according to their order in data and layout.
+     * @default 1000
+     */
+    legendrank?: number;
+    /**
+     * Sets the width (in px or fraction) of the legend for this trace.
+     * Minimum: 0
+     */
+    legendwidth?: number;
+    lighting?: _internal.Lighting;
+    lightposition?: {
+        /**
+         * Numeric vector, representing the X coordinate for each vertex.
+         * @default 100000
+         * Range: [-100000, 100000]
+         */
+        x?: number;
+        /**
+         * Numeric vector, representing the Y coordinate for each vertex.
+         * @default 100000
+         * Range: [-100000, 100000]
+         */
+        y?: number;
+        /**
+         * Numeric vector, representing the Z coordinate for each vertex.
+         * @default 0
+         * Range: [-100000, 100000]
+         */
+        z?: number;
+    };
+    marker?: {
+        /**
+         * Sets the color of the whole mesh if `coloring` is set to *color*. If set to an array, each bar is colored individually using the corresponding entry.
+         * @default '#eee'
+         */
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
+        /**
+         * Determines the coloring method showing the bar values. If *color*, *marker.color* is used for all bars. If *fill*, coloring is done evenly across a single bar. If *heatmap*, a heatmap gradient coloring is applied between each level from bottom to top.
+         * @default 'heatmap'
+         */
+        coloring?: 'color' | 'fill' | 'heatmap';
+        /**
+         * Sets the fill ratio of the `marker` elements. The default fill value is 0.15 meaning that only 15% of the area of every faces of tetras would be shaded. Applying a greater `fill` ratio would allow the creation of stronger elements or could be sued to have entirely closed areas (in case of using 1).
+         * @default 1
+         * Range: [0, 1]
+         */
+        fill?: number;
+    };
+    /** Assigns extra meta information associated with this trace that can be used in various text attributes. Attributes such as trace `name`, graph, axis and colorbar `title.text`, annotation `text` `rangeselector`, `updatemenues` and `sliders` `label` text all support `meta`. To access the trace `meta` values in an attribute in the same trace, simply use `%{meta[i]}` where `i` is the index or key of the `meta` item in question. To access trace `meta` in layout attributes, use `%{data[n[.meta[i]}` where `i` is the index or key of the `meta` and `n` is the trace index. */
+    meta?: any;
+    /** Sets the trace name. The trace name appears as the legend item and on hover. */
+    name?: string;
+    /**
+     * Sets the opacity of the surface. Please note that in the case of using high `opacity` values for example a value greater than or equal to 0.5 on two surfaces (and 0.25 with four surfaces), an overlay of multiple transparent surfaces may not perfectly be sorted in depth by the webgl API. This behavior may be improved in the near future and is subject to change.
+     * @default 1
+     * Range: [0, 1]
+     */
+    opacity?: number;
+    /**
+     * Reverses the color mapping if true. If true, `cmin` will correspond to the last color in the array and `cmax` will correspond to the first color.
+     * @default false
+     */
+    reversescale?: boolean;
+    /**
+     * Sets a reference between this trace's 3D coordinate system and a 3D scene. If *scene* (the default value), the (x,y,z) coordinates refer to `layout.scene`. If *scene2*, the (x,y,z) coordinates refer to `layout.scene2`, and so on.
+     * @default 'scene'
+     */
+    scene?: string;
+    /**
+     * Determines whether or not the base of a bar is filled.
+     * @default false
+     */
+    showbase?: boolean;
+    /**
+     * Determines whether or not an item corresponding to this trace is shown in the legend.
+     * @default false
+     */
+    showlegend?: boolean;
+    /**
+     * Determines whether or not a colorbar is displayed for this trace.
+     * @default true
+     */
+    showscale?: boolean;
+    /** Sets the text elements associated with the vertices. If trace `hoverinfo` contains a *text* flag and *hovertext* is not set, these elements will be seen in the hover labels. */
+    text?: string | string[];
+    type?: 'bar3d';
+    /** Assign an id to this trace, Use this to provide object constancy between traces during animations and transitions. */
+    uid?: string;
+    /** Controls persistence of some user-driven changes to the trace: `constraintrange` in `parcoords` traces, as well as some `editable: true` modifications such as `name` and `colorbar.title`. Defaults to `layout.uirevision`. Note that other user-driven trace attribute changes are controlled by `layout` attributes: `trace.visible` is controlled by `layout.legend.uirevision`, `selectedpoints` is controlled by `layout.selectionrevision`, and `colorbar.(x|y)` (accessible with `config: {editable: true}`) is controlled by `layout.editrevision`. Trace changes are tracked by `uid`, which only falls back on trace index if no `uid` is provided. So if your app can add/remove traces before the end of the `data` array, such that the same trace has a different index, you can still preserve user-driven changes if you give each trace a `uid` that stays with it as it moves. */
+    uirevision?: any;
+    /** Sets the height of bars. */
+    value?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /** Sets the hover text formatting rule for `value` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format.By default the values are formatted using generic number format. */
+    valuehoverformat?: string;
+    /**
+     * Determines whether or not this trace is visible. If *legendonly*, the trace is not drawn, but can appear as a legend item (provided that the legend itself is visible).
+     * @default true
+     */
+    visible?: true | false | 'legendonly';
+    /** Sets the X coordinates of bars on X axis. */
+    x?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Sets the gap (in plot fraction) between bars of adjacent location coordinates on X axis.
+     * @default 0.2
+     * Range: [0, 1]
+     */
+    xgap?: number;
+    /** Sets the hover text formatting rule for `x` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `xaxis.hoverformat`. */
+    xhoverformat?: string;
+    /** Sets the Y coordinates of bars on Y axis. */
+    y?: Datum[] | Datum[][] | TypedArray | TypedArraySpec;
+    /**
+     * Sets the gap (in plot fraction) between bars of adjacent location coordinates on Y axis.
+     * @default 0.2
+     * Range: [0, 1]
+     */
+    ygap?: number;
+    /** Sets the hover text formatting rule for `y` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `yaxis.hoverformat`. */
+    yhoverformat?: string;
+    /** Sets the hover text formatting rule for `z` using d3 formatting mini-languages which are very similar to those in Python. For numbers, see: https://github.com/d3/d3-format/tree/v1.4.5#d3-format. And for dates see: https://github.com/d3/d3-time-format/tree/v2.2.3#locale_format. We add two items to d3's date formatter: *%h* for half of the year as a decimal number as well as *%{n}f* for fractional seconds with n digits. For example, *2016-10-13 09:15:23.456* with tickformat *%H~%M~%S.%2f* would display *09~15~23.46*By default the values are formatted using `zaxis.hoverformat`. */
+    zhoverformat?: string;
 }
 
 export interface BarpolarData {
@@ -12080,6 +12282,7 @@ export interface WaterfallData {
  */
 export type Data =
     | Partial<BarData>
+    | Partial<Bar3dData>
     | Partial<BarpolarData>
     | Partial<BoxData>
     | Partial<CandlestickData>

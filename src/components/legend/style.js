@@ -638,6 +638,14 @@ module.exports = function style(s, gd, legend) {
                     ptsData = [['M-6,6H0L-6,-6Z'], ['M6,6H0L6,-6Z'], ['M-6,-6 A12,24 0 0,0 6,-6 L0,6Z']];
                     useGradient = false;
                     break;
+                case 'bar3d' :
+                    ptsData = [
+                        ['M0,-6L6,-2L0,2L-6,-2Z'],
+                        ['M6,-2L0,2L0,6L6,2Z'],
+                        ['M-6,-2L0,2L0,6L-6,2Z']
+                    ];
+                    useGradient = false;
+                    break;
             }
         }
 
@@ -671,7 +679,9 @@ module.exports = function style(s, gd, legend) {
 
             var fillColor;
             if (!colorscale) {
-                var color = trace.vertexcolor || trace.facecolor || trace.color;
+                var color = trace.type === 'bar3d' ?
+                    trace.marker.color :
+                    trace.vertexcolor || trace.facecolor || trace.color;
                 fillColor = Lib.isArrayOrTypedArray(color) ? color[i] || color[0] : color;
             } else {
                 if (!useGradient) {
