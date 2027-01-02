@@ -1,0 +1,121 @@
+{
+    "data": [
+        {
+            "type": "bar3d",
+            "name": "color (single)",
+            "showlegend": true,
+            "contour": {
+                "show": true,
+                "color": "black"
+            },
+            "marker": {
+                "fill": 0.5,
+                "color": "lightblue",
+                "coloring": "color"
+            },
+            "xgap": 0.2,
+            "ygap": 0.2,
+            "x": [10, 20, 30, 40, 50],
+            "y": [1, 1, 1, 1, 1],
+            "value": [1, 2, 3, 2, 1],
+            "base": [0, 0, 0, 0, 0],
+            "showbase": false
+        },
+        {
+            "type": "bar3d",
+            "name": "color (array)",
+            "showlegend": true,
+            "contour": {
+                "show": true,
+                "color": "black"
+            },
+            "marker": {
+                "fill": 1,
+                "color": ["red", "orange", "yellow", "green", "blue"],
+                "coloring": "color"
+            },
+            "xgap": 0.2,
+            "ygap": 0.2,
+            "x": [10, 20, 30, 40, 50],
+            "y": [2, 2, 2, 2, 2],
+            "value": [1, 2, 3, 2, 1],
+            "base": [0.1, 0.2, 0.3, 0.2, 0.1],
+            "showbase": false
+        },
+        {
+            "type": "bar3d",
+            "name": "heatmap",
+            "showlegend": true,
+            "showscale": false,
+            "contour": {
+                "show": true,
+                "color": "black"
+            },
+            "colorscale": "Reds",
+            "marker": {
+                "coloring": "heatmap"
+            },
+            "xgap": 0.2,
+            "ygap": 0.2,
+            "x": [10, 20, 30, 40, 50],
+            "y": [3, 3, 3, 3, 3],
+            "value": [1, 2, 3, 2, 1],
+            "base": [0.2, 0.4, 0.6, 0.4, 0.2],
+            "showbase": false
+        },
+        {
+            "type": "bar3d",
+            "name": "fill",
+            "showlegend": true,
+            "showscale": false,
+            "contour": {
+                "show": true,
+                "color": "black"
+            },
+            "colorscale": "Blues",
+            "marker": {
+                "coloring": "fill"
+            },
+            "xgap": 0.2,
+            "ygap": 0.2,
+            "x": [10, 20, 30, 40, 50],
+            "y": [4, 4, 4, 4, 4],
+            "value": [1, 2, 3, 2, 1],
+            "base": [0.3, 0.6, 0.9, 0.6, 0.3],
+            "showbase": false
+        }
+    ],
+    "layout": {
+        "title": {
+            "text": "bar3d | legend glyphs for each coloring mode"
+        },
+        "showlegend": true,
+        "width": 700,
+        "height": 700,
+        "scene": {
+            "xaxis": { "dtick": 10 },
+            "yaxis": { "dtick": 1 },
+            "zaxis": { "dtick": 1 },
+            "aspectratio": {
+                "x": 1.2,
+                "y": 1.2,
+                "z": 1.2
+            },
+            "camera": {
+                "projection": {
+                    "type": "perspective"
+                },
+                "eye": {
+                    "x": -1.25,
+                    "y": -1.25,
+                    "z": 1.25
+                },
+                "center": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                }
+            }
+        }
+    }
+}
