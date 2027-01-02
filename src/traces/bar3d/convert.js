@@ -303,8 +303,8 @@ function generateMeshes(data) {
     }
 
     function draw3d() {
-        var rx = (1 - data.xgap) / 2;
-        var ry = (1 - data.ygap) / 2;
+        var rx = data._minDiffX * (1 - data.xgap) / 2;
+        var ry = data._minDiffY * (1 - data.ygap) / 2;
 
         for(var i = 0; i < Zs.length; i++) {
             var x = Xs[i];

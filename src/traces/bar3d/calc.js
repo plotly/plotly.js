@@ -1,5 +1,6 @@
 'use strict';
 
+var Lib = require('../../lib');
 var colorscaleCalc = require('../../components/colorscale/calc');
 var filter = require('../streamtube/calc').filter;
 
@@ -15,6 +16,9 @@ module.exports = function calc(gd, trace) {
     trace._value = filter(trace.value, len);
     trace._Xs = filter(trace.x, len);
     trace._Ys = filter(trace.y, len);
+
+    trace._minDiffX = Lib.distinctVals(trace._Xs).minDiff;
+    trace._minDiffY = Lib.distinctVals(trace._Ys).minDiff;
 
     if(!trace.base) trace.base = new Array(len).fill(0); // TODO: Improve me!
     trace.z = trace.base; // TODO: why we need to add z to trace?
