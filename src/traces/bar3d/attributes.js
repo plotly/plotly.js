@@ -71,11 +71,13 @@ var attrs = module.exports = overrideAll(extendFlat({
     marker: {
         color: {
             valType: 'color',
-            dflt: '#eee', // TODO: Is this a good default?
-            // TODO: support arrayOk
+            dflt: '#eee',
+            arrayOk: true,
             editType: 'calc',
             description: [
-                'Sets the color of the whole mesh if `coloring` is set to *color*.'
+                'Sets the color of the whole mesh if `coloring` is set to *color*.',
+                'If set to an array, each bar is colored individually using the',
+                'corresponding entry.'
             ].join(' ')
         },
         coloring: {

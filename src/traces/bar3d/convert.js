@@ -88,6 +88,8 @@ proto.update = function(data) {
         config.vertexIntensity = data._meshIntensity;
         config.vertexIntensityBounds = [cOpts.min, cOpts.max];
         config.colormap = parseColorScale(data);
+    } else if(isArrayOrTypedArray(color)) {
+        config.vertexColors = data._meshColor.map(str2RgbaArray);
     } else {
         config.meshColor = str2RgbaArray(color);
     }
@@ -107,6 +109,8 @@ function generateMeshes(data) {
     data._meshK = [];
 
     var markerFill = data.marker.fill;
+    var markerColor = data.marker.color;
+    var markerColorIsArray = data.marker.coloring === 'color' && isArrayOrTypedArray(markerColor);
 
     var numGroups = 0;
     var numFaces = 0;
@@ -122,6 +126,7 @@ function generateMeshes(data) {
     var allZs = [];
     var allQs = []; // store vertex color
     var allGs = []; // store group ids
+    var allCs = [];
 
     function findVertexId(x, y, z) {
         // could be used to find the vertex id of previously generated vertex within the group
@@ -149,6 +154,7 @@ function generateMeshes(data) {
         allZs.push(z);
         allQs.push(q);
         allGs.push(withHover ? numGroups : -1);
+        allCs.push(activeColor);
         numVertices++;
 
         return numVertices - 1;
@@ -182,6 +188,11 @@ function generateMeshes(data) {
     var activeFill;
     function setFill(fill) {
         activeFill = fill;
+    }
+
+    var activeColor;
+    function setColor(color) {
+        activeColor = color;
     }
 
     function createOpenRect(xyz, abcd) {
@@ -302,6 +313,8 @@ function generateMeshes(data) {
             var value = data._value[i];
             var q = z + value;
 
+            setColor(markerColorIsArray ? (markerColor[i] || '#eee') : markerColor);
+
             var X = [x - rx, x + rx];
             var Y = [y - ry, y + ry];
             var Z = [z, q];
@@ -334,6 +347,7 @@ function generateMeshes(data) {
         data._meshX = allXs;
         data._meshY = allYs;
         data._meshZ = allZs;
+        data._meshColor = allCs;
         data._meshIntensity = data.marker.coloring === 'fill' ? allQs : allZs;
 
         data._Xs = Xs;

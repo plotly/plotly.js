@@ -19193,7 +19193,8 @@
         },
         "marker": {
           "color": {
-            "description": "Sets the color of the whole mesh if `coloring` is set to *color*.",
+            "arrayOk": true,
+            "description": "Sets the color of the whole mesh if `coloring` is set to *color*. If set to an array, each bar is colored individually using the corresponding entry.",
             "dflt": "#eee",
             "editType": "calc",
             "valType": "color"

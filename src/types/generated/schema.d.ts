@@ -1185,10 +1185,10 @@ export interface Bar3dData {
     };
     marker?: {
         /**
-         * Sets the color of the whole mesh if `coloring` is set to *color*.
+         * Sets the color of the whole mesh if `coloring` is set to *color*. If set to an array, each bar is colored individually using the corresponding entry.
          * @default '#eee'
          */
-        color?: Color;
+        color?: Color | Color[] | TypedArray | TypedArraySpec;
         /**
          * Determines the coloring method showing the bar values. If *color*, *marker.color* is used for all bars. If *fill*, coloring is done evenly across a single bar. If *heatmap*, a heatmap gradient coloring is applied between each level from bottom to top.
          * @default 'heatmap'
