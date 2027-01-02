@@ -255,9 +255,11 @@ proto.initializeGLPlot = function() {
 
         scene.glplot.canvas.addEventListener('wheel', function(e) {
             if(gd._context._scrollZoom.gl3d) {
-                if(scene.camera._ortho) {
-                    var s = (e.deltaX > e.deltaY) ? 1.1 : 1.0 / 1.1;
-                    var o = scene.glplot.getAspectratio();
+                // The camera rotates the scene on a sideways scroll, so do not zoom as well
+                if (scene.camera._ortho && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+                    // Match the speed of the cartesian scroll zoom
+                    const s = Math.exp(-Lib.constrain(e.deltaY, -20, 20) / 200);
+                    const o = scene.glplot.getAspectratio();
                     scene.glplot.setAspectratio({
                         x: s * o.x,
                         y: s * o.y,
