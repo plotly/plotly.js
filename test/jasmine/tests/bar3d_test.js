@@ -4,12 +4,42 @@ var supplyDefaults = require('../../../src/traces/bar3d').supplyDefaults;
 var createGraphDiv = require('../assets/create_graph_div');
 var destroyGraphDiv = require('../assets/destroy_graph_div');
 
+var mouseEvent = require('../assets/mouse_event');
+var delay = require('../assets/delay');
+
+var customAssertions = require('../assets/custom_assertions');
+var assertHoverLabelContent = customAssertions.assertHoverLabelContent;
+
 function basicBar3dTrace(extra) {
     return Lib.extendDeep({
         type: 'bar3d',
         x: [1, 2, 3],
         y: [1, 1, 1],
         value: [1, 2, 3]
+    }, extra || {});
+}
+
+function createGridBar3dFig(extra) {
+    return Lib.extendDeep({
+        data: [{
+            type: 'bar3d',
+            x: [0, 1, 0, 1],
+            y: [0, 0, 1, 1],
+            value: [1, 2, 3, 4],
+            marker: {fill: 1}
+        }],
+        layout: {
+            width: 400,
+            height: 400,
+            margin: {l: 0, t: 0, r: 0, b: 0},
+            scene: {
+                camera: {
+                    projection: {type: 'orthographic'},
+                    eye: {x: -0.125, y: -1, z: 0.75},
+                    center: {x: 0, y: 0, z: 0}
+                }
+            }
+        }
     }, extra || {});
 }
 
@@ -243,6 +273,69 @@ describe('Test bar3d', function() {
                 _assert([true, 0, 10], [true, 1, 3]);
 
                 return Plotly.purge(gd);
+            })
+            .then(done, done.fail);
+        });
+    });
+
+    describe('hover', function() {
+        var gd;
+
+        beforeEach(function() {
+            gd = createGraphDiv();
+        });
+
+        afterEach(function() {
+            Plotly.purge(gd);
+            destroyGraphDiv();
+        });
+
+        it('@gl should display hover labels', function(done) {
+            var fig = createGridBar3dFig();
+
+            function _hover(x, y) {
+                mouseEvent('mouseover', x, y);
+                return delay(20)();
+            }
+
+            Plotly.newPlot(gd, fig)
+            .then(delay(20))
+            .then(function() { return _hover(150, 150); })
+            .then(function() {
+                assertHoverLabelContent({nums: ['x: 0', 'y: 1', 'z: 3'].join('\n')});
+            })
+            .then(delay(20))
+            .then(function() { return _hover(250, 150); })
+            .then(function() {
+                assertHoverLabelContent({nums: ['x: 1', 'y: 1', 'z: 4'].join('\n')});
+            })
+            .then(delay(20))
+            .then(function() { return _hover(150, 250); })
+            .then(function() {
+                assertHoverLabelContent({nums: ['x: 0', 'y: 0', 'z: 1'].join('\n')});
+            })
+            .then(delay(20))
+            .then(function() { return _hover(250, 250); })
+            .then(function() {
+                assertHoverLabelContent({nums: ['x: 1', 'y: 0', 'z: 2'].join('\n')});
+            })
+            .then(function() {
+                return Plotly.restyle(gd, 'hovertext', [fig.data[0].value.map(function(v) {
+                    return '!! ' + v + ' !!';
+                })]);
+            })
+            .then(delay(20))
+            .then(function() { return _hover(250, 250); })
+            .then(function() {
+                assertHoverLabelContent({nums: ['x: 1', 'y: 0', 'z: 2', '!! 2 !!'].join('\n')});
+            })
+            .then(function() {
+                return Plotly.restyle(gd, 'hovertemplate', 'custom: %{z}<extra>!!</extra>');
+            })
+            .then(delay(20))
+            .then(function() { return _hover(250, 250); })
+            .then(function() {
+                assertHoverLabelContent({nums: 'custom: 2', name: '!!'});
             })
             .then(done, done.fail);
         });
